@@ -1,0 +1,337 @@
+/* ------------------------------------------------- AdPilot (ads manager) */
+.ap {
+  --ap: #1877f2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #f0f2f5;
+  color: #1c1e21;
+  container-type: inline-size;
+}
+.ap-top {
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid #dddfe2;
+}
+.ap-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap-logo .ic {
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 7px;
+  background: linear-gradient(160deg, #ff6d5e, #d4224a);
+  color: #fff;
+}
+.ap-logo b {
+  font: 700 17px var(--font-d);
+}
+.ap-logo em {
+  font-style: normal;
+  font-size: 14px;
+  color: #65676b;
+}
+.ap-acct {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #ccd0d5;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ap-acct .ic {
+  width: 15px;
+  height: 15px;
+  color: #65676b;
+}
+.ap-sp {
+  flex: 1;
+}
+.ap-ico .ic {
+  width: 20px;
+  height: 20px;
+  color: #65676b;
+}
+.ap-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px 22px;
+}
+.ap-h1 {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+.ap-h1 h1 {
+  margin: 0;
+  font: 700 22px var(--font-d);
+}
+.ap-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #e4e6eb;
+  font-size: 13px;
+}
+.ap-tabs > * {
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: #65676b;
+}
+.ap-tabs b {
+  background: #fff;
+  color: var(--ap);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.ap-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.ap-notice .ic {
+  width: 18px;
+  height: 18px;
+}
+.ap-notice span {
+  flex: 1;
+}
+.ap-notice.warn {
+  background: #fff8e1;
+  border: 1px solid #f7d87b;
+  color: #6b4e00;
+}
+.ap-btn {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ap);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ap-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ap-kpis div {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.ap-kpis span {
+  display: block;
+  font-size: 12px;
+  color: #65676b;
+}
+.ap-kpis b {
+  display: block;
+  font: 700 22px var(--font-d);
+}
+.ap-kpis b.ok {
+  color: #1d8a3b;
+}
+.ap-kpis b.warn {
+  color: #b26b00;
+}
+.ap-kpis small {
+  font-size: 11px;
+  color: #8a8d91;
+}
+.ap-mix {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.ap-mix-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.ap-mix-h span {
+  font-size: 12px;
+  color: #65676b;
+}
+.ap-mix-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.ap-mix-bar i {
+  min-width: 4px;
+}
+.ap-mix-l {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #444;
+}
+.ap-mix-l span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ap-mix-l i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.ap-table-wrap {
+  overflow-x: auto;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.ap-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.ap-table th {
+  position: sticky;
+  top: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid #dddfe2;
+  background: #f5f6f7;
+  color: #444950;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.ap-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #ebedf0;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.ap-table tr:last-child td {
+  border-bottom: 0;
+}
+.ap-table tr.on td {
+  background: #f5f9ff;
+}
+.ap-table tr.free td {
+  background: #fafafa;
+  color: #555;
+}
+.ap-table .num {
+  text-align: right;
+}
+.ap-table td small {
+  display: block;
+  font-size: 11px;
+  color: #8a8d91;
+}
+.ap-camp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ap-camp b {
+  display: block;
+  font-weight: 600;
+  color: var(--ap);
+}
+.ap-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
+}
+.ap-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.ap-del::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #bcc0c4;
+}
+.ap-del.on::before {
+  background: #31a24c;
+}
+.ap-del.warn::before {
+  background: #f0a020;
+}
+.ap-del.off {
+  color: #65676b;
+  font-weight: 400;
+}
+.ap-lv {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ap-lv.low {
+  background: #e7f6ec;
+  color: #1d8a3b;
+}
+.ap-lv.mid {
+  background: #fff4dc;
+  color: #a35f00;
+}
+.ap-lv.high {
+  background: #fde8e8;
+  color: #c62828;
+}
+.ap-tgl {
+  --on: var(--ap);
+}
+.ap-always {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #e4e6eb;
+  font-size: 11px;
+  font-weight: 600;
+  color: #65676b;
+}
+.ap-fine {
+  margin: 12px 2px 0;
+  font-size: 12px;
+  color: #65676b;
+}
+@container (max-width: 760px) {
+  .ap-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ap-acct span {
+    display: none;
+  }
+}

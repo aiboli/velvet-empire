@@ -1,0 +1,433 @@
+/* ------------------------------------------------------ Widgets board */
+.fly-widgets {
+  left: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: min(740px, calc(100% - 24px));
+  overflow-y: auto;
+  padding: 20px 22px 16px;
+  background: rgba(30, 30, 34, 0.8);
+  animation-name: fly-left;
+}
+.wg-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.wg-head b {
+  display: block;
+  font: 600 30px/1.1 var(--font-d);
+}
+.wg-head span {
+  font-size: 13px;
+  color: var(--fg-2);
+}
+.wg-sp {
+  flex: 1;
+}
+.wg-tag {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+}
+.wg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.wg {
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.wg[data-act] {
+  cursor: pointer;
+}
+.wg[data-act]:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+.wg.wide {
+  grid-column: 1 / -1;
+}
+.wg-h {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+.wg-h .ic {
+  width: 15px;
+  height: 15px;
+}
+.wg-h em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--fg-3);
+}
+.wg-foot {
+  margin: 14px 0 0;
+  font-size: 11px;
+  text-align: center;
+  color: var(--fg-3);
+}
+
+/* City "weather" card */
+.wg-city {
+  padding: 16px 18px;
+  border: 0;
+  background: linear-gradient(135deg, #1d2b6b, #4a2a7a);
+}
+.wg-city.day {
+  background: linear-gradient(135deg, #2f7fd8, #6fb7f2);
+}
+.wg-city.dusk {
+  background: linear-gradient(135deg, #5b3a9a, #f08a5d);
+}
+.wg-city-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.wg-city-top b {
+  display: block;
+  font: 600 18px var(--font-d);
+}
+.wg-city-top span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.wg-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+}
+.wg-link:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+.wg-link .ic {
+  width: 14px;
+  height: 14px;
+}
+.wg-city-mid {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 12px 0 10px;
+}
+.wg-wx .ic {
+  width: 54px;
+  height: 54px;
+  color: #ffe08a;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
+}
+.wg-city.night .wg-wx .ic {
+  color: #dfe6ff;
+}
+.wg-big {
+  font: 300 44px/1 var(--font-d);
+}
+.wg-big small {
+  display: block;
+  margin-top: 4px;
+  font: 400 12px var(--font);
+  color: rgba(255, 255, 255, 0.85);
+}
+.wg-city-r {
+  display: flex;
+  flex-direction: column;
+  margin-left: auto;
+  font-size: 13px;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.92);
+}
+.wg-mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.wg-mods span {
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.wg-mods .bad {
+  box-shadow: inset 0 0 0 1px rgba(255, 120, 120, 0.7);
+}
+.wg-mods .good {
+  box-shadow: inset 0 0 0 1px rgba(140, 255, 170, 0.6);
+}
+.wg-hours {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.wg-hours div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.wg-hours i {
+  flex-shrink: 0;
+  width: 14px;
+  border-radius: 4px 4px 2px 2px;
+  background: rgba(255, 255, 255, 0.75);
+}
+.wg-city-blurb {
+  margin: 10px 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.wg-city-lock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.wg-city-lock .ic {
+  width: 18px;
+  height: 18px;
+}
+.wg-city-lock span {
+  flex: 1;
+}
+.wg-btn {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: #1b1b1b;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wg-btn:disabled {
+  opacity: 0.5;
+}
+
+/* Heat & reputation gauges */
+.wg-gauges {
+  display: flex;
+  justify-content: space-around;
+}
+.wg-gauge {
+  position: relative;
+  width: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.wg-gauge svg {
+  width: 112px;
+  height: 66px;
+}
+.wg-gauge .trk,
+.wg-gauge .val {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.wg-gauge .trk {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+.wg-gauge .val {
+  stroke: #c58bff;
+}
+.wg-gauge.heat.low .val {
+  stroke: #6ccb5f;
+}
+.wg-gauge.heat.mid .val {
+  stroke: #fcb900;
+}
+.wg-gauge.heat.hi .val {
+  stroke: #ff9a3d;
+}
+.wg-gauge.heat.crit .val {
+  stroke: #ff5a5a;
+}
+.wg-gauge b {
+  margin-top: -30px;
+  font: 600 22px var(--font-d);
+}
+.wg-gauge span {
+  font-size: 12px;
+}
+.wg-gauge small {
+  font-size: 11px;
+  color: var(--fg-3);
+}
+.wg-laylow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.wg-laylow span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+.wg-laylow small {
+  font-size: 11px;
+  color: var(--fg-3);
+}
+.wg-tgl {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.wg-tgl i {
+  background: rgba(255, 255, 255, 0.75);
+}
+.wg-tgl.on i {
+  background: var(--accent-ink);
+}
+
+/* Cash "stock" card */
+.wg-h em {
+  font-size: 11px;
+}
+.wg-cash-v {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.wg-cash-v b {
+  font: 600 26px var(--font-d);
+}
+.wg-cash-v b.bad {
+  color: #ff8a8a;
+}
+.wg-cash-v span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.wg-cash-v span .ic {
+  width: 12px;
+  height: 12px;
+}
+.wg-cash-v .up {
+  color: #6ccb5f;
+}
+.wg-cash-v .down {
+  color: #ff7a7a;
+}
+.wg-spark {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 8px 0 6px;
+}
+.wg-spark polyline {
+  fill: none;
+  stroke: #6ccb5f;
+  stroke-width: 2;
+}
+.wg-spark polygon {
+  fill: rgba(108, 203, 95, 0.14);
+}
+.wg-cash-f {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--fg-2);
+}
+
+/* Team */
+.wg-team-g {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 8px;
+}
+.wg-team-g b {
+  display: block;
+  font: 600 20px var(--font-d);
+}
+.wg-team-g span {
+  font-size: 11px;
+  color: var(--fg-3);
+}
+
+/* To Do */
+.wg-todo ul,
+.wg-news ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-todo li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+}
+.wg-todo li.done {
+  color: var(--fg-3);
+  text-decoration: line-through;
+}
+.wg-chk {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+}
+.wg-todo li.done .wg-chk {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.wg-chk .ic {
+  width: 12px;
+  height: 12px;
+}
+
+/* News */
+.wg-news li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+}
+.wg-news li:last-child {
+  border-bottom: 0;
+}
+.wg-news li small {
+  font-size: 11px;
+  color: var(--fg-3);
+}
+.wg-news li.bad span {
+  color: #ffb0b0;
+}
+
+@media (max-width: 760px) {
+  .wg-grid {
+    grid-template-columns: 1fr;
+  }
+}

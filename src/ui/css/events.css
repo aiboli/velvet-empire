@@ -1,0 +1,284 @@
+/* ------------------------------------------------- Event Viewer (MMC) */
+.ev {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #f0f0f0;
+  color: #000;
+  font-size: 12px;
+  container-type: inline-size;
+}
+.ev-menu {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 2px 4px;
+  background: #fff;
+  border-bottom: 1px solid #e3e3e3;
+}
+.ev-menu span {
+  padding: 2px 8px;
+}
+.ev-menu span:hover {
+  background: #e5f1fb;
+}
+.ev-tool {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  background: #fff;
+  border-bottom: 1px solid #d9d9d9;
+}
+.ev-tool span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  color: #3c6fb4;
+}
+.ev-tool .ic {
+  width: 15px;
+  height: 15px;
+}
+.ev-tool i {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: #ccc;
+}
+.ev-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+}
+.ev-tree,
+.ev-actions {
+  flex: none;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #c9c9c9;
+}
+.ev-tree {
+  width: 210px;
+  padding: 4px 0;
+}
+.ev-node,
+.ev-leaf {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 8px;
+  border: 0;
+  background: transparent;
+  color: #000;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+.ev-node .ic,
+.ev-leaf .ic {
+  width: 15px;
+  height: 15px;
+  color: #c5951b;
+}
+.ev-node:first-child .ic {
+  color: #3c6fb4;
+}
+.ev-node b {
+  font-weight: 400;
+}
+.ev-node.l1 {
+  padding-left: 22px;
+}
+.ev-leaf {
+  padding-left: 38px;
+}
+.ev-leaf .ic {
+  color: #3c6fb4;
+}
+.ev-leaf:hover {
+  background: #e5f3ff;
+}
+.ev-leaf.sel {
+  background: #cce8ff;
+  outline: 1px solid #99d1ff;
+  outline-offset: -1px;
+}
+.ev-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #c9c9c9;
+}
+.ev-h {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 8px;
+  background: linear-gradient(#f9fbfd, #e8eef6);
+  border-bottom: 1px solid #c9c9c9;
+}
+.ev-h b {
+  font-size: 13px;
+}
+.ev-h span {
+  color: #555;
+}
+.ev-table-wrap {
+  flex: 1;
+  min-height: 80px;
+  overflow: auto;
+}
+.ev-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.ev-table th {
+  position: sticky;
+  top: 0;
+  padding: 3px 8px;
+  border-right: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+  background: #fff;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.ev-table td {
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.ev-table tbody tr {
+  cursor: default;
+}
+.ev-table tbody tr:hover {
+  background: #e5f3ff;
+}
+.ev-table tbody tr.sel {
+  background: #cce8ff;
+}
+.ev-lv {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ev-lv .ic {
+  width: 14px;
+  height: 14px;
+}
+.ev-lv.info .ic {
+  color: #1f6fd1;
+}
+.ev-lv.good .ic {
+  color: #1a8a3a;
+}
+.ev-lv.warn .ic {
+  color: #c58b00;
+}
+.ev-lv.bad .ic {
+  color: #d32f2f;
+}
+.ev-detail {
+  flex: none;
+  height: 44%;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  border-top: 4px solid #e6e6e6;
+}
+.ev-dh {
+  padding: 4px 8px;
+  background: linear-gradient(#f9fbfd, #e8eef6);
+  border-bottom: 1px solid #c9c9c9;
+  font-weight: 600;
+}
+.ev-dtabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 0;
+  border-bottom: 1px solid #c9c9c9;
+}
+.ev-dtabs span {
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+}
+.ev-dtabs span.on {
+  margin-bottom: -1px;
+  border-color: #c9c9c9;
+  background: #fff;
+}
+.ev-dbody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+}
+.ev-msg {
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  font-size: 12.5px;
+}
+.ev-props {
+  display: grid;
+  grid-template-columns: 100px 1fr 100px 1fr;
+  gap: 3px 10px;
+}
+.ev-props span {
+  color: #555;
+}
+.ev-props b {
+  font-weight: 400;
+}
+.ev-none {
+  padding: 20px;
+  color: #777;
+}
+.ev-actions {
+  width: 190px;
+}
+.ev-ah {
+  padding: 4px 8px;
+  background: linear-gradient(#f9fbfd, #e8eef6);
+  border-bottom: 1px solid #c9c9c9;
+  font-weight: 600;
+}
+.ev-ag {
+  padding: 3px 8px;
+  background: #eef3fa;
+  font-weight: 600;
+}
+.ev-actions > span {
+  display: block;
+  padding: 2px 8px 2px 26px;
+  color: #1f4e8c;
+  white-space: nowrap;
+}
+.ev-actions > span:hover {
+  background: #e5f3ff;
+}
+@container (max-width: 860px) {
+  .ev-actions {
+    display: none;
+  }
+}
+@container (max-width: 660px) {
+  .ev-tree {
+    width: 150px;
+  }
+  .ev-props {
+    grid-template-columns: 90px 1fr;
+  }
+}

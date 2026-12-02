@@ -1,0 +1,301 @@
+# Velvet Empire — Game Design (v0.1, placeholder rules)
+
+The current rules are a playable first pass, tuned only with the balance simulator
+(`npm run simulate`). Every number below lives in `src/config/` unless noted otherwise, so
+the rules can be changed without touching systems code.
+
+The in-game help (`src/ui/help/content.ts`) explains these rules to players and reads its
+numbers from the same config, so most tuning needs no text change. When a rule changes how
+something *works*, update its help topic too.
+
+## Core loop
+
+1. **Inquiries arrive** as chats on the Phone (more in the evening, more on Fri/Sat). A client
+   waits 3–6 game hours for an answer (36–72 s at 1×), never past 10 minutes before the
+   requested start, which is 2.5–8 hours ahead. After an ID or deposit reply they wait at
+   least another 45 minutes (`config/game.ts`: `inquiryLifetime`, `leadTime`, `replyGraceMinutes`).
+2. **Screen** each one: read the profile and message, optionally verify ID or ask for a
+   deposit, then decline or accept. **The clock stops while a conversation is open** on the
+   phone (a bubble over the speed buttons says so); it runs again while an ID check, deposit
+   or front-desk screening is under way, so the answer can arrive.
+3. **Accept** → pick a companion → a timed booking at their venue.
+4. **Outcome** when the booking starts: a paying client, a no-show (troll), an aggressive
+   client (incident), or an undercover cop (bust).
+5. **Grow**: reinvest in venues, people, ads and new cities while managing heat, reputation
+   and morale.
+
+Time: 1 real second = 5 game minutes at 1× (a day ≈ 4.8 min); speeds 1/2/4/8×.
+Day 1 is a Friday at 15:00. Daily costs are charged at midnight; morale, cleaning, hiring
+pools, autosave and the closing report run at 06:00; random events at 09:00; heat raids at 21:00; news stories
+drop at random between 07:00 and 22:00.
+
+## Client screening — the core mechanic
+
+Every inquiry has a hidden type. Odds depend on the city, the source platform and heat:
+
+| Type | Share of inquiries | What goes wrong if accepted |
+|---|---|---|
+| Genuine | the rest (min 15%) | — pays the booking |
+| Troll | platform `trollRate` (3–38%) | no-show; 30% chance of a fake bad review (−1.5 rep) |
+| Undercover cop | `city.police × platform.copFactor × (1 + heat/60)`, max 45% | bust: fine, venue closed 3 days, companion detained 2 days, +18 heat, −5 rep |
+| Aggressive | `city.danger` (2–5%) | incident: companion injured 2 days unless security stops it |
+
+**Visible clues** (`sim/inquiries.ts`, `config/text.ts`): account age, verified badge,
+provider references, handle style, offered budget and the message itself. Each type has its
+own message pool, but every type sometimes writes a neutral message, and genuine clients
+sometimes sound suspicious ("what does $X include exactly?").
+
+**Player tools** (`config/screening.ts`):
+
+| Action | Cost | Effect |
+|---|---|---|
+| Verify ID & refs | 30 min | Cops fail 80%, aggressive fail 60%, trolls mostly ghost — but 12% of genuine clients leave |
+| Ask 25% deposit | 20 min | Trolls vanish 90%; a paid deposit is kept on a no-show; cops refuse 75%; 15% of genuine clients leave |
+| Receptionist read | staff wage | Hint with accuracy 55% + skill×0.4%; unlocks auto-screening |
+| Security guard | staff wage | Per guard: 12%+ chance to spot a sting team, 35%+ to stop an aggressive client |
+| Lawyer | $250/day | Halves fines; closures and detentions 2 days shorter |
+
+## Economy
+
+- Start: $8,000, one Discreet Apartment (1 room) in Rustport and one companion (Ruby).
+- Client rates per hour: Budget $180–280, Mid-range $350–550, High-roller $700–1,300,
+  × city price multiplier. Overnight (8h) is discounted to 60% per hour.
+- Each companion keeps their **cut** (30–80%, default ~50%); the house keeps the rest.
+- Costs: venue rent, staff wages, ads and the lawyer (all × city rent multiplier).
+- Lose: end 3 midnights in a row with negative cash → bankrupt.
+- Goals (`sim/events.ts`): a 10-step checklist ending at $1M total house income.
+
+## Cities (`config/cities.ts`)
+
+| City | Unlock | Costs | Prices | Demand | Police | Danger | Clientele |
+|---|---|---|---|---|---|---|---|
+| Rustport | start | ×0.7 | ×0.85 | ×1.0 | 5% | 5% | mostly budget |
+| Lumen City | $15k | ×1.0 | ×1.0 | ×1.35 | 8.5% | 4.5% | mid-range |
+| Palm Cove | $40k | ×1.25 | ×1.15 | ×1.5 (weekends ×1.5) | 7% | 3% | mixed, tourists |
+| Goldcrest | $100k | ×1.8 | ×1.5 | ×1.0 | 13% | 2% | 50% high-rollers |
+
+## Venues (`config/venues.ts`) — 5 lots per city
+
+| Type | Rooms | Setup | Rent/day | Class | Visibility | Walk-ins/day |
+|---|---|---|---|---|---|---|
+| Discreet Apartment | 1 | $2,500 | $90 | ★ | low | 0 |
+| Massage Parlor | 3 | $7,000 | $260 | ★★ | medium | 2.5 |
+| Velvet Lounge | 5 | $22,000 | $650 | ★★ | high | 6 |
+| Private Villa | 3 | $50,000 | $1,400 | ★★★ | low | 0 |
+
+Decor (0–3) raises satisfaction and effective class; condition drops 2.5 per booking and is
+restored by cleaners or a paid deep clean. Clients richer than the venue's class are less
+satisfied.
+
+## Advertising (`config/platforms.ts`)
+
+| Platform | Cost/day | Inquiries/day | Trolls | Stings | Clients | Heat/day | Needs rep |
+|---|---|---|---|---|---|---|---|
+| NightPages (classifieds) | $60 | 8 | high | high | budget | +1.5 | — |
+| Flirtr (social app) | $140 | 7 × rep | high | medium | mixed | +1.0 | 15 |
+| Velvet Rope (verified directory) | $420 | 4 | low | low | wealthy | +0.3 | 40 |
+| Word of mouth (free) | — | 4 × rep | low | low | — | — | — |
+
+## People
+
+- **Companions**: charm, skill (grows with work), discretion (less heat), energy (−12/h
+  working, +6/h resting), morale. Morale drifts each morning toward a target set by their cut,
+  decor, security presence and workload. Below 25 they may quit. Bonus (+15), day off (+6) and
+  raising their cut (+4) help; lowering it (−6) hurts.
+- **Staff**: receptionist, security, cleaner — hired per venue with a daily wage — and drivers,
+  who work for the whole city (below).
+
+## Drivers & rides (`config/staff.ts` DRIVING, `sim/schedule.ts`)
+
+A driver isn't tied to a venue: up to 3 per city, each serving every venue there. When a client
+asks for a time when the companion's own room is taken (or their venue is closed), a free driver
+takes the companion to a free room at another venue and the booking happens there. Accepting a
+client (or the receptionist's auto-screening) plans this automatically; the phone's booking sheet
+shows who drives where before you confirm.
+
+- **Timing** (m = drive time each way, 10–40 min: shorter for skilled drivers and nearby lots):
+  the companion is busy from start − m to end + m, the driver only for the two drives (free during
+  the booking), the destination room from start to end. A ride must be able to leave now or later.
+- **Wealthy clients**: if a free room at a classier venue would please a high-tier client clearly
+  more than the companion's own (6 satisfaction points), the driver takes them there.
+- **Cost & risk**: fuel ($20 × the city's rent multiplier) is charged when the booking starts. A
+  ride can run late (22% − skill ÷ 4 %, 2–40%, higher during police operations), costing 12
+  client satisfaction.
+- **Police closures**: bookings at a closed venue are rerouted (another venue with a driver, or
+  back to the companion's own) instead of cancelled, if they can still be reached in time.
+- **Early ends**: after a no-show, incident, called-off sting or a closure mid-booking, the
+  companion heads back at once — with their driver if free, otherwise by taxi (half a taxi fare).
+  After a sting there's no ride back: the companion is detained. A car already on its way to a
+  venue that closes turns around.
+- **Leaving drivers**: a drive in progress is finished; later drives pass to a free driver in
+  the city, otherwise they go by taxi (3× the cost, late 15% of the time).
+- Rides appear as hatched blocks in the calendar, on Synergy HCM's fleet & dispatch board, in the
+  closing report and as "Rides & taxis" in the books. Invariants (no room over capacity, no
+  companion in two places, no driver in two cars) are checked by a stress test over thousands of
+  bookings.
+
+## Heat & reputation (per city)
+
+- Heat: + per booking (venue visibility × companion discretion), + ads, + busts and
+  incidents; −4/day (−12/day while laying low). At 70+ a raid can happen at 21:00.
+  Heat also raises the share of undercover cops.
+- Reputation: + satisfied clients (with diminishing returns near 100), − busts, incidents,
+  fake reviews. Drives word of mouth, Flirtr volume, Velvet Rope access and richer clients.
+  Satisfied clients may become ★ regulars (always genuine).
+
+## Random events (`sim/events.ts`, 25% chance each morning)
+
+Companion asks for a raise (arrives as an email; unanswered after 2 days = refused) · Health inspection.
+
+## The Nightly Herald — news that changes the game (`config/news.ts`, `sim/news.ts`)
+
+Stories drop at random through the day (9% chance per hour 07:00–22:00, max 3 a day, ≈1.4/day).
+75% are set in a city where you run venues. Each story is a template with effects:
+
+| Story | Effect (in that city) |
+|---|---|
+| Police operation announced | Undercover stings ×2.2 for 3–4 days, **starting 1–2 days later** — time to lay low |
+| Leaked vice memo | Stings ×1.5 now, 2–3 days |
+| Election crackdown | Stings ×1.6 for 3–5 days, heat +6 |
+| Vice budget cut / police scandal | Stings ×0.6 or ×0.5 (scandal also heat −10) |
+| Rival raided | Demand +30% but stings ×1.2 |
+| Celebrity spotted at your venue | Demand +40%, reputation +5, heat +4 |
+| Celebrity party at a rival / rival price war | Demand −15% / −25% |
+| Reality star looking for work | A ★ celebrity candidate on Hirewire for 3 days (charm ~90, low discretion, 70% cut, big fee). Hiring her: reputation +8, heat +10, demand +30% for 4 days, and a follow-up story |
+| Senator photographed near your venue | Client budgets +15%, reputation +6, heat +8 |
+| Convention / festival / championship / viral video | Demand +25% to +60% (some also raise budgets) |
+| Superyacht in port (harbor/beach cities) / bonus season | Client budgets +30% / +20% |
+| Market slump | Budgets −15%, demand −10% |
+| Storm / heatwave | Demand −35% / −15% |
+| Odd news (raccoons, pigeons, parrots…) | Nothing — local colour |
+
+Effects are temporary multipliers (`modifiers` with an optional future start), shown as chips
+on the city widget. Stories that matter raise a breaking-news toast and a badge on the app.
+
+## Main story & plot system (`config/plot.ts`, `config/story.ts`, `sim/plot.ts`)
+
+The story is data. **Chapters** hold **objectives**; when every required objective is done (or
+failed), the chapter's `next` rules pick the following chapter or an **ending** — the first rule
+whose condition holds wins, so branches are just ordered rules. **Story emails** are the beats
+inside chapters: each arrives once, the first time its `when` condition holds, and its replies
+are the decisions. Everything branches on the same **conditions** (`Cond`):
+
+| Condition | Holds when |
+|---|---|
+| `all` / `any` / `not` | Combine other conditions |
+| `flag` | A story flag was set by a reply, payment or event |
+| `day` (+ `hour`) | The clock has reached that day/hour |
+| `chapter`, `chapterDone`, `hoursInChapter` | Story progress |
+| `cash`, `served`, `venues`, `unlocked`, `rep`, `goal` | Business progress |
+| `trust` (`atLeast` / `below`) | A character's trust is in range |
+| `replied` (+ `choice`), `received`, `paid`, `missed` | What happened to a story email |
+| `objective` | An objective is done |
+
+**Characters** have trust from −100 (enemy) to +100 (ally), shown in the Casebook; replies and
+payments change it, and replies can require it (`if: { trust: 'calloway', atLeast: 15 }` only
+offers that reply to a player Calloway trusts).
+
+Story email fields:
+
+| Field | Meaning |
+|---|---|
+| `when` | Arrives the first time this condition holds. Omit for follow-ups sent by an `email` effect |
+| `replies` | Decision buttons (Gmail-style smart replies): the text you send, effects, and an optional `if` |
+| `replyDays` | Optional deadline — when it passes, the last reply is chosen for you |
+| `payment` | A payment request (payee, amount, days to pay) with `onPaid` / `onMissed` effects. Paying through the bank answers the email |
+| `onArrive` | Effects applied the moment it lands |
+
+Effects: cash, reputation, heat, demand/police/price multipliers, flags, trust, a Casebook
+journal line, schedule another email, vandalise a venue, publish a Herald article, withdraw a
+payment request.
+
+**Presentation**: a new chapter opens with a full-screen title card (chapter number, title,
+blurb, objectives); objectives toast as they complete or fail; an ending gets its own card and
+email. The **Casebook** app (a notes workspace) has the chapter, an objective checklist and the
+story so far, everyone you've met with a trust meter, every decision, and the chapter/ending map.
+
+**Demo story — "The Rousseau Inheritance"** (placeholder, written to exercise every feature):
+
+1. *The Keys* — answer Velma's letter, serve your first client, deal with Sorrel's $1,500 demand
+   (pay or don't), optionally meet Detective Calloway (snub her or lawyer up and that objective fails).
+2. *Sharks in the Harbor* — run two venues, reach 40 reputation, settle Sorrel for good (partner
+   with him, pay him off, go to Calloway if she trusts you, or let it turn into a feud), optionally
+   give the Herald an interview; a councilman fishes for a bribe.
+3. *Lumen Calling* — expand to Lumen City, optionally attend the Countess's gala, then side with
+   Nina (the reporter) or the Countess, or stay out of it.
+
+Endings: **The Whistleblower** (Nina), **The Countess's Favourite**, **Lone Wolf**. After an
+ending the business keeps running as a sandbox.
+
+Mail is split into Primary (story, staff), Updates (bank alerts, Hirewire digests) and
+Promotions (junk). Only Primary mail and bank alerts raise a toast.
+
+## Home — the chat with your wife (`config/home.ts`, `sim/home.ts`)
+
+A sub-plot on the phone. **Wife ❤️** is always pinned first in Messages. She texts while she's
+awake (07:00–23:00) about home and her day, and she believes you still work at a tech company
+(Nimbus Labs). The real sub-plot is still to be written; the current beats are a demo.
+
+- **Beats** are the story: each starts once, the first time its `when` condition holds while she's
+  awake (beats without `when` are follow-ups, started by a `text` effect). She types each message
+  (1–4 game minutes per bubble); a question shows your possible answers as keyboard suggestions.
+  No answer within the deadline (3 hours by default) triggers the beat's `noReply` branch.
+- **Small talk** fills the gaps: about 9% a waking hour, at least 3 hours after her last
+  conversation, without repeating recent lines.
+- **One conversation at a time:** nothing new starts while she's typing or waiting for an answer;
+  story beats wait 45 minutes after the last conversation.
+- **Shared with the main story:** beats use the same conditions and effects as story emails, so
+  either plot can react to the other — e.g. a raid (`{ busts: 1 }`), hiring a driver
+  (`{ hired: 'driver' }`), money (`{ cash }`), or a story email's `text` effect starting a beat.
+  New for both: `{ texted }`, `{ answered, choice }` (−1 = no answer), and story variables
+  (`{ kind: 'var' }` effect, `{ var, atLeast, below }` condition). The demo keeps `suspicion`
+  (how much she doubts your cover story); nothing shows it on screen yet.
+- Reading her chat stops the clock like a client conversation (except while she's typing).
+  Her texts raise a banner on the phone, or a toast when the phone is hidden, and count in the
+  phone's badge. They never appear in the Event Viewer — it's your private phone.
+- Checked by `npm run test:home`.
+
+## Closing report (`sim/report.ts`, `ui/cards.ts`)
+
+At 06:00 a note pops up (styled like a Sticky Notes note: yellow for a profit, pink for a loss,
+green for a record) and the clock stays stopped until **Next day ›** (or `Enter`). It shows
+the day's net profit on rolling odometer digits, income and expenses counting up, the money by
+category, clients served, new regulars, no-shows, missed messages, busts and incidents, the star
+companion, rides to other venues, achievements (goals plus story objectives), each city's reputation and heat change,
+the current chapter's progress and cash on hand — with a stamp and confetti on a best-ever day.
+The business day runs 06:00 → 06:00, read from the bank's transaction log.
+
+## Bank (`sim/bank.ts`, Liberty Crest app)
+
+Every money movement is recorded as a transaction (date, description, category, amount,
+balance after); the spreadsheet keeps its daily P&L. A red dot on the bank's icon marks
+activity you haven't looked at. Transfers: to a companion (counts as a bonus: morale up to
++25), to staff (a tip, no effect), or to story contacts (settles their payment requests). No
+overdraft on transfers.
+
+## Open questions — rules to decide together
+
+1. **Tone & terminology**: keep "companions" and fully abstract services, or go grittier? Art
+   direction beyond the current neon low-poly look?
+2. **Main story**: the plot system and a 3-chapter demo exist — what is the real story, how
+   long, how many branches and endings, and does losing the story mean game over?
+3. **Screening depth**: more tell types (photos, chat back-and-forth, client history across
+   platforms)? Time now stops while a conversation is open — should other apps pause it too?
+   (Inquiry expiry was lengthened to 3–6 game hours after playtesting.)
+4. **Worker agency**: should companions accept or refuse specific clients, set their own
+   limits, sign contracts, have health and safety needs?
+5. **Police & legal**: bribes, informants, court cases, a lawyer skill tree? Legal status per
+   city (some cities licensed, some not)?
+6. **Competition**: rival businesses, territory, price wars as a system rather than an event?
+7. **Progression pacing**: target session length, and how many days per city unlock?
+8. **Ads**: budget sliders, ad copy/photo quality, platform bans and account suspensions?
+9. **More content**: cities, venue types, staff roles (manager, bodyguard), events. Drivers
+   could do more: accidents, traffic stops during police sweeps, cars as an upgrade, driving
+   clients to the companion instead (outcalls);
+   more news stories (and should players be able to *cause* news — e.g. PR stunts, leaks?).
+10. **Platforms**: web first — later desktop (Electron/Tauri) or mobile? Monetisation and
+    age-gating requirements for wherever it ships.
+11. **The Home sub-plot**: what's her story, and how does it meet the main one? What happens when
+    her suspicion runs high — does she find out, and can that end the game? Should the player be
+    able to text her first (an excuse before she asks), and should home life cost anything
+    (time at home, gifts, missed dinners hurting morale)?

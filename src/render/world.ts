@@ -1,0 +1,463 @@
+import * as THREE from 'three';
+import { MapControls } from 'three/addons/controls/MapControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CITIES, type CityTheme } from '../config/cities';
+import { VENUE_TYPES } from '../config/venues';
+import type { Game } from '../sim/game';
+import type { ClientType } from '../sim/types';
+import { buildCity, type CityView } from './cityBuilder';
+import { BASE_Y, CAMERA_OFFSET, HALF } from './layout';
+import { glows, makePerson, makePoliceCar, makeVenueModel } from './props';
+
+interface Walker {
+  obj: THREE.Mesh;
+  path: THREE.Vector3[];
+  seg: number;
+  speed: number;
+  fade: number;
+}
+
+interface PoliceRun {
+  t: number;
+  from: THREE.Vector3;
+  to: THREE.Vector3;
+}
+
+export interface ScreenPos {
+  x: number;
+  y: number;
+  visible: boolean;
+}
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const smooth = (x: number) => {
+  const t = clamp01(x);
+  return t * t * (3 - 2 * t);
+};
+
+/** 0 at night, 1 in full daylight. */
+export function daylight(h: number): number {
+  if (h < 5.2 || h >= 20.4) return 0;
+  if (h < 7.4) return smooth((h - 5.2) / 2.2);
+  if (h < 18) return 1;
+  return 1 - smooth((h - 18) / 2.4);
+}
+
+const SKY_KEYS: Array<[number, keyof CityTheme['sky']]> = [
+  [0, 'night'],
+  [4.8, 'night'],
+  [6.2, 'dusk'],
+  [7.8, 'day'],
+  [17.3, 'day'],
+  [18.9, 'dusk'],
+  [20.5, 'night'],
+  [24, 'night'],
+];
+
+const CAM_OFFSET = new THREE.Vector3(CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z);
+const WHITE = new THREE.Color(0xffffff);
+const DAY_SKY = new THREE.Color(0xcfe3ff);
+const DAY_GROUND = new THREE.Color(0x6b6250);
+
+export class World {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene = new THREE.Scene();
+  readonly camera: THREE.PerspectiveCamera;
+  readonly controls: MapControls;
+  view!: CityView;
+  hoverLot: number | null = null;
+  selectedLot: number | null = null;
+  nightness = 0;
+  onLotClick: ((lot: number | null) => void) | null = null;
+
+  private composer: EffectComposer;
+  private bloom: UnrealBloomPass;
+  private sun = new THREE.DirectionalLight(0xffffff, 2);
+  private hemi = new THREE.HemisphereLight(0xbfd7ff, 0x3a3048, 1);
+  private views = new Map<string, CityView>();
+  private police = makePoliceCar();
+  private policeLights: [THREE.PointLight, THREE.PointLight];
+  private policeRun: PoliceRun | null = null;
+  private walkers: Walker[] = [];
+  private focusTarget: THREE.Vector3 | null = null;
+  private ray = new THREE.Raycaster();
+  private ndc = new THREE.Vector2();
+  private tmp = new THREE.Vector3();
+  private tmpColor = new THREE.Color();
+  private tmpColor2 = new THREE.Color();
+  private time = 0;
+  private down: { x: number; y: number } | null = null;
+
+  constructor(canvas: HTMLCanvasElement) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    this.renderer.setSize(w, h, false);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
+
+    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 1000);
+    this.camera.position.copy(CAM_OFFSET);
+
+    this.scene.background = new THREE.Color(0x101018);
+    this.scene.fog = new THREE.Fog(0x101018, 170, 430);
+
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    const sc = this.sun.shadow.camera;
+    sc.left = sc.bottom = -95;
+    sc.right = sc.top = 95;
+    sc.near = 1;
+    sc.far = 450;
+    this.sun.shadow.bias = -0.0004;
+    this.sun.shadow.normalBias = 0.05;
+    this.scene.add(this.sun, this.sun.target, this.hemi);
+
+    this.controls = new MapControls(this.camera, canvas);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.12;
+    this.controls.screenSpacePanning = false;
+    this.controls.minDistance = 22;
+    this.controls.maxDistance = 190;
+    this.controls.minPolarAngle = 0.25;
+    this.controls.maxPolarAngle = 1.2;
+    this.controls.zoomToCursor = true;
+    this.controls.target.set(0, 0, 6);
+
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.4, 0.35, 0.86);
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
+
+    // The police car always stays in the scene (parked out of sight) so the light count
+    // never changes — changing it would force every shader to recompile mid-game.
+    const red = new THREE.PointLight(0xff2030, 0, 26, 2);
+    const blue = new THREE.PointLight(0x2060ff, 0, 26, 2);
+    red.position.set(0, 2.4, 1.2);
+    blue.position.set(0, 2.4, -1.2);
+    this.police.group.add(red, blue);
+    this.policeLights = [red, blue];
+    this.police.group.position.set(0, -60, 0);
+    this.scene.add(this.police.group);
+
+    canvas.addEventListener('pointerdown', (e) => (this.down = { x: e.clientX, y: e.clientY }));
+    canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
+    canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  // ------------------------------------------------------------------ cities
+
+  setCity(cityId: string) {
+    if (this.view?.id === cityId) return;
+    if (this.view) this.scene.remove(this.view.root);
+    let v = this.views.get(cityId);
+    if (!v) {
+      v = buildCity(CITIES[cityId]);
+      this.views.set(cityId, v);
+    }
+    this.view = v;
+    this.scene.add(v.root);
+    for (const w of this.walkers) w.obj.removeFromParent();
+    this.walkers = [];
+    this.endPolice();
+    this.hoverLot = null;
+    this.selectedLot = null;
+    this.focusTarget = null;
+    this.controls.target.set(0, 0, 6);
+    this.camera.position.copy(CAM_OFFSET).add(this.controls.target);
+    this.controls.update();
+  }
+
+  /** Makes the 3D lots match the venues in the game state. */
+  syncLots(game: Game) {
+    const s = game.state;
+    for (const lot of this.view.lots) {
+      const v = game.venueAt(this.view.id, lot.index);
+      const typeId = v?.typeId ?? null;
+      if (lot.modelType !== typeId) {
+        if (lot.model) {
+          lot.group.remove(lot.model);
+          lot.model.traverse((o) => {
+            if (o instanceof THREE.Mesh) o.geometry.dispose();
+          });
+        }
+        lot.model = null;
+        lot.modelType = typeId;
+        lot.height = 3.5;
+        if (typeId) {
+          const m = makeVenueModel(typeId, VENUE_TYPES[typeId].neon);
+          lot.group.add(m.group);
+          lot.model = m.group;
+          lot.height = m.height;
+          lot.light.color.setHex(VENUE_TYPES[typeId].neon);
+        }
+      }
+      lot.sign.visible = !v;
+      lot.marker.visible = !v;
+      lot.tape.visible = !!v && v.closedUntil > s.minute;
+    }
+  }
+
+  focusLot(index: number) {
+    const lot = this.view.lots[index];
+    if (!lot) return;
+    this.selectedLot = index;
+    this.focusTarget = lot.center.clone();
+  }
+
+  lotScreen(index: number, out: ScreenPos) {
+    const lot = this.view.lots[index];
+    this.tmp.set(lot.center.x, lot.center.y + lot.height + 1.4, lot.center.z).project(this.camera);
+    out.visible = this.tmp.z < 1 && Math.abs(this.tmp.x) < 1.05 && Math.abs(this.tmp.y) < 1.05;
+    out.x = (this.tmp.x * 0.5 + 0.5) * window.innerWidth;
+    out.y = (-this.tmp.y * 0.5 + 0.5) * window.innerHeight;
+  }
+
+  // ----------------------------------------------------------------- actors
+
+  spawnClient(lotIndex: number, kind: ClientType) {
+    const lot = this.view.lots[lotIndex];
+    if (!lot) return;
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const path = [
+      new THREE.Vector3(lot.door.x + side * 14, BASE_Y, lot.walkZ),
+      new THREE.Vector3(lot.door.x - 1.3, BASE_Y, lot.walkZ),
+      new THREE.Vector3(lot.door.x - 1.3, BASE_Y, lot.door.z - lot.facing * 0.4),
+    ];
+    const obj = makePerson(Math.random(), kind === 'cop' || kind === 'real');
+    obj.position.copy(path[0]);
+    this.view.root.add(obj);
+    this.walkers.push({ obj, path, seg: 0, speed: 3.4, fade: 1 });
+  }
+
+  spawnPolice(lotIndex: number) {
+    const lot = this.view.lots[lotIndex];
+    if (!lot) return;
+    const to = new THREE.Vector3(lot.door.x + 2.5, 0.04, lot.laneZ);
+    const from = to.clone().add(new THREE.Vector3(50, 0, 0));
+    this.police.group.position.copy(from);
+    this.police.group.rotation.y = Math.PI;
+    this.policeRun = { t: 0, from, to };
+  }
+
+  private endPolice() {
+    this.policeRun = null;
+    this.police.group.position.set(0, -60, 0);
+    this.policeLights[0].intensity = this.policeLights[1].intensity = 0;
+    this.police.red.emissiveIntensity = this.police.blue.emissiveIntensity = 0;
+  }
+
+  private updateActors(dt: number) {
+    const v = this.view;
+    const wrap = HALF + 20;
+    for (const c of v.cars) {
+      c.pos += c.dir * c.speed * dt;
+      if (c.pos > wrap) c.pos = -wrap;
+      else if (c.pos < -wrap) c.pos = wrap;
+      if (c.axis === 'x') c.obj.position.set(c.pos, 0.04, c.line);
+      else c.obj.position.set(c.line, 0.04, c.pos);
+      c.obj.scale.setScalar(clamp01((wrap - Math.abs(c.pos)) / 6));
+    }
+    for (const p of v.peds) {
+      p.pos += p.dir * p.speed * dt;
+      if (p.pos > p.max) {
+        p.pos = p.max;
+        p.dir = -1;
+      } else if (p.pos < p.min) {
+        p.pos = p.min;
+        p.dir = 1;
+      }
+      const bob = Math.abs(Math.sin((this.time + p.phase) * 6)) * 0.08;
+      if (p.axis === 'x') {
+        p.obj.position.set(p.pos, BASE_Y + bob, p.line);
+        p.obj.rotation.y = p.dir > 0 ? 0 : Math.PI;
+      } else {
+        p.obj.position.set(p.line, BASE_Y + bob, p.pos);
+        p.obj.rotation.y = p.dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+      }
+    }
+
+    for (const w of this.walkers) {
+      if (w.seg >= w.path.length - 1) {
+        w.fade -= dt * 2;
+        w.obj.scale.setScalar(Math.max(0.01, w.fade));
+        continue;
+      }
+      const target = w.path[w.seg + 1];
+      const pos = w.obj.position;
+      const dx = target.x - pos.x;
+      const dz = target.z - pos.z;
+      const dist = Math.hypot(dx, dz);
+      const stepLen = w.speed * dt;
+      if (dist <= stepLen) {
+        pos.set(target.x, BASE_Y, target.z);
+        w.seg++;
+      } else {
+        pos.x += (dx / dist) * stepLen;
+        pos.z += (dz / dist) * stepLen;
+        w.obj.rotation.y = Math.atan2(-dz, dx);
+      }
+      pos.y = BASE_Y + Math.abs(Math.sin(this.time * 7)) * 0.08;
+    }
+    for (const w of this.walkers) if (w.fade <= 0) w.obj.removeFromParent();
+    this.walkers = this.walkers.filter((w) => w.fade > 0);
+
+    const run = this.policeRun;
+    if (run) {
+      run.t += dt;
+      const g = this.police.group;
+      if (run.t < 2.4) g.position.lerpVectors(run.from, run.to, smooth(run.t / 2.4));
+      else if (run.t > 16) {
+        const k = smooth((run.t - 16) / 2.4);
+        g.position.set(run.to.x - 50 * k, 0.04, run.to.z);
+      }
+      const on = Math.floor(this.time * 6) % 2 === 0;
+      this.police.red.emissiveIntensity = on ? 5 : 0.2;
+      this.police.blue.emissiveIntensity = on ? 0.2 : 5;
+      this.policeLights[0].intensity = on ? 60 : 0;
+      this.policeLights[1].intensity = on ? 0 : 60;
+      if (run.t > 18.5) this.endPolice();
+    }
+  }
+
+  // ------------------------------------------------------------------ frame
+
+  update(dt: number, game: Game) {
+    this.time += dt;
+    const s = game.state;
+    const h = (game.minuteFloat % 1440) / 60;
+    const day = daylight(h);
+    const night = 1 - day;
+    this.nightness = night;
+
+    const sky = this.sampleSky(h, this.view.theme.sky);
+    (this.scene.background as THREE.Color).copy(sky);
+    (this.scene.fog as THREE.Fog).color.copy(sky);
+
+    // Sun and moon both sit behind the default camera so the faces you look at are lit
+    // and shadows fall away from the viewer.
+    if (day > 0.01) {
+      const ang = clamp01((h - 5.5) / 14) * Math.PI;
+      this.sun.position.set(40 + Math.cos(ang) * 80, 30 + Math.sin(ang) * 110, 100);
+      this.sun.color.setHex(0xffb37a).lerp(WHITE, Math.min(1, Math.sin(ang) * 1.6));
+      this.sun.intensity = 0.5 + 3.6 * day;
+    } else {
+      this.sun.position.set(70, 130, 90);
+      this.sun.color.setHex(0x8796ff);
+      this.sun.intensity = 1.2;
+    }
+    this.hemi.intensity = 1.05 + 1.15 * day;
+    this.hemi.color.setHex(0x6a5aa8).lerp(DAY_SKY, day);
+    this.hemi.groundColor.setHex(0x2a2238).lerp(DAY_GROUND, day);
+    glows.apply(night);
+    for (const m of this.view.windowMats) m.emissiveIntensity = 0.02 + 0.7 * night;
+    this.bloom.strength = 0.12 + 0.38 * night;
+
+    const layLow = s.cities[this.view.id]?.layLow ?? false;
+    for (const lot of this.view.lots) {
+      const v = game.venueAt(this.view.id, lot.index);
+      const lit = !!v && game.isOpen(v) && !layLow;
+      lot.light.intensity = lit ? 2 + 30 * night : 0;
+      lot.marker.rotation.y += dt * 1.5;
+      lot.marker.position.y = 3.2 + Math.sin(this.time * 2 + lot.index) * 0.25;
+      lot.ring.visible = this.hoverLot === lot.index || this.selectedLot === lot.index;
+      lot.tape.visible = !!v && v.closedUntil > s.minute;
+    }
+
+    const water = this.view.water;
+    if (water) {
+      const pos = water.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const arr = pos.array as Float32Array;
+      const b = water.base;
+      for (let i = 0; i < pos.count; i++) {
+        arr[i * 3 + 1] = b[i * 3 + 1] + Math.sin(this.time * 1.1 + b[i * 3] * 0.08 + b[i * 3 + 2] * 0.05) * 0.22;
+      }
+      pos.needsUpdate = true;
+    }
+
+    this.updateActors(dt);
+
+    if (this.focusTarget) {
+      const delta = this.tmp.copy(this.focusTarget).sub(this.controls.target).multiplyScalar(1 - Math.exp(-dt * 4));
+      this.controls.target.add(delta);
+      this.camera.position.add(delta);
+      if (this.focusTarget.distanceTo(this.controls.target) < 0.1) this.focusTarget = null;
+    }
+    const t = this.controls.target;
+    const lim = HALF + 10;
+    const cx = THREE.MathUtils.clamp(t.x, -lim, lim);
+    const cz = THREE.MathUtils.clamp(t.z, -lim, lim);
+    if (cx !== t.x || cz !== t.z) {
+      this.camera.position.x += cx - t.x;
+      this.camera.position.z += cz - t.z;
+      t.x = cx;
+      t.z = cz;
+    }
+    this.controls.update();
+  }
+
+  render() {
+    this.composer.render();
+  }
+
+  resize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false);
+    this.composer.setSize(w, h);
+  }
+
+  private sampleSky(h: number, sky: CityTheme['sky']): THREE.Color {
+    const out = this.tmpColor;
+    for (let i = 0; i < SKY_KEYS.length - 1; i++) {
+      const [h0, k0] = SKY_KEYS[i];
+      const [h1, k1] = SKY_KEYS[i + 1];
+      if (h >= h0 && h <= h1) {
+        const k = (h - h0) / (h1 - h0 || 1);
+        return out.setHex(sky[k0]).lerp(this.tmpColor2.setHex(sky[k1]), k);
+      }
+    }
+    return out.setHex(sky.night);
+  }
+
+  // ---------------------------------------------------------------- picking
+
+  private pick(e: PointerEvent): number | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    this.ray.setFromCamera(this.ndc, this.camera);
+    const hits = this.ray.intersectObjects(
+      this.view.lots.map((l) => l.hit),
+      false,
+    );
+    return hits.length ? (hits[0].object.userData.lot as number) : null;
+  }
+
+  private onPointerMove(e: PointerEvent) {
+    if (e.buttons) return;
+    const lot = this.pick(e);
+    if (lot !== this.hoverLot) {
+      this.hoverLot = lot;
+      this.renderer.domElement.style.cursor = lot !== null ? 'pointer' : '';
+    }
+  }
+
+  private onPointerUp(e: PointerEvent) {
+    const d = this.down;
+    this.down = null;
+    if (!d || e.button !== 0 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return;
+    const lot = this.pick(e);
+    this.selectedLot = lot;
+    this.onLotClick?.(lot);
+  }
+}

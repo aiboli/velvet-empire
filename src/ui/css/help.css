@@ -1,0 +1,642 @@
+/* ------------------------------------------------------ Help pane (all apps) */
+.win-body.has-help {
+  padding-right: 320px;
+}
+.hp {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  /* Below the window's resize handles (z 20); in overlay mode the app below is isolated. */
+  z-index: 12;
+  width: 320px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #1f1f1f;
+  border-left: 1px solid #e2e2e2;
+  font: 13px/1.45 var(--font);
+  animation: hp-in 0.18s ease-out;
+}
+.win-body.help-over > :not(.hp) {
+  isolation: isolate;
+}
+.win-body.help-over .hp {
+  box-shadow: -14px 0 36px rgba(0, 0, 0, 0.2);
+}
+@keyframes hp-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+.hp button {
+  cursor: pointer;
+}
+.hp kbd {
+  border-color: #c9c9c9;
+  color: #555;
+}
+.hp-h {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 10px 11px 14px;
+  background: var(--ha);
+  color: #fff;
+}
+.hp-logo .ic {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.hp-ht {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hp-ht b {
+  font: 600 15px/1.2 var(--font-d);
+}
+.hp-ht small {
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+.hp-x {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+.hp-x:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.hp-x .ic {
+  width: 14px;
+  height: 14px;
+}
+.hp-tools {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+}
+.hp-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #d7d7d7;
+  border-radius: 16px;
+  background: #f6f6f6;
+  color: #666;
+  cursor: text;
+}
+.hp-search:focus-within {
+  border-color: var(--ha);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--ha);
+}
+.hp-search .ic {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.hp-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1f1f1f;
+  font-size: 13px;
+  user-select: text;
+}
+.hp-pick {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px 0 9px;
+  border: 1px solid #d7d7d7;
+  border-radius: 16px;
+  background: #fff;
+  color: #333;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hp-pick .ic {
+  width: 15px;
+  height: 15px;
+}
+.hp-pick:hover {
+  background: #f3f3f3;
+}
+.hp-pick.on {
+  border-color: var(--ha);
+  background: var(--ha);
+  color: #fff;
+}
+.hp-pickbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #fff8db;
+  border-bottom: 1px solid #f1e2a6;
+  color: #5c4a00;
+  font-size: 12.5px;
+}
+.hp-pickbar .ic {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.hp-pickbar span {
+  flex: 1;
+}
+.hp-pickbar button {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #1a5fb4;
+  font-weight: 600;
+}
+.hp-pickbar button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.hp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 12px 16px;
+}
+.hp-intro {
+  margin: 0 2px 12px;
+  color: #444;
+  user-select: text;
+}
+.hp-note {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f2f6ff;
+  color: #2a3d66;
+  font-size: 12.5px;
+}
+.hp-note .ic,
+.hp-miss .ic {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 1px;
+}
+.hp-sec h4,
+.hp-rel h4 {
+  margin: 14px 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #777;
+}
+.hp-t {
+  border-radius: 8px;
+}
+.hp-t + .hp-t {
+  margin-top: 1px;
+}
+.hp-tq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #1f1f1f;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+}
+.hp-tq:hover {
+  background: #f2f2f3;
+}
+.hp-tq span {
+  flex: 1;
+}
+.hp-tq .ic {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: #8a8a8a;
+  transition: transform 0.15s;
+}
+.hp-t.open {
+  background: #f6f6f7;
+}
+.hp-t.open .hp-tq {
+  font-weight: 600;
+}
+.hp-t.open .hp-tq .ic {
+  transform: rotate(180deg);
+}
+.hp-ta {
+  padding: 0 10px 10px;
+  color: #333;
+  user-select: text;
+  animation: fade 0.15s;
+}
+.hp-ta ul {
+  margin: 6px 0 2px;
+  padding-left: 18px;
+}
+.hp-ta li {
+  margin: 4px 0;
+}
+.hp-show {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 11px 4px 9px;
+  border: 1px solid #d3d3d3;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ha);
+  font-size: 12px;
+  font-weight: 600;
+}
+.hp-show:hover {
+  background: #f1f1f1;
+}
+.hp-show .ic {
+  width: 13px;
+  height: 13px;
+}
+.hp-miss {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #7a5b00;
+}
+.hp-none {
+  margin: 8px 2px;
+  color: #777;
+}
+.hp-rel > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 2px;
+}
+.hp-app {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid #e2e2e2;
+  border-radius: 16px;
+  background: #fff;
+  color: #333;
+  font-size: 12px;
+}
+.hp-app:hover {
+  background: #f4f4f4;
+}
+.hp-foot {
+  margin: 18px 2px 0;
+  font-size: 11.5px;
+  color: #888;
+}
+
+/* The phone's version: an iOS sheet inside the screen. */
+.hp.ios {
+  top: 50px;
+  left: 0;
+  width: auto;
+  z-index: 30;
+  border-left: 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+  font-family: var(--ios);
+  animation: hp-sheet 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: transform 0.25s ease;
+}
+@keyframes hp-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+.hp-grab {
+  flex: none;
+  width: 36px;
+  height: 5px;
+  margin: 6px auto 0;
+  border-radius: 3px;
+  background: #c7c7cc;
+}
+.hp.ios .hp-h {
+  padding: 4px 12px 6px 16px;
+  background: #fff;
+  color: #000;
+}
+.hp.ios .hp-logo {
+  color: var(--ha);
+}
+.hp.ios .hp-ht b {
+  font: 700 20px/1.2 var(--ios);
+}
+.hp.ios .hp-ht small {
+  color: #8e8e93;
+  opacity: 1;
+}
+.hp.ios .hp-x {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #eeeef0;
+  color: #8e8e93;
+}
+.hp.ios .hp-x .ic {
+  width: 11px;
+  height: 11px;
+}
+.hp.ios .hp-tools {
+  padding: 6px 12px 10px;
+}
+.hp.ios .hp-pick.on,
+.hp.ios .hp-show {
+  color: var(--ha);
+}
+.hp.ios .hp-pick.on {
+  color: #fff;
+}
+.hp.ios .hp-scroll {
+  padding-bottom: 30px;
+}
+/* "What's this?" on the phone: the sheet shrinks to a banner so the screen can be tapped. */
+.hp.ios.picking {
+  top: auto;
+  left: 10px;
+  right: 10px;
+  bottom: 26px;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+.hp.ios.picking > :not(.hp-pickbar) {
+  display: none;
+}
+.hp.ios.picking .hp-pickbar {
+  border: 0;
+  border-radius: 14px;
+}
+.hp.ios.peek {
+  transform: translateY(110%);
+}
+
+/* "What's this?" cursor over the app (not over the pane). */
+.win-body.help-pick,
+.win-body.help-pick *:not(.hp, .hp *) {
+  cursor: help !important;
+}
+
+/* Highlights drawn above the windows ("Show me", "What's this?"). */
+.help-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+.help-hl {
+  position: fixed;
+  border: 2px solid #ffb400;
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px rgba(255, 180, 0, 0.28), 0 0 22px rgba(255, 180, 0, 0.5);
+  animation: help-hl 2.6s ease-out forwards;
+}
+@keyframes help-hl {
+  0% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  30% {
+    box-shadow: 0 0 0 9px rgba(255, 180, 0, 0.12), 0 0 22px rgba(255, 180, 0, 0.5);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.help-hover {
+  position: fixed;
+  border: 2px dashed #ffb400;
+  border-radius: 6px;
+  background: rgba(255, 180, 0, 0.08);
+}
+.help-hover span {
+  position: absolute;
+  left: -2px;
+  bottom: calc(100% + 4px);
+  max-width: 280px;
+  overflow: hidden;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #1f1f1f;
+  color: #fff;
+  font: 600 12px/1.35 var(--font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.help-hover.below span {
+  top: calc(100% + 4px);
+  bottom: auto;
+}
+
+/* ------------------------------------------ Each app's own Help control */
+.iph-tools {
+  display: flex;
+  gap: 6px;
+}
+.iph-tool.help .ic {
+  width: 16px;
+  height: 16px;
+}
+.iph-tool.on {
+  border-color: #007aff;
+  background: #007aff;
+}
+.ios-nav-r,
+.th-navr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ios-help {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #007aff;
+}
+.ios-help .ic {
+  width: 22px;
+  height: 22px;
+}
+.th-navr .ios-help .ic {
+  width: 20px;
+  height: 20px;
+}
+.gm-ico.on {
+  background: #d3e3fd;
+  color: #0b57d0;
+}
+.nb {
+  position: relative;
+}
+.nb-help {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e3e2e0;
+  border-radius: 50%;
+  background: #fff;
+  color: #37352f;
+  font: 600 17px/1 ui-sans-serif, -apple-system, 'Segoe UI', sans-serif;
+  box-shadow: 0 2px 8px rgba(15, 15, 15, 0.1);
+}
+.nb-help:hover {
+  background: #f7f7f5;
+}
+.nh-help {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1a5fb4;
+  font-size: 12px;
+}
+.nh-help:hover {
+  text-decoration: underline;
+}
+.kr-help {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 18px;
+  background: #fff;
+  color: #2a2a2a;
+  font-size: 13px;
+  font-weight: 600;
+}
+.kr-help:hover {
+  background: #f6f6f3;
+}
+.kr-help .ic {
+  width: 16px;
+  height: 16px;
+}
+button.hcm-ico,
+button.ap-ico {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+button.hcm-ico:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+button.ap-ico:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+button.hw-nav-i {
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font: inherit;
+}
+button.hw-nav-i:hover {
+  color: rgba(0, 0, 0, 0.9);
+}
+.hw-foot-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.hw-foot-link:hover {
+  color: var(--hw);
+  text-decoration: underline;
+}
+.bk-top button.bk-link {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.bk-top button.bk-link:hover {
+  text-decoration: underline;
+}
+.xl-help {
+  padding: 6px 10px 7px;
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.xl-help:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.ev-help {
+  padding: 2px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.ev-help:hover {
+  background: #e5f1fb;
+}

@@ -1,0 +1,1711 @@
+import morphdom from 'morphdom';
+import { GAME_TITLE } from '../config/game';
+import { VENUE_TYPES } from '../config/venues';
+import type { Game, GameEvent } from '../sim/game';
+import type { DayReport, LogKind } from '../sim/types';
+import { deleteSave, loadGame } from '../sim/save';
+import type { ScreenPos, World } from '../render/world';
+import { dayOf, fmtMoney, fmtTime, hashHue } from '../util/format';
+import { ALL_APPS, APPS } from './apps';
+import { enText, getLocale, onLocaleChange, t, tx, type LocaleCode, type Text } from '../i18n';
+import { setLocale } from '../i18n/loader';
+import { HOUR_PX, bizDay, bizStart } from './apps/calendar';
+import { stripEmoji } from './apps/events';
+import { cityName, clientName, inquiryText } from './apps/common';
+import { hireVenueFor } from './apps/hirewire';
+import { bankHasNews } from './apps/bank';
+import { payeeList } from '../sim/bank';
+import { homeTyping, markHomeSeen } from '../sim/home';
+import { wifeName } from './apps/phone';
+import { renderWidgets } from './apps/widgets';
+import { animateReport, chapterCardHtml, endingCardHtml, reportHtml } from './cards';
+import { findTopic, helpPane, topicById, topicTitle } from './help/pane';
+import { appName } from './shell';
+import { act, esc } from './html';
+import { I, appIcon } from './icons';
+import { desktopIcons, notificationCenter, quickSettings, sourceOf, startMenu, taskView, taskbarCenter, taskbarLeft, taskbarTray } from './shell';
+import type { AppId, Ctx, FlyoutId, PhoneBanner, UIState } from './state';
+import { WindowManager } from './wm';
+
+interface DialogButton {
+  label: string;
+  act: string;
+  data?: Record<string, string | number>;
+  primary?: boolean;
+}
+
+interface DialogSpec {
+  /** Identifies a dialog so it is never queued twice. */
+  key?: string;
+  title: string;
+  body: string;
+  tone?: 'good' | 'bad' | 'info';
+  variant?: 'default' | 'security' | 'welcome';
+  /** Builds the whole dialog from its rendered buttons (report and story cards). */
+  html?: (buttons: string) => string;
+  /** Runs once the dialog is on screen. */
+  onOpen?: (root: HTMLElement) => void;
+  buttons?: DialogButton[];
+  onClose?: () => void;
+}
+
+interface ToastSpec {
+  app: string;
+  name: string;
+  title: string;
+  body?: string;
+  tone?: LogKind;
+  act?: string;
+  data?: Record<string, string | number>;
+  achievement?: boolean;
+}
+
+/** Patches `el`'s children to match `html`, keeping focus, scroll and hover state. */
+function patch(el: HTMLElement, html: string) {
+  const next = el.cloneNode(false) as HTMLElement;
+  next.innerHTML = html;
+  morphdom(el, next, { childrenOnly: true, onBeforeElUpdated: (from, to) => !from.isEqualNode(to) });
+}
+
+interface Clip {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** `r` grown by `pad` and clipped to `clip`, or null when almost nothing is left. */
+function clipRect(r: DOMRect, clip: Clip, pad: number) {
+  const x0 = Math.max(clip.left, r.left - pad);
+  const y0 = Math.max(clip.top, r.top - pad);
+  const x1 = Math.min(clip.right, r.right + pad);
+  const y1 = Math.min(clip.bottom, r.bottom + pad);
+  return x1 - x0 < 4 || y1 - y0 < 4 ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+/**
+ * Scrolls the nearest scrolling container between `el` and `stop` so `el` is in view. (Unlike
+ * scrollIntoView, it never nudges the overflow-hidden containers that hold a window together.)
+ */
+function reveal(el: Element, stop: Element) {
+  for (let p = el.parentElement; p && p !== stop; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY;
+    if ((oy !== 'auto' && oy !== 'scroll') || p.scrollHeight <= p.clientHeight) continue;
+    const pr = p.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    if (er.top < pr.top + 8) p.scrollTop -= pr.top + 8 - er.top;
+    else if (er.bottom > pr.bottom - 8) p.scrollTop += Math.min(er.top - pr.top - 8, er.bottom - pr.bottom + 8);
+    return;
+  }
+}
+
+/**
+ * The VelvetOS shell: desktop, taskbar, windows, flyouts, toasts and dialogs.
+ * Apps are pure functions of game + UI state that return HTML; the shell patches
+ * them into their windows a few times a second.
+ */
+export class UI {
+  readonly st: UIState = {
+    confirm: null,
+    focusLot: null,
+    flyout: null,
+    powerOpen: false,
+    startQuery: '',
+    desktopSel: null,
+    notifClearedAt: 0,
+    phoneFilter: 'all',
+    inquiryId: null,
+    assigning: false,
+    wifeOpen: false,
+    phoneBanner: null,
+    calView: 'day',
+    calDay: null,
+    calHidden: [],
+    calSel: null,
+    propTab: 'mine',
+    hrPage: 'directory',
+    hrPerson: null,
+    hwTab: 'companions',
+    hireVenue: {},
+    cellSheet: 'pl',
+    cellSel: 'A1',
+    evLog: 'all',
+    evSel: null,
+    newsSel: null,
+    newsSection: 'all',
+    newsCity: 'all',
+    mailFolder: 'inbox',
+    mailTab: 'primary',
+    mailSel: null,
+    bankTab: 'accounts',
+    bankFilter: 'all',
+    bankPayee: '',
+    bankAmt: '',
+    bankMemo: '',
+    bankStep: 'form',
+    bankReceipt: null,
+    nbPage: 'story',
+    help: null,
+    helpTopic: null,
+    helpQ: '',
+    helpPick: false,
+    helpMiss: null,
+    helpPeek: false,
+    setPage: 'language',
+  };
+
+  private wm: WindowManager;
+  private el!: {
+    labels: HTMLElement;
+    desktop: HTMLElement;
+    windows: HTMLElement;
+    flyouts: HTMLElement;
+    tbLeft: HTMLElement;
+    tbCenter: HTMLElement;
+    tbRight: HTMLElement;
+    toasts: HTMLElement;
+    dialog: HTMLElement;
+    bsod: HTMLElement;
+    helpLayer: HTMLElement;
+  };
+  private dirty = true;
+  private lotsDirty = true;
+  private lastRender = 0;
+  private dialogs: DialogSpec[] = [];
+  private dialog: DialogSpec | null = null;
+  private bsodOpen = false;
+  private labelEls: HTMLElement[] = [];
+  private labelHtml: string[] = [];
+  private screen: ScreenPos = { x: 0, y: 0, visible: false };
+  private confirmTimer = 0;
+  private scrollToLot: number | null = null;
+  private unreadNotes = 0;
+  private msgToast: { el: HTMLElement; count: number } | null = null;
+  private bannerTimer = 0;
+  private threadKeys = new WeakMap<Element, string>();
+  private calKeys = new WeakMap<Element, string>();
+  private lastThread: { id: number; handle: string } | null = null;
+  /** The toast showing her latest text, while it is up. */
+  private wifeToast: HTMLElement | null = null;
+  private saveInfo = '';
+  private focusStart = false;
+  private newsToTop = false;
+  private helpScrollTo: string | null = null;
+  private hlTimer = 0;
+  private peekTimer = 0;
+  private hoverEl: Element | null = null;
+  private hoverBox: HTMLElement | null = null;
+
+  constructor(
+    private root: HTMLElement,
+    private game: Game,
+    private world: World,
+  ) {
+    this.build();
+    this.wm = new WindowManager(
+      this.el.windows,
+      ALL_APPS.map((id) => ({ id, title: APPS[id].title(this.ctx), icon: appIcon(id, 16, game.day), ...APPS[id].spec })),
+    );
+    this.wm.onChange = () => {
+      this.dirty = true;
+    };
+    this.bind();
+    game.on((e) => this.onGame(e));
+    // A new language re-renders everything; window captions and city labels refresh too.
+    onLocaleChange(() => {
+      this.labelHtml = [];
+      this.lotsDirty = true;
+      this.wm.relabel();
+      this.dirty = true;
+    });
+    world.onLotClick = (lot) => this.onLotClick(lot);
+    this.rebuildLabels();
+    if (!this.wm.hadLayout) this.wm.open('phone');
+    if (!game.state.seenIntro || !this.wm.hadLayout) this.showWelcome();
+    this.showStoryCard();
+  }
+
+  private get ctx(): Ctx {
+    return { game: this.game, ui: this.st };
+  }
+
+  // ------------------------------------------------------------------ setup
+
+  private build() {
+    // World labels come first so everything else paints above them.
+    this.root.innerHTML = `
+      <div class="labels" id="labels"></div>
+      <div class="desktop" id="desktop"></div>
+      <div class="windows" id="windows"></div>
+      <div class="help-layer" id="helplayer"></div>
+      <div class="flyouts" id="flyouts"></div>
+      <footer class="taskbar" id="taskbar">
+        <div class="tb-left" id="tb-left"></div>
+        <div class="tb-center" id="tb-center"></div>
+        <div class="tb-right" id="tb-right"></div>
+      </footer>
+      <div class="toasts" id="toasts"></div>
+      <div class="dialog-root" id="dialog"></div>
+      <div class="bsod" id="bsod" hidden></div>`;
+    const $ = (id: string) => this.root.querySelector<HTMLElement>(`#${id}`)!;
+    this.el = {
+      labels: $('labels'),
+      desktop: $('desktop'),
+      windows: $('windows'),
+      flyouts: $('flyouts'),
+      tbLeft: $('tb-left'),
+      tbCenter: $('tb-center'),
+      tbRight: $('tb-right'),
+      toasts: $('toasts'),
+      dialog: $('dialog'),
+      bsod: $('bsod'),
+      helpLayer: $('helplayer'),
+    };
+  }
+
+  private bind() {
+    this.root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const closeToast = t.closest<HTMLElement>('[data-toast-close]');
+      if (closeToast) {
+        this.dismissToast(closeToast.closest<HTMLElement>('.toast')!);
+        return;
+      }
+      const dicon = t.closest<HTMLElement>('[data-dicon]');
+      if (dicon) {
+        this.st.desktopSel = dicon.dataset.dicon!;
+        this.dirty = true;
+        return;
+      }
+      const el = t.closest<HTMLElement>('[data-act]');
+      if (!el || (el as HTMLButtonElement).disabled) return;
+      const key = el.dataset.confirm;
+      if (key && this.st.confirm !== key) {
+        this.st.confirm = key;
+        this.confirmTimer = 3;
+        this.dirty = true;
+        return;
+      }
+      this.st.confirm = null;
+      const toast = el.closest<HTMLElement>('.toast');
+      if (toast) this.dismissToast(toast);
+      if (el.closest('#dialog')) this.closeDialog();
+      this.act(el.dataset.act!, el.dataset);
+      this.syncHold();
+      this.dirty = true;
+    });
+
+    // "What's this?": while picking, a click in the app explains what was clicked instead of doing it.
+    this.root.addEventListener(
+      'click',
+      (e) => {
+        const hit = this.pickTarget(e.target);
+        if (!hit) return;
+        e.preventDefault();
+        e.stopPropagation();
+        this.pickAt(hit.app, hit.body, e.target as Element);
+      },
+      true,
+    );
+    this.root.addEventListener(
+      'pointerdown',
+      (e) => {
+        // No focus changes, text selection or dropdowns while picking.
+        if (this.pickTarget(e.target)) e.preventDefault();
+      },
+      true,
+    );
+    this.root.addEventListener('pointermove', (e) => {
+      if (this.st.helpPick) this.hoverAt(e.target);
+    });
+
+    this.root.addEventListener('dblclick', (e) => {
+      const d = (e.target as HTMLElement).closest<HTMLElement>('[data-dicon]');
+      if (d) this.openDesktopItem(d.dataset.dicon!);
+    });
+
+    this.root.addEventListener('change', (e) => {
+      const el = e.target as HTMLSelectElement;
+      if (el.dataset.change === 'move') this.result(this.game.moveCompanion(Number(el.dataset.id), Number(el.value)));
+      else if (el.dataset.change === 'hire-venue') this.st.hireVenue[Number(el.dataset.id)] = Number(el.value);
+      else if (el.dataset.change === 'bank-payee') this.st.bankPayee = el.value;
+      this.dirty = true;
+    });
+
+    this.root.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.dataset.input === 'start-q') this.st.startQuery = el.value;
+      else if (el.dataset.input === 'speed') this.game.setSpeed(Number(el.value));
+      else if (el.dataset.input === 'bank-amt') this.st.bankAmt = el.value;
+      else if (el.dataset.input === 'bank-memo') this.st.bankMemo = el.value;
+      else if (el.dataset.input === 'help-q') {
+        this.st.helpQ = el.value;
+        this.st.helpMiss = null;
+      } else return;
+      this.dirty = true;
+    });
+
+    // Clicking anywhere outside a flyout closes it, like the real thing.
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        const t = e.target as HTMLElement;
+        if (this.st.flyout && !t.closest('.fly, [data-flyout-toggle]')) {
+          this.st.flyout = null;
+          this.st.powerOpen = false;
+          this.dirty = true;
+        }
+        if (this.st.desktopSel && !t.closest('[data-dicon]')) {
+          this.st.desktopSel = null;
+          this.dirty = true;
+        }
+      },
+      true,
+    );
+
+    window.addEventListener('keydown', (e) => {
+      // F1 opens the help of the app in front, like Windows. Esc closes help before anything else.
+      if (e.key === 'F1') {
+        e.preventDefault();
+        if (!this.dialog && !this.bsodOpen) this.helpForActive();
+        this.dirty = true;
+        return;
+      }
+      if (e.key === 'Escape' && this.st.help && !this.dialog && !this.st.flyout) {
+        if (this.st.helpPick) this.st.helpPick = false;
+        else this.closeHelp();
+        this.hideHover();
+        this.dirty = true;
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+        if (e.key === 'Escape' && this.st.flyout) {
+          this.st.flyout = null;
+          this.dirty = true;
+        }
+        return;
+      }
+      if (this.bsodOpen) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!this.dialog) this.game.togglePause();
+      } else if (e.key >= '1' && e.key <= '4') {
+        this.game.setSpeed(Number(e.key));
+      } else if (e.key === 'i' || e.key === 'I') {
+        this.wm.taskbarClick('phone');
+      } else if (e.key === 'Enter' && this.dialog) {
+        // Enter presses the dialog's main button ("Next day ›", "Begin"…).
+        e.preventDefault();
+        this.el.dialog.querySelector<HTMLElement>('button.primary')?.click();
+      } else if (e.key === 'Enter' && this.st.desktopSel) {
+        this.openDesktopItem(this.st.desktopSel);
+      } else if (e.key === 'Escape') {
+        if (this.dialog) return;
+        if (this.st.flyout) this.st.flyout = null;
+        else if (this.st.assigning) this.st.assigning = false;
+        else if (this.st.wifeOpen) this.st.wifeOpen = false;
+        else if (this.st.inquiryId !== null) this.st.inquiryId = null;
+        else if (this.st.calSel !== null) this.st.calSel = null;
+      } else return;
+      this.dirty = true;
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !this.game.state.gameOver) this.game.save();
+    });
+    window.addEventListener('resize', () => {
+      this.dirty = true;
+    });
+  }
+
+  // ---------------------------------------------------------------- actions
+
+  private result(error: string | undefined, onOk?: () => void) {
+    if (error) this.toast({ app: 'system', name: 'VelvetOS', title: t('That didn’t work'), body: error, tone: 'warn' });
+    else onOk?.();
+  }
+
+  private act(name: string, d: DOMStringMap) {
+    const g = this.game;
+    const s = g.state;
+    const st = this.st;
+    const city = s.currentCityId;
+    const n = (k: string) => Number(d[k]);
+    switch (name) {
+      // ---- shell
+      case 'flyout': {
+        const f = d.f as FlyoutId;
+        st.flyout = st.flyout === f ? null : f;
+        st.powerOpen = false;
+        if (st.flyout === 'notifications') this.unreadNotes = 0;
+        if (st.flyout === 'start') {
+          st.startQuery = '';
+          this.saveInfo = this.describeSave();
+          this.focusStart = true;
+        }
+        break;
+      }
+      case 'flyout-close':
+        st.flyout = null;
+        break;
+      case 'power':
+        st.powerOpen = !st.powerOpen;
+        break;
+      case 'tb-app':
+        this.wm.taskbarClick(d.app as AppId);
+        break;
+      case 'open-app':
+        this.openApp(d.app as AppId, d.tab);
+        break;
+      case 'speed':
+        g.setSpeed(n('i'));
+        break;
+      case 'sleep':
+        g.setSpeed(0);
+        st.flyout = null;
+        break;
+      case 'city':
+        this.selectCity(d.city!);
+        st.flyout = null;
+        break;
+      case 'unlock':
+        this.result(g.unlockCity(d.city!), () => {
+          this.selectCity(d.city!);
+          st.flyout = null;
+        });
+        break;
+      case 'notes-clear':
+        st.notifClearedAt = s.minute + 1;
+        break;
+
+      // ---- Keyring
+      case 'prop-tab':
+        st.propTab = d.t as UIState['propTab'];
+        break;
+      case 'lease':
+        this.result(g.leaseVenue(city, n('lot'), d.type!), () => {
+          st.propTab = 'mine';
+          this.scrollToLot = n('lot');
+        });
+        break;
+      case 'giveup':
+        this.result(g.giveUpVenue(n('id')));
+        break;
+      case 'decor':
+        this.result(g.upgradeDecor(n('id')));
+        break;
+      case 'clean':
+        this.result(g.deepClean(n('id')));
+        break;
+      case 'focus-lot':
+        this.focusLot(n('lot'), false);
+        break;
+      case 'lot':
+        this.focusLot(n('lot'), true);
+        break;
+
+      // ---- Synergy HCM
+      case 'hr-page':
+        st.hrPage = d.p as UIState['hrPage'];
+        st.hrPerson = null;
+        break;
+      case 'hr-person':
+        st.hrPage = 'directory';
+        st.hrPerson = n('id');
+        break;
+      case 'hr-back':
+        st.hrPerson = null;
+        break;
+      case 'fire':
+        this.result(g.fireCompanion(n('id')));
+        break;
+      case 'fire-staff':
+        this.result(g.fireStaff(n('id')));
+        break;
+      case 'cut':
+        this.result(g.adjustCut(n('id'), n('dir') > 0 ? 1 : -1));
+        break;
+      case 'bonus':
+        this.result(g.giveBonus(n('id')));
+        break;
+      case 'dayoff':
+        this.result(g.giveDayOff(n('id')));
+        break;
+      case 'laylow':
+        this.result(g.toggleLayLow(city));
+        break;
+      case 'autoscreen':
+        this.result(g.toggleAutoScreen(city));
+        break;
+      case 'lawyer':
+        this.result(g.toggleLawyer());
+        break;
+
+      // ---- Hirewire
+      case 'hw-tab':
+        st.hwTab = d.t as UIState['hwTab'];
+        break;
+      case 'hire': {
+        const v = hireVenueFor(g, st, n('id'), 'companion');
+        this.result(v === null ? t('No venue here has a free slot.') : g.hireCompanion(city, n('id'), v));
+        break;
+      }
+      case 'hire-staff': {
+        // Drivers work for the whole city: no venue to pick.
+        if (s.cities[city].staffCandidates.find((x) => x.id === n('id'))?.role === 'driver') {
+          this.result(g.hireStaff(city, n('id'), 0));
+          break;
+        }
+        const v = hireVenueFor(g, st, n('id'), 'staff');
+        this.result(v === null ? t('No venue here has room for more staff.') : g.hireStaff(city, n('id'), v));
+        break;
+      }
+      case 'refresh-pool':
+        this.result(g.refreshPool(city));
+        break;
+
+      // ---- AdPilot
+      case 'ad':
+        this.result(g.toggleAd(city, d.platform!));
+        break;
+
+      // ---- Phone
+      case 'phone-filter':
+        st.phoneFilter = d.f as UIState['phoneFilter'];
+        break;
+      case 'open-inq': {
+        const inq = s.inquiries.find((i) => i.id === n('id'));
+        this.wm.open('phone');
+        st.phoneBanner = null;
+        if (!inq) break;
+        inq.seen = true;
+        st.inquiryId = inq.id;
+        st.assigning = false;
+        st.wifeOpen = false;
+        break;
+      }
+      case 'open-wife':
+        this.wm.open('phone');
+        st.phoneBanner = null;
+        st.inquiryId = null;
+        st.assigning = false;
+        st.wifeOpen = true;
+        break;
+      case 'wife-reply':
+        this.result(g.answerWife(n('i')));
+        break;
+      case 'back':
+        st.inquiryId = null;
+        st.assigning = false;
+        st.wifeOpen = false;
+        break;
+      case 'verify':
+        this.result(g.verifyInquiry(n('id')));
+        break;
+      case 'deposit':
+        this.result(g.requestDeposit(n('id')));
+        break;
+      case 'decline':
+        this.lastThread = null;
+        this.result(g.declineInquiry(n('id')));
+        st.inquiryId = null;
+        st.assigning = false;
+        break;
+      case 'assign':
+        st.assigning = true;
+        break;
+      case 'unassign':
+        st.assigning = false;
+        break;
+      case 'accept': {
+        const inq = s.inquiries.find((i) => i.id === n('id'));
+        const c = g.companion(n('c'));
+        this.result(g.acceptInquiry(n('id'), n('c')), () => {
+          this.lastThread = null;
+          st.inquiryId = null;
+          st.assigning = false;
+          if (inq && c) {
+            this.toast({
+              app: 'calendar',
+              name: t('Calendar'),
+              title: t('Booking confirmed'),
+              body: t('{client} with {name} · {time}', { client: inq.handle, name: c.name, time: fmtTime(inq.requestedStart) }),
+              tone: 'good',
+              act: 'open-app',
+              data: { app: 'calendar' },
+            });
+          }
+        });
+        break;
+      }
+
+      // ---- Calendar
+      case 'cal-today':
+        st.calDay = null;
+        break;
+      case 'cal-nav': {
+        const today = bizDay(g.minute);
+        st.calDay = Math.max(1, (st.calDay ?? today) + n('d'));
+        if (st.calDay === today) st.calDay = null;
+        break;
+      }
+      case 'cal-goto':
+        st.calDay = n('d') === bizDay(g.minute) ? null : n('d');
+        break;
+      case 'cal-view':
+        st.calView = d.v as UIState['calView'];
+        break;
+      case 'cal-toggle': {
+        const id = n('id');
+        st.calHidden = st.calHidden.includes(id) ? st.calHidden.filter((x) => x !== id) : [...st.calHidden, id];
+        break;
+      }
+      case 'cal-sel':
+        st.calSel = n('id') || null;
+        break;
+
+      // ---- Cells & Event Viewer
+      case 'cell':
+        st.cellSel = d.ref!;
+        break;
+      case 'sheet':
+        st.cellSheet = d.s as UIState['cellSheet'];
+        st.cellSel = 'A1';
+        break;
+      case 'ev-log':
+        st.evLog = d.log!;
+        st.evSel = null;
+        break;
+      case 'ev-sel':
+        st.evSel = d.k!;
+        break;
+
+      // ---- The Nightly Herald
+      case 'news-open': {
+        const a = s.news?.find((x) => x.id === n('id'));
+        this.wm.open('news');
+        if (a) {
+          a.read = true;
+          st.newsSel = a.id;
+          this.newsToTop = true;
+        }
+        break;
+      }
+      case 'news-back':
+        st.newsSel = null;
+        this.newsToTop = true;
+        break;
+      case 'news-section':
+        st.newsSection = d.s as UIState['newsSection'];
+        st.newsSel = null;
+        this.newsToTop = true;
+        break;
+      case 'news-city':
+        st.newsCity = st.newsCity === 'all' ? 'city' : 'all';
+        st.newsSel = null;
+        break;
+      // ---- Vmail
+      case 'mail-folder':
+        st.mailFolder = d.f!;
+        st.mailSel = null;
+        break;
+      case 'mail-tab':
+        st.mailTab = d.t as UIState['mailTab'];
+        st.mailFolder = 'inbox';
+        st.mailSel = null;
+        break;
+      case 'mail-open': {
+        const m = s.mail?.find((x) => x.id === n('id'));
+        this.wm.open('mail');
+        if (m) {
+          m.read = true;
+          st.mailSel = m.id;
+        }
+        break;
+      }
+      case 'mail-back':
+        st.mailSel = null;
+        break;
+      case 'mail-star': {
+        const m = s.mail?.find((x) => x.id === n('id'));
+        if (m) m.starred = !m.starred;
+        break;
+      }
+      case 'mail-reply': {
+        const m = s.mail?.find((x) => x.id === n('id'));
+        const label = m?.replies?.[n('i')]?.label ?? '';
+        this.result(g.replyMail(n('id'), n('i')), () => {
+          if (m) this.toast({ app: 'mail', name: 'Vmail', title: t('Reply sent'), body: t('To {name}: “{reply}”', { name: m.from, reply: label }) });
+        });
+        break;
+      }
+
+      // ---- Liberty Crest Bank
+      case 'bank-tab':
+        st.bankTab = d.t as UIState['bankTab'];
+        if (st.bankStep === 'done') Object.assign(st, { bankStep: 'form', bankReceipt: null });
+        break;
+      case 'bank-filter':
+        st.bankFilter = d.f as UIState['bankFilter'];
+        break;
+      case 'bank-pay':
+        this.wm.open('bank');
+        Object.assign(st, { bankTab: 'transfer', bankStep: 'form', bankReceipt: null, bankPayee: d.payee ?? '', bankAmt: d.amount ?? '', bankMemo: d.memo ?? '' });
+        break;
+      case 'bank-review':
+        st.bankStep = 'review';
+        break;
+      case 'bank-edit':
+        st.bankStep = 'form';
+        break;
+      case 'bank-send': {
+        const to = payeeList(g).find((p) => p.id === st.bankPayee);
+        const amount = Math.round(Number(st.bankAmt));
+        const memo = st.bankMemo.trim();
+        this.result(g.transfer(st.bankPayee, amount, memo), () => {
+          const conf = `LC-${dayOf(s.minute)}${String(s.minute % 1440).padStart(4, '0')}-${String(s.nextId % 10000).padStart(4, '0')}`;
+          Object.assign(st, { bankStep: 'done', bankReceipt: { conf, amount, to: to?.name ?? '', memo, balance: s.cash }, bankAmt: '', bankMemo: '' });
+        });
+        break;
+      }
+      case 'bank-new':
+        Object.assign(st, { bankStep: 'form', bankReceipt: null, bankPayee: '', bankAmt: '', bankMemo: '' });
+        break;
+
+      case 'news-read-all':
+        for (const a of s.news ?? []) a.read = true;
+        break;
+
+      // ---- Casebook
+      case 'nb-page':
+        st.nbPage = d.p as UIState['nbPage'];
+        break;
+
+      // ---- Settings
+      case 'set-page':
+        st.setPage = d.p as UIState['setPage'];
+        break;
+      case 'set-locale':
+        if (d.code && d.code !== getLocale()) void setLocale(d.code as LocaleCode);
+        break;
+
+      // ---- Help pane
+      case 'help':
+        this.openHelp(d.app as AppId);
+        break;
+      case 'help-close':
+        this.closeHelp();
+        break;
+      case 'help-topic':
+        st.helpTopic = st.helpTopic === d.t ? null : (d.t ?? null);
+        st.helpMiss = null;
+        break;
+      case 'help-pick':
+        st.helpPick = !st.helpPick;
+        st.helpMiss = null;
+        this.hideHover();
+        break;
+      case 'help-show':
+        this.showMe(d.t ?? '');
+        break;
+
+      // ---- dialogs & system
+      case 'choice':
+        g.resolveChoice(n('id'), n('opt'));
+        break;
+      case 'save': {
+        const ok = g.save();
+        this.toast({
+          app: 'system',
+          name: 'VelvetOS',
+          title: ok ? t('Game saved') : t('Couldn’t save'),
+          body: ok ? t('Saved at {time}, Day {day}.', { time: fmtTime(s.minute), day: g.day }) : t('Browser storage is unavailable.'),
+          tone: ok ? 'good' : 'bad',
+        });
+        st.flyout = null;
+        break;
+      }
+      case 'load': {
+        st.flyout = null;
+        const saved = loadGame();
+        if (saved) g.load(saved);
+        else this.toast({ app: 'system', name: 'VelvetOS', title: t('No save found'), tone: 'warn' });
+        break;
+      }
+      case 'new-game-ask':
+        st.flyout = null;
+        this.showDialog({
+          title: t('Restart and start a new game?'),
+          body: `<p>${t('Your current empire and its save will be lost.')}</p>`,
+          tone: 'bad',
+          buttons: [
+            { label: t('Restart'), act: 'new-game', primary: true },
+            { label: t('Cancel'), act: 'dialog-close' },
+          ],
+        });
+        break;
+      case 'new-game':
+        deleteSave();
+        g.newGame();
+        break;
+      case 'howto':
+        st.flyout = null;
+        this.showWelcome();
+        break;
+      default:
+        break;
+    }
+  }
+
+  private openApp(id: AppId, tab?: string) {
+    if (id === 'hirewire' && (tab === 'companions' || tab === 'staff')) this.st.hwTab = tab;
+    this.wm.open(id);
+    this.st.flyout = null;
+  }
+
+  private openDesktopItem(id: string) {
+    this.st.desktopSel = null;
+    if (id === 'shredder') {
+      this.showDialog({
+        title: t('Shredder'),
+        body: `<p>${t('The shredder is empty.')}</p><p class="muted">${t('Declined inquiries are destroyed immediately — no paper trail, nothing to restore.')}</p>`,
+      });
+    } else if (id in APPS) this.openApp(id as AppId);
+    this.dirty = true;
+  }
+
+  private describeSave(): string {
+    const sv = loadGame();
+    return sv ? t('Autosave · Day {day}, {time}', { day: dayOf(sv.minute), time: fmtTime(sv.minute) }) : t('No save yet');
+  }
+
+  private selectCity(id: string) {
+    this.game.setCity(id);
+    this.world.setCity(id);
+    this.world.syncLots(this.game);
+    this.rebuildLabels();
+    Object.assign(this.st, { focusLot: null, hrPerson: null, calSel: null, calDay: null, calHidden: [] });
+    this.dirty = true;
+  }
+
+  private focusLot(lot: number, openApp: boolean) {
+    this.st.focusLot = lot;
+    this.world.focusLot(lot);
+    if (openApp) {
+      this.st.propTab = this.game.venueAt(this.game.state.currentCityId, lot) ? 'mine' : 'lease';
+      this.wm.open('properties');
+      this.scrollToLot = lot;
+    }
+    this.dirty = true;
+  }
+
+  private onLotClick(lot: number | null) {
+    if (lot === null) this.st.focusLot = null;
+    else this.focusLot(lot, true);
+    this.dirty = true;
+  }
+
+  // ----------------------------------------------------------------- events
+
+  private onGame(e: GameEvent) {
+    const here = (cityId: string) => cityId === this.world.view.id;
+    switch (e.type) {
+      case 'changed':
+        this.dirty = true;
+        this.lotsDirty = true;
+        break;
+      case 'reset':
+        this.onReset();
+        break;
+      case 'toast':
+        this.gameToast(e.kind, e.text);
+        break;
+      case 'money':
+        if (here(e.cityId)) this.moneyPop(e.lot, e.amount);
+        break;
+      case 'arrive':
+        if (here(e.cityId)) this.world.spawnClient(e.lot, e.kind);
+        break;
+      case 'police':
+        if (here(e.cityId)) this.world.spawnPolice(e.lot);
+        break;
+      case 'modal':
+        this.showDialog({
+          title: tx(e.title),
+          body: tx(e.body),
+          tone: e.tone,
+          variant: /sting|raid|violent/i.test(enText(e.title)) ? 'security' : 'default',
+        });
+        break;
+      case 'inquiry':
+        this.onInquiry(e.cityId);
+        break;
+      case 'news':
+        this.onNews(e.id);
+        break;
+      case 'mail':
+        this.onMail(e.id);
+        break;
+      case 'text':
+        this.onText(e.id);
+        break;
+      case 'tx':
+        this.dirty = true;
+        break;
+      case 'dayEnd':
+        this.showReport(e.report);
+        break;
+      case 'chapter':
+        this.showChapterCard(e.id);
+        break;
+      case 'ending':
+        this.showEnding(e.id);
+        break;
+      case 'objective':
+        this.dirty = true;
+        this.toast({
+          app: 'casebook',
+          name: 'Casebook',
+          title: e.status === 'done' ? t('Objective complete') : t('Objective failed'),
+          body: t(e.text),
+          tone: e.status === 'done' ? 'good' : 'warn',
+          act: 'open-app',
+          data: { app: 'casebook' },
+        });
+        break;
+      case 'gameover':
+        this.showBsod(e.reason);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private onInquiry(cityId: string) {
+    const s = this.game.state;
+    const inq = [...s.inquiries].reverse().find((i) => i.cityId === cityId);
+    if (!inq || inq.pendingAction === 'auto') return;
+    this.dirty = true;
+    const full = inquiryText(inq);
+    const text = full.length > 90 ? `${full.slice(0, 88)}…` : full;
+    if (this.wm.isVisible('phone')) {
+      if (this.st.inquiryId !== null || this.st.wifeOpen) this.phoneBanner({ id: inq.id, handle: clientName(inq), text });
+      return;
+    }
+    const mt = this.msgToast;
+    if (mt && mt.el.isConnected && !mt.el.classList.contains('out')) {
+      mt.count++;
+      mt.el.querySelector('.t-b b')!.textContent = t('{n, plural, one {# new message} other {# new messages}}', { n: mt.count });
+      mt.el.querySelector('.t-b p')!.textContent = `${clientName(inq)}: ${text}`;
+      mt.el.dataset.act = 'open-app';
+      mt.el.dataset.app = 'phone';
+      delete mt.el.dataset.id;
+      this.armToast(mt.el, 6000);
+    } else {
+      const el = this.toast({ app: 'phone', name: t('Messages'), title: clientName(inq), body: text, act: 'open-inq', data: { id: inq.id } });
+      this.msgToast = { el, count: 1 };
+    }
+  }
+
+  /** A text from your wife: a banner on the phone (unless her chat is open), or a toast when the phone is hidden. */
+  private onText(id: number) {
+    this.dirty = true;
+    const m = this.game.state.home?.thread.find((x) => x.id === id);
+    if (!m) return;
+    const full = tx(m.text);
+    const text = full.length > 90 ? `${full.slice(0, 88)}…` : full;
+    const who = wifeName();
+    if (this.wm.isVisible('phone')) {
+      if (!this.st.wifeOpen) this.phoneBanner({ id: 0, handle: who, text, wife: true });
+      return;
+    }
+    // She often sends a few messages in a row: one toast that shows the newest.
+    const wt = this.wifeToast;
+    if (wt && wt.isConnected && !wt.classList.contains('out')) {
+      wt.querySelector('.t-b p')!.textContent = text;
+      this.armToast(wt, 6000);
+    } else {
+      this.wifeToast = this.toast({ app: 'phone', name: t('Messages'), title: who, body: text, act: 'open-wife', data: {} });
+    }
+  }
+
+  /** Stories that affect the game get a breaking-news toast; fluff just lands on the front page. */
+  private onNews(id: number) {
+    const a = this.game.state.news?.find((x) => x.id === id);
+    this.dirty = true;
+    if (!a || !a.impact.length) return;
+    this.toast({
+      app: 'news',
+      name: 'The Nightly Herald',
+      title: a.tone === 'bad' ? t('Breaking · {section}', { section: t(a.category) }) : t(a.category),
+      body: tx(a.headline),
+      tone: a.tone === 'bad' ? 'bad' : a.tone === 'mixed' ? 'warn' : 'good',
+      act: 'news-open',
+      data: { id: a.id },
+    });
+  }
+
+  /** New mail toasts like a desktop mail client — but only for Primary mail and bank alerts. */
+  private onMail(id: number) {
+    const m = this.game.state.mail?.find((x) => x.id === id);
+    this.dirty = true;
+    if (!m || (m.tab !== 'primary' && !/^Alert/.test(enText(m.subject)))) return;
+    this.toast({
+      app: 'mail',
+      name: 'Vmail',
+      title: m.from,
+      body: tx(m.subject),
+      tone: m.replies?.length || m.payment ? 'warn' : undefined,
+      act: 'mail-open',
+      data: { id: m.id },
+    });
+  }
+
+  private phoneBanner(b: PhoneBanner) {
+    this.st.phoneBanner = b;
+    clearTimeout(this.bannerTimer);
+    this.bannerTimer = window.setTimeout(() => {
+      this.st.phoneBanner = null;
+      this.dirty = true;
+    }, 4200);
+    this.dirty = true;
+  }
+
+  private onReset() {
+    this.dialogs = [];
+    this.dialog = null;
+    this.el.dialog.classList.remove('open');
+    this.el.dialog.innerHTML = '';
+    this.bsodOpen = false;
+    this.el.bsod.hidden = true;
+    this.el.bsod.innerHTML = '';
+    if (this.st.help) this.dropPane(this.st.help);
+    Object.assign(this.st, {
+      inquiryId: null,
+      assigning: false,
+      wifeOpen: false,
+      focusLot: null,
+      confirm: null,
+      flyout: null,
+      hrPerson: null,
+      calSel: null,
+      calDay: null,
+      calHidden: [],
+      phoneBanner: null,
+      notifClearedAt: 0,
+      hireVenue: {},
+      evSel: null,
+      newsSel: null,
+      help: null,
+      helpTopic: null,
+      helpQ: '',
+      helpPick: false,
+      helpMiss: null,
+      helpPeek: false,
+    });
+    this.hideHover();
+    this.lastThread = null;
+    this.unreadNotes = 0;
+    this.world.setCity(this.game.state.currentCityId);
+    this.world.syncLots(this.game);
+    this.rebuildLabels();
+    this.syncHold();
+    this.dirty = true;
+    if (!this.game.state.seenIntro) this.showWelcome();
+    this.showStoryCard();
+  }
+
+  // ------------------------------------------------------------------ frame
+
+  /** The player has a client's conversation open on screen. */
+  private get reading(): boolean {
+    if (!this.wm.isVisible('phone')) return false;
+    if (this.st.wifeOpen) return !homeTyping(this.game);
+    const id = this.st.inquiryId;
+    if (id === null) return false;
+    const inq = this.game.state.inquiries.find((i) => i.id === id);
+    // While an ID check, deposit or front-desk screening is under way the clock runs, so the answer can arrive.
+    return !!inq && !inq.pendingAction;
+  }
+
+  /** Time stands still for dialogs, the blue screen, and while you read a client's messages. */
+  private syncHold() {
+    const held = !!this.dialog || this.bsodOpen || this.reading;
+    if (this.game.held !== held) {
+      this.game.held = held;
+      this.dirty = true;
+    }
+  }
+
+  frame(dt: number) {
+    this.syncHold();
+    if (this.lotsDirty) {
+      this.world.syncLots(this.game);
+      this.lotsDirty = false;
+    }
+    this.updateLabels();
+    if (this.confirmTimer > 0) {
+      this.confirmTimer -= dt;
+      if (this.confirmTimer <= 0) {
+        this.st.confirm = null;
+        this.dirty = true;
+      }
+    }
+    const now = performance.now();
+    const running = this.game.speed > 0 && !this.game.held;
+    if (this.dirty || (running && now - this.lastRender > 250)) {
+      this.render();
+      this.lastRender = now;
+      this.dirty = false;
+    }
+  }
+
+  private render() {
+    const s = this.game.state;
+    const st = this.st;
+    const ctx = this.ctx;
+
+    // The open conversation disappeared (expired, withdrew, auto-screened…): tell the player.
+    if (st.inquiryId !== null && !s.inquiries.some((i) => i.id === st.inquiryId)) {
+      const lt = this.lastThread;
+      if (lt && lt.id === st.inquiryId) {
+        // The log line that removed the conversation starts with the client's handle (in English).
+        const entry = [...s.log].reverse().find((e) => enText(e.text).startsWith(lt.handle) && s.minute - e.minute < 90);
+        const note = entry && typeof entry.text === 'object' ? entry.text.p?.note : undefined;
+        const said = note !== undefined ? tx(note as Text) : entry ? enText(entry.text).slice(lt.handle.length).trim() : t('didn’t hear back in time and moved on.');
+        this.phoneBanner({ id: 0, handle: lt.handle, text: said.charAt(0).toUpperCase() + said.slice(1) });
+      }
+      st.inquiryId = null;
+      st.assigning = false;
+    }
+    if (st.inquiryId !== null) {
+      const open = s.inquiries.find((i) => i.id === st.inquiryId)!;
+      if (this.wm.isVisible('phone')) open.seen = true;
+      this.lastThread = { id: open.id, handle: open.handle };
+    } else this.lastThread = null;
+    if (st.wifeOpen && this.wm.isVisible('phone')) markHomeSeen(this.game);
+
+    // Help belongs to its window: closing the window closes the help.
+    if (st.help && !this.wm.isOpen(st.help)) this.closeHelp();
+    for (const id of ALL_APPS) {
+      const body = this.wm.body(id);
+      if (!body) continue;
+      this.wm.setTitle(id, APPS[id].title(ctx));
+      // The phone draws its help as a sheet inside the screen; other apps dock the pane on the right
+      // (or lay it over the app when the window is narrow).
+      const pane = st.help === id && id !== 'phone';
+      patch(body, APPS[id].render(ctx) + (pane ? helpPane(ctx, id, appName(id)) : ''));
+      const narrow = body.clientWidth < 860;
+      body.classList.toggle('has-help', pane && !narrow);
+      body.classList.toggle('help-over', pane && narrow);
+      body.classList.toggle('help-pick', st.help === id && st.helpPick);
+    }
+    this.afterPatch();
+
+    // The bank's activity dot clears while the bank is on screen.
+    if (this.wm.isVisible('bank')) {
+      const tx = s.transactions;
+      if (tx?.length) s.bankSeenTx = tx[tx.length - 1].id;
+    }
+    patch(this.el.tbLeft, taskbarLeft(ctx));
+    patch(this.el.tbCenter, taskbarCenter(ctx, this.wm));
+    patch(this.el.tbRight, taskbarTray(ctx, this.unreadNotes, this.reading && this.game.speed > 0));
+    patch(this.el.flyouts, this.flyoutHtml(ctx));
+    patch(this.el.desktop, desktopIcons(st.desktopSel, this.game.day, new Set(bankHasNews(this.game) ? ['bank'] : [])));
+    // Toasts sit bottom-right, but step left of the phone when it is docked on that side.
+    const pr = this.wm.visibleRect('phone');
+    const vw = window.innerWidth;
+    const right = pr && pr.x + pr.w > vw - 380 ? Math.min(vw - pr.x + 12, vw - 376) : 12;
+    const px = `${Math.max(12, right)}px`;
+    if (this.el.toasts.style.right !== px) this.el.toasts.style.right = px;
+    if (this.focusStart) {
+      this.el.flyouts.querySelector<HTMLInputElement>('[data-input="start-q"]')?.focus();
+      this.focusStart = false;
+    }
+    if (this.scrollToLot !== null) {
+      this.wm.body('properties')?.querySelector(`#lot-${this.scrollToLot}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      this.scrollToLot = null;
+    }
+  }
+
+  /** Keeps chat threads pinned to the newest message and the calendar on "now". */
+  private afterPatch() {
+    const th = this.wm.body('phone')?.querySelector<HTMLElement>('.th-scroll');
+    if (th) {
+      const key = `${th.dataset.tid}:${th.dataset.n}`;
+      if (this.threadKeys.get(th) !== key) {
+        th.scrollTop = th.scrollHeight;
+        this.threadKeys.set(th, key);
+      }
+    }
+    if (this.newsToTop) {
+      const ns = this.wm.body('news')?.querySelector<HTMLElement>('.nh-scroll');
+      if (ns) ns.scrollTop = 0;
+      this.newsToTop = false;
+    }
+    if (this.helpScrollTo && this.st.help) {
+      const host = this.wm.body(this.st.help);
+      const t = host?.querySelector(`.hp #hpt-${this.helpScrollTo}`);
+      if (host && t) reveal(t, host);
+      this.helpScrollTo = null;
+    }
+    const cal = this.wm.body('calendar')?.querySelector<HTMLElement>('[data-cal-scroll]');
+    if (cal) {
+      const key = cal.dataset.calScroll ?? '';
+      if (this.calKeys.get(cal) !== key) {
+        const day = Number(key);
+        const now = this.game.minute;
+        // Today: scroll to "now"; other days: scroll to the evening rush.
+        const target = day === bizDay(now) ? ((now - bizStart(day)) / 60) * HOUR_PX - 140 : 10 * HOUR_PX;
+        cal.scrollTop = Math.max(0, target);
+        this.calKeys.set(cal, key);
+      }
+    }
+  }
+
+  private flyoutHtml(ctx: Ctx): string {
+    switch (this.st.flyout) {
+      case 'start':
+        return startMenu(ctx, this.saveInfo);
+      case 'widgets':
+        return renderWidgets(ctx);
+      case 'quick':
+        return quickSettings(ctx);
+      case 'notifications':
+        return notificationCenter(ctx);
+      case 'taskview':
+        return taskView(ctx);
+      default:
+        return '';
+    }
+  }
+
+  // ------------------------------------------------------------------- help
+
+  private openHelp(app: AppId) {
+    if (this.st.help === app) {
+      this.closeHelp();
+      return;
+    }
+    if (this.st.help) this.dropPane(this.st.help);
+    Object.assign(this.st, { help: app, helpTopic: null, helpQ: '', helpPick: false, helpMiss: null, helpPeek: false });
+    this.hideHover();
+    this.wm.open(app);
+    this.dirty = true;
+  }
+
+  private closeHelp() {
+    if (this.st.help) this.dropPane(this.st.help);
+    Object.assign(this.st, { help: null, helpTopic: null, helpQ: '', helpPick: false, helpMiss: null, helpPeek: false });
+    this.hideHover();
+    this.dirty = true;
+  }
+
+  /** Takes the pane out at once — a hidden window isn't re-rendered until it shows again. */
+  private dropPane(app: AppId) {
+    this.clearFlash();
+    const body = this.wm.rawBody(app);
+    if (!body) return;
+    for (const el of body.querySelectorAll('.hp')) el.remove();
+    body.classList.remove('has-help', 'help-over', 'help-pick');
+  }
+
+  /** F1: help for the window in front (or the phone), else the welcome tour. */
+  private helpForActive() {
+    const id = this.wm.activeId() ?? (this.wm.isVisible('phone') ? 'phone' : null);
+    if (id) this.openHelp(id);
+    else this.showWelcome();
+  }
+
+  /** While picking ("What's this?"), the app window a pointer event landed in — outside the pane. */
+  private pickTarget(target: EventTarget | null): { app: AppId; body: HTMLElement } | null {
+    const app = this.st.help;
+    if (!app || !this.st.helpPick || !(target instanceof Element)) return null;
+    const body = this.wm.body(app);
+    if (!body || !body.contains(target) || target.closest('.hp')) return null;
+    return { app, body };
+  }
+
+  private pickAt(app: AppId, body: HTMLElement, target: Element) {
+    const hit = findTopic(app, body, target);
+    Object.assign(this.st, { helpPick: false, helpQ: '', helpTopic: hit?.topic.id ?? this.st.helpTopic, helpMiss: hit ? null : '*' });
+    this.hideHover();
+    if (hit) {
+      this.helpScrollTo = hit.topic.id;
+      if (app === 'phone') this.peekPhone();
+      this.flashHelp([hit.el], body);
+    }
+    this.dirty = true;
+  }
+
+  /** The phone's help sheet covers the screen: tuck it away while a highlight shows. */
+  private peekPhone() {
+    this.st.helpPeek = true;
+    clearTimeout(this.peekTimer);
+    this.peekTimer = window.setTimeout(() => {
+      this.st.helpPeek = false;
+      this.dirty = true;
+    }, 2600);
+  }
+
+  private clearFlash() {
+    clearTimeout(this.hlTimer);
+    for (const old of this.el.helpLayer.querySelectorAll('.help-hl')) old.remove();
+  }
+
+  /** "Show me": outline every element a topic is about. */
+  private showMe(id: string) {
+    const st = this.st;
+    const app = st.help;
+    const body = app ? this.wm.body(app) : null;
+    const t = app ? topicById(app, id) : undefined;
+    if (!app || !body || !t?.sel) return;
+    const els = [...body.querySelectorAll(t.sel)].filter((el) => !el.closest('.hp') && el.getClientRects().length > 0);
+    if (!els.length) {
+      st.helpMiss = id;
+      return;
+    }
+    st.helpMiss = null;
+    if (app === 'phone') this.peekPhone();
+    reveal(els[0], body);
+    requestAnimationFrame(() => this.flashHelp(els, body));
+  }
+
+  /** The part of an app's window not covered by its help pane. */
+  private appRect(body: HTMLElement): Clip {
+    const r = body.getBoundingClientRect();
+    const pane = body.querySelector(':scope > .hp');
+    return { left: r.left, top: r.top, right: pane ? Math.min(r.right, pane.getBoundingClientRect().left) : r.right, bottom: r.bottom };
+  }
+
+  /** Pulsing outlines over `els` for a couple of seconds. */
+  private flashHelp(els: Element[], body: HTMLElement) {
+    const layer = this.el.helpLayer;
+    for (const old of layer.querySelectorAll('.help-hl')) old.remove();
+    const clip = this.appRect(body);
+    for (const el of els.slice(0, 8)) {
+      const box = clipRect(el.getBoundingClientRect(), clip, 3);
+      if (!box) continue;
+      const d = document.createElement('div');
+      d.className = 'help-hl';
+      d.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
+      layer.appendChild(d);
+    }
+    clearTimeout(this.hlTimer);
+    this.hlTimer = window.setTimeout(() => {
+      for (const old of layer.querySelectorAll('.help-hl')) old.remove();
+    }, 2600);
+  }
+
+  /** While picking: outline what's under the pointer and name it. */
+  private hoverAt(target: EventTarget | null) {
+    const hit = this.pickTarget(target);
+    const found = hit ? findTopic(hit.app, hit.body, target as Element) : null;
+    if (!hit || !found) {
+      this.hideHover();
+      return;
+    }
+    if (found.el === this.hoverEl) return;
+    const box = clipRect(found.el.getBoundingClientRect(), this.appRect(hit.body), 2);
+    if (!box) {
+      this.hideHover();
+      return;
+    }
+    this.hoverEl = found.el;
+    if (!this.hoverBox) {
+      this.hoverBox = document.createElement('div');
+      this.hoverBox.className = 'help-hover';
+      this.hoverBox.innerHTML = '<span></span>';
+      this.el.helpLayer.appendChild(this.hoverBox);
+    }
+    const d = this.hoverBox;
+    d.hidden = false;
+    d.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
+    d.classList.toggle('below', box.y < 34);
+    d.firstElementChild!.textContent = topicTitle(found.topic);
+  }
+
+  private hideHover() {
+    this.hoverEl = null;
+    if (this.hoverBox) this.hoverBox.hidden = true;
+  }
+
+  // ----------------------------------------------------------------- labels
+
+  private rebuildLabels() {
+    this.el.labels.innerHTML = '';
+    this.labelHtml = [];
+    this.labelEls = this.world.view.lots.map((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'lot-label';
+      d.dataset.act = 'lot';
+      d.dataset.lot = String(i);
+      this.el.labels.appendChild(d);
+      return d;
+    });
+  }
+
+  private updateLabels() {
+    const g = this.game;
+    const cityId = this.world.view.id;
+    this.labelEls.forEach((el, i) => {
+      this.world.lotScreen(i, this.screen);
+      if (!this.screen.visible) {
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = '';
+      el.style.transform = `translate(${this.screen.x.toFixed(1)}px, ${this.screen.y.toFixed(1)}px) translate(-50%, -100%)`;
+      const v = g.venueAt(cityId, i);
+      let html: string;
+      let cls: string;
+      if (!v) {
+        html = `<b>${esc(t('For lease'))}</b><span>${esc(t('Lot {n}', { n: i + 1 }))}</span>`;
+        cls = 'empty';
+      } else {
+        const closed = !g.isOpen(v);
+        html = `<b>${esc(v.name)}</b><span>${esc(closed ? t('Closed by police') : t('{busy}/{rooms} rooms busy', { busy: g.busyRooms(v), rooms: VENUE_TYPES[v.typeId].rooms }))}</span>`;
+        cls = closed ? 'closed' : 'venue';
+      }
+      if (this.labelHtml[i] !== html) {
+        el.innerHTML = html;
+        this.labelHtml[i] = html;
+      }
+      const full = `lot-label ${cls}${this.world.selectedLot === i || this.world.hoverLot === i ? ' sel' : ''}`;
+      if (el.className !== full) el.className = full;
+    });
+  }
+
+  private moneyPop(lot: number, amount: number) {
+    this.world.lotScreen(lot, this.screen);
+    if (!this.screen.visible) return;
+    const d = document.createElement('div');
+    d.className = 'money-pop';
+    d.textContent = `+${fmtMoney(amount)}`;
+    d.style.left = `${this.screen.x}px`;
+    d.style.top = `${this.screen.y - 62}px`;
+    this.el.labels.appendChild(d);
+    setTimeout(() => d.remove(), 1700);
+  }
+
+  // ----------------------------------------------------------------- toasts
+
+  private gameToast(kind: LogKind, text: Text) {
+    const src = sourceOf(text, kind);
+    this.unreadNotes++;
+    this.toast({
+      app: src.app,
+      name: src.name,
+      title: src.title,
+      body: src.body,
+      tone: kind,
+      achievement: src.app === 'trophy',
+      act: src.open ? 'open-app' : undefined,
+      data: src.open ? { app: src.open } : undefined,
+    });
+  }
+
+  toast(o: ToastSpec): HTMLElement {
+    const d = document.createElement('div');
+    d.className = `toast ${o.tone ?? ''}${o.achievement ? ' ach' : ''}`;
+    if (o.act) {
+      d.dataset.act = o.act;
+      for (const [k, v] of Object.entries(o.data ?? {})) d.dataset[k] = String(v);
+    }
+    d.innerHTML = o.achievement
+      ? `<div class="t-ach"><span class="t-trophy">${I.trophy}</span><div><small>${esc(t('Achievement unlocked'))}</small><b>${esc(o.body ?? o.title)}</b></div><em>+10</em></div>`
+      : `<div class="t-h">${appIcon(o.app, 16)}<span>${esc(o.name)}</span><button class="t-x" data-toast-close title="${esc(t('Dismiss'))}">${I.capClose}</button></div>
+        <div class="t-b"><b>${esc(o.title)}</b>${o.body ? `<p>${esc(o.body)}</p>` : ''}</div>`;
+    d.addEventListener('mouseenter', () => clearTimeout(Number(d.dataset.timer)));
+    d.addEventListener('mouseleave', () => this.armToast(d, 2500));
+    this.el.toasts.appendChild(d);
+    while (this.el.toasts.children.length > 4) this.el.toasts.firstElementChild?.remove();
+    this.armToast(d, o.achievement ? 6000 : 5200);
+    return d;
+  }
+
+  private armToast(d: HTMLElement, ms: number) {
+    clearTimeout(Number(d.dataset.timer));
+    d.dataset.timer = String(window.setTimeout(() => this.dismissToast(d), ms));
+  }
+
+  private dismissToast(d: HTMLElement) {
+    if (this.msgToast?.el === d) this.msgToast = null;
+    if (!d.isConnected || d.classList.contains('out')) return;
+    clearTimeout(Number(d.dataset.timer));
+    d.classList.add('out');
+    setTimeout(() => d.remove(), 280);
+  }
+
+  // ---------------------------------------------------------------- dialogs
+
+  showDialog(spec: DialogSpec) {
+    if (spec.key && (this.dialog?.key === spec.key || this.dialogs.some((d) => d.key === spec.key))) return;
+    this.dialogs.push(spec);
+    if (!this.dialog) this.nextDialog();
+  }
+
+  private nextDialog() {
+    const spec = this.dialogs.shift() ?? null;
+    this.dialog = spec;
+    this.syncHold();
+    const root = this.el.dialog;
+    if (!spec) {
+      root.classList.remove('open');
+      root.innerHTML = '';
+      return;
+    }
+    const buttons = (spec.buttons ?? [{ label: t('OK'), act: 'dialog-close', primary: true }])
+      .map((b) => `<button class="dlg-btn${b.primary ? ' primary' : ''}"${act(b.act, b.data ?? {})}>${esc(b.label)}</button>`)
+      .join('');
+    const tone = spec.tone ?? 'info';
+    let inner: string;
+    if (spec.html) inner = spec.html(buttons);
+    else if (spec.variant === 'welcome') inner = this.welcomeHtml(buttons);
+    else if (spec.variant === 'security') {
+      inner = `<div class="dlg sec ${tone}">
+        <div class="dlg-sec-h">${I.shield}<span>${esc(t('VelvetOS Security · Threat report'))}</span></div>
+        <div class="dlg-c"><h2>${I.warn}${esc(stripEmoji(spec.title))}</h2><div class="dlg-body">${spec.body}</div></div>
+        <div class="dlg-f">${buttons}</div>
+      </div>`;
+    } else {
+      const icon = tone === 'bad' ? I.warn : tone === 'good' ? I.checkCircle : I.info;
+      inner = `<div class="dlg ${tone}">
+        <div class="dlg-c"><h2>${icon}${esc(stripEmoji(spec.title))}</h2><div class="dlg-body">${spec.body}</div></div>
+        <div class="dlg-f">${buttons}</div>
+      </div>`;
+    }
+    root.innerHTML = `<div class="dlg-smoke"></div>${inner}`;
+    root.classList.add('open');
+    spec.onOpen?.(root);
+  }
+
+  private closeDialog() {
+    const spec = this.dialog;
+    this.dialog = null;
+    spec?.onClose?.();
+    this.nextDialog();
+  }
+
+  private showWelcome() {
+    this.showDialog({
+      title: t('Welcome'),
+      body: '',
+      variant: 'welcome',
+      buttons: [{ label: t('Get started'), act: 'dialog-close', primary: true }],
+      onClose: () => {
+        this.game.state.seenIntro = true;
+      },
+    });
+  }
+
+  /** The closing report: pops up at 06:00 and holds the clock until "Next day". */
+  private showReport(r: DayReport) {
+    this.showDialog({
+      title: t('Day {day} closing report', { day: r.day }),
+      body: '',
+      html: (buttons) => reportHtml(this.game, r, buttons),
+      onOpen: (root) => animateReport(root),
+      buttons: [
+        { label: t('Open ledger'), act: 'open-app', data: { app: 'cells' } },
+        { label: t('Next day ›'), act: 'dialog-close', primary: true },
+      ],
+    });
+  }
+
+  /** Shows the current chapter's title card if the player hasn't seen it yet. */
+  private showStoryCard() {
+    const p = this.game.state.plot;
+    if (p && !p.ending) this.showChapterCard(p.chapter);
+  }
+
+  private showChapterCard(id: string) {
+    const p = this.game.state.plot;
+    if (!p || p.cards.includes(id)) return;
+    this.showDialog({
+      key: `chapter:${id}`,
+      title: t('Chapter'),
+      body: '',
+      html: (buttons) => chapterCardHtml(id, buttons),
+      buttons: [
+        { label: t('Open Casebook'), act: 'open-app', data: { app: 'casebook' } },
+        { label: t('Begin'), act: 'dialog-close', primary: true },
+      ],
+      // Only count the card as seen once it has been dismissed (it comes back after a reload otherwise).
+      onClose: () => {
+        if (!p.cards.includes(id)) p.cards.push(id);
+      },
+    });
+  }
+
+  private showEnding(id: string) {
+    this.showDialog({
+      key: `ending:${id}`,
+      title: t('Ending'),
+      body: '',
+      html: (buttons) => endingCardHtml(this.game, id, buttons),
+      buttons: [
+        { label: t('Open Casebook'), act: 'open-app', data: { app: 'casebook' } },
+        { label: t('Keep playing'), act: 'dialog-close', primary: true },
+      ],
+    });
+  }
+
+  private welcomeHtml(buttons: string): string {
+    const day = this.game.day;
+    const item = (icon: string, title: string, text: string) => `<div class="wel-it">${icon}<div><b>${title}</b><p>${text}</p></div></div>`;
+    return `<div class="dlg welcome">
+      <div class="wel-hero"><span class="wel-logo">${I.logo}</span><div><h1>${t('Welcome to VelvetOS')}</h1><p>${t('{game} runs on this desktop. You manage a discreet companionship business — start small in {city} and build an empire across four cities.', { game: GAME_TITLE, city: cityName('rustport') })}</p></div></div>
+      <div class="wel-grid">
+        ${item(appIcon('phone', 36), t('Phone · Messages'), t('Clients text you. Most are genuine — some are time-wasters, aggressive, or undercover cops. Read the profile, ask for ID or a deposit, then accept or decline. The clock stops while you read a conversation.'))}
+        ${item(appIcon('mail', 36), 'Vmail', t('The story arrives by email. Some messages ask you to decide — reply to choose. Staff requests land here too.'))}
+        ${item(appIcon('casebook', 36), 'Casebook', t('Your story notebook: the current chapter and its objectives, the people in your story and how far they trust you, and every decision you’ve made.'))}
+        ${item(appIcon('bank', 36), 'Liberty Crest Bank', t('Your balance and every transaction. Send money to your team and to people in the story. A red dot means new activity.'))}
+        ${item(appIcon('news', 36), 'The Nightly Herald', t('Local news drops through the day. Police operations are announced ahead, celebrities turn up, storms keep clients home — plan around it.'))}
+        ${item(appIcon('calendar', 36, day), t('Calendar'), t('Every booking in a column per companion. See who is busy, who is off, and what is coming up.'))}
+        ${item(appIcon('properties', 36), 'Keyring', t('Lease venues on vacant lots — or click a lot in the city. More rooms means more clients at once.'))}
+        ${item(appIcon('hirewire', 36), 'Hirewire', t('Recruit companions and support staff: receptionists read clients, security protects, cleaners maintain.'))}
+        ${item(appIcon('people', 36), 'Synergy HCM', t('Pay, morale, time off, staff and legal. Keep people rested, paid and safe or they quit.'))}
+        ${item(appIcon('adpilot', 36), 'AdPilot', t('Advertise. Cheap boards bring volume — and trouble.'))}
+        ${item(appIcon('cells', 36), 'Ledger.xlsx', t('Your books. End three midnights in a row in the red and you’re bankrupt.'))}
+        ${item(`<span class="wel-ico">${I.taskview}</span>`, t('Task view'), t('Each city is its own desktop. Expand to bigger cities with bigger risks.'))}
+      </div>
+      <p class="wel-keys">${I.flame} ${t('Watch the heat in the system tray — when it climbs, <b>lay low</b> from Quick settings. Every morning at 06:00 your <b>closing report</b> pops up; the next day starts when you’re ready.')}<br>
+        ${t('<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom')}</p>
+      <div class="dlg-f">${buttons}</div>
+    </div>`;
+  }
+
+  private showBsod(reason: Text) {
+    const s = this.game.state;
+    this.bsodOpen = true;
+    this.syncHold();
+    const code = /bankrupt/i.test(enText(reason)) ? 'EMPIRE_INSOLVENCY' : 'CRITICAL_BUSINESS_FAILURE';
+    let h = hashHue(enText(reason)) + 7;
+    let qr = '';
+    for (let y = 0; y < 21; y++) {
+      for (let x = 0; x < 21; x++) {
+        h = (h * 1103515245 + 12345) & 0x7fffffff;
+        const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+        const on = finder ? (x % 6 === 0 || y % 6 === 0 || (x % 7 >= 2 && x % 7 <= 4 && y % 7 >= 2 && y % 7 <= 4)) : h % 3 === 0;
+        if (on) qr += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+      }
+    }
+    this.el.bsod.innerHTML = `<div class="bs">
+      <div class="bs-face">:(</div>
+      <p class="bs-l">${t('Your empire ran into a problem and needs to restart. We’re just collecting some error info, and then you can start over.')}</p>
+      <p class="bs-l">${t('100% complete')}</p>
+      <div class="bs-info">
+        <svg class="bs-qr" viewBox="-1 -1 23 23" aria-hidden="true">${qr}</svg>
+        <div>
+          <p>${esc(tx(reason))}</p>
+          <p>${esc(t('Days in business: {days} · Clients served: {served} · House income: {income} · Police busts: {busts}', { days: this.game.day, served: s.stats.served, income: fmtMoney(s.stats.earnedTotal), busts: s.stats.busts }))}</p>
+          <p class="bs-code">${esc(t('Stop code: {code}', { code }))}</p>
+        </div>
+      </div>
+      <button class="bs-btn"${act('new-game')}>${t('Restart')}</button>
+    </div>`;
+    this.el.bsod.hidden = false;
+  }
+}

@@ -1,0 +1,279 @@
+/* ------------------------------------------- Settings (Windows 11 style) */
+.app-settings {
+  --tb-bg: #f3f3f3;
+}
+.ai-settings {
+  background: linear-gradient(160deg, #7c8aa0, #3f4a5c);
+}
+.st {
+  --st-accent: #0067c0;
+  height: 100%;
+  display: flex;
+  background: #f3f3f3;
+  color: #1b1b1b;
+  font: 14px/1.4 var(--font);
+  container-type: inline-size;
+}
+.st-side {
+  width: 260px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 14px;
+}
+.st-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px 14px;
+}
+.st-av {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #ff8ab4, #e23a73);
+  color: #fff;
+  font: 600 22px/1 var(--font-d);
+}
+.st-user b {
+  display: block;
+  font-weight: 600;
+}
+.st-user small {
+  font-size: 12px;
+  color: #5d5d5d;
+}
+.st-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  margin: 0 0 8px;
+  padding: 0 10px;
+  border: 1px solid #e0e0e0;
+  border-bottom-color: #8a8a8a;
+  border-radius: 4px;
+  background: #fbfbfb;
+  color: #707070;
+  font-size: 13px;
+}
+.st-search .ic {
+  order: 2;
+  width: 14px;
+  height: 14px;
+}
+.st-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #1b1b1b;
+  font-size: 14px;
+  text-align: left;
+}
+.st-nav:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.st-nav.on {
+  background: rgba(0, 0, 0, 0.06);
+  font-weight: 600;
+}
+.st-nav.on::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--st-accent);
+}
+.st-nav .ic {
+  width: 18px;
+  height: 18px;
+  color: #3b3b3b;
+}
+.st-help {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--st-accent);
+  font-size: 13px;
+  text-align: left;
+}
+.st-help:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.st-help .ic {
+  width: 16px;
+  height: 16px;
+}
+.st-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 18px 28px 28px 14px;
+}
+.st-h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 20px;
+  font: 600 28px/1.2 var(--font-d);
+}
+.st-h1 span {
+  color: #8a8a8a;
+  font-weight: 400;
+}
+.st-group {
+  margin-bottom: 22px;
+}
+.st-group h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.st-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+  padding: 14px 18px;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  background: #fbfbfb;
+}
+.st-card > .ic {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #3b3b3b;
+}
+.st-card b {
+  display: block;
+  font-weight: 400;
+}
+.st-card small {
+  display: block;
+  font-size: 12px;
+  color: #5d5d5d;
+}
+.st-langs {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 6px;
+}
+.st-lang {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.st-lang:hover {
+  background: rgba(0, 0, 0, 0.035);
+}
+.st-radio {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 1px solid #8a8a8a;
+  border-radius: 50%;
+  background: #fff;
+}
+.st-lang.on .st-radio {
+  border: 5px solid var(--st-accent);
+}
+.st-lang-t {
+  flex: 1;
+  min-width: 0;
+}
+.st-lang-t b {
+  font-size: 15px;
+}
+.st-badge {
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: #dbe9f7;
+  color: #003e73;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.st-note .ic {
+  color: #5d5d5d;
+}
+.st-about .st-logo .ic {
+  width: 44px;
+  height: 44px;
+}
+.st-about b {
+  font: 600 20px/1.2 var(--font-d);
+}
+.st-specs {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.st-specs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+.st-specs span {
+  color: #5d5d5d;
+}
+.st-specs b {
+  font-weight: 600;
+}
+@container (max-width: 640px) {
+  .st-side {
+    width: 64px;
+  }
+  .st-user div,
+  .st-search,
+  .st-nav span,
+  .st-help span {
+    display: none;
+  }
+  .st-av {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+}
+
+/* Chinese text: prefer the system's CJK UI fonts (Latin text keeps each app's own font). */
+:root:lang(zh) {
+  --font: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Source Han Sans SC', system-ui, sans-serif;
+  --font-d: 'Segoe UI Variable Display', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Source Han Sans SC', system-ui, sans-serif;
+  --ios: -apple-system, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif;
+}
+
+/* Dispatch (drivers) notification tile. */
+.ai-driver {
+  background: linear-gradient(160deg, #ffd44d, #e0a100);
+  color: #2b2100;
+}
