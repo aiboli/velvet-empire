@@ -33,6 +33,15 @@ management screen is an "app" in a draggable, resizable window that looks like a
 driver takes them to a free room at another venue in the city so the booking still happens. Rides show
 up in the phone's booking sheet, the calendar and Synergy HCM's dispatch board.
 
+**Encore** plays the soundtrack. The songs unlock with the story (Chapter 2 and Chapter 3), and a
+notification lets you play a new song straight away. Locked songs say which chapter unlocks them.
+
+![Encore on the VelvetOS desktop: “Welcome to Rustport” playing, “Perfectly Legal” just unlocked and tagged New, and the last song still locked until Chapter 3](docs/screenshots/encore.jpg)
+
+The music keeps going when Encore is closed; Quick settings shows what's playing, with controls.
+
+![The Quick settings flyout with a media card for “Welcome to Rustport” above the Lay low, Auto-screen and Lawyer tiles](docs/screenshots/encore-quick-settings.png)
+
 The game is **localized** (English and Simplified Chinese; names are never translated). See
 [docs/LOCALIZATION.md](docs/LOCALIZATION.md) for the system and the rules for writing new text.
 
@@ -123,6 +132,7 @@ tools/simulate.ts  Balance simulator that plays the real rules with a scripted m
 tools/i18n.ts      Localization tool: extract, check, export / import for translators
 docs/GAME_DESIGN.md  Current rules, where each lives, and open design questions
 docs/LOCALIZATION.md How localization works and the rules for player-facing text
+docs/screenshots/    Images used in this README
 ```
 
 ## Content note
