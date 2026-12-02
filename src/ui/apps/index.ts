@@ -10,6 +10,7 @@ import { renderCells } from './cells';
 import { renderEvents } from './events';
 import { renderHirewire } from './hirewire';
 import { renderMail } from './mail';
+import { renderMusic } from './music';
 import { renderNews } from './news';
 import { renderPeople } from './people';
 import { renderPhone } from './phone';
@@ -164,6 +165,15 @@ export const APPS: Record<AppId, AppDef> = {
     render: renderEvents,
     spec: { minW: 640, minH: 380, initial: (d, k) => cascade(d, 1000, 600, k) },
   },
+  music: {
+    id: 'music',
+    name: 'Encore',
+    label: 'Encore',
+    desc: N_('Music — the soundtrack grows as your story moves on'),
+    title: () => 'Encore',
+    render: renderMusic,
+    spec: { minW: 420, minH: 400, initial: (d, k) => cascade(d, 960, 700, k) },
+  },
   settings: {
     id: 'settings',
     name: N_('Settings'),
@@ -176,7 +186,7 @@ export const APPS: Record<AppId, AppDef> = {
 };
 
 /** Apps pinned to the desktop, taskbar and Start (Settings opens from Start and only shows on the taskbar while open). */
-export const APP_ORDER: AppId[] = ['phone', 'mail', 'casebook', 'news', 'calendar', 'properties', 'people', 'hirewire', 'adpilot', 'bank', 'cells', 'events'];
+export const APP_ORDER: AppId[] = ['phone', 'mail', 'casebook', 'news', 'calendar', 'properties', 'people', 'hirewire', 'adpilot', 'bank', 'cells', 'events', 'music'];
 
 /** Every app with a window. */
 export const ALL_APPS: AppId[] = [...APP_ORDER, 'settings'];

@@ -476,6 +476,8 @@ export interface GameState {
   vars?: Record<string, number>;
   /** The Home sub-plot: the pinned chat with your wife. Absent in old saves. */
   home?: HomeState;
+  /** Soundtrack tracks unlocked so far, in unlock order (config/music.ts). Absent in old saves. */
+  tracks?: string[];
   /** Snapshot taken at the start of each business day, for the closing report. */
   dayMark?: { minute: number; rep: Record<string, number>; heat: Record<string, number> };
   /** Goals completed since the last closing report. */

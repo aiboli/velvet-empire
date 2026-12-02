@@ -100,6 +100,14 @@ export const I = {
   globe: svg(ln(CIRCLE + 'M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z')),
   edit: svg(ln('M4.5 19.5h4l10-10-4-4-10 10zM13 7l4 4')),
   newspaper: svg(ln('M5 5.5h11.5v13a1.5 1.5 0 0 0 1.5 1.5H6.5A1.5 1.5 0 0 1 5 18.5zM16.5 9H19v9.5a1.5 1.5 0 0 1-3 0M7.5 8.5h6M7.5 12h6M7.5 15.5h4')),
+
+  // Music player (Encore).
+  music: svg(fl('M9 5.6 19.5 3.4v12.2a2.9 2.9 0 1 1-1.8-2.7V7.6L10.8 9v9a2.9 2.9 0 1 1-1.8-2.7z')),
+  prev: svg(fl('M6 5h2.2v14H6zM19 5.6v12.8L9.6 12z')),
+  next: svg(fl('M15.8 5H18v14h-2.2zM5 5.6v12.8L14.4 12z')),
+  repeat: svg(ln('M4.5 11V9.5a3 3 0 0 1 3-3h11M15.5 3.5l3 3-3 3M19.5 13v1.5a3 3 0 0 1-3 3h-11M8.5 20.5l-3-3 3-3')),
+  volume: svg(fl('M3.5 9.5h3.6L12 5.2v13.6l-4.9-4.3H3.5z') + ln('M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8')),
+  mute: svg(fl('M3.5 9.5h3.6L12 5.2v13.6l-4.9-4.3H3.5z') + ln('M15.5 9.5l5 5M20.5 9.5l-5 5')),
 };
 
 export type Glyph = keyof typeof I;
@@ -123,6 +131,7 @@ const APP_GLYPH: Record<string, string> = {
   police: I.siren,
   system: I.logo,
   trophy: I.trophy,
+  music: I.music,
 };
 
 /** A coloured, rounded app tile. `size` is the CSS pixel size of the tile. */

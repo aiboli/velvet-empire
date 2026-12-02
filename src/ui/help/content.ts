@@ -1329,6 +1329,72 @@ export const HELP: Record<AppId, AppHelp> = {
     ],
   },
 
+  // ==================================================================== Encore
+  music: {
+    intro: `Encore plays the game's soundtrack. You start with one song; the rest unlock as your story moves on.`,
+    related: ['casebook'],
+    sections: [
+      {
+        title: 'Your library',
+        topics: [
+          {
+            id: 'tracks',
+            title: 'Songs',
+            sel: '.mu-list',
+            text: `Click a song to play it, or click the one that's playing to pause it. Songs you've just unlocked are tagged <b>New</b> until you play them.`,
+          },
+          {
+            id: 'locked',
+            title: 'Locked songs',
+            sel: '.mu-row.locked, .mu-tip',
+            where: 'Only while some songs are still locked.',
+            text: `Each locked song says which chapter unlocks it. Reach it and the song is yours for good in this save; a notification lets you play it straight away. The <b>Casebook</b> shows your current chapter and what's left to do in it.`,
+          },
+          {
+            id: 'decor',
+            title: 'Sidebar',
+            sel: '.mu-side',
+            text: `Decoration, apart from the album: there's only the one.`,
+          },
+        ],
+      },
+      {
+        title: 'Player',
+        topics: [
+          {
+            id: 'controls',
+            title: 'Play, previous and next',
+            sel: '.mu-btns, .mu-big',
+            text: `Play/pause, skip to the next song, or go back. <b>Previous</b> restarts the song if it has been playing for a few seconds. Locked songs are skipped. Your keyboard's media keys work too.`,
+          },
+          {
+            id: 'repeat',
+            title: 'Repeat',
+            sel: '.mu-rep',
+            text: `Click to switch between <b>all songs</b> (the album starts over after the last song), <b>this song</b> (it plays again and again) and <b>off</b> (the music stops after the last song).`,
+          },
+          {
+            id: 'seek',
+            title: 'Progress bar',
+            sel: '.mu-seek',
+            text: `How far into the song you are. Drag it to jump to another point.`,
+          },
+          {
+            id: 'volume',
+            title: 'Volume',
+            sel: '.mu-vol',
+            text: `Click the speaker to mute. Volume and repeat are remembered on this computer — they aren't part of your save.`,
+          },
+          {
+            id: 'background',
+            title: 'Music in the background',
+            text: `The music keeps playing when you minimise or close Encore, and while the game is paused. To control it without opening Encore, use the media card at the top of <b>Quick settings</b> (the heat and reputation button in the taskbar).`,
+          },
+        ],
+      },
+    ],
+  },
+
   // ================================================================== Settings
   settings: {
     intro: `VelvetOS settings. For now that's the display language.`,

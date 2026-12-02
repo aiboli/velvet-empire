@@ -25,6 +25,7 @@ const ACCENT: Record<AppId, string> = {
   bank: '#0b2a5b',
   cells: '#107c41',
   events: '#4a586d',
+  music: '#5c1d40',
   settings: '#0067c0',
 };
 
@@ -42,6 +43,7 @@ const RELATED_NAME: Record<AppId, string> = {
   bank: 'Liberty Crest',
   cells: 'Ledger.xlsx',
   events: N_('Event Viewer'),
+  music: 'Encore',
   settings: N_('Settings'),
 };
 

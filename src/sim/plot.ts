@@ -1,4 +1,5 @@
 import { START_CITY } from '../config/cities';
+import { TRACKS } from '../config/music';
 import { CHAPTERS, CHARACTERS, ENDINGS, type Cond } from '../config/plot';
 import type { StoryEffect } from '../config/story';
 import { msg, type Text } from '../i18n';
@@ -150,7 +151,11 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
 /** Creates the story state on a new game, or on an old save that predates the story. */
 export function ensurePlot(game: Game) {
   const s = game.state;
-  if (s.plot) return;
+  // Soundtrack unlocks: an old save that predates them catches up without fanfare.
+  if (s.plot) {
+    if (!s.tracks) tickMusic(game, true);
+    return;
+  }
   s.plot = {
     chapter: CHAPTERS[0].id,
     chapterStart: s.minute,
@@ -189,10 +194,26 @@ function reachEnding(game: Game, id: string, silent: boolean) {
 }
 
 /**
- * Checks the current chapter's objectives and moves the story on when they are all resolved.
- * Runs hourly and right after story decisions or payments.
+ * Checks the current chapter's objectives and moves the story on when they are all resolved,
+ * then unlocks any soundtrack tracks that are now due. Runs hourly and right after story
+ * decisions or payments.
  */
 export function tickPlot(game: Game, silent = false) {
+  advancePlot(game, silent);
+  tickMusic(game, silent);
+}
+
+/** Unlocks soundtrack tracks (config/music.ts) whose condition holds. Unlocks are permanent. */
+function tickMusic(game: Game, silent: boolean) {
+  const have = (game.state.tracks ??= []);
+  for (const tr of TRACKS) {
+    if (have.includes(tr.id) || (tr.unlock && !evalCond(game, tr.unlock))) continue;
+    have.push(tr.id);
+    if (!silent) game.emit({ type: 'track', id: tr.id });
+  }
+}
+
+function advancePlot(game: Game, silent: boolean) {
   const p = game.state.plot;
   if (!p || p.ending) return;
   for (let guard = 0; guard < CHAPTERS.length + 1; guard++) {

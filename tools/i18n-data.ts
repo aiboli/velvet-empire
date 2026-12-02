@@ -10,6 +10,7 @@ import { CHAPTERS, CHARACTERS, ENDINGS, STORY_TITLE } from '../src/config/plot';
 import { PROMOS, STORY, type StoryEffect } from '../src/config/story';
 import { AUTHORS, CONVENTIONS, NEWS_TEMPLATES, ODD_NEWS, OPERATIONS } from '../src/config/news';
 import { BEATS, CHATTER } from '../src/config/home';
+import { TRACKS } from '../src/config/music';
 import { CITIES } from '../src/config/cities';
 import { VENUE_TYPES } from '../src/config/venues';
 import { PLATFORMS } from '../src/config/platforms';
@@ -74,6 +75,11 @@ export function collectData(add: Add) {
   for (const e of ENDINGS) {
     add(e.title, 'story', `config/plot.ts endings.${e.id}.title`, 'Ending title.');
     add(e.text, 'story', `config/plot.ts endings.${e.id}.text`);
+  }
+
+  // ---- Soundtrack (Encore). Song titles are names and stay as they are.
+  for (const tr of TRACKS) {
+    if (tr.hint) add(tr.hint, 'story', `config/music.ts ${tr.id}.hint`, 'Under a locked song in the music player: what unlocks it.');
   }
 
   // ---- Home: the chat with your wife (config/home.ts)

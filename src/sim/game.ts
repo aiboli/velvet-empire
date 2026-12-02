@@ -41,6 +41,8 @@ export type GameEvent =
   | { type: 'chapter'; id: string }
   | { type: 'ending'; id: string }
   | { type: 'objective'; id: string; text: string; status: 'done' | 'failed' }
+  /** A soundtrack track was unlocked (config/music.ts). */
+  | { type: 'track'; id: string }
   | { type: 'gameover'; reason: Text };
 
 /** Player actions return an error message (already translated — it is shown at once), or undefined on success. */

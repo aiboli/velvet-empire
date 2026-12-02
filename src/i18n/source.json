@@ -1,4 +1,14 @@
 {
+  "“{title}” is in your library now. Click to play it.": {
+    "source": "“{title}” is in your library now. Click to play it.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/ui.ts:1088"
+    ],
+    "args": [
+      "title"
+    ]
+  },
   "(optional)": {
     "source": "(optional)",
     "domain": "ui",
@@ -100,7 +110,7 @@
     "source": "{app} Ads Manager – {city}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:145"
+      "src/ui/apps/index.ts:146"
     ],
     "args": [
       "app",
@@ -122,7 +132,7 @@
     "source": "{bank} – Online Banking",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:91"
+      "src/ui/apps/index.ts:92"
     ],
     "args": [
       "bank"
@@ -143,7 +153,7 @@
     "source": "{busy}/{rooms} rooms busy",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1468"
+      "src/ui/ui.ts:1538"
     ],
     "args": [
       "busy",
@@ -177,7 +187,7 @@
     "source": "{client} with {name} · {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:633"
+      "src/ui/ui.ts:652"
     ],
     "args": [
       "client",
@@ -190,7 +200,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/hirewire.ts:124",
-      "src/ui/shell.ts:244"
+      "src/ui/shell.ts:260"
     ],
     "args": [
       "cost"
@@ -211,7 +221,7 @@
     "source": "{done} of {total} complete",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:197"
+      "src/ui/shell.ts:202"
     ],
     "args": [
       "done",
@@ -256,7 +266,7 @@
     "source": "{game} runs on this desktop. You manage a discreet companionship business — start small in {city} and build an empire across four cities.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1659"
+      "src/ui/ui.ts:1729"
     ],
     "args": [
       "city",
@@ -299,7 +309,7 @@
     "source": "{level} heat · {status}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:94"
+      "src/ui/shell.ts:97"
     ],
     "args": [
       "level",
@@ -352,11 +362,21 @@
       "n"
     ]
   },
+  "{n, plural, one {# more song unlocks} other {# more songs unlock}} as your story moves on.": {
+    "source": "{n, plural, one {# more song unlocks} other {# more songs unlock}} as your story moves on.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:88"
+    ],
+    "args": [
+      "n"
+    ]
+  },
   "{n, plural, one {# new message} other {# new messages}}": {
     "source": "{n, plural, one {# new message} other {# new messages}}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:999"
+      "src/ui/ui.ts:1044"
     ],
     "args": [
       "n"
@@ -366,7 +386,7 @@
     "source": "{n, plural, one {# open inquiry} other {# open inquiries}}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:335"
+      "src/ui/shell.ts:351"
     ],
     "args": [
       "n"
@@ -402,6 +422,16 @@
       "n"
     ]
   },
+  "{n, plural, one {# song} other {# songs}}": {
+    "source": "{n, plural, one {# song} other {# songs}}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:46"
+    ],
+    "args": [
+      "n"
+    ]
+  },
   "{n, plural, one {# vacant lot} other {# vacant lots}} in {city}. Choose a floor plan to sign — setup is paid up front, rent every midnight.": {
     "source": "{n, plural, one {# vacant lot} other {# vacant lots}} in {city}. Choose a floor plan to sign — setup is paid up front, rent every midnight.",
     "domain": "ui",
@@ -417,7 +447,7 @@
     "source": "{n, plural, one {# venue} other {# venues}} · Heat {heat} · Rep {rep}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:331"
+      "src/ui/shell.ts:347"
     ],
     "args": [
       "heat",
@@ -460,6 +490,16 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/news.ts:123"
+    ],
+    "args": [
+      "n"
+    ]
+  },
+  "{n} min": {
+    "source": "{n} min",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:47"
     ],
     "args": [
       "n"
@@ -508,6 +548,17 @@
       "total"
     ]
   },
+  "{n} of {total} unlocked": {
+    "source": "{n} of {total} unlocked",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:80"
+    ],
+    "args": [
+      "n",
+      "total"
+    ]
+  },
   "{n} unread": {
     "source": "{n} unread",
     "domain": "ui",
@@ -543,7 +594,7 @@
     "source": "{n}× speed ({key})",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:133"
+      "src/ui/shell.ts:138"
     ],
     "args": [
       "key",
@@ -558,7 +609,7 @@
       "src/ui/apps/hirewire.ts:144",
       "src/ui/apps/hirewire.ts:146",
       "src/ui/apps/widgets.ts:35",
-      "src/ui/shell.ts:73"
+      "src/ui/shell.ts:76"
     ],
     "args": [
       "n"
@@ -570,7 +621,7 @@
     "refs": [
       "src/ui/apps/hirewire.ts:145",
       "src/ui/apps/widgets.ts:34",
-      "src/ui/shell.ts:72"
+      "src/ui/shell.ts:75"
     ],
     "args": [
       "n"
@@ -581,7 +632,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:33",
-      "src/ui/shell.ts:71"
+      "src/ui/shell.ts:74"
     ],
     "args": [
       "n"
@@ -591,7 +642,7 @@
     "source": "{name} — double-click to open",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:163"
+      "src/ui/shell.ts:168"
     ],
     "args": [
       "name"
@@ -765,7 +816,7 @@
     "source": "{weekday} · Day {day}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:148"
+      "src/ui/shell.ts:153"
     ],
     "args": [
       "day",
@@ -779,7 +830,7 @@
       "src/ui/apps/calendar.ts:19",
       "src/ui/apps/news.ts:160",
       "src/ui/apps/widgets.ts:46",
-      "src/ui/shell.ts:284"
+      "src/ui/shell.ts:300"
     ],
     "args": [
       "day",
@@ -790,7 +841,7 @@
     "source": "{weekday}, Day {day} · {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:352"
+      "src/ui/shell.ts:368"
     ],
     "args": [
       "day",
@@ -876,7 +927,7 @@
     "source": "<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1675"
+      "src/ui/ui.ts:1745"
     ],
     "args": []
   },
@@ -902,7 +953,7 @@
     "source": "100% complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1698"
+      "src/ui/ui.ts:1768"
     ],
     "args": []
   },
@@ -1107,8 +1158,8 @@
     "source": "Achievement unlocked",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:45",
-      "src/ui/ui.ts:1517"
+      "src/ui/shell.ts:48",
+      "src/ui/ui.ts:1587"
     ],
     "args": []
   },
@@ -1117,7 +1168,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/cards.ts:136",
-      "src/ui/shell.ts:45"
+      "src/ui/shell.ts:48"
     ],
     "args": []
   },
@@ -1206,7 +1257,7 @@
     "source": "Advertise. Cheap boards bring volume — and trouble.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1670"
+      "src/ui/ui.ts:1740"
     ],
     "args": []
   },
@@ -1214,7 +1265,7 @@
     "source": "Advertising campaigns",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:144"
+      "src/ui/apps/index.ts:145"
     ],
     "args": []
   },
@@ -1260,6 +1311,24 @@
       "n"
     ]
   },
+  "Album": {
+    "source": "Album",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:73"
+    ],
+    "args": []
+  },
+  "Album · {n, plural, one {# song} other {# songs}}": {
+    "source": "Album · {n, plural, one {# song} other {# songs}}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:65"
+    ],
+    "args": [
+      "n"
+    ]
+  },
   "Alerts": {
     "source": "Alerts",
     "domain": "ui",
@@ -1300,7 +1369,7 @@
     "source": "All apps",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:190"
+      "src/ui/shell.ts:195"
     ],
     "args": []
   },
@@ -1525,7 +1594,7 @@
     "source": "Auto-screen",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:243"
+      "src/ui/shell.ts:259"
     ],
     "args": []
   },
@@ -1545,7 +1614,7 @@
     "source": "Autosave · Day {day}, {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:880"
+      "src/ui/ui.ts:922"
     ],
     "args": [
       "day",
@@ -1705,7 +1774,7 @@
     "source": "Begin",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1633"
+      "src/ui/ui.ts:1703"
     ],
     "args": []
   },
@@ -1755,8 +1824,8 @@
     "source": "Booking confirmed",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:55",
-      "src/ui/ui.ts:632"
+      "src/ui/shell.ts:58",
+      "src/ui/ui.ts:651"
     ],
     "args": []
   },
@@ -1792,7 +1861,7 @@
     "source": "Breaking · {section}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1041"
+      "src/ui/ui.ts:1103"
     ],
     "args": [
       "section"
@@ -1810,7 +1879,7 @@
     "source": "Browser storage is unavailable.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:823"
+      "src/ui/ui.ts:865"
     ],
     "args": []
   },
@@ -1897,13 +1966,13 @@
     "refs": [
       "src/ui/apps/calendar.ts:27",
       "src/ui/apps/calendar.ts:40",
-      "src/ui/apps/index.ts:106",
       "src/ui/apps/index.ts:107",
-      "src/ui/help/pane.ts:37",
-      "src/ui/shell.ts:54",
-      "src/ui/shell.ts:55",
-      "src/ui/ui.ts:631",
-      "src/ui/ui.ts:1666"
+      "src/ui/apps/index.ts:108",
+      "src/ui/help/pane.ts:38",
+      "src/ui/shell.ts:57",
+      "src/ui/shell.ts:58",
+      "src/ui/ui.ts:650",
+      "src/ui/ui.ts:1736"
     ],
     "args": []
   },
@@ -1911,7 +1980,7 @@
     "source": "Calendar – {city}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:109"
+      "src/ui/apps/index.ts:110"
     ],
     "args": [
       "city"
@@ -1937,7 +2006,7 @@
     "source": "Campaign update",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:56"
+      "src/ui/shell.ts:59"
     ],
     "args": []
   },
@@ -1958,8 +2027,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/phone.ts:396",
-      "src/ui/help/pane.ts:117",
-      "src/ui/ui.ts:844"
+      "src/ui/help/pane.ts:119",
+      "src/ui/ui.ts:886"
     ],
     "args": []
   },
@@ -1991,7 +2060,7 @@
     "source": "Cash {amount}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:198"
+      "src/ui/shell.ts:203"
     ],
     "args": [
       "amount"
@@ -2011,7 +2080,7 @@
     "source": "Cash on hand — open Ledger.xlsx",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:141"
+      "src/ui/shell.ts:146"
     ],
     "args": []
   },
@@ -2049,7 +2118,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/casebook.ts:56",
-      "src/ui/ui.ts:1628"
+      "src/ui/ui.ts:1698"
     ],
     "args": []
   },
@@ -2194,7 +2263,7 @@
     "source": "Clear all",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:280"
+      "src/ui/shell.ts:296"
     ],
     "args": []
   },
@@ -2269,7 +2338,7 @@
     "source": "Clients text you. Most are genuine — some are time-wasters, aggressive, or undercover cops. Read the profile, ask for ID or a deposit, then accept or decline. The clock stops while you read a conversation.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1661"
+      "src/ui/ui.ts:1731"
     ],
     "args": []
   },
@@ -2306,7 +2375,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/properties.ts:100",
-      "src/ui/ui.ts:1468"
+      "src/ui/ui.ts:1538"
     ],
     "args": []
   },
@@ -2386,7 +2455,7 @@
     "source": "Companions, staff and compliance",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:126"
+      "src/ui/apps/index.ts:127"
     ],
     "args": []
   },
@@ -2511,7 +2580,7 @@
     "source": "Confirm · {cost}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:328"
+      "src/ui/shell.ts:344"
     ],
     "args": [
       "cost"
@@ -2578,7 +2647,7 @@
     "source": "Conversation update",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:59"
+      "src/ui/shell.ts:62"
     ],
     "args": []
   },
@@ -2594,7 +2663,7 @@
     "source": "Couldn’t save",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:822"
+      "src/ui/ui.ts:864"
     ],
     "args": []
   },
@@ -2776,7 +2845,7 @@
     "source": "Day {day} closing report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1606"
+      "src/ui/ui.ts:1676"
     ],
     "args": [
       "day"
@@ -2816,7 +2885,7 @@
     "source": "Days in business: {days} · Clients served: {served} · House income: {income} · Police busts: {busts}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1703"
+      "src/ui/ui.ts:1773"
     ],
     "args": [
       "busts",
@@ -2886,7 +2955,7 @@
     "source": "Declined inquiries are destroyed immediately — no paper trail, nothing to restore.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:872"
+      "src/ui/ui.ts:914"
     ],
     "args": []
   },
@@ -2996,7 +3065,7 @@
     "source": "Desktops",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:344"
+      "src/ui/shell.ts:360"
     ],
     "args": []
   },
@@ -3037,7 +3106,7 @@
     "source": "didn’t hear back in time and moved on.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1176"
+      "src/ui/ui.ts:1243"
     ],
     "args": []
   },
@@ -3078,7 +3147,7 @@
     "source": "Dismiss",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1518"
+      "src/ui/ui.ts:1588"
     ],
     "args": []
   },
@@ -3086,7 +3155,7 @@
     "source": "Dispatch",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:42"
+      "src/ui/shell.ts:45"
     ],
     "args": []
   },
@@ -3116,7 +3185,7 @@
     "source": "Display language and more",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:171"
+      "src/ui/apps/index.ts:181"
     ],
     "args": []
   },
@@ -3125,7 +3194,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/bank.ts:164",
-      "src/ui/shell.ts:65"
+      "src/ui/shell.ts:68"
     ],
     "args": []
   },
@@ -3200,7 +3269,7 @@
     "source": "Each city is its own desktop. Expand to bigger cities with bigger risks.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1672"
+      "src/ui/ui.ts:1742"
     ],
     "args": []
   },
@@ -3208,7 +3277,7 @@
     "source": "Each city runs on its own desktop",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:344"
+      "src/ui/shell.ts:360"
     ],
     "args": []
   },
@@ -3248,7 +3317,7 @@
     "source": "Email — the story arrives here, and you decide by replying",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:72"
+      "src/ui/apps/index.ts:73"
     ],
     "args": []
   },
@@ -3284,7 +3353,7 @@
     "source": "Ending",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1645"
+      "src/ui/ui.ts:1715"
     ],
     "args": []
   },
@@ -3433,10 +3502,10 @@
     "source": "Event Viewer",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:160",
       "src/ui/apps/index.ts:161",
-      "src/ui/apps/index.ts:163",
-      "src/ui/help/pane.ts:44"
+      "src/ui/apps/index.ts:162",
+      "src/ui/apps/index.ts:164",
+      "src/ui/help/pane.ts:45"
     ],
     "args": []
   },
@@ -3452,7 +3521,7 @@
     "source": "Every booking in a column per companion. See who is busy, who is off, and what is coming up.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1666"
+      "src/ui/ui.ts:1736"
     ],
     "args": []
   },
@@ -3460,7 +3529,7 @@
     "source": "Every booking, per companion",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:108"
+      "src/ui/apps/index.ts:109"
     ],
     "args": []
   },
@@ -3500,7 +3569,7 @@
     "source": "Everything that happened",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:162"
+      "src/ui/apps/index.ts:163"
     ],
     "args": []
   },
@@ -3533,8 +3602,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:72",
-      "src/ui/shell.ts:328",
-      "src/ui/shell.ts:329"
+      "src/ui/shell.ts:344",
+      "src/ui/shell.ts:345"
     ],
     "args": [
       "cost"
@@ -3711,7 +3780,7 @@
     "source": "For lease",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1464"
+      "src/ui/ui.ts:1534"
     ],
     "args": []
   },
@@ -3948,7 +4017,7 @@
     "source": "Game saved",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:822"
+      "src/ui/ui.ts:864"
     ],
     "args": []
   },
@@ -3956,7 +4025,7 @@
     "source": "Game speed",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:249"
+      "src/ui/shell.ts:265"
     ],
     "args": []
   },
@@ -3981,8 +4050,8 @@
     "source": "Get started",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:196",
-      "src/ui/ui.ts:1596"
+      "src/ui/shell.ts:201",
+      "src/ui/ui.ts:1666"
     ],
     "args": []
   },
@@ -3999,7 +4068,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/events.ts:35",
-      "src/ui/shell.ts:197"
+      "src/ui/shell.ts:202"
     ],
     "args": []
   },
@@ -4023,7 +4092,7 @@
     "source": "Good news",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:63"
+      "src/ui/shell.ts:66"
     ],
     "args": []
   },
@@ -4055,7 +4124,7 @@
     "source": "Halves fines and shortens police closures, in every city",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:244"
+      "src/ui/shell.ts:260"
     ],
     "args": []
   },
@@ -4106,8 +4175,8 @@
     "source": "Heads up",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:63",
-      "src/ui/shell.ts:65"
+      "src/ui/shell.ts:66",
+      "src/ui/shell.ts:68"
     ],
     "args": []
   },
@@ -4117,7 +4186,7 @@
     "refs": [
       "src/ui/apps/adpilot.ts:82",
       "src/ui/apps/widgets.ts:110",
-      "src/ui/shell.ts:247"
+      "src/ui/shell.ts:263"
     ],
     "args": []
   },
@@ -4186,8 +4255,8 @@
       "src/ui/apps/hirewire.ts:162",
       "src/ui/apps/news.ts:162",
       "src/ui/apps/properties.ts:76",
-      "src/ui/help/pane.ts:120",
-      "src/ui/help/pane.ts:124"
+      "src/ui/help/pane.ts:122",
+      "src/ui/help/pane.ts:126"
     ],
     "args": []
   },
@@ -4198,6 +4267,7 @@
       "src/ui/apps/adpilot.ts:26",
       "src/ui/apps/casebook.ts:38",
       "src/ui/apps/cells.ts:152",
+      "src/ui/apps/music.ts:69",
       "src/ui/apps/people.ts:92"
     ],
     "args": []
@@ -4347,6 +4417,7 @@
     "refs": [
       "src/ui/apps/cells.ts:147",
       "src/ui/apps/hirewire.ts:162",
+      "src/ui/apps/music.ts:60",
       "src/ui/apps/people.ts:139",
       "src/ui/apps/people.ts:312",
       "src/ui/apps/people.ts:344"
@@ -4439,7 +4510,7 @@
     "source": "How VelvetOS and the game work",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:196"
+      "src/ui/shell.ts:201"
     ],
     "args": []
   },
@@ -4540,7 +4611,7 @@
     "source": "In the news",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:44"
+      "src/ui/shell.ts:47"
     ],
     "args": []
   },
@@ -4558,7 +4629,7 @@
     "source": "In the red",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:238"
+      "src/ui/shell.ts:253"
     ],
     "args": []
   },
@@ -4608,7 +4679,7 @@
     "source": "Inbox – {app}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:73"
+      "src/ui/apps/index.ts:74"
     ],
     "args": [
       "app"
@@ -4813,7 +4884,15 @@
     "source": "Keep playing",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1650"
+      "src/ui/ui.ts:1720"
+    ],
+    "args": []
+  },
+  "Keep playing the story to unlock it": {
+    "source": "Keep playing the story to unlock it",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:123"
     ],
     "args": []
   },
@@ -4869,7 +4948,7 @@
     "source": "Lawyer",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:244"
+      "src/ui/shell.ts:260"
     ],
     "args": []
   },
@@ -4878,7 +4957,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:111",
-      "src/ui/shell.ts:242"
+      "src/ui/shell.ts:258"
     ],
     "args": []
   },
@@ -4886,7 +4965,7 @@
     "source": "Lay low is off",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:64"
+      "src/ui/shell.ts:67"
     ],
     "args": []
   },
@@ -4895,7 +4974,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/adpilot.ts:102",
-      "src/ui/shell.ts:64"
+      "src/ui/shell.ts:67"
     ],
     "args": []
   },
@@ -4904,7 +4983,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:83",
-      "src/ui/shell.ts:94"
+      "src/ui/shell.ts:97"
     ],
     "args": []
   },
@@ -4928,7 +5007,7 @@
     "source": "Lease ended",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:53"
+      "src/ui/shell.ts:56"
     ],
     "args": []
   },
@@ -4936,7 +5015,7 @@
     "source": "Lease signed",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:53"
+      "src/ui/shell.ts:56"
     ],
     "args": []
   },
@@ -4944,7 +5023,7 @@
     "source": "Lease venues on vacant lots — or click a lot in the city. More rooms means more clients at once.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1667"
+      "src/ui/ui.ts:1737"
     ],
     "args": []
   },
@@ -5002,7 +5081,7 @@
     "source": "Load last save",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:199"
+      "src/ui/shell.ts:204"
     ],
     "args": []
   },
@@ -5026,7 +5105,7 @@
     "source": "Local News",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:63"
+      "src/ui/shell.ts:66"
     ],
     "args": []
   },
@@ -5034,7 +5113,7 @@
     "source": "Local news — some of it matters to business",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:99"
+      "src/ui/apps/index.ts:100"
     ],
     "args": []
   },
@@ -5042,7 +5121,7 @@
     "source": "Local news drops through the day. Police operations are announced ahead, celebrities turn up, storms keep clients home — plan around it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1665"
+      "src/ui/ui.ts:1735"
     ],
     "args": []
   },
@@ -5072,6 +5151,14 @@
     ],
     "args": []
   },
+  "Locked song": {
+    "source": "Locked song",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:123"
+    ],
+    "args": []
+  },
   "Log Name:": {
     "source": "Log Name:",
     "domain": "ui",
@@ -5093,7 +5180,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/common.ts:87",
-      "src/ui/ui.ts:1464"
+      "src/ui/ui.ts:1534"
     ],
     "args": [
       "n"
@@ -5132,7 +5219,7 @@
     "source": "Low balance alert",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:48"
+      "src/ui/shell.ts:51"
     ],
     "args": []
   },
@@ -5167,7 +5254,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/settings.ts:23",
-      "src/ui/shell.ts:203"
+      "src/ui/shell.ts:208"
     ],
     "args": []
   },
@@ -5268,9 +5355,9 @@
     "refs": [
       "src/ui/apps/phone.ts:31",
       "src/ui/apps/phone.ts:98",
-      "src/ui/shell.ts:59",
-      "src/ui/ui.ts:1006",
-      "src/ui/ui.ts:1029"
+      "src/ui/shell.ts:62",
+      "src/ui/ui.ts:1051",
+      "src/ui/ui.ts:1074"
     ],
     "args": []
   },
@@ -5286,7 +5373,7 @@
     "source": "Messages from clients",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:54"
+      "src/ui/apps/index.ts:55"
     ],
     "args": []
   },
@@ -5436,6 +5523,22 @@
     ],
     "args": []
   },
+  "Music — the soundtrack grows as your story moves on": {
+    "source": "Music — the soundtrack grows as your story moves on",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/index.ts:172"
+    ],
+    "args": []
+  },
+  "Mute": {
+    "source": "Mute",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:112"
+    ],
+    "args": []
+  },
   "My calendars": {
     "source": "My calendars",
     "domain": "ui",
@@ -5519,7 +5622,7 @@
     "source": "Needs receptionist",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:243"
+      "src/ui/shell.ts:259"
     ],
     "args": []
   },
@@ -5555,11 +5658,19 @@
     ],
     "args": []
   },
+  "New": {
+    "source": "New",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:136"
+    ],
+    "args": []
+  },
   "New account activity": {
     "source": "New account activity",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:114"
+      "src/ui/shell.ts:117"
     ],
     "args": []
   },
@@ -5583,7 +5694,7 @@
     "source": "New desktop added",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:62"
+      "src/ui/shell.ts:65"
     ],
     "args": []
   },
@@ -5591,7 +5702,7 @@
     "source": "New hire onboarded",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:50"
+      "src/ui/shell.ts:53"
     ],
     "args": []
   },
@@ -5628,11 +5739,28 @@
     ],
     "args": []
   },
+  "New song unlocked": {
+    "source": "New song unlocked",
+    "domain": "ui",
+    "refs": [
+      "src/ui/shell.ts:119",
+      "src/ui/ui.ts:1087"
+    ],
+    "args": []
+  },
   "News": {
     "source": "News",
     "domain": "ui",
     "refs": [
       "src/ui/apps/events.ts:29"
+    ],
+    "args": []
+  },
+  "Next": {
+    "source": "Next",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:26"
     ],
     "args": []
   },
@@ -5658,7 +5786,7 @@
     "source": "Next day ›",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1612"
+      "src/ui/ui.ts:1682"
     ],
     "args": []
   },
@@ -5694,7 +5822,7 @@
     "source": "No apps match your search.",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:191"
+      "src/ui/shell.ts:196"
     ],
     "args": []
   },
@@ -5793,7 +5921,7 @@
     "source": "No new inquiries, ads paused, heat cools faster. Rent and wages still apply.",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:242"
+      "src/ui/shell.ts:258"
     ],
     "args": []
   },
@@ -5801,7 +5929,7 @@
     "source": "No new notifications",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:281"
+      "src/ui/shell.ts:297"
     ],
     "args": []
   },
@@ -5867,7 +5995,7 @@
     "source": "No running costs",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:236"
+      "src/ui/shell.ts:251"
     ],
     "args": []
   },
@@ -5875,7 +6003,7 @@
     "source": "No save found",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:833"
+      "src/ui/ui.ts:875"
     ],
     "args": []
   },
@@ -5883,7 +6011,7 @@
     "source": "No save yet",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:880"
+      "src/ui/ui.ts:922"
     ],
     "args": []
   },
@@ -5934,7 +6062,7 @@
     "source": "No venue here has a free slot.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:551"
+      "src/ui/ui.ts:570"
     ],
     "args": []
   },
@@ -5942,7 +6070,7 @@
     "source": "No venue here has room for more staff.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:561"
+      "src/ui/ui.ts:580"
     ],
     "args": []
   },
@@ -5967,7 +6095,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/common.ts:77",
-      "src/ui/shell.ts:54"
+      "src/ui/shell.ts:57"
     ],
     "args": []
   },
@@ -6050,8 +6178,8 @@
     "source": "Not operating",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:95",
-      "src/ui/shell.ts:242"
+      "src/ui/shell.ts:98",
+      "src/ui/shell.ts:258"
     ],
     "args": []
   },
@@ -6131,7 +6259,7 @@
     "source": "Notification",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:65"
+      "src/ui/shell.ts:68"
     ],
     "args": []
   },
@@ -6141,7 +6269,7 @@
     "refs": [
       "src/ui/apps/hirewire.ts:162",
       "src/ui/apps/people.ts:91",
-      "src/ui/shell.ts:280"
+      "src/ui/shell.ts:296"
     ],
     "args": []
   },
@@ -6149,7 +6277,7 @@
     "source": "Notifications and calendar",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:147"
+      "src/ui/shell.ts:152"
     ],
     "args": []
   },
@@ -6158,7 +6286,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/phone.ts:412",
-      "src/ui/shell.ts:70"
+      "src/ui/shell.ts:73"
     ],
     "args": []
   },
@@ -6184,7 +6312,7 @@
     "source": "Objective complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:970"
+      "src/ui/ui.ts:1015"
     ],
     "args": []
   },
@@ -6192,7 +6320,7 @@
     "source": "Objective failed",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:970"
+      "src/ui/ui.ts:1015"
     ],
     "args": []
   },
@@ -6253,7 +6381,7 @@
     "source": "OK",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1559"
+      "src/ui/ui.ts:1629"
     ],
     "args": []
   },
@@ -6261,7 +6389,7 @@
     "source": "On retainer",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:244"
+      "src/ui/shell.ts:260"
     ],
     "args": []
   },
@@ -6288,16 +6416,27 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/properties.ts:112",
-      "src/ui/shell.ts:94"
+      "src/ui/shell.ts:97"
     ],
     "args": []
+  },
+  "Open {app}": {
+    "source": "Open {app}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/shell.ts:235"
+    ],
+    "args": [
+      "app"
+    ]
   },
   "Open Casebook": {
     "source": "Open Casebook",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1632",
-      "src/ui/ui.ts:1649"
+      "src/ui/apps/music.ts:88",
+      "src/ui/ui.ts:1702",
+      "src/ui/ui.ts:1719"
     ],
     "args": []
   },
@@ -6329,7 +6468,7 @@
     "source": "Open ledger",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1611"
+      "src/ui/ui.ts:1681"
     ],
     "args": []
   },
@@ -6411,6 +6550,14 @@
     ],
     "args": []
   },
+  "Original soundtrack": {
+    "source": "Original soundtrack",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:45"
+    ],
+    "args": []
+  },
   "Other": {
     "source": "Other",
     "domain": "ui",
@@ -6423,7 +6570,7 @@
     "source": "Outside counsel engaged",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:52"
+      "src/ui/shell.ts:55"
     ],
     "args": []
   },
@@ -6501,11 +6648,21 @@
     ],
     "args": []
   },
+  "Pause": {
+    "source": "Pause",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:25",
+      "src/ui/apps/music.ts:79",
+      "src/ui/apps/music.ts:133"
+    ],
+    "args": []
+  },
   "Pause (Space)": {
     "source": "Pause (Space)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:133"
+      "src/ui/shell.ts:138"
     ],
     "args": []
   },
@@ -6515,7 +6672,7 @@
     "refs": [
       "src/ui/apps/adpilot.ts:67",
       "src/ui/apps/adpilot.ts:102",
-      "src/ui/shell.ts:249"
+      "src/ui/shell.ts:265"
     ],
     "args": []
   },
@@ -6523,7 +6680,7 @@
     "source": "Paused while you read",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:139"
+      "src/ui/shell.ts:144"
     ],
     "args": []
   },
@@ -6560,7 +6717,7 @@
     "source": "Pay, morale, time off, staff and legal. Keep people rested, paid and safe or they quit.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1669"
+      "src/ui/ui.ts:1739"
     ],
     "args": []
   },
@@ -6691,10 +6848,10 @@
     "source": "Phone",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:52",
       "src/ui/apps/index.ts:53",
-      "src/ui/apps/index.ts:55",
-      "src/ui/help/pane.ts:33"
+      "src/ui/apps/index.ts:54",
+      "src/ui/apps/index.ts:56",
+      "src/ui/help/pane.ts:34"
     ],
     "args": []
   },
@@ -6702,7 +6859,15 @@
     "source": "Phone · Messages",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1661"
+      "src/ui/ui.ts:1731"
+    ],
+    "args": []
+  },
+  "Pick a song to start listening": {
+    "source": "Pick a song to start listening",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:97"
     ],
     "args": []
   },
@@ -6711,9 +6876,28 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/phone.ts:294",
-      "src/ui/shell.ts:190"
+      "src/ui/shell.ts:195"
     ],
     "args": []
+  },
+  "Play": {
+    "source": "Play",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:25",
+      "src/ui/apps/music.ts:79"
+    ],
+    "args": []
+  },
+  "Play “{title}”": {
+    "source": "Play “{title}”",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:133"
+    ],
+    "args": [
+      "title"
+    ]
   },
   "points · 1 point per $100 deposited": {
     "source": "points · 1 point per $100 deposited",
@@ -6743,7 +6927,7 @@
     "source": "Police activity",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:46"
+      "src/ui/shell.ts:49"
     ],
     "args": []
   },
@@ -6767,7 +6951,7 @@
     "source": "Police Scanner",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:46"
+      "src/ui/shell.ts:49"
     ],
     "args": []
   },
@@ -6817,7 +7001,7 @@
     "source": "Power",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:206"
+      "src/ui/shell.ts:211"
     ],
     "args": []
   },
@@ -6826,6 +7010,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/people.ts:188"
+    ],
+    "args": []
+  },
+  "Previous": {
+    "source": "Previous",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:24"
     ],
     "args": []
   },
@@ -6913,7 +7105,7 @@
     "source": "Property damaged",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:43"
+      "src/ui/shell.ts:46"
     ],
     "args": []
   },
@@ -6921,7 +7113,7 @@
     "source": "Property update",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:57"
+      "src/ui/shell.ts:60"
     ],
     "args": []
   },
@@ -6929,7 +7121,7 @@
     "source": "Quick settings · Heat {heat} · Reputation {rep}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:142"
+      "src/ui/shell.ts:147"
     ],
     "args": [
       "heat",
@@ -6940,7 +7132,7 @@
     "source": "Raids possible above {n}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:247"
+      "src/ui/shell.ts:263"
     ],
     "args": [
       "n"
@@ -6993,7 +7185,7 @@
     "source": "Recommended",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:194"
+      "src/ui/shell.ts:199"
     ],
     "args": []
   },
@@ -7001,7 +7193,7 @@
     "source": "Recruit companions and staff",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:135"
+      "src/ui/apps/index.ts:136"
     ],
     "args": []
   },
@@ -7009,7 +7201,7 @@
     "source": "Recruit companions and support staff: receptionists read clients, security protects, cleaners maintain.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1668"
+      "src/ui/ui.ts:1738"
     ],
     "args": []
   },
@@ -7131,6 +7323,30 @@
       "n"
     ]
   },
+  "Repeat: all songs": {
+    "source": "Repeat: all songs",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:30"
+    ],
+    "args": []
+  },
+  "Repeat: off": {
+    "source": "Repeat: off",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:32"
+    ],
+    "args": []
+  },
+  "Repeat: this song": {
+    "source": "Repeat: this song",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:31"
+    ],
+    "args": []
+  },
   "Reply": {
     "source": "Reply",
     "domain": "ui",
@@ -7162,7 +7378,7 @@
     "source": "Reply sent",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:739"
+      "src/ui/ui.ts:758"
     ],
     "args": []
   },
@@ -7200,7 +7416,7 @@
     "refs": [
       "src/ui/apps/hirewire.ts:205",
       "src/ui/apps/widgets.ts:110",
-      "src/ui/shell.ts:248"
+      "src/ui/shell.ts:264"
     ],
     "args": []
   },
@@ -7224,8 +7440,8 @@
     "source": "Restart",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:843",
-      "src/ui/ui.ts:1707"
+      "src/ui/ui.ts:885",
+      "src/ui/ui.ts:1777"
     ],
     "args": []
   },
@@ -7233,7 +7449,7 @@
     "source": "Restart (new game)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:209"
+      "src/ui/shell.ts:214"
     ],
     "args": []
   },
@@ -7241,7 +7457,7 @@
     "source": "Restart and start a new game?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:839"
+      "src/ui/ui.ts:881"
     ],
     "args": []
   },
@@ -7300,7 +7516,7 @@
     "source": "Ride update",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:42"
+      "src/ui/shell.ts:45"
     ],
     "args": []
   },
@@ -7356,7 +7572,7 @@
     "source": "Runway {days} days",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:239"
+      "src/ui/shell.ts:254"
     ],
     "args": [
       "days"
@@ -7407,7 +7623,7 @@
     "source": "Save now",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:209"
+      "src/ui/shell.ts:214"
     ],
     "args": []
   },
@@ -7415,7 +7631,7 @@
     "source": "Saved at {time}, Day {day}.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:823"
+      "src/ui/ui.ts:865"
     ],
     "args": [
       "day",
@@ -7462,6 +7678,7 @@
     "refs": [
       "src/ui/apps/casebook.ts:29",
       "src/ui/apps/hirewire.ts:160",
+      "src/ui/apps/music.ts:61",
       "src/ui/apps/phone.ts:99"
     ],
     "args": []
@@ -7470,7 +7687,7 @@
     "source": "Search apps",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:188"
+      "src/ui/shell.ts:193"
     ],
     "args": []
   },
@@ -7478,7 +7695,7 @@
     "source": "Search for apps",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:188"
+      "src/ui/shell.ts:193"
     ],
     "args": []
   },
@@ -7514,7 +7731,15 @@
     "source": "Security incident report",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:49"
+      "src/ui/shell.ts:52"
+    ],
+    "args": []
+  },
+  "Seek": {
+    "source": "Seek",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:107"
     ],
     "args": []
   },
@@ -7585,12 +7810,12 @@
     "source": "Settings",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:169",
-      "src/ui/apps/index.ts:170",
-      "src/ui/apps/index.ts:172",
+      "src/ui/apps/index.ts:179",
+      "src/ui/apps/index.ts:180",
+      "src/ui/apps/index.ts:182",
       "src/ui/apps/mail.ts:74",
-      "src/ui/help/pane.ts:45",
-      "src/ui/shell.ts:205"
+      "src/ui/help/pane.ts:47",
+      "src/ui/shell.ts:210"
     ],
     "args": []
   },
@@ -7622,8 +7847,8 @@
     "source": "Shredder",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:159",
-      "src/ui/ui.ts:871"
+      "src/ui/shell.ts:164",
+      "src/ui/ui.ts:913"
     ],
     "args": []
   },
@@ -7683,7 +7908,7 @@
     "source": "Sleep (pause game)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:209"
+      "src/ui/shell.ts:214"
     ],
     "args": []
   },
@@ -7707,7 +7932,7 @@
     "source": "Something went wrong",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:65"
+      "src/ui/shell.ts:68"
     ],
     "args": []
   },
@@ -7788,7 +8013,7 @@
     "source": "Start",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:119"
+      "src/ui/shell.ts:124"
     ],
     "args": []
   },
@@ -7843,7 +8068,7 @@
     "source": "Stop code: {code}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1704"
+      "src/ui/ui.ts:1774"
     ],
     "args": [
       "code"
@@ -8014,7 +8239,7 @@
     "source": "Switch to {city}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:334"
+      "src/ui/shell.ts:350"
     ],
     "args": [
       "city"
@@ -8048,7 +8273,7 @@
     "source": "Task view",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1672"
+      "src/ui/ui.ts:1742"
     ],
     "args": []
   },
@@ -8056,7 +8281,7 @@
     "source": "Task view — switch city",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:118"
+      "src/ui/shell.ts:123"
     ],
     "args": []
   },
@@ -8064,7 +8289,7 @@
     "source": "Task view — switch city ({n} messages in other cities)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:118"
+      "src/ui/shell.ts:123"
     ],
     "args": [
       "n"
@@ -8149,7 +8374,7 @@
     "source": "That didn’t work",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:425"
+      "src/ui/ui.ts:444"
     ],
     "args": []
   },
@@ -8176,6 +8401,15 @@
     "domain": "ui",
     "refs": [
       "src/ui/cards.ts:223"
+    ],
+    "args": []
+  },
+  "The audio file is missing": {
+    "source": "The audio file is missing",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:133",
+      "src/ui/apps/music.ts:136"
     ],
     "args": []
   },
@@ -8255,7 +8489,7 @@
     "source": "The shredder is empty.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:872"
+      "src/ui/ui.ts:914"
     ],
     "args": []
   },
@@ -8263,7 +8497,7 @@
     "source": "The story arrives by email. Some messages ask you to decide — reply to choose. Staff requests land here too.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1662"
+      "src/ui/ui.ts:1732"
     ],
     "args": []
   },
@@ -8346,7 +8580,7 @@
     "source": "Time stands still while a conversation is open — click to close it",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:139"
+      "src/ui/shell.ts:144"
     ],
     "args": []
   },
@@ -8364,6 +8598,14 @@
     "refs": [
       "src/ui/apps/phone.ts:34",
       "src/ui/apps/phone.ts:53"
+    ],
+    "args": []
+  },
+  "Title": {
+    "source": "Title",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:83"
     ],
     "args": []
   },
@@ -8390,7 +8632,7 @@
     "source": "To {name}: “{reply}”",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:739"
+      "src/ui/ui.ts:758"
     ],
     "args": [
       "name",
@@ -8484,7 +8726,7 @@
     "refs": [
       "src/ui/apps/cells.ts:99",
       "src/ui/apps/widgets.ts:132",
-      "src/ui/shell.ts:251"
+      "src/ui/shell.ts:267"
     ],
     "args": []
   },
@@ -8550,7 +8792,7 @@
     "source": "Transfer sent",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:41"
+      "src/ui/shell.ts:44"
     ],
     "args": []
   },
@@ -8670,6 +8912,14 @@
     ],
     "args": []
   },
+  "Unmute": {
+    "source": "Unmute",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:112"
+    ],
+    "args": []
+  },
   "Up to {n} companions": {
     "source": "Up to {n} companions",
     "domain": "ui",
@@ -8748,7 +8998,7 @@
     "source": "VelvetOS Security · Threat report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1568"
+      "src/ui/ui.ts:1638"
     ],
     "args": []
   },
@@ -8764,7 +9014,7 @@
     "source": "Venues and leases",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:117"
+      "src/ui/apps/index.ts:118"
     ],
     "args": []
   },
@@ -8811,6 +9061,18 @@
       "src/ui/apps/bank.ts:184"
     ],
     "args": []
+  },
+  "Volume": {
+    "source": "Volume",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:113",
+      "ui/help/content.ts music.volume.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
   },
   "Wait for their reply first": {
     "source": "Wait for their reply first",
@@ -8862,7 +9124,7 @@
     "source": "Watch the heat in the system tray — when it climbs, <b>lay low</b> from Quick settings. Every morning at 06:00 your <b>closing report</b> pops up; the next day starts when you’re ready.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1674"
+      "src/ui/ui.ts:1744"
     ],
     "args": []
   },
@@ -8919,7 +9181,7 @@
     "source": "Welcome",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1593"
+      "src/ui/ui.ts:1663"
     ],
     "args": []
   },
@@ -8927,7 +9189,7 @@
     "source": "Welcome to VelvetOS",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1659"
+      "src/ui/ui.ts:1729"
     ],
     "args": []
   },
@@ -9031,7 +9293,7 @@
     "source": "Widgets — city overview",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:96"
+      "src/ui/shell.ts:99"
     ],
     "args": []
   },
@@ -9147,8 +9409,8 @@
     "source": "Workforce update",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:51",
-      "src/ui/shell.ts:61"
+      "src/ui/shell.ts:54",
+      "src/ui/shell.ts:64"
     ],
     "args": []
   },
@@ -9209,7 +9471,7 @@
     "source": "You need {amount} more",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:329"
+      "src/ui/shell.ts:345"
     ],
     "args": [
       "amount"
@@ -9267,6 +9529,14 @@
     ],
     "args": []
   },
+  "You’ve unlocked the whole soundtrack.": {
+    "source": "You’ve unlocked the whole soundtrack.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:89"
+    ],
+    "args": []
+  },
   "Your account is overdrawn. Bring it back above $0 before midnight — {used} of {max} strikes used.": {
     "source": "Your account is overdrawn. Bring it back above $0 before midnight — {used} of {max} strikes used.",
     "domain": "ui",
@@ -9282,7 +9552,7 @@
     "source": "Your balance and every transaction. Send money to your team and to people in the story. A red dot means new activity.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1664"
+      "src/ui/ui.ts:1734"
     ],
     "args": []
   },
@@ -9290,7 +9560,7 @@
     "source": "Your books in a spreadsheet",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:153"
+      "src/ui/apps/index.ts:154"
     ],
     "args": []
   },
@@ -9298,7 +9568,7 @@
     "source": "Your books. End three midnights in a row in the red and you’re bankrupt.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1671"
+      "src/ui/ui.ts:1741"
     ],
     "args": []
   },
@@ -9306,7 +9576,7 @@
     "source": "Your business account: balance, activity and transfers",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:90"
+      "src/ui/apps/index.ts:91"
     ],
     "args": []
   },
@@ -9314,7 +9584,7 @@
     "source": "Your current empire and its save will be lost.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:840"
+      "src/ui/ui.ts:882"
     ],
     "args": []
   },
@@ -9322,7 +9592,7 @@
     "source": "Your daily report is ready",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:47"
+      "src/ui/shell.ts:50"
     ],
     "args": []
   },
@@ -9338,7 +9608,7 @@
     "source": "Your empire ran into a problem and needs to restart. We’re just collecting some error info, and then you can start over.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1697"
+      "src/ui/ui.ts:1767"
     ],
     "args": []
   },
@@ -9350,11 +9620,19 @@
     ],
     "args": []
   },
+  "Your Library": {
+    "source": "Your Library",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/music.ts:64"
+    ],
+    "args": []
+  },
   "Your receptionist accepts or declines new inquiries on gut feeling": {
     "source": "Your receptionist accepts or declines new inquiries on gut feeling",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:243"
+      "src/ui/shell.ts:259"
     ],
     "args": []
   },
@@ -9370,7 +9648,7 @@
     "source": "Your story notebook — chapters, objectives, people and decisions",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/index.ts:81"
+      "src/ui/apps/index.ts:82"
     ],
     "args": []
   },
@@ -9378,7 +9656,7 @@
     "source": "Your story notebook: the current chapter and its objectives, the people in your story and how far they trust you, and every decision you’ve made.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1663"
+      "src/ui/ui.ts:1733"
     ],
     "args": []
   },
@@ -10452,6 +10730,17 @@
       "Help text. Keep HTML tags and {placeholders}."
     ]
   },
+  "Click a song to play it, or click the one that's playing to pause it. Songs you've just unlocked are tagged <b>New</b> until you play them.": {
+    "source": "Click a song to play it, or click the one that's playing to pause it. Songs you've just unlocked are tagged <b>New</b> until you play them.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.tracks.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
   "Click a story to read it. Bold headlines are unread; the red badge on the taskbar counts them.": {
     "source": "Click a story to read it. Bold headlines are unread; the red badge on the taskbar counts them.",
     "domain": "help",
@@ -10467,7 +10756,7 @@
     "source": "Click anything in {app} to see what it does.",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:115"
+      "src/ui/help/pane.ts:117"
     ],
     "args": [
       "app"
@@ -10489,6 +10778,28 @@
     "domain": "help",
     "refs": [
       "ui/help/content.ts mail.chip.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
+  "Click the speaker to mute. Volume and repeat are remembered on this computer — they aren't part of your save.": {
+    "source": "Click the speaker to mute. Volume and repeat are remembered on this computer — they aren't part of your save.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.volume.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
+  "Click to switch between <b>all songs</b> (the album starts over after the last song), <b>this song</b> (it plays again and again) and <b>off</b> (the music stops after the last song).": {
+    "source": "Click to switch between <b>all songs</b> (the album starts over after the last song), <b>this song</b> (it plays again and again) and <b>off</b> (the music stops after the last song).",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.repeat.text"
     ],
     "args": [],
     "notes": [
@@ -10532,7 +10843,7 @@
     "source": "Close help (Esc)",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:125"
+      "src/ui/help/pane.ts:127"
     ],
     "args": []
   },
@@ -10726,6 +11037,17 @@
       "Help text. Keep HTML tags and {placeholders}."
     ]
   },
+  "Decoration, apart from the album: there's only the one.": {
+    "source": "Decoration, apart from the album: there's only the one.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.decor.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
   "Delivery warnings": {
     "source": "Delivery warnings",
     "domain": "help",
@@ -10877,6 +11199,17 @@
       "Help text. Keep HTML tags and {placeholders}."
     ]
   },
+  "Each locked song says which chapter unlocks it. Reach it and the song is yours for good in this save; a notification lets you play it straight away. The <b>Casebook</b> shows your current chapter and what's left to do in it.": {
+    "source": "Each locked song says which chapter unlocks it. Reach it and the song is yours for good in this save; a notification lets you play it straight away. The <b>Casebook</b> shows your current chapter and what's left to do in it.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.locked.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
   "Each row shows the companion, their venue, energy ⚡ and morale ♥, and what the house keeps (+$) after their cut. “Suggested” is the best fit: skilled, rested and in a venue with enough class for this client.": {
     "source": "Each row shows the companion, their venue, energy ⚡ and morale ♥, and what the house keeps (+$) after their cut. “Suggested” is the best fit: skilled, rested and in a venue with enough class for this client.",
     "domain": "help",
@@ -10897,6 +11230,17 @@
     "args": [],
     "notes": [
       "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
+  "Encore plays the game's soundtrack. You start with one song; the rest unlock as your story moves on.": {
+    "source": "Encore plays the game's soundtrack. You start with one song; the rest unlock as your story moves on.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.intro"
+    ],
+    "args": [],
+    "notes": [
+      "Help pane introduction."
     ]
   },
   "Engagement Index (morale)": {
@@ -11172,6 +11516,17 @@
       "Help topic title."
     ]
   },
+  "How far into the song you are. Drag it to jump to another point.": {
+    "source": "How far into the song you are. Drag it to jump to another point.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.seek.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
   "How likely they are to quit soon, based on morale.": {
     "source": "How likely they are to quit soon, based on morale.",
     "domain": "help",
@@ -11437,6 +11792,17 @@
       "Help pane introduction."
     ]
   },
+  "Locked songs": {
+    "source": "Locked songs",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.locked.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
+  },
   "Log list": {
     "source": "Log list",
     "domain": "help",
@@ -11536,6 +11902,17 @@
       "Help text. Keep HTML tags and {placeholders}."
     ]
   },
+  "Music in the background": {
+    "source": "Music in the background",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.background.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
+  },
   "My city only": {
     "source": "My city only",
     "domain": "help",
@@ -11595,7 +11972,7 @@
     "source": "No help topics match “{query}”.",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:135"
+      "src/ui/help/pane.ts:137"
     ],
     "args": [
       "query"
@@ -11630,7 +12007,7 @@
     "source": "Not on screen right now.",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:90"
+      "src/ui/help/pane.ts:92"
     ],
     "args": []
   },
@@ -11638,7 +12015,7 @@
     "source": "Nothing specific about that spot — here’s everything about {app}.",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:119"
+      "src/ui/help/pane.ts:121"
     ],
     "args": [
       "app"
@@ -11758,6 +12135,17 @@
     ],
     "notes": [
       "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
+  "Only while some songs are still locked.": {
+    "source": "Only while some songs are still locked.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.locked.where"
+    ],
+    "args": [],
+    "notes": [
+      "Where to find something on screen."
     ]
   },
   "Open / Closed by police": {
@@ -12002,6 +12390,39 @@
       "Where to find something on screen."
     ]
   },
+  "Play, previous and next": {
+    "source": "Play, previous and next",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.controls.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
+  },
+  "Play/pause, skip to the next song, or go back. <b>Previous</b> restarts the song if it has been playing for a few seconds. Locked songs are skipped. Your keyboard's media keys work too.": {
+    "source": "Play/pause, skip to the next song, or go back. <b>Previous</b> restarts the song if it has been playing for a few seconds. Locked songs are skipped. Your keyboard's media keys work too.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.controls.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
+  "Player": {
+    "source": "Player",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music section"
+    ],
+    "args": [],
+    "notes": [
+      "Help section heading."
+    ]
+  },
   "Points for every $100 deposited. Purely for show — like most rewards programs.": {
     "source": "Points for every $100 deposited. Purely for show — like most rewards programs.",
     "domain": "help",
@@ -12039,7 +12460,7 @@
     "source": "Press <kbd>F1</kbd> in any app for its help · <kbd>Esc</kbd> closes it.",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:137"
+      "src/ui/help/pane.ts:139"
     ],
     "args": []
   },
@@ -12069,7 +12490,8 @@
     "source": "Progress bar",
     "domain": "help",
     "refs": [
-      "ui/help/content.ts casebook.progress.title"
+      "ui/help/content.ts casebook.progress.title",
+      "ui/help/content.ts music.seek.title"
     ],
     "args": [],
     "notes": [
@@ -12231,7 +12653,7 @@
     "source": "Related apps",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:111"
+      "src/ui/help/pane.ts:113"
     ],
     "args": []
   },
@@ -12240,6 +12662,17 @@
     "domain": "help",
     "refs": [
       "ui/help/content.ts properties.renovate.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
+  },
+  "Repeat": {
+    "source": "Repeat",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.repeat.title"
     ],
     "args": [],
     "notes": [
@@ -12349,7 +12782,7 @@
     "source": "Search help",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:128"
+      "src/ui/help/pane.ts:130"
     ],
     "args": []
   },
@@ -12401,7 +12834,7 @@
     "source": "Show me",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:89"
+      "src/ui/help/pane.ts:91"
     ],
     "args": []
   },
@@ -12438,6 +12871,17 @@
       "Help text. Keep HTML tags and {placeholders}."
     ]
   },
+  "Sidebar": {
+    "source": "Sidebar",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.decor.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
+  },
   "Sign lease": {
     "source": "Sign lease",
     "domain": "help",
@@ -12469,6 +12913,17 @@
     "args": [],
     "notes": [
       "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
+  "Songs": {
+    "source": "Songs",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.tracks.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
     ]
   },
   "Spam rate and sting risk": {
@@ -12658,7 +13113,7 @@
     "source": "Tap anything in {app} to see what it does.",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:115"
+      "src/ui/help/pane.ts:117"
     ],
     "args": [
       "app"
@@ -12761,6 +13216,17 @@
     "args": [],
     "notes": [
       "Help pane introduction."
+    ]
+  },
+  "The music keeps playing when you minimise or close Encore, and while the game is paused. To control it without opening Encore, use the media card at the top of <b>Quick settings</b> (the heat and reputation button in the taskbar).": {
+    "source": "The music keeps playing when you minimise or close Encore, and while the game is paused. To control it without opening Encore, use the media card at the top of <b>Quick settings</b> (the heat and reputation button in the taskbar).",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music.background.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
     ]
   },
   "The phone": {
@@ -12928,7 +13394,7 @@
     "source": "Tip: press <kbd>F1</kbd> in any app for its help.",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:137"
+      "src/ui/help/pane.ts:139"
     ],
     "args": []
   },
@@ -12936,7 +13402,7 @@
     "source": "Tips",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:124"
+      "src/ui/help/pane.ts:126"
     ],
     "args": []
   },
@@ -13222,7 +13688,7 @@
     "source": "What’s this?",
     "domain": "help",
     "refs": [
-      "src/ui/help/pane.ts:129"
+      "src/ui/help/pane.ts:131"
     ],
     "args": []
   },
@@ -13460,6 +13926,17 @@
     "args": [],
     "notes": [
       "Where to find something on screen."
+    ]
+  },
+  "Your library": {
+    "source": "Your library",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts music section"
+    ],
+    "args": [],
+    "notes": [
+      "Help section heading."
     ]
   },
   "Your messages": {
@@ -15674,6 +16151,28 @@
     "args": [],
     "notes": [
       "The reply the player sends."
+    ]
+  },
+  "Unlocks in Chapter 2": {
+    "source": "Unlocks in Chapter 2",
+    "domain": "story",
+    "refs": [
+      "config/music.ts legal.hint"
+    ],
+    "args": [],
+    "notes": [
+      "Under a locked song in the music player: what unlocks it."
+    ]
+  },
+  "Unlocks in Chapter 3": {
+    "source": "Unlocks in Chapter 3",
+    "domain": "story",
+    "refs": [
+      "config/music.ts king.hint"
+    ],
+    "args": [],
+    "notes": [
+      "Under a locked song in the music player: what unlocks it."
     ]
   },
   "Upgrade to Premium to see who they are. Spoiler: three of them are recruiters and one is a detective.": {
@@ -28863,7 +29362,7 @@
     "source": "{n} new people you may want to hire in {city}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:261"
+      "src/sim/game.ts:263"
     ],
     "args": [
       "city",
@@ -28874,7 +29373,7 @@
     "source": "{name} appreciated the {amount} bonus.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:644"
+      "src/sim/game.ts:646"
     ],
     "args": [
       "amount",
@@ -28897,7 +29396,7 @@
     "source": "{name} has bookings in the next 24 hours.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:655"
+      "src/sim/game.ts:657"
     ],
     "args": [
       "name"
@@ -28907,7 +29406,7 @@
     "source": "{name} has upcoming bookings.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:668"
+      "src/sim/game.ts:670"
     ],
     "args": [
       "name"
@@ -28917,7 +29416,7 @@
     "source": "{name} is already off.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:652"
+      "src/sim/game.ts:654"
     ],
     "args": [
       "name"
@@ -28927,7 +29426,7 @@
     "source": "{name} is back at work.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:179"
+      "src/sim/game.ts:181"
     ],
     "args": [
       "name"
@@ -28987,8 +29486,8 @@
     "source": "{name} was let go.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:599",
-      "src/sim/game.ts:613"
+      "src/sim/game.ts:601",
+      "src/sim/game.ts:615"
     ],
     "args": [
       "name"
@@ -28998,7 +29497,7 @@
     "source": "{name}: {reason}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:770"
+      "src/sim/game.ts:772"
     ],
     "args": [
       "name",
@@ -29009,7 +29508,7 @@
     "source": "{platform} needs {n} reputation in this city.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:680"
+      "src/sim/game.ts:682"
     ],
     "args": [
       "n",
@@ -29071,7 +29570,7 @@
     "source": "{served, plural, one {# client} other {# clients}} served, {income} house income, {noShows, plural, one {# no-show} other {# no-shows}}, {incidents, plural, one {# incident} other {# incidents}}, {busts, plural, one {# bust} other {# busts}}{rides, plural, =0 {} one {, # ride} other {, # rides}}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:270"
+      "src/sim/game.ts:272"
     ],
     "args": [
       "busts",
@@ -29086,7 +29585,7 @@
     "source": "{venue} has no room for more staff.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:574"
+      "src/sim/game.ts:576"
     ],
     "args": [
       "venue"
@@ -29096,8 +29595,8 @@
     "source": "{venue} is full.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:532",
-      "src/sim/game.ts:669"
+      "src/sim/game.ts:534",
+      "src/sim/game.ts:671"
     ],
     "args": [
       "venue"
@@ -29161,7 +29660,7 @@
     "source": "⚖️ A lawyer is now on retainer.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:724"
+      "src/sim/game.ts:726"
     ],
     "args": []
   },
@@ -29177,7 +29676,7 @@
     "source": "✨ {venue} redecorated (level {level}).",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:510"
+      "src/sim/game.ts:512"
     ],
     "args": [
       "level",
@@ -29198,7 +29697,7 @@
     "source": "🌅 Night report: {detail}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:278"
+      "src/sim/game.ts:280"
     ],
     "args": [
       "detail"
@@ -29249,7 +29748,7 @@
     "source": "📣 Started advertising on {platform} in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:686"
+      "src/sim/game.ts:688"
     ],
     "args": [
       "city",
@@ -29260,7 +29759,7 @@
     "source": "🔑 Leased {venue} ({type}) in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:486"
+      "src/sim/game.ts:488"
     ],
     "args": [
       "city",
@@ -29272,7 +29771,7 @@
     "source": "🗺️ Expanded into {city}! Lease a venue there to start.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:461"
+      "src/sim/game.ts:463"
     ],
     "args": [
       "city"
@@ -29282,7 +29781,7 @@
     "source": "🤝 {name} joined {venue}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:557"
+      "src/sim/game.ts:559"
     ],
     "args": [
       "name",
@@ -29293,7 +29792,7 @@
     "source": "🤝 Hired {name} as {role} at {venue}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:590"
+      "src/sim/game.ts:592"
     ],
     "args": [
       "name",
@@ -29305,7 +29804,7 @@
     "source": "🤝 Hired {name} as a driver for all your venues in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:591"
+      "src/sim/game.ts:593"
     ],
     "args": [
       "city",
@@ -29316,7 +29815,7 @@
     "source": "🤫 Laying low in {city}: no new inquiries, ads paused, heat cools faster.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:701"
+      "src/sim/game.ts:703"
     ],
     "args": [
       "city"
@@ -29347,7 +29846,7 @@
     "source": "🪟 Someone smashed the windows at {venue}. Cleanliness −{n}.",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:128"
+      "src/sim/plot.ts:129"
     ],
     "args": [
       "n",
@@ -29402,7 +29901,7 @@
     "source": "🚗 {driver} will drive {name} to {venue} and back ({m} min each way).",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:796"
+      "src/sim/game.ts:798"
     ],
     "args": [
       "driver",
@@ -29415,7 +29914,7 @@
     "source": "🚗 {moved, plural, =0 {} one {# ride went to another driver. } other {# rides went to other drivers. }}{taxis, plural, =0 {} one {# ride will be a taxi.} other {# rides will be taxis.}}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:617"
+      "src/sim/game.ts:619"
     ],
     "args": [
       "moved",
@@ -29495,7 +29994,7 @@
     "source": "Advertising · {platform} (rest of today)",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:684"
+      "src/sim/game.ts:686"
     ],
     "args": [
       "platform"
@@ -29505,7 +30004,7 @@
     "source": "Advertising · {platforms}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:217"
+      "src/sim/game.ts:219"
     ],
     "args": [
       "platforms"
@@ -29541,7 +30040,7 @@
     "source": "Alert: your account is overdrawn",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:232"
+      "src/sim/game.ts:234"
     ],
     "args": []
   },
@@ -29557,7 +30056,7 @@
     "source": "Already fully decorated.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:505"
+      "src/sim/game.ts:507"
     ],
     "args": []
   },
@@ -29565,7 +30064,7 @@
     "source": "Already operating there.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:456"
+      "src/sim/game.ts:458"
     ],
     "args": []
   },
@@ -29581,7 +30080,7 @@
     "source": "Back in business in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:702"
+      "src/sim/game.ts:704"
     ],
     "args": [
       "city"
@@ -29591,7 +30090,7 @@
     "source": "Bankrupt. You were in the red for {n} days and the creditors took everything.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:224"
+      "src/sim/game.ts:226"
     ],
     "args": [
       "n"
@@ -29601,7 +30100,7 @@
     "source": "Bonus · {name}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:641"
+      "src/sim/game.ts:643"
     ],
     "args": [
       "name"
@@ -29619,7 +30118,7 @@
     "source": "Booked {client} with {name} at {venue}, {time} ({share} to {name}).",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:794"
+      "src/sim/game.ts:796"
     ],
     "args": [
       "client",
@@ -29664,7 +30163,7 @@
     "source": "Cancelled — {name} left.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:439"
+      "src/sim/game.ts:441"
     ],
     "args": [
       "name"
@@ -29700,8 +30199,8 @@
     "source": "Chapter {n} — {title}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:163",
-      "src/sim/plot.ts:174"
+      "src/sim/plot.ts:168",
+      "src/sim/plot.ts:179"
     ],
     "args": [
       "n",
@@ -29757,7 +30256,7 @@
     "source": "Deep clean · {venue}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:520"
+      "src/sim/game.ts:522"
     ],
     "args": [
       "venue"
@@ -29817,7 +30316,7 @@
     "source": "Ending — {title}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:185"
+      "src/sim/plot.ts:190"
     ],
     "args": [
       "title"
@@ -29843,7 +30342,7 @@
     "source": "Expansion · {city} permits & contacts",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:458"
+      "src/sim/game.ts:460"
     ],
     "args": [
       "city"
@@ -29902,7 +30401,7 @@
     "source": "Hire a receptionist in this city first.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:712"
+      "src/sim/game.ts:714"
     ],
     "args": []
   },
@@ -29910,7 +30409,7 @@
     "source": "Hirewire · job post, {city}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:735"
+      "src/sim/game.ts:737"
     ],
     "args": [
       "city"
@@ -29954,7 +30453,7 @@
     "source": "Invalid move.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:666"
+      "src/sim/game.ts:668"
     ],
     "args": []
   },
@@ -29962,7 +30461,7 @@
     "source": "It still has bookings.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:495"
+      "src/sim/game.ts:497"
     ],
     "args": []
   },
@@ -29970,7 +30469,7 @@
     "source": "Lease & setup · {type}, {city}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:472"
+      "src/sim/game.ts:474"
     ],
     "args": [
       "city",
@@ -29989,7 +30488,7 @@
     "source": "Move or let go everyone working there first.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:494"
+      "src/sim/game.ts:496"
     ],
     "args": []
   },
@@ -29997,7 +30496,7 @@
     "source": "New profiles near you (name · expected commission):\n\n{names}\n\nOpen Hirewire to see their full profiles.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:262"
+      "src/sim/game.ts:264"
     ],
     "args": [
       "names"
@@ -30034,10 +30533,10 @@
     "source": "No such companion.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:598",
-      "src/sim/game.ts:628",
-      "src/sim/game.ts:639",
-      "src/sim/game.ts:651"
+      "src/sim/game.ts:600",
+      "src/sim/game.ts:630",
+      "src/sim/game.ts:641",
+      "src/sim/game.ts:653"
     ],
     "args": []
   },
@@ -30045,7 +30544,7 @@
     "source": "No such staff member.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:606"
+      "src/sim/game.ts:608"
     ],
     "args": []
   },
@@ -30053,9 +30552,9 @@
     "source": "No such venue.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:493",
-      "src/sim/game.ts:504",
-      "src/sim/game.ts:517"
+      "src/sim/game.ts:495",
+      "src/sim/game.ts:506",
+      "src/sim/game.ts:519"
     ],
     "args": []
   },
@@ -30089,11 +30588,11 @@
     "source": "Not enough cash — {cost} needed.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:471",
-      "src/sim/game.ts:507",
-      "src/sim/game.ts:519",
-      "src/sim/game.ts:533",
-      "src/sim/game.ts:576"
+      "src/sim/game.ts:473",
+      "src/sim/game.ts:509",
+      "src/sim/game.ts:521",
+      "src/sim/game.ts:535",
+      "src/sim/game.ts:578"
     ],
     "args": [
       "cost"
@@ -30103,10 +30602,10 @@
     "source": "Not enough cash.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:640",
-      "src/sim/game.ts:683",
-      "src/sim/game.ts:721",
-      "src/sim/game.ts:734"
+      "src/sim/game.ts:642",
+      "src/sim/game.ts:685",
+      "src/sim/game.ts:723",
+      "src/sim/game.ts:736"
     ],
     "args": []
   },
@@ -30122,7 +30621,7 @@
     "source": "Objective complete: {objective}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:208"
+      "src/sim/plot.ts:229"
     ],
     "args": [
       "objective"
@@ -30132,7 +30631,7 @@
     "source": "Objective failed: {objective}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:208"
+      "src/sim/plot.ts:229"
     ],
     "args": [
       "objective"
@@ -30150,7 +30649,7 @@
     "source": "Payroll · {n} staff",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:201",
+      "src/sim/game.ts:203",
       "src/ui/apps/bank.ts:35"
     ],
     "args": [
@@ -30161,7 +30660,7 @@
     "source": "Pick a companion in that city.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:767"
+      "src/sim/game.ts:769"
     ],
     "args": []
   },
@@ -30169,8 +30668,8 @@
     "source": "Pick a venue in this city.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:531",
-      "src/sim/game.ts:573"
+      "src/sim/game.ts:533",
+      "src/sim/game.ts:575"
     ],
     "args": []
   },
@@ -30178,7 +30677,7 @@
     "source": "Receptionist booked {client} with {name} at {venue}, {time} ({share} to {name}).",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:794"
+      "src/sim/game.ts:796"
     ],
     "args": [
       "client",
@@ -30222,7 +30721,7 @@
     "source": "Renovation · {venue}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:508"
+      "src/sim/game.ts:510"
     ],
     "args": [
       "venue"
@@ -30244,7 +30743,7 @@
     "source": "Rent · {n, plural, one {# property} other {# properties}}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:199",
+      "src/sim/game.ts:201",
       "src/ui/apps/bank.ts:33"
     ],
     "args": [
@@ -30298,8 +30797,8 @@
     "source": "Signing fee · {name}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:534",
-      "src/sim/game.ts:577"
+      "src/sim/game.ts:536",
+      "src/sim/game.ts:579"
     ],
     "args": [
       "name"
@@ -30309,7 +30808,7 @@
     "source": "Stopped advertising on {platform} in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:689"
+      "src/sim/game.ts:691"
     ],
     "args": [
       "city",
@@ -30351,8 +30850,8 @@
     "source": "That candidate is gone.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:530",
-      "src/sim/game.ts:567"
+      "src/sim/game.ts:532",
+      "src/sim/game.ts:569"
     ],
     "args": []
   },
@@ -30360,10 +30859,10 @@
     "source": "That inquiry is gone.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:743",
-      "src/sim/game.ts:749",
-      "src/sim/game.ts:755",
-      "src/sim/game.ts:764"
+      "src/sim/game.ts:745",
+      "src/sim/game.ts:751",
+      "src/sim/game.ts:757",
+      "src/sim/game.ts:766"
     ],
     "args": []
   },
@@ -30371,7 +30870,7 @@
     "source": "That lot is taken.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:469"
+      "src/sim/game.ts:471"
     ],
     "args": []
   },
@@ -30388,7 +30887,7 @@
     "source": "That’s the maximum cut.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:630"
+      "src/sim/game.ts:632"
     ],
     "args": []
   },
@@ -30396,7 +30895,7 @@
     "source": "That’s the minimum cut.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:630"
+      "src/sim/game.ts:632"
     ],
     "args": []
   },
@@ -30404,7 +30903,7 @@
     "source": "The garage in {city} has room for {n} drivers.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:571"
+      "src/sim/game.ts:573"
     ],
     "args": [
       "city",
@@ -30511,7 +31010,7 @@
     "source": "Unknown platform.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:678"
+      "src/sim/game.ts:680"
     ],
     "args": []
   },
@@ -30552,7 +31051,7 @@
     "source": "Wait for the check to finish.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:765"
+      "src/sim/game.ts:767"
     ],
     "args": []
   },
@@ -30560,7 +31059,7 @@
     "source": "Whitfield & Associates LLP · first day",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:722"
+      "src/sim/game.ts:724"
     ],
     "args": []
   },
@@ -30568,7 +31067,7 @@
     "source": "Whitfield & Associates LLP · retainer",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:218",
+      "src/sim/game.ts:220",
       "src/ui/apps/bank.ts:43"
     ],
     "args": []
@@ -30606,7 +31105,7 @@
     "source": "You don’t operate in that city yet.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:468"
+      "src/sim/game.ts:470"
     ],
     "args": []
   },
@@ -30614,7 +31113,7 @@
     "source": "You ended the lawyer’s retainer.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:727"
+      "src/sim/game.ts:729"
     ],
     "args": []
   },
@@ -30622,7 +31121,7 @@
     "source": "You gave up the lease on {venue}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:497"
+      "src/sim/game.ts:499"
     ],
     "args": [
       "venue"
@@ -30632,7 +31131,7 @@
     "source": "You need {cost} to expand into {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:457"
+      "src/sim/game.ts:459"
     ],
     "args": [
       "city",
@@ -30676,7 +31175,7 @@
     "source": "You’re in the red ({cash}). {n, plural, one {# day} other {# days}} before bankruptcy.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:228"
+      "src/sim/game.ts:230"
     ],
     "args": [
       "cash",
@@ -30687,7 +31186,7 @@
     "source": "Your Business Advantage Checking account ending in 4821 has a balance of {cash}.\n\nPlease bring it back into the black. If it is still overdrawn at midnight {n, plural, one {# more time} other {# more times}}, the account will be closed and passed to collections.\n\nLiberty Crest Bank",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:233"
+      "src/sim/game.ts:235"
     ],
     "args": [
       "cash",

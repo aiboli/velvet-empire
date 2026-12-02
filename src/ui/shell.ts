@@ -1,6 +1,7 @@
 import { BALANCE } from '../config/game';
 import { homeUnread } from '../sim/home';
 import { CITIES, CITY_ORDER } from '../config/cities';
+import { TRACK_BY_ID } from '../config/music';
 import { enText, t, tx, type Text } from '../i18n';
 import { GOALS } from '../sim/events';
 import type { LogKind } from '../sim/types';
@@ -11,6 +12,8 @@ import { stripEmoji } from './apps/events';
 import { unreadNews } from './apps/news';
 import { unreadMail } from './apps/mail';
 import { bankHasNews } from './apps/bank';
+import { trackArt, transport } from './apps/music';
+import { music } from './music';
 import { act, btn, confirmBtn, esc } from './html';
 import { I, appIcon } from './icons';
 import type { AppId, Ctx } from './state';
@@ -112,7 +115,9 @@ export function taskbarCenter({ game, ui }: Ctx, wm: WindowManager): string {
       ? `<b class="tb-badge${id === 'news' || id === 'mail' ? ' red' : ''}">${count > 9 ? '9+' : count}</b>`
       : id === 'bank' && bankHasNews(game)
         ? `<i class="tb-ndot" title="${esc(t('New account activity'))}"></i>`
-        : '';
+        : id === 'music' && ui.musicNew.length
+          ? `<i class="tb-ndot" title="${esc(t('New song unlocked'))}"></i>`
+          : '';
     return `<button class="tb-btn${running ? ' running' : ''}${active === id ? ' active' : ''}"${act('tb-app', { app: id })} title="${esc(appName(id))}">${appIcon(id, 24, game.day)}${badge}</button>`;
   }).join('');
   const tvTitle = elsewhere ? t('Task view — switch city ({n} messages in other cities)', { n: elsewhere }) : t('Task view — switch city');
@@ -222,6 +227,16 @@ function battery(f: number) {
   return `<svg class="ic batt${f < 0.25 ? ' low' : ''}" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="18" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="4" y="9" width="${w}" height="6" rx="1" fill="currentColor"/><path d="M21.6 10.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 }
 
+/** What's playing in Encore, with controls — like the media card in Windows 11's Quick settings. */
+function mediaCard(): string {
+  const tr = music.current ? TRACK_BY_ID.get(music.current) : undefined;
+  if (!tr) return '';
+  return `<div class="qs-media">
+    <button class="qs-media-t"${act('open-app', { app: 'music' })} title="${esc(t('Open {app}', { app: 'Encore' }))}">${trackArt(tr, 'md')}<span><b>${esc(tr.title)}</b><small>Encore</small></span></button>
+    <div class="qs-media-b">${transport('qs-mb', false)}</div>
+  </div>`;
+}
+
 export function quickSettings({ game }: Ctx): string {
   const s = game.state;
   const id = s.currentCityId;
@@ -238,6 +253,7 @@ export function quickSettings({ game }: Ctx): string {
         ? t('In the red')
         : t('Runway {days} days', { days: runway >= 99 ? '99+' : runway.toFixed(1) });
   return `<div class="fly fly-quick" id="fly-quick">
+    ${mediaCard()}
     <div class="qs-tiles">
       ${tile(cs.layLow, I.airplane, t('Lay low'), cs.unlocked ? cityName(id) : t('Not operating'), 'laylow', !cs.unlocked, t('No new inquiries, ads paused, heat cools faster. Rent and wages still apply.'))}
       ${tile(cs.autoScreen, I.headset, t('Auto-screen'), rec ? rec.name : t('Needs receptionist'), 'autoscreen', !rec && !cs.autoScreen, t('Your receptionist accepts or declines new inquiries on gut feeling'))}

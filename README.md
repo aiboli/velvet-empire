@@ -6,7 +6,8 @@ in-game platforms, and screen every client — most are genuine, but some are ti
 some are aggressive, and some are undercover police.
 
 Built with **TypeScript + Three.js + Vite**. There are no art assets: every building, car,
-person and venue is generated procedurally, so the whole game is code.
+person and venue is generated procedurally, so the whole game is code — apart from the
+soundtrack in `src/music/`.
 
 The interface is **VelvetOS**, a parody desktop: the 3D city is the wallpaper, and every
 management screen is an "app" in a draggable, resizable window that looks like a real-world tool.
@@ -25,6 +26,7 @@ management screen is an "app" in a draggable, resizable window that looks like a
 | AdPilot | Ads manager | Advertising campaigns per platform |
 | Ledger.xlsx | Spreadsheet | Daily P&L with a working formula bar |
 | Event Viewer | Admin console | Everything that happened |
+| Encore | Music-streaming app | The game's soundtrack. *Welcome to Rustport* plays from the start; the other songs unlock as the story moves on. Keeps playing in the background; Quick settings has media controls |
 | Settings | Windows Settings | Language (English, 简体中文) — Start menu → gear icon |
 
 **Drivers** are city-wide staff: when a companion's own room is taken (or their venue is closed), a
@@ -58,6 +60,7 @@ npm run simulate -- 60 7   # 60 days, seed 7
 npm run i18n -- extract    # collect every translatable string (then: export / import / check)
 npm run test:rides         # driver & ride scenario checks
 npm run test:home          # the wife chat (Home sub-plot) checks
+npm run test:music         # soundtrack unlock checks
 npm run stress:rides       # ride invariants over thousands of bookings (seeds 1–8, 25 days)
 ```
 
@@ -95,6 +98,7 @@ src/
     plot.ts        Main story structure: chapters, objectives, branches, endings, characters, conditions (demo story)
     story.ts       Story emails: triggers, reply decisions, payment requests (demo story)
     home.ts        The Home sub-plot: your wife's texts, story beats and small talk (demo content)
+    music.ts       The soundtrack: songs, their files and what unlocks each one
   sim/           Simulation — plain TypeScript, no DOM, JSON-serialisable state
     game.ts        Game class: minute-by-minute loop, daily cycle, player actions
     inquiries.ts   Inquiry generation, screening checks, receptionist auto-screening
@@ -109,10 +113,12 @@ src/
     report.ts      The daily closing report
     bank.ts        Payees and transfers (every money movement is also a bank transaction)
   i18n/          Localization: t()/msg() API, message format, locales, catalogs per language
+  music/         Soundtrack audio files (listed in config/music.ts)
   render/        Three.js low-poly world: procedural cities, venue models, actors, day/night
   ui/            VelvetOS: window manager (wm.ts), shell (taskbar, Start, flyouts), the closing
                  report and story cards (cards.ts), one module per app in ui/apps/, styles in ui/css/
     help/          In-game help: content.ts (topics per app, numbers read from config) and the pane
+    music.ts       The audio player behind Encore (one <audio> element for the whole page)
 tools/simulate.ts  Balance simulator that plays the real rules with a scripted manager
 tools/i18n.ts      Localization tool: extract, check, export / import for translators
 docs/GAME_DESIGN.md  Current rules, where each lives, and open design questions

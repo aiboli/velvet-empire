@@ -230,6 +230,31 @@ ending the business keeps running as a sandbox.
 Mail is split into Primary (story, staff), Updates (bank alerts, Hirewire digests) and
 Promotions (junk). Only Primary mail and bank alerts raise a toast.
 
+## Soundtrack — the Encore app (`config/music.ts`, `ui/music.ts`, `ui/apps/music.ts`)
+
+Encore is a music-streaming app that plays the game's soundtrack (audio files in `src/music/`).
+You start with one song; the others unlock as the story moves on, which makes the soundtrack a
+small reward for progress.
+
+| Song | Unlocks |
+|---|---|
+| Welcome to Rustport | From the start |
+| Perfectly Legal | Chapter 1 done (Chapter 2 begins) |
+| The King of Rustport | Chapter 2 done (Rustport is yours, Chapter 3 begins) |
+
+- `unlock` takes the same conditions as the story (`Cond`, see above), checked whenever the plot
+  ticks (hourly and after decisions and payments), including after an ending. Unlocks are
+  permanent and saved with the game (`state.tracks`); a new game starts over. Old saves catch up
+  silently on load.
+- An unlock raises a toast that plays the song, tags it **New** in Encore, and puts a dot on
+  Encore's icon until it has been played. Locked songs show their `hint` instead of a title.
+- Playback is independent of the game: it continues while paused, when the window is closed or
+  minimised, and across loads (it stops only if the loaded save hasn't unlocked that song).
+  Quick settings shows a media card while a song is loaded; keyboard media keys work.
+- Volume, mute and repeat (all / one / off) are device settings in `localStorage`, not the save.
+- To add a song: put the file in `src/music/` and add an entry to `TRACKS`. `npm run test:music`
+  checks that every listed file exists.
+
 ## Home — the chat with your wife (`config/home.ts`, `sim/home.ts`)
 
 A sub-plot on the phone. **Wife ❤️** is always pinned first in Messages. She texts while she's

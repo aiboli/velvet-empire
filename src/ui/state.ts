@@ -15,6 +15,7 @@ export type AppId =
   | 'bank'
   | 'cells'
   | 'events'
+  | 'music'
   | 'settings';
 
 /** Shell pop-ups that close when you click elsewhere. */
@@ -97,6 +98,12 @@ export interface UIState {
 
   // Casebook (story notebook)
   nbPage: 'story' | 'people' | 'decisions' | 'chapters';
+
+  // Encore (music)
+  /** Tracks unlocked this session that haven't been played yet ("New" tag). */
+  musicNew: string[];
+  /** Where the seek bar is being dragged to (seconds); null when it isn't. */
+  musicSeek: number | null;
 
   // Help pane (one app at a time)
   help: AppId | null;

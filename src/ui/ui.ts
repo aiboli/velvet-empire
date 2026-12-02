@@ -1,5 +1,6 @@
 import morphdom from 'morphdom';
 import { GAME_TITLE } from '../config/game';
+import { TRACK_BY_ID } from '../config/music';
 import { VENUE_TYPES } from '../config/venues';
 import type { Game, GameEvent } from '../sim/game';
 import type { DayReport, LogKind } from '../sim/types';
@@ -18,6 +19,8 @@ import { payeeList } from '../sim/bank';
 import { homeTyping, markHomeSeen } from '../sim/home';
 import { wifeName } from './apps/phone';
 import { renderWidgets } from './apps/widgets';
+import { unlockedTracks } from './apps/music';
+import { music } from './music';
 import { animateReport, chapterCardHtml, endingCardHtml, reportHtml } from './cards';
 import { findTopic, helpPane, topicById, topicTitle } from './help/pane';
 import { appName } from './shell';
@@ -145,6 +148,8 @@ export class UI {
     bankStep: 'form',
     bankReceipt: null,
     nbPage: 'story',
+    musicNew: [],
+    musicSeek: null,
     help: null,
     helpTopic: null,
     helpQ: '',
@@ -219,6 +224,13 @@ export class UI {
       this.dirty = true;
     });
     world.onLotClick = (lot) => this.onLotClick(lot);
+    // Encore plays the tracks this save has unlocked; a song counts as heard once it's in the player.
+    music.playlist = () => unlockedTracks(this.game);
+    music.onChange = () => {
+      const cur = music.current;
+      if (cur && this.st.musicNew.includes(cur)) this.st.musicNew = this.st.musicNew.filter((id) => id !== cur);
+      this.dirty = true;
+    };
     this.rebuildLabels();
     if (!this.wm.hadLayout) this.wm.open('phone');
     if (!game.state.seenIntro || !this.wm.hadLayout) this.showWelcome();
@@ -329,6 +341,11 @@ export class UI {
       if (el.dataset.change === 'move') this.result(this.game.moveCompanion(Number(el.dataset.id), Number(el.value)));
       else if (el.dataset.change === 'hire-venue') this.st.hireVenue[Number(el.dataset.id)] = Number(el.value);
       else if (el.dataset.change === 'bank-payee') this.st.bankPayee = el.value;
+      else if (el.dataset.change === 'music-seek') {
+        // Dragging only moves the handle; letting go jumps there.
+        music.seek(Number(el.value));
+        this.st.musicSeek = null;
+      }
       this.dirty = true;
     });
 
@@ -338,6 +355,8 @@ export class UI {
       else if (el.dataset.input === 'speed') this.game.setSpeed(Number(el.value));
       else if (el.dataset.input === 'bank-amt') this.st.bankAmt = el.value;
       else if (el.dataset.input === 'bank-memo') this.st.bankMemo = el.value;
+      else if (el.dataset.input === 'music-seek') this.st.musicSeek = Number(el.value);
+      else if (el.dataset.input === 'music-vol') music.setVolume(Number(el.value));
       else if (el.dataset.input === 'help-q') {
         this.st.helpQ = el.value;
         this.st.helpMiss = null;
@@ -782,6 +801,29 @@ export class UI {
         st.nbPage = d.p as UIState['nbPage'];
         break;
 
+      // ---- Encore
+      case 'music-play':
+        // A track's row plays it, or pauses it while it's playing; the unlock toast also opens Encore.
+        if (d.open) this.wm.open('music');
+        if (music.current === d.id && music.playing && !d.open) music.pause();
+        else music.play(d.id!);
+        break;
+      case 'music-toggle':
+        music.toggle();
+        break;
+      case 'music-prev':
+        music.prev();
+        break;
+      case 'music-next':
+        music.next();
+        break;
+      case 'music-repeat':
+        music.cycleRepeat();
+        break;
+      case 'music-mute':
+        music.toggleMute();
+        break;
+
       // ---- Settings
       case 'set-page':
         st.setPage = d.p as UIState['setPage'];
@@ -962,6 +1004,9 @@ export class UI {
       case 'ending':
         this.showEnding(e.id);
         break;
+      case 'track':
+        this.onTrack(e.id);
+        break;
       case 'objective':
         this.dirty = true;
         this.toast({
@@ -1028,6 +1073,23 @@ export class UI {
     } else {
       this.wifeToast = this.toast({ app: 'phone', name: t('Messages'), title: who, body: text, act: 'open-wife', data: {} });
     }
+  }
+
+  /** A soundtrack track unlocked: tag it "New" in Encore and offer to play it. */
+  private onTrack(id: string) {
+    const tr = TRACK_BY_ID.get(id);
+    if (!tr) return;
+    if (!this.st.musicNew.includes(id)) this.st.musicNew.push(id);
+    this.dirty = true;
+    this.toast({
+      app: 'music',
+      name: 'Encore',
+      title: t('New song unlocked'),
+      body: t('“{title}” is in your library now. Click to play it.', { title: tr.title }),
+      tone: 'good',
+      act: 'music-play',
+      data: { id, open: 1 },
+    });
   }
 
   /** Stories that affect the game get a breaking-news toast; fluff just lands on the front page. */
@@ -1103,7 +1165,11 @@ export class UI {
       helpPick: false,
       helpMiss: null,
       helpPeek: false,
+      musicNew: [],
+      musicSeek: null,
     });
+    // A different save may not have unlocked the song that's playing.
+    music.sync();
     this.hideHover();
     this.lastThread = null;
     this.unreadNotes = 0;
@@ -1153,7 +1219,8 @@ export class UI {
       }
     }
     const now = performance.now();
-    const running = this.game.speed > 0 && !this.game.held;
+    // The clock and the music's seek bar both move on their own.
+    const running = (this.game.speed > 0 && !this.game.held) || music.playing;
     if (this.dirty || (running && now - this.lastRender > 250)) {
       this.render();
       this.lastRender = now;
@@ -1212,7 +1279,10 @@ export class UI {
     patch(this.el.tbCenter, taskbarCenter(ctx, this.wm));
     patch(this.el.tbRight, taskbarTray(ctx, this.unreadNotes, this.reading && this.game.speed > 0));
     patch(this.el.flyouts, this.flyoutHtml(ctx));
-    patch(this.el.desktop, desktopIcons(st.desktopSel, this.game.day, new Set(bankHasNews(this.game) ? ['bank'] : [])));
+    const dots = new Set<string>();
+    if (bankHasNews(this.game)) dots.add('bank');
+    if (st.musicNew.length) dots.add('music');
+    patch(this.el.desktop, desktopIcons(st.desktopSel, this.game.day, dots));
     // Toasts sit bottom-right, but step left of the phone when it is docked on that side.
     const pr = this.wm.visibleRect('phone');
     const vw = window.innerWidth;

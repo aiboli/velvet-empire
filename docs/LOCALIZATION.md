@@ -141,10 +141,10 @@ still worth it, but batch wording changes, and run `npm run i18n -- extract` aft
 
 | Never translated | Translated |
 |---|---|
-| People's names (companions, staff, story characters, reporters' names) | All interface text, help, story, news, client messages |
+| People's names (companions, staff, story characters, reporters' names), song titles | All interface text, help, story, news, client messages |
 | Client handles (`oliver_rustport`) | Walk-in client descriptions ("A nervous man in a raincoat") |
 | Venue names you see on the map, business names, street names, sports teams | Venue **types** (Apartment, Spa parlor…), staff roles, client tiers |
-| Brands: VelvetOS, Velvet Empire, Vmail, Casebook, Liberty Crest (Bank), The Nightly Herald, Keyring, Synergy HCM, Hirewire, AdPilot, Cells / Ledger.xlsx, NightPages, Flirtr, Velvet Rope, Whitfield & Associates LLP | Generic app names (Phone, Calendar, Event Viewer, Settings), newspaper desks ("Crime Desk") |
+| Brands: VelvetOS, Velvet Empire, Vmail, Casebook, Liberty Crest (Bank), The Nightly Herald, Keyring, Synergy HCM, Hirewire, AdPilot, Cells / Ledger.xlsx, Encore, NightPages, Flirtr, Velvet Rope, Whitfield & Associates LLP | Generic app names (Phone, Calendar, Event Viewer, Settings), newspaper desks ("Crime Desk") |
 | Spreadsheet formulas (`=SUM(B2:B8)`) | City names (fictional; keep one form everywhere, set in the glossary) |
 
 The list of brands lives in `glossary.json → doNotTranslate`. A brand name stays as written even inside a
