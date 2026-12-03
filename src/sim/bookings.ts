@@ -8,6 +8,7 @@ import { clamp, fmtMoney } from '../util/format';
 import type { Game } from './game';
 import type { Booking, Companion, Venue } from './types';
 import { endEarly, isLive, reroute, rideCost } from './schedule';
+import { dueRaids, nameOf, perkActive, raidPending, warnRaid } from './favors';
 
 // Scheduling helpers live in schedule.ts; re-exported here for older imports.
 export { bookingConflict, isLive, overlaps, unavailableText } from './schedule';
@@ -122,7 +123,14 @@ function startBooking(game: Game, b: Booking) {
     case 'danger': {
       game.emit({ type: 'arrive', cityId: b.cityId, lot: v.lot, kind: 'danger' });
       b.status = 'incident';
-      if (game.rng.chance(handleChance(game, v))) {
+      // Borrowed muscle (a favor) at the door handles it before anyone gets hurt.
+      const guard = perkActive(game, 'guard', b.cityId);
+      if (guard) {
+        b.note = msg('Aggressive client — {name}’s men threw him out.', { name: nameOf(guard.by) });
+        endEarly(game, b, s.minute);
+        game.addMorale(c, -3);
+        game.log('warn', msg('🛡️ {client} got aggressive at {venue}. {name}’s men showed him the door.', { client, venue: v.name, name: nameOf(guard.by) }), b.cityId, true);
+      } else if (game.rng.chance(handleChance(game, v))) {
         b.note = msg('Aggressive client — security threw him out.');
         endEarly(game, b, s.minute);
         game.addMorale(c, -6);
@@ -298,16 +306,21 @@ function bust(game: Game, b: Booking, v: Venue, c: Companion) {
   game.changed();
 }
 
-/** At 21:00: cities with critical heat may get raided even without a sting. */
+/**
+ * At 21:00: cities with critical heat may get raided even without a sting. With a police tip-off
+ * (a favor) the raid is announced a day ahead instead, and comes then unless you lay low.
+ */
 export function raidCheck(game: Game) {
   const s = game.state;
+  for (const v of dueRaids(game)) raid(game, v);
   for (const cityId of CITY_ORDER) {
     const cs = s.cities[cityId];
-    if (!cs.unlocked || cs.heat < BALANCE.raidHeatThreshold) continue;
+    if (!cs.unlocked || cs.heat < BALANCE.raidHeatThreshold || raidPending(game, cityId)) continue;
     if (!game.rng.chance((cs.heat - 65) / 120)) continue;
     const open = game.venuesIn(cityId).filter((v) => game.isOpen(v));
     if (open.length === 0) continue;
-    raid(game, game.rng.pick(open));
+    const v = game.rng.pick(open);
+    if (!warnRaid(game, v)) raid(game, v);
   }
 }
 

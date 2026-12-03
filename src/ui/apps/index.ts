@@ -15,6 +15,7 @@ import { renderNews } from './news';
 import { renderPeople } from './people';
 import { renderPhone } from './phone';
 import { renderProperties } from './properties';
+import { renderRelations } from './relations';
 import { renderSettings } from './settings';
 
 export interface AppDef {
@@ -83,6 +84,15 @@ export const APPS: Record<AppId, AppDef> = {
     title: () => 'Casebook',
     render: renderCasebook,
     spec: { minW: 600, minH: 420, initial: (d, k) => cascade(d, 960, 680, k) },
+  },
+  relations: {
+    id: 'relations',
+    name: N_('Relationships'),
+    label: N_('Relationships'),
+    desc: N_('Everyone in your story, and how they’re connected'),
+    title: () => t('Relationships'),
+    render: renderRelations,
+    spec: { minW: 680, minH: 460, initial: (d, k) => cascade(d, 1120, 680, k) },
   },
   bank: {
     id: 'bank',
@@ -186,7 +196,7 @@ export const APPS: Record<AppId, AppDef> = {
 };
 
 /** Apps pinned to the desktop, taskbar and Start (Settings opens from Start and only shows on the taskbar while open). */
-export const APP_ORDER: AppId[] = ['phone', 'mail', 'casebook', 'news', 'calendar', 'properties', 'people', 'hirewire', 'adpilot', 'bank', 'cells', 'events', 'music'];
+export const APP_ORDER: AppId[] = ['phone', 'mail', 'casebook', 'relations', 'news', 'calendar', 'properties', 'people', 'hirewire', 'adpilot', 'bank', 'cells', 'events', 'music'];
 
 /** Every app with a window. */
 export const ALL_APPS: AppId[] = [...APP_ORDER, 'settings'];

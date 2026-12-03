@@ -9,6 +9,11 @@ Built with **TypeScript + Three.js + Vite**. There are no art assets: every buil
 person and venue is generated procedurally, so the whole game is code — apart from the
 soundtrack in `src/music/`.
 
+The cities are drawn in the style of 1980s **city pop** illustration: white and pastel modernist
+hotels with deep balconies, blue glass reflecting pink clouds, streamline corners, striped awnings,
+palms, a deep blue sky and a sea that sets the sun. The buildings come from a procedural kit
+(`src/render/kit/`) that you can browse in the city kit dev tool (below).
+
 The interface is **VelvetOS**, a parody desktop: the 3D city is the wallpaper, and every
 management screen is an "app" in a draggable, resizable window that looks like a real-world tool.
 
@@ -17,6 +22,7 @@ management screen is an "app" in a draggable, resizable window that looks like a
 | Phone | iPhone Messages | Client inquiries as chats — read, ask for ID or a deposit, accept or decline. Your wife's chat is always pinned on top: she thinks you still work in tech |
 | Vmail | Gmail | The story arrives by email; you decide by choosing a reply. Staff requests arrive here too |
 | Casebook | A notes workspace | The main story: chapter, objectives, the people in it and how far they trust you, every decision |
+| Relationships | A graph view | A map of everyone in your story: you in the middle, each person's line coloured by their trust in you and labelled with what they are to you, arrows for how they're connected to each other. People appear once you've dealt with them; click one for their profile and your history together. People who trust you do you **favors** — a police tip-off, a story killed, a loan, a lease pushed through — for trust, money or an IOU they'll call in later |
 | Liberty Crest Bank | Online banking | Balance, every transaction, payment requests and transfers. A red dot on its icon means new activity |
 | The Nightly Herald | A newspaper site | Random news that changes the game: police sweeps (announced ahead), celebrities, conventions, storms |
 | Calendar | Google / Outlook Calendar | Bookings in a column per companion (a "day" runs 08:00–08:00) |
@@ -27,7 +33,12 @@ management screen is an "app" in a draggable, resizable window that looks like a
 | Ledger.xlsx | Spreadsheet | Daily P&L with a working formula bar |
 | Event Viewer | Admin console | Everything that happened |
 | Encore | Music-streaming app | The game's soundtrack. *Welcome to Rustport* plays from the start; the other songs unlock as the story moves on. Keeps playing in the background; Quick settings has media controls |
-| Settings | Windows Settings | Language (English, 简体中文) — Start menu → gear icon |
+| Settings | Windows Settings | Language (English, 简体中文), and captions for your thoughts (on/off, size) under Accessibility — Start menu → gear icon |
+
+**Your thoughts** show as subtitles at the bottom of the screen: a line or two from the main
+character at the start of the game, when something happens and as the story moves on. They play in
+real time at any game speed and wait while a dialog is open. Each one plays once per save; they're
+written in `config/thoughts.ts` and can be started by a condition or by any story effect (`think`).
 
 **Drivers** are city-wide staff: when a companion's own room is taken (or their venue is closed), a
 driver takes them to a free room at another venue in the city so the booking still happens. Rides show
@@ -71,7 +82,38 @@ npm run test:rides         # driver & ride scenario checks
 npm run test:home          # the wife chat (Home sub-plot) checks
 npm run test:music         # soundtrack unlock checks
 npm run stress:rides       # ride invariants over thousands of bookings (seeds 1–8, 25 days)
+npm run story-map          # dev tool: the story map (see below)
 ```
+
+### Story map (dev tool)
+
+A page for developers that draws every scripted storyline and what triggers each beat: the main
+story (chapters, endings, story emails), side plots, the wife's chat, your thoughts, soundtrack
+unlocks and system mail, one swim lane each. Columns run cause → effect, so everything a beat needs is to its left, and
+the arrows say why one beat leads to another (a chapter moving on, an effect sending an email, a
+trigger reading a flag or a reply, a chapter gate, a chapter objective). Click a beat to see its
+trigger, replies and effects and to light up everything upstream and downstream of it. Other tabs
+cover the random and temporary events (Herald news odds and effects, daily events, goals, small
+talk, junk mail), every flag, variable and trust value with who sets and who reads it, and problems
+in the config (broken references, beats that can never happen, loose ends).
+
+With a save in the same browser it overlays that game: what's done, what waits for the player,
+what's scheduled and what fires at the next check, with ✓/✗ against each part of a trigger.
+
+![The story map with a save loaded: the main story along the top, the side plots and the wife's chat below, and the details of one story email](docs/screenshots/story-map.jpg)
+
+Open it at **/tools/story-map.html** on the dev server that runs the game. The save lives in that
+origin's `localStorage`, so `npm run story-map` only sees a save when no other dev server is running
+(otherwise it starts on another port). The game saves every morning and when its tab is hidden, and
+the map picks the new save up by itself; in the game's console, `debug.storyMap()` saves and opens it.
+It is never part of `npm run build`, which only builds `index.html`.
+
+### City kit (dev tool)
+
+**/tools/city-kit.html** on the dev server shows every building archetype of the kit (hotel slab,
+streamline, glass tower, walk-up, villa, harbour shed), the four venue models and the trees, in any
+city's palette and at any hour. **New variants** rerolls them; **Export .glb** saves the whole set
+as a glTF binary for use in other tools. Not part of `npm run build`.
 
 ## Controls
 
@@ -89,7 +131,8 @@ npm run stress:rides       # ride invariants over thousands of bookings (seeds 1
 
 The game autosaves to `localStorage` every morning at 06:00 and when the tab is hidden.
 Window positions persist separately in `localStorage`. In dev builds, `game`, `world`, `ui` and
-`debug.rollStory(id?)` (publish a news story; ids in `config/news.ts`) are exposed on `window`.
+`debug.rollStory(id?)` (publish a news story; ids in `config/news.ts`) and `debug.storyMap()` (save
+and open the story map) are exposed on `window`.
 
 ## Project layout
 
@@ -107,11 +150,15 @@ src/
     plot.ts        Main story structure: chapters, objectives, branches, endings, characters, conditions (demo story)
     story.ts       Story emails: triggers, reply decisions, payment requests (demo story)
     home.ts        The Home sub-plot: your wife's texts, story beats and small talk (demo content)
+    thoughts.ts    Your thoughts: subtitle lines and what starts each one (demo content)
+    relationships.ts  The Relationships map: who's on it, what they are to you, how they're connected (demo content)
+    favors.ts      Favors people on the map do for you: costs, effects, their answers, debts they call in (demo content)
     music.ts       The soundtrack: songs, their files and what unlocks each one
   sim/           Simulation — plain TypeScript, no DOM, JSON-serialisable state
     game.ts        Game class: minute-by-minute loop, daily cycle, player actions
     inquiries.ts   Inquiry generation, screening checks, receptionist auto-screening
     bookings.ts    Booking outcomes: service, no-shows, stings, violent clients, raids
+    favors.ts      Asking for favors, help that lasts a few days (tip-offs, guards, permits), debts and warned raids
     schedule.ts    Who can work where and when: rooms, companions' time, drivers and rides
     people.ts      Hiring pools, morale, quitting
     events.ts      Random daily events (raise requests, inspections) and goals
@@ -119,16 +166,26 @@ src/
     mail.ts        Vmail: delivering story emails, replies, deadlines, payment requests, staff requests
     plot.ts        Story progress: conditions, effects, objectives, chapter changes, endings, trust, journal
     home.ts        The wife chat: typing, questions and deadlines, story beats, small talk
+    thoughts.ts    Your thoughts: when each plays (once per save), delayed ones, old-save catch-up
+    relations.ts   Who you've met and which connections have come to light (and when)
     report.ts      The daily closing report
     bank.ts        Payees and transfers (every money movement is also a bank transaction)
   i18n/          Localization: t()/msg() API, message format, locales, catalogs per language
   music/         Soundtrack audio files (listed in config/music.ts)
-  render/        Three.js low-poly world: procedural cities, venue models, actors, day/night
+  render/        Three.js low-poly world: procedural cities, venue models, actors, day/night, sky
+    kit/           The city-pop building kit: geometry writer, painted glass/sign textures,
+                   shared materials, building archetypes + venue models (buildings.ts), trees
   ui/            VelvetOS: window manager (wm.ts), shell (taskbar, Start, flyouts), the closing
                  report and story cards (cards.ts), one module per app in ui/apps/, styles in ui/css/
     help/          In-game help: content.ts (topics per app, numbers read from config) and the pane
     music.ts       The audio player behind Encore (one <audio> element for the whole page)
+    subtitles.ts   The subtitle player: shows your thoughts line by line, timed to be read
+  dev/cityKit/   The city kit showroom (tools/city-kit.html)
+  dev/storyMap/  The story map dev tool: model.ts reads the story config into a graph and lints it,
+                 layout.ts places it, live.ts reads a save, main.ts draws the page
 tools/simulate.ts  Balance simulator that plays the real rules with a scripted manager
+tools/story-map.html  Entry page of the story map (dev server only)
+tools/city-kit.html   Entry page of the city kit showroom (dev server only)
 tools/i18n.ts      Localization tool: extract, check, export / import for translators
 docs/GAME_DESIGN.md  Current rules, where each lives, and open design questions
 docs/LOCALIZATION.md How localization works and the rules for player-facing text

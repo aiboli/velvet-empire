@@ -187,6 +187,8 @@ are the decisions. Everything branches on the same **conditions** (`Cond`):
 | `day` (+ `hour`) | The clock has reached that day/hour |
 | `chapter`, `chapterDone`, `hoursInChapter` | Story progress |
 | `cash`, `served`, `venues`, `unlocked`, `rep`, `goal` | Business progress |
+| `heat` (+ `city`) | Police heat has reached that much in the city (or, without `city`, in any city) |
+| `met` | You've met that person: they're on the Relationships map |
 | `trust` (`atLeast` / `below`) | A character's trust is in range |
 | `replied` (+ `choice`), `received`, `paid`, `missed` | What happened to a story email |
 | `objective` | An objective is done |
@@ -207,7 +209,11 @@ Story email fields:
 
 Effects: cash, reputation, heat, demand/police/price multipliers, flags, trust, a Casebook
 journal line, schedule another email, vandalise a venue, publish a Herald article, withdraw a
-payment request.
+payment request, start a wife beat (`text`), play one of your thoughts (`think`), meet someone
+(`meet` — they join the Relationships map), and the help favors give: a few days of `perk`
+(police tip-off, guards, a cheap lease), `reopen` police-closed venues, `endMods` (end a
+crackdown), `clients` (genuine clients get in touch at once). Effects with a `city` take a city id,
+`'here'` for the city you're in, or nothing for Rustport.
 
 **Presentation**: a new chapter opens with a full-screen title card (chapter number, title,
 blurb, objectives); objectives toast as they complete or fail; an ending gets its own card and
@@ -279,6 +285,83 @@ awake (07:00–23:00) about home and her day, and she believes you still work at
   Her texts raise a banner on the phone, or a toast when the phone is hidden, and count in the
   phone's badge. They never appear in the Event Viewer — it's your private phone.
 - Checked by `npm run test:home`.
+
+## Relationships — the map of your story's people (`config/relationships.ts`, `sim/relations.ts`, `ui/apps/relations.ts`)
+
+A graph view of everyone the story is about (never companions, staff or clients): you in the
+middle, the people you've met on a ring around you, each at a fixed spot so the map fills in as the
+story goes. The current content is written for the demo story.
+
+- **Meeting people:** someone joins the map the first time you deal with them — their first story
+  email arrives (sender id = contact id), your wife's first text lands, a `meet` effect names them,
+  or their own `met` condition holds. Conditions can ask `{ met: id }`. Every story character is a
+  contact automatically; `CONTACTS` adds people who aren't (your wife) and sets map positions.
+- **Your line to someone** is coloured by their trust in you (ally → enemy; family is pink) and
+  gets thicker the stronger it is. Its label is their current **bond** — what they are to you
+  ("Creditor", "Business partner", "Married") — the first of their bonds whose condition holds,
+  followed by the trust tier.
+- **Ties** are dashed arrows between two other people ("Velma → owed money to → Sorrel"), shown
+  once you know both and the tie's condition holds; their colour says how they get on.
+- **Profile:** click someone for their role, trust meter, when you met, their connections, and your
+  history together (every story email with what you answered or paid; the wife's chat).
+- **News:** a toast when you meet someone or learn a connection, "New" marks on the map, and a dot
+  on the app icon until you've looked. Old saves catch up quietly from the mailbox and the chat.
+- The Casebook's People page lists the same people; the story map counts the map's labels as
+  readers of the flags they use and checks every id.
+
+### Favors (`config/favors.ts`, `sim/favors.ts`)
+
+Trust is something you spend. Each story character offers a few favors, asked from their profile
+on the map. The current favors are written for the demo story.
+
+| Who | Favor | Costs | What it does |
+|---|---|---|---|
+| Velma | Ask for advice | free, once a day | Her email reads your situation (in the red, heat, an unpaid debt, the chapter's goal…) and says what she'd do |
+| Calloway | Ask for a heads-up | trust −10 | 3 days in Rustport: undercover officers who contact you are pointed out; a raid is announced a day ahead and called off if you lay low in time |
+| Nina | Kill a story | IOU | Ends a police crackdown where you are, heat −12. She later asks you to be her source |
+| Nina | A good write-up | trust −10 | Herald nightlife piece, reputation +6, 25% more clients for 3 days |
+| Purdy | Reopen a closed venue | $2,000 | Police-closed venues in Rustport open again |
+| Purdy | Fast-track a lease | IOU | The next Rustport lease within 3 days costs half; he asks for a $3,000 donation later |
+| Sorrel | Borrow $10,000 | a loan | $12,500 back within 5 days, by wire; miss it and your windows pay for it |
+| Sorrel | Borrow some muscle | $1,500 | 3 days of his men at your Rustport doors: violent clients are thrown out. Heat +4 |
+| Countess | Send friends | IOU | 3 wealthy, genuine guests contact your Lumen venue at once. She later wants your best rooms for a nameless guest |
+
+- **When you can ask:** you've met them, the favor's `when` holds, their trust is at least
+  `minTrust`, you don't owe them, it isn't on cooldown, and it would do something (a closed venue to
+  reopen, an open venue for guests, the money to pay).
+- **Costs:** trust, money, or an **IOU**. An IOU is called in by email (`FAVOR_MAILS`) after a
+  delay; a loan's IOU is the payment in their answer. Doing what they ask raises their trust;
+  refusing, ignoring or missing the payment costs a lot more. While you owe someone they won't do
+  anything else for you.
+- **Rivals:** everyone joined to that person by a hostile arrow you know about loses 5 trust, and
+  the card warns you first. Helping Calloway cools Sorrel.
+- **Their answer** lands in Vmail (label *Favor*) the moment you ask, and the help starts at once.
+  The first favor you ask plays a thought.
+- **On the map:** a gold star on someone who'd do you a favor now, an orange IOU tag on someone you
+  owe, dots on the trust bar where each favor opens up. The overview lists warned raids (with a
+  button to lay low), debts, help in effect and favors ready to ask.
+- Favor emails can arrive more than once; once dealt with they're trimmed from a full mailbox
+  first. The story map has a Favors lane and checks favors, their emails and payees.
+
+## Your thoughts — subtitles (`config/thoughts.ts`, `sim/thoughts.ts`, `ui/subtitles.ts`)
+
+The main character thinking to himself, shown one line at a time at the bottom of the screen,
+above the taskbar. For the intro, reactions, and detail the story wouldn't otherwise give. The
+current thoughts are a demo.
+
+- **Triggers:** each thought plays once per save, the first time its `when` condition holds
+  (checked every game minute) or when a `think` effect starts it — from a story email reply, a
+  payment, a chapter's `onStart`, a wife beat… (optionally after `delayHours`). Code can also call
+  `think(game, id)`, or `say(game, lines)` for one-off lines that aren't in config.
+- **Timing:** real time, whatever the game speed. Each line stays up 2.6–8 s depending on its
+  length (CJK characters count for more); thoughts that arrive together play one after another.
+  While a dialog or the blue screen is up they wait, and the interrupted line starts again.
+  They never stop the clock.
+- **Old saves** skip every thought whose condition already holds when they're first loaded; a
+  thought tied to a moment should say when that moment is over (`{ not: { served: 5 } }`) so it
+  can't play late.
+- **Settings › Accessibility › Captions:** on/off and size (small, medium, large), kept on the
+  device with the language, not in the save.
 
 ## Closing report (`sim/report.ts`, `ui/cards.ts`)
 

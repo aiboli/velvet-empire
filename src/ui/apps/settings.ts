@@ -1,10 +1,11 @@
 import { GAME_TITLE } from '../../config/game';
-import { getLocale, t } from '../../i18n';
+import { getLocale, t, tc } from '../../i18n';
 import { LOCALES, type LocaleInfo } from '../../i18n/locales';
 import stats from '../../i18n/stats.json';
 import { act, esc } from '../html';
 import { I } from '../icons';
 import type { Ctx, UIState } from '../state';
+import type { SubSize } from '../subtitles';
 
 /** Share of the game's text translated into `code` (from `npm run i18n -- check`), or null if unknown. */
 function coverage(code: string): number | null {
@@ -14,7 +15,7 @@ function coverage(code: string): number | null {
   return s.total > 0 && done !== undefined ? done / s.total : null;
 }
 
-/** VelvetOS Settings — for now the display language and an About page. */
+/** VelvetOS Settings — the display language, captions for your thoughts, and an About page. */
 export function renderSettings({ ui }: Ctx): string {
   const nav = (id: UIState['setPage'], icon: string, label: string) =>
     `<button class="st-nav${ui.setPage === id ? ' on' : ''}"${act('set-page', { p: id })}>${icon}<span>${label}</span></button>`;
@@ -24,11 +25,12 @@ export function renderSettings({ ui }: Ctx): string {
       <div class="st-search">${I.search}<span>${t('Find a setting')}</span></div>
       <nav>
         ${nav('language', I.globe, t('Time & language'))}
+        ${nav('captions', I.captions, t('Accessibility'))}
         ${nav('about', I.info, t('About'))}
       </nav>
       <button class="st-help"${act('help', { app: 'settings' })}>${I.help}<span>${t('Get help')}</span></button>
     </aside>
-    <main class="st-main">${ui.setPage === 'about' ? about() : language()}</main>
+    <main class="st-main">${ui.setPage === 'about' ? about() : ui.setPage === 'captions' ? captions(ui) : language()}</main>
   </div>`;
 }
 
@@ -64,6 +66,37 @@ function language(): string {
       <div class="st-card st-note">${I.user}<div><b>${t('Names stay as they are')}</b><small>${t('People’s names and client handles are never translated.')}</small></div></div>
       <div class="st-card st-note">${I.info}<div><b>${t('Missing translations show in English')}</b><small>${t('A language that is still being translated mixes in English text until it’s finished.')}</small></div></div>
       <div class="st-card st-note">${I.dollar}<div><b>${t('Money and time')}</b><small>${t('Prices stay in dollars and the clock uses 24-hour time in every language.')}</small></div></div>
+    </section>`;
+}
+
+/** Accessibility › Captions: the subtitles that show your thoughts (ui/subtitles.ts). */
+function captions(ui: UIState): string {
+  const p = ui.subs;
+  // i18n: State of an on/off switch in Settings.
+  const onOff = p.on ? tc('switch', 'On') : tc('switch', 'Off');
+  const size = (id: SubSize, label: string) =>
+    `<button class="st-seg-b${p.size === id ? ' on' : ''}"${act('subs-size', { size: id })} aria-pressed="${p.size === id}">${label}</button>`;
+  return `<h1 class="st-h1">${t('Accessibility')}<span>›</span>${t('Captions')}</h1>
+    <section class="st-group">
+      <div class="st-cc${p.on ? '' : ' off'}" data-size="${p.size}" aria-hidden="true">
+        <span class="st-cc-tag">${t('Preview')}</span>
+        <p class="sub">${esc(t('This is how your thoughts appear on screen.'))}</p>
+      </div>
+    </section>
+    <section class="st-group">
+      <div class="st-card">${I.captions}<div class="st-grow"><b>${t('Thought captions')}</b><small>${t('Show what you’re thinking as captions above the taskbar')}</small></div>
+        <button class="st-toggle${p.on ? ' on' : ''}"${act('subs-on', { on: p.on ? 0 : 1 })} role="switch" aria-checked="${p.on}">
+          <span>${onOff}</span><i></i>
+        </button>
+      </div>
+      <div class="st-card">${I.search}<div class="st-grow"><b>${t('Caption size')}</b><small>${t('Bigger text is easier to read on a large or distant screen')}</small></div>
+        <div class="st-seg" role="group" aria-label="${esc(t('Caption size'))}">${size('small', tc('caption size', 'Small'))}${size('medium', tc('caption size', 'Medium'))}${size('large', tc('caption size', 'Large'))}</div>
+      </div>
+    </section>
+    <section class="st-group">
+      <h3>${t('Good to know')}</h3>
+      <div class="st-card st-note">${I.clock}<div><b>${t('Captions never stop the clock')}</b><small>${t('They play in real time at any game speed. While a dialog is open they wait, so you don’t miss one.')}</small></div></div>
+      <div class="st-card st-note">${I.info}<div><b>${t('Saved on this computer')}</b><small>${t('Like the display language, these settings aren’t part of your save.')}</small></div></div>
     </section>`;
 }
 

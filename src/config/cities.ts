@@ -1,30 +1,51 @@
 export type WaterKind = 'none' | 'harbor' | 'beach';
-export type TreeKind = 'round' | 'pine' | 'palm';
+export type TreeKind = 'round' | 'palm' | 'cypress';
 export type CityExtra = 'cranes' | 'neon' | 'umbrellas' | 'park';
+/** Building archetypes of the city-pop kit (src/render/kit/buildings.ts). */
+export type BuildingStyle = 'slab' | 'streamline' | 'tower' | 'walkup' | 'villa' | 'warehouse';
 
-/** Visual theme used by the procedural low-poly city builder. */
+/** One moment of the sky: zenith, horizon (also the fog) and the clouds. */
+export interface SkyTone {
+  top: number;
+  horizon: number;
+  cloud: number;
+}
+
+/**
+ * Visual theme used by the procedural city builder. The look is 1980s "city pop": white and
+ * pastel modernist buildings, blue glass with pink cloud reflections, palms, deep blue skies.
+ */
 export interface CityTheme {
   seed: number;
   ground: number;
   road: number;
+  /** Lane markings and crossings. */
+  roadLine: number;
   sidewalk: number;
   park: number;
-  buildings: number[];
+  /** Facade colours (repeat one to make it more common). */
+  walls: number[];
+  /** Awnings, stripes and sign towers. */
+  trims: number[];
+  /** Roof tiles for pitched roofs. */
   roofs: number[];
+  /** Neon colours. */
   accents: number[];
+  /** How often each building archetype appears (relative weights). */
+  styles: Partial<Record<BuildingStyle, number>>;
   heights: [number, number];
   tallChance: number;
   tallHeights: [number, number];
-  roofStyle: 'flat' | 'mixed' | 'pitched';
-  trees: TreeKind;
+  /** Share of villas with a tiled hip roof instead of a flat one. */
+  pitched: number;
+  trees: TreeKind[];
   treeDensity: number;
-  foliage: number[];
+  /** Leaf greens: [shade, light]. */
+  foliage: [number, number];
   water: WaterKind;
   extras: CityExtra[];
   lamp: number;
-  windowLit: string[];
-  windowChance: number;
-  sky: { day: number; dusk: number; night: number };
+  sky: { day: SkyTone; dusk: SkyTone; night: SkyTone };
 }
 
 export interface CityDef {
@@ -72,26 +93,31 @@ export const CITIES: Record<string, CityDef> = {
     talentBonus: 0,
     theme: {
       seed: 1101,
-      ground: 0x34322f,
-      road: 0x26262a,
-      sidewalk: 0x6f6a62,
-      park: 0x4d6b3a,
-      buildings: [0x8c4a3a, 0x6e5a4e, 0x9a7b5f, 0x5d6a6b, 0x7d3f35, 0x8f8a7a, 0x4f5d63],
-      roofs: [0x3d3a36, 0x5a3a30],
+      ground: 0xd8cbb8,
+      road: 0x6c7388,
+      roadLine: 0xf2efe6,
+      sidewalk: 0xe8d6c6,
+      park: 0x7fbf6a,
+      walls: [0xf4efe8, 0xf4efe8, 0xf2b8a2, 0xa8d8cf, 0xf6d7a7, 0xc9d6e8, 0xe9c9c0],
+      trims: [0x2f6fde, 0xe8574e, 0x1b9e8f, 0xf2a93b],
+      roofs: [0xd96f4a, 0xc95f3f],
       accents: [0xff9a3c, 0x46c3b6],
+      styles: { warehouse: 3, walkup: 4, slab: 2, streamline: 1 },
       heights: [3, 11],
       tallChance: 0.04,
       tallHeights: [14, 18],
-      roofStyle: 'flat',
-      trees: 'pine',
-      treeDensity: 0.25,
-      foliage: [0x2f5a3a, 0x3b6b3f, 0x2a4d33],
+      pitched: 0,
+      trees: ['palm', 'palm', 'round'],
+      treeDensity: 0.3,
+      foliage: [0x2f7a45, 0x4f9a52],
       water: 'harbor',
       extras: ['cranes'],
-      lamp: 0xffa040,
-      windowLit: ['#ffcf7a', '#ffb45c', '#ffe3a3'],
-      windowChance: 0.35,
-      sky: { day: 0x9db6c9, dusk: 0xe0805a, night: 0x0d0b18 },
+      lamp: 0xffb060,
+      sky: {
+        day: { top: 0x3466d1, horizon: 0xbcd3ee, cloud: 0xffffff },
+        dusk: { top: 0x4152b4, horizon: 0xffa47e, cloud: 0xffcbb4 },
+        night: { top: 0x0b1030, horizon: 0x2d2a55, cloud: 0x3a3a6a },
+      },
     },
   },
   lumen: {
@@ -111,26 +137,31 @@ export const CITIES: Record<string, CityDef> = {
     talentBonus: 5,
     theme: {
       seed: 2202,
-      ground: 0x1f1d27,
-      road: 0x18171d,
-      sidewalk: 0x46434f,
-      park: 0x2f4a3a,
-      buildings: [0x2d3354, 0x3b2f5c, 0x22424f, 0x4a4a63, 0x2b2b3a, 0x5a3d6b, 0x34495e],
-      roofs: [0x202028],
+      ground: 0xcfd2e4,
+      road: 0x5f667f,
+      roadLine: 0xf4f4f8,
+      sidewalk: 0xdcd8e8,
+      park: 0x6fbf7a,
+      walls: [0xf7f4ef, 0xffffff, 0xe9e6f5, 0xd7e3f7, 0xf3d5e3],
+      trims: [0xff4fa3, 0x2f6fde, 0x7a5cff, 0x18a999],
+      roofs: [0x4a5a6a],
       accents: [0xff2fd0, 0x29e6ff, 0x8a5cff, 0xffe600],
+      styles: { tower: 5, slab: 3, streamline: 1, walkup: 1 },
       heights: [6, 18],
       tallChance: 0.22,
       tallHeights: [24, 38],
-      roofStyle: 'flat',
-      trees: 'round',
-      treeDensity: 0.12,
-      foliage: [0x2e6b4f, 0x3a7a5a],
+      pitched: 0,
+      trees: ['palm', 'round'],
+      treeDensity: 0.15,
+      foliage: [0x2e7a55, 0x46a06a],
       water: 'none',
       extras: ['neon'],
       lamp: 0x9fe8ff,
-      windowLit: ['#9fe8ff', '#ffffff', '#ffd27a', '#ff9bf0'],
-      windowChance: 0.32,
-      sky: { day: 0x8fb0d8, dusk: 0xc0609a, night: 0x120a24 },
+      sky: {
+        day: { top: 0x2a55c8, horizon: 0xb9c6ff, cloud: 0xffffff },
+        dusk: { top: 0x3a2f9e, horizon: 0xff7ac0, cloud: 0xffb3e0 },
+        night: { top: 0x0a0628, horizon: 0x4a1f6e, cloud: 0x5a2f80 },
+      },
     },
   },
   palmcove: {
@@ -150,26 +181,31 @@ export const CITIES: Record<string, CityDef> = {
     talentBonus: 8,
     theme: {
       seed: 3303,
-      ground: 0xd8c79e,
-      road: 0x56565c,
-      sidewalk: 0xeadfc6,
-      park: 0x7fb069,
-      buildings: [0xf4a6b8, 0xa8e6cf, 0xffd3b6, 0x9fd3f2, 0xfff1c1, 0xe0bbe4, 0xffffff],
-      roofs: [0xe07a5f, 0xf2cc8f],
+      ground: 0xf1dfc4,
+      road: 0x737b93,
+      roadLine: 0xffffff,
+      sidewalk: 0xf6dcd6,
+      park: 0x86c96f,
+      walls: [0xffffff, 0xfdf7f2, 0xffffff, 0xf7c6d0, 0xbfe8d8, 0xffe3b8, 0xbcd8f5, 0xfff1b8],
+      trims: [0x2f6fde, 0xff6f91, 0x18a999, 0xffb347],
+      roofs: [0xe07a5f, 0xf2a07a],
       accents: [0xff6f91, 0x00c2a8, 0xffc75f],
+      styles: { slab: 4, streamline: 3, walkup: 3, villa: 1 },
       heights: [3, 9],
       tallChance: 0.12,
       tallHeights: [12, 18],
-      roofStyle: 'mixed',
-      trees: 'palm',
-      treeDensity: 0.5,
-      foliage: [0x3f9b4f, 0x58b368],
+      pitched: 0.15,
+      trees: ['palm'],
+      treeDensity: 0.32,
+      foliage: [0x2f7a3e, 0x4c9a4f],
       water: 'beach',
       extras: ['umbrellas'],
       lamp: 0xffe0a0,
-      windowLit: ['#ffe6a8', '#fff4d6', '#ffd08a'],
-      windowChance: 0.3,
-      sky: { day: 0x7ec8f0, dusk: 0xff8c69, night: 0x0b1030 },
+      sky: {
+        day: { top: 0x2563d9, horizon: 0xaad6ff, cloud: 0xffffff },
+        dusk: { top: 0x3f4fc9, horizon: 0xff9fb8, cloud: 0xffd0dc },
+        night: { top: 0x0c1240, horizon: 0x3b2a6e, cloud: 0x4a3a7a },
+      },
     },
   },
   goldcrest: {
@@ -189,26 +225,31 @@ export const CITIES: Record<string, CityDef> = {
     talentBonus: 12,
     theme: {
       seed: 4404,
-      ground: 0x55703f,
-      road: 0x3a3a3f,
-      sidewalk: 0xcfc8b8,
-      park: 0x6a8f4e,
-      buildings: [0xe8dcc2, 0xd9c7a1, 0xf2ece0, 0xc9b48f, 0xb8a88a, 0xdcd3c0],
-      roofs: [0x5b6770, 0x7a4b3a, 0x4a5a4a],
+      ground: 0x8cbf6a,
+      road: 0x727a8c,
+      roadLine: 0xf6f2e8,
+      sidewalk: 0xf1e8da,
+      park: 0x7fc06a,
+      walls: [0xffffff, 0xf8f3ea, 0xf3ead8, 0xe8eef2, 0xf6e6d8],
+      trims: [0x2f6fde, 0x1b5e4f, 0xc9a24a],
+      roofs: [0xc8643f, 0xb5573a, 0x4a5a6a],
       accents: [0xffc94a, 0xffffff],
+      styles: { villa: 5, slab: 2, streamline: 2, walkup: 1 },
       heights: [4, 12],
       tallChance: 0.06,
       tallHeights: [15, 20],
-      roofStyle: 'pitched',
-      trees: 'round',
-      treeDensity: 0.55,
-      foliage: [0x3f6b35, 0x4f7f3f, 0x2f5a2f],
+      pitched: 0.5,
+      trees: ['round', 'cypress', 'palm'],
+      treeDensity: 0.42,
+      foliage: [0x2f6b35, 0x4f8f45],
       water: 'none',
       extras: ['park'],
       lamp: 0xffd27a,
-      windowLit: ['#ffd98a', '#ffe9c2'],
-      windowChance: 0.3,
-      sky: { day: 0xa3c4e0, dusk: 0xe8946a, night: 0x0a0c1c },
+      sky: {
+        day: { top: 0x2f6ee0, horizon: 0xcfe6ff, cloud: 0xffffff },
+        dusk: { top: 0x4a63c8, horizon: 0xffc39a, cloud: 0xffe0c8 },
+        night: { top: 0x0a0e2a, horizon: 0x2c3460, cloud: 0x384070 },
+      },
     },
   },
 };

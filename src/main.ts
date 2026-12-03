@@ -34,6 +34,12 @@ requestAnimationFrame(frame);
 // Handy for debugging from the browser console during development.
 if (import.meta.env.DEV) {
   // e.g. debug.rollStory('police-op') publishes a specific news story (ids in config/news.ts).
-  const debug = { rollStory: (id?: string) => rollStory(game, id), setLocale, t };
+  // debug.storyMap() saves and opens the story map dev tool (tools/story-map.html) on this save.
+  const debug = {
+    rollStory: (id?: string) => rollStory(game, id),
+    storyMap: () => (game.save(), window.open('/tools/story-map.html', 'story-map')),
+    setLocale,
+    t,
+  };
   Object.assign(window, { game, world, ui, debug });
 }

@@ -1,11 +1,13 @@
 import type { Game } from '../sim/game';
 import type { MailTab, NewsCategory } from '../sim/types';
+import type { SubPrefs } from './subtitles';
 
 /** Windowed "apps" on the VelvetOS desktop. */
 export type AppId =
   | 'phone'
   | 'mail'
   | 'casebook'
+  | 'relations'
   | 'news'
   | 'calendar'
   | 'properties'
@@ -116,8 +118,16 @@ export interface UIState {
   /** The phone's help sheet steps aside for a moment while "Show me" highlights something. */
   helpPeek: boolean;
 
+  // Relationships
+  /** The person whose profile is open (null: the overview). */
+  relSel: string | null;
+  /** Changes after this game minute count as new (taken when the app comes on screen). */
+  relSince: number;
+
   // Settings
-  setPage: 'language' | 'about';
+  setPage: 'language' | 'captions' | 'about';
+  /** Subtitle preferences (a device setting; the Subtitles player owns and saves them). */
+  subs: SubPrefs;
 }
 
 export interface Ctx {

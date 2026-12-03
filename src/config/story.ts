@@ -1,4 +1,4 @@
-import type { MailTab, ModifierKind, NewsCategory } from '../sim/types';
+import type { MailTab, ModifierKind, NewsCategory, PerkKind, Tier } from '../sim/types';
 import type { Cond } from './plot';
 
 /**
@@ -44,6 +44,10 @@ export const STORY_PAYEES: Record<string, { name: string; bank: string; acct: st
   purdy: { name: 'Purdy Campaign Fund', bank: 'Civic Federal', acct: '••••2090' },
 };
 
+/**
+ * What a story beat (or a favor — config/favors.ts) does. `city` is a city id, 'here' for the
+ * city you're in (the one the map shows), or left out for Rustport.
+ */
 export type StoryEffect =
   | { kind: 'cash'; amount: number; memo: string }
   | { kind: 'rep' | 'heat'; amount: number; city?: string }
@@ -64,7 +68,19 @@ export type StoryEffect =
   /** Change a story variable (e.g. the wife's `suspicion`); conditions read it with { var }. */
   | { kind: 'var'; name: string; amount: number }
   /** Start a Home chat beat (config/home.ts) after a delay — it waits until she's awake. */
-  | { kind: 'text'; key: string; delayHours: number };
+  | { kind: 'text'; key: string; delayHours: number }
+  /** Play one of your thoughts (config/thoughts.ts) as subtitles — now, or after a delay. */
+  | { kind: 'think'; key: string; delayHours?: number }
+  /** You meet someone: they appear on your Relationships map (config/relationships.ts). */
+  | { kind: 'meet'; who: string }
+  /** Lasting help for a few days (config/favors.ts PERKS), from `by` (a contact id; a favor fills it in). */
+  | { kind: 'perk'; perk: PerkKind; days: number; city?: string; by?: string }
+  /** Venues the police closed in the city open again. */
+  | { kind: 'reopen'; city?: string }
+  /** Ends temporary effects of this kind that work against you in the city (e.g. a police crackdown). */
+  | { kind: 'endMods'; mod: ModifierKind; city?: string }
+  /** Genuine clients of this tier contact you at once. `text` is their message (client-message placeholders). */
+  | { kind: 'clients'; count: number; tier: Tier; city?: string; text: string };
 
 export interface StoryReply {
   /** Button label (Gmail-style smart reply). */
@@ -134,6 +150,7 @@ V.`,
         effects: [
           { kind: 'email', key: 'velma-sorrel', delayHours: 3 },
           { kind: 'journal', text: 'You asked Velma about Sorrel. She was vague.' },
+          { kind: 'think', key: 'asked-velma' },
         ],
       },
     ],

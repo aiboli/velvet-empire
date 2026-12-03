@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { glows } from './glow';
+import { writeVenue } from './kit/buildings';
+import { Parts } from './kit/materials';
+import { foliageMaterial, treeGeometry } from './kit/nature';
 
 /**
  * Low-poly prop factory. Props are built from primitive shapes, coloured with vertex
@@ -66,27 +70,7 @@ export const ico = (r: number, color: number, m?: THREE.Matrix4) => tint(new THR
 export const vcMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 });
 export const instMat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: 0.9 });
 
-/** Emissive materials whose intensity follows the day/night cycle. */
-class GlowRegistry {
-  private items: { mat: THREE.MeshStandardMaterial; day: number; night: number }[] = [];
-  private cache = new Map<string, THREE.MeshStandardMaterial>();
-
-  get(color: number, day: number, night: number, base = 0x111111): THREE.MeshStandardMaterial {
-    const key = `${color}:${day}:${night}:${base}`;
-    let mat = this.cache.get(key);
-    if (!mat) {
-      mat = new THREE.MeshStandardMaterial({ color: base, emissive: color, emissiveIntensity: day, roughness: 0.5, flatShading: true });
-      this.cache.set(key, mat);
-      this.items.push({ mat, day, night });
-    }
-    return mat;
-  }
-
-  apply(nightness: number) {
-    for (const it of this.items) it.mat.emissiveIntensity = it.day + (it.night - it.day) * nightness;
-  }
-}
-export const glows = new GlowRegistry();
+export { glows } from './glow';
 
 // ---------------------------------------------------------------------------
 // Vehicles & people
@@ -199,117 +183,20 @@ function addMesh(group: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Mater
   return m;
 }
 
-const WARM = 0xffd9a0;
-
+/** A venue model from the city-pop kit (src/render/kit/buildings.ts). */
 export function makeVenueModel(typeId: string, neonColor: number): VenueModel {
   const g = new THREE.Group();
-  const neon = glows.get(neonColor, 0.6, 2.4);
-  const warm = glows.get(WARM, 0.05, 1.0, 0x222222);
-  switch (typeId) {
-    case 'apartment': {
-      addMesh(
-        g,
-        merge([
-          box(5.2, 6.4, 4.8, 0xb9a48a, xf(0, 3.2, 0)),
-          box(5.6, 0.3, 5.2, 0x4a4038, xf(0, 6.55, 0)),
-          box(1.2, 2.1, 0.12, 0x2a1d18, xf(-1.3, 1.05, 2.42)),
-          box(2.6, 0.16, 0.9, 0x6a5a4a, xf(0.9, 3.4, 2.8)),
-          box(2.6, 0.7, 0.06, 0x3a3030, xf(0.9, 3.8, 3.22)),
-          box(0.5, 0.5, 0.5, 0x8a8a8a, xf(1.6, 6.95, -1)),
-        ]),
-        vcMat,
-      );
-      addMesh(
-        g,
-        merge([
-          box(1.0, 1.1, 0.08, 0xffffff, xf(0.9, 1.6, 2.42)),
-          box(1.0, 1.1, 0.08, 0xffffff, xf(-1.3, 4.6, 2.42)),
-          box(1.0, 1.1, 0.08, 0xffffff, xf(0.9, 4.6, 2.42)),
-        ]),
-        warm,
-        false,
-      );
-      addMesh(g, merge([box(1.4, 0.5, 0.12, 0xffffff, xf(-1.3, 2.5, 2.5))]), neon, false);
-      return { group: g, height: 7 };
-    }
-    case 'parlor': {
-      const stripes: THREE.BufferGeometry[] = [];
-      for (let i = 0; i < 6; i++) {
-        stripes.push(box(0.95, 0.12, 1.5, i % 2 ? 0xffffff : 0xd94f7a, xf(-2.4 + i * 0.96, 2.9, 2.95, 0, 0.3)));
-      }
-      addMesh(
-        g,
-        merge([
-          box(5.8, 4.2, 5.0, 0xe7cfc4, xf(0, 2.1, 0)),
-          box(6.1, 0.3, 5.3, 0x6a4a4a, xf(0, 4.35, 0)),
-          box(1.2, 2.2, 0.12, 0x3a1d22, xf(-1.6, 1.1, 2.52)),
-          ...stripes,
-        ]),
-        vcMat,
-      );
-      addMesh(g, merge([box(2.6, 1.5, 0.08, 0xffffff, xf(1.1, 1.5, 2.52))]), glows.get(0xffb0c8, 0.15, 1.0, 0x221418), false);
-      addMesh(g, merge([box(3.4, 0.7, 0.14, 0xffffff, xf(0, 3.85, 2.56))]), neon, false);
-      addMesh(
-        g,
-        merge([cyl(0.22, 0.22, 0.55, 6, 0xffffff, xf(-2.5, 2.1, 2.7)), cyl(0.22, 0.22, 0.55, 6, 0xffffff, xf(-0.7, 2.1, 2.7))]),
-        glows.get(0xff2a2a, 0.5, 2),
-        false,
-      );
-      return { group: g, height: 5 };
-    }
-    case 'lounge': {
-      addMesh(
-        g,
-        merge([
-          box(6.0, 6.0, 5.6, 0x2a1d3a, xf(0, 3.0, 0)),
-          box(6.2, 0.3, 5.8, 0x161020, xf(0, 6.15, 0)),
-          box(3.8, 0.3, 1.8, 0x1a1024, xf(0, 2.9, 3.4)),
-          box(1.4, 2.4, 0.12, 0x5a4a20, xf(0, 1.2, 2.82)),
-          box(1.4, 0.04, 2.6, 0xa0182a, xf(0, 0.02, 4.0)),
-          cyl(0.05, 0.05, 0.9, 5, 0xc9a24a, xf(-0.9, 0.45, 4.8)),
-          cyl(0.05, 0.05, 0.9, 5, 0xc9a24a, xf(0.9, 0.45, 4.8)),
-        ]),
-        vcMat,
-      );
-      addMesh(g, merge([box(3.9, 0.14, 0.14, 0xffffff, xf(0, 2.72, 4.3)), box(6.1, 0.18, 0.18, 0xffffff, xf(0, 5.9, 2.85))]), glows.get(0xffd27a, 0.4, 2), false);
-      addMesh(g, merge([box(0.5, 4.0, 1.3, 0xffffff, xf(2.75, 4.2, 2.6))]), neon, false);
-      addMesh(
-        g,
-        merge([box(1.0, 1.0, 0.08, 0xffffff, xf(-2.0, 4.4, 2.82)), box(1.0, 1.0, 0.08, 0xffffff, xf(0.6, 4.4, 2.82))]),
-        glows.get(0xff5fd2, 0.1, 1.2, 0x22101e),
-        false,
-      );
-      return { group: g, height: 7.5 };
-    }
-    default: {
-      // villa
-      addMesh(
-        g,
-        merge([
-          box(5.6, 3.0, 3.6, 0xf4efe6, xf(0, 1.5, -1.0)),
-          box(3.8, 2.6, 3.0, 0xf4efe6, xf(-0.7, 4.3, -1.3)),
-          box(6.0, 0.25, 4.0, 0x3a3a3a, xf(0, 3.1, -1.0)),
-          box(4.2, 0.25, 3.4, 0x3a3a3a, xf(-0.7, 5.72, -1.3)),
-          box(2.8, 0.1, 1.7, 0xd9d2c4, xf(1.2, 0.05, 1.7)),
-          box(0.8, 0.9, 6.0, 0x3f6b35, xf(-2.7, 0.45, 0)),
-          box(0.8, 0.9, 6.0, 0x3f6b35, xf(2.7, 0.45, 0)),
-          box(1.6, 1.0, 0.5, 0x3f6b35, xf(-1.9, 0.5, 2.8)),
-          cyl(0.12, 0.16, 1.6, 5, 0x6b4a32, xf(-1.4, 0.8, 1.6)),
-          ico(0.9, 0x4f7f3f, xf(-1.4, 2.0, 1.6)),
-        ]),
-        vcMat,
-      );
-      addMesh(g, merge([box(2.4, 0.12, 1.3, 0xffffff, xf(1.2, 0.12, 1.7))]), glows.get(0x3ad1e6, 0.35, 1.4, 0x2a8fb0), false);
-      addMesh(
-        g,
-        merge([box(2.6, 1.6, 0.08, 0xffffff, xf(0.6, 1.4, 0.82)), box(2.0, 1.2, 0.08, 0xffffff, xf(-0.7, 4.3, 0.22))]),
-        warm,
-        false,
-      );
-      addMesh(g, merge([box(1.8, 0.4, 0.1, 0xffffff, xf(1.6, 2.7, 0.9))]), neon, false);
-      return { group: g, height: 6.5 };
-    }
+  const parts = new Parts();
+  const height = writeVenue(parts, typeId, neonColor);
+  for (const m of parts.meshes()) g.add(m);
+  if (typeId === 'villa') {
+    const palm = new THREE.Mesh(treeGeometry('palm', [0x2f7a3e, 0x4c9a4f]), foliageMaterial());
+    palm.position.set(-2.45, 0, 2.35);
+    palm.scale.setScalar(0.72);
+    palm.castShadow = true;
+    g.add(palm);
   }
+  return { group: g, height };
 }
 
 /** Yellow police tape around a lot. */

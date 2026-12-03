@@ -12,6 +12,7 @@ import { stripEmoji } from './apps/events';
 import { unreadNews } from './apps/news';
 import { unreadMail } from './apps/mail';
 import { bankHasNews } from './apps/bank';
+import { relHasNews } from './apps/relations';
 import { trackArt, transport } from './apps/music';
 import { music } from './music';
 import { act, btn, confirmBtn, esc } from './html';
@@ -117,7 +118,9 @@ export function taskbarCenter({ game, ui }: Ctx, wm: WindowManager): string {
         ? `<i class="tb-ndot" title="${esc(t('New account activity'))}"></i>`
         : id === 'music' && ui.musicNew.length
           ? `<i class="tb-ndot" title="${esc(t('New song unlocked'))}"></i>`
-          : '';
+          : id === 'relations' && relHasNews(game)
+            ? `<i class="tb-ndot" title="${esc(t('Someone new on your map'))}"></i>`
+            : '';
     return `<button class="tb-btn${running ? ' running' : ''}${active === id ? ' active' : ''}"${act('tb-app', { app: id })} title="${esc(appName(id))}">${appIcon(id, 24, game.day)}${badge}</button>`;
   }).join('');
   const tvTitle = elsewhere ? t('Task view — switch city ({n} messages in other cities)', { n: elsewhere }) : t('Task view — switch city');
@@ -336,7 +339,7 @@ export function taskView({ game, ui }: Ctx): string {
     const waiting = s.inquiries.filter((i) => i.cityId === id).length;
     const venues = game.venuesIn(id).length;
     const can = s.cash >= def.unlockCost;
-    const style = `--sky1:${hex(def.theme.sky.night)};--sky2:${hex(def.theme.sky.dusk)};color:${hex(def.theme.accents[0])}`;
+    const style = `--sky1:${hex(def.theme.sky.dusk.top)};--sky2:${hex(def.theme.sky.dusk.horizon)};color:${hex(def.theme.accents[0])}`;
     const cost = fmtMoneyShort(def.unlockCost);
     const unlock = cs.unlocked
       ? ''

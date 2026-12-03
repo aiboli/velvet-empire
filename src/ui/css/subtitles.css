@@ -1,0 +1,64 @@
+/* ------------------------------------------- Subtitles (your thoughts) */
+/* Above the windows, below menus, toasts and dialogs. Clicks pass straight through. */
+.subs,
+.st-cc {
+  --sub-fs: clamp(16px, 0.62vw + 9px, 20px);
+}
+.subs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tb-h) + 30px);
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  padding: 0 24px;
+  pointer-events: none;
+}
+.subs[data-size='small'],
+.st-cc[data-size='small'] {
+  --sub-fs: clamp(14px, 0.5vw + 8px, 17px);
+}
+.subs[data-size='large'],
+.st-cc[data-size='large'] {
+  --sub-fs: clamp(19px, 0.8vw + 11px, 25px);
+}
+.sub {
+  max-width: min(46em, 100%);
+  margin: 0;
+  padding: 0.4em 1.1em 0.46em;
+  border-radius: 0.65em;
+  background: rgba(16, 14, 36, 0.66);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow:
+    0 8px 28px rgba(12, 8, 40, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: italic 400 var(--sub-fs) / 1.42 var(--font);
+  letter-spacing: 0.005em;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.subs.in .sub {
+  opacity: 1;
+  transform: none;
+}
+/* Chinese, Japanese and Korean have no true italics: keep them upright. */
+:root:lang(zh) .sub,
+:root:lang(ja) .sub,
+:root:lang(ko) .sub {
+  font-style: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sub {
+    transform: none;
+    transition: opacity 0.2s;
+  }
+}

@@ -425,6 +425,13 @@
   font-size: 11px;
   color: #3e4b46;
 }
+/* A fast-tracked lease (a favor): the price is halved. */
+.kr-plan-b p.kr-deal {
+  flex: none;
+  margin: -4px 0 8px;
+  font-weight: 600;
+  color: #9a6b00;
+}
 .kr-plan-f {
   display: flex;
   align-items: center;

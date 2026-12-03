@@ -1,10 +1,14 @@
-import { START_CITY } from '../config/cities';
+import { CITIES, START_CITY } from '../config/cities';
 import { TRACKS } from '../config/music';
 import { CHAPTERS, CHARACTERS, ENDINGS, type Cond } from '../config/plot';
 import type { StoryEffect } from '../config/story';
 import { msg, type Text } from '../i18n';
 import { clamp } from '../util/format';
 import { publishCustom } from './news';
+import { think } from './thoughts';
+import { meet } from './relations';
+import { effectCity, endModifiers, grantPerk, reopenVenues } from './favors';
+import { spawnReferrals } from './inquiries';
 import type { Game } from './game';
 import type { GameState, JournalEntry, MailMessage } from './types';
 
@@ -34,6 +38,7 @@ export function evalCond(game: Game, c: Cond): boolean {
   if ('venues' in c) return s.venues.length >= c.venues;
   if ('unlocked' in c) return !!s.cities[c.unlocked]?.unlocked;
   if ('rep' in c) return (s.cities[c.city ?? START_CITY]?.rep ?? 0) >= c.rep;
+  if ('heat' in c) return c.city ? (s.cities[c.city]?.heat ?? 0) >= c.heat : Object.values(s.cities).some((x) => x.unlocked && x.heat >= c.heat);
   if ('trust' in c) {
     const t = p?.trust[c.trust] ?? 0;
     return (c.atLeast === undefined || t >= c.atLeast) && (c.below === undefined || t < c.below);
@@ -53,6 +58,7 @@ export function evalCond(game: Game, c: Cond): boolean {
     const v = s.vars?.[c.var] ?? 0;
     return (c.atLeast === undefined || v >= c.atLeast) && (c.below === undefined || v < c.below);
   }
+  if ('met' in c) return s.relations?.met[c.met] !== undefined;
   if ('texted' in c) return !!s.home?.started.includes(c.texted);
   if ('answered' in c) {
     const a = s.home?.answers[c.answered];
@@ -93,7 +99,7 @@ export function scheduleText(game: Game, key: string, delayHours: number) {
 export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMessage, kind: JournalEntry['kind'] = 'event') {
   const s = game.state;
   for (const e of effects) {
-    const city = 'city' in e && e.city ? e.city : START_CITY;
+    const city = effectCity(game, 'city' in e ? e.city : undefined);
     switch (e.kind) {
       case 'cash':
         game.book('Story', e.amount, e.memo);
@@ -129,9 +135,11 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
         game.log('bad', msg('🪟 Someone smashed the windows at {venue}. Cleanliness −{n}.', { venue: v.name, n: e.condition }), city, true);
         break;
       }
-      case 'article':
-        publishCustom(game, { category: e.category, headline: msg(e.headline), deck: msg(e.deck), body: msg(e.body), cityId: city });
+      case 'article': {
+        const vars = { city: msg(CITIES[city].name) };
+        publishCustom(game, { category: e.category, headline: msg(e.headline, vars), deck: msg(e.deck, vars), body: msg(e.body, vars), cityId: city });
         break;
+      }
       case 'cancelPayment':
         if (mail?.payment?.status === 'open') mail.payment.status = 'cancelled';
         break;
@@ -142,6 +150,24 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
       }
       case 'text':
         scheduleText(game, e.key, e.delayHours);
+        break;
+      case 'think':
+        think(game, e.key, e.delayHours ?? 0);
+        break;
+      case 'meet':
+        meet(game, e.who);
+        break;
+      case 'perk':
+        grantPerk(game, e.perk, city, e.days, e.by ?? '');
+        break;
+      case 'reopen':
+        reopenVenues(game, city);
+        break;
+      case 'endMods':
+        endModifiers(game, e.mod, city);
+        break;
+      case 'clients':
+        spawnReferrals(game, city, e.count, e.tier, e.text);
         break;
     }
   }

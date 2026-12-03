@@ -18,7 +18,8 @@ interface EventDef {
 
 export const DAILY_EVENT_CHANCE = 0.25;
 
-const EVENTS: EventDef[] = [
+/** Random daily events. Exported for the story map (dev tool). */
+export const EVENTS: EventDef[] = [
   // Police crackdowns, conventions and rival price wars are now news stories (see config/news.ts).
   {
     id: 'raise',

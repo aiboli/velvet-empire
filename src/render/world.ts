@@ -8,8 +8,11 @@ import { CITIES, type CityTheme } from '../config/cities';
 import { VENUE_TYPES } from '../config/venues';
 import type { Game } from '../sim/game';
 import type { ClientType } from '../sim/types';
-import { buildCity, type CityView } from './cityBuilder';
+import { buildCity, type CityView, type LotView } from './cityBuilder';
 import { BASE_Y, CAMERA_OFFSET, HALF } from './layout';
+import { PayoutFx } from './payout';
+import { kitNight } from './kit/materials';
+import { SkyDome } from './sky';
 import { glows, makePerson, makePoliceCar, makeVenueModel } from './props';
 
 interface Walker {
@@ -59,8 +62,18 @@ const SKY_KEYS: Array<[number, keyof CityTheme['sky']]> = [
 
 const CAM_OFFSET = new THREE.Vector3(CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z);
 const WHITE = new THREE.Color(0xffffff);
-const DAY_SKY = new THREE.Color(0xcfe3ff);
-const DAY_GROUND = new THREE.Color(0x6b6250);
+// City-pop light: a blue sky fill with a pink bounce from the ground, so shadows go blue-violet.
+const DAY_SKY = new THREE.Color(0xb9d3ff);
+const DAY_GROUND = new THREE.Color(0xf2c4cf);
+const NIGHT_SKY = new THREE.Color(0x5a58b8);
+const NIGHT_GROUND = new THREE.Color(0x2c2050);
+const GOLD = new THREE.Color(0xffc23a);
+/** Where the decorative sun hangs (x, z): over the beach, over the harbour, or ahead of the camera. */
+const SUN_SEA_EAST = [1, 0.25] as const;
+const SUN_SEA_SOUTH = [0.25, 1] as const;
+const SUN_DEFAULT = [-0.55, -0.84] as const;
+/** Seconds a venue glows gold and wobbles after a payout. */
+const PULSE_TIME = 1.1;
 
 export class World {
   readonly renderer: THREE.WebGLRenderer;
@@ -82,12 +95,18 @@ export class World {
   private policeLights: [THREE.PointLight, THREE.PointLight];
   private policeRun: PoliceRun | null = null;
   private walkers: Walker[] = [];
+  private payouts = new PayoutFx();
+  /** Lot index → seconds since its last payout, while the venue is still reacting. */
+  private pulses = new Map<number, number>();
   private focusTarget: THREE.Vector3 | null = null;
   private ray = new THREE.Raycaster();
   private ndc = new THREE.Vector2();
   private tmp = new THREE.Vector3();
+  private sky = new SkyDome();
+  private skyTop = new THREE.Color();
+  private skyHorizon = new THREE.Color();
+  private skyCloud = new THREE.Color();
   private tmpColor = new THREE.Color();
-  private tmpColor2 = new THREE.Color();
   private time = 0;
   private down: { x: number; y: number } | null = null;
 
@@ -117,7 +136,7 @@ export class World {
     sc.far = 450;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.05;
-    this.scene.add(this.sun, this.sun.target, this.hemi);
+    this.scene.add(this.sun, this.sun.target, this.hemi, this.sky.mesh);
 
     this.controls = new MapControls(this.camera, canvas);
     this.controls.enableDamping = true;
@@ -126,13 +145,15 @@ export class World {
     this.controls.minDistance = 22;
     this.controls.maxDistance = 190;
     this.controls.minPolarAngle = 0.25;
-    this.controls.maxPolarAngle = 1.2;
+    // Low enough to frame a skyline against the sky.
+    this.controls.maxPolarAngle = 1.36;
     this.controls.zoomToCursor = true;
     this.controls.target.set(0, 0, 6);
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.4, 0.35, 0.86);
+    // A high threshold so white facades in the sun don't haze over; neon and lit windows still glow.
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.4, 0.35, 0.92);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
 
@@ -146,6 +167,7 @@ export class World {
     this.policeLights = [red, blue];
     this.police.group.position.set(0, -60, 0);
     this.scene.add(this.police.group);
+    this.scene.add(this.payouts.root);
 
     canvas.addEventListener('pointerdown', (e) => (this.down = { x: e.clientX, y: e.clientY }));
     canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
@@ -157,7 +179,12 @@ export class World {
 
   setCity(cityId: string) {
     if (this.view?.id === cityId) return;
-    if (this.view) this.scene.remove(this.view.root);
+    if (this.view) {
+      this.scene.remove(this.view.root);
+      for (const i of this.pulses.keys()) this.settle(this.view.lots[i]);
+    }
+    this.pulses.clear();
+    this.payouts.clear();
     let v = this.views.get(cityId);
     if (!v) {
       v = buildCity(CITIES[cityId]);
@@ -246,6 +273,22 @@ export class World {
     this.police.group.position.copy(from);
     this.police.group.rotation.y = Math.PI;
     this.policeRun = { t: 0, from, to };
+  }
+
+  /** A booking paid out at this lot: coins and notes burst from the roof and the venue lights up gold. */
+  payout(lotIndex: number, amount: number) {
+    const lot = this.view.lots[lotIndex];
+    if (!lot) return;
+    const top = new THREE.Vector3(lot.center.x, lot.center.y + lot.height + 0.2, lot.center.z);
+    this.payouts.burst(top, lot.center, amount);
+    this.pulses.set(lotIndex, 0);
+  }
+
+  /** Puts a venue back to normal after its payout pulse. */
+  private settle(lot: LotView | undefined) {
+    if (!lot) return;
+    lot.model?.scale.set(1, 1, 1);
+    if (lot.modelType) lot.light.color.setHex(VENUE_TYPES[lot.modelType].neon);
   }
 
   private endPolice() {
@@ -338,9 +381,12 @@ export class World {
     const night = 1 - day;
     this.nightness = night;
 
-    const sky = this.sampleSky(h, this.view.theme.sky);
-    (this.scene.background as THREE.Color).copy(sky);
-    (this.scene.fog as THREE.Fog).color.copy(sky);
+    this.sampleSky(h, this.view.theme.sky);
+    (this.scene.background as THREE.Color).copy(this.skyHorizon);
+    (this.scene.fog as THREE.Fog).color.copy(this.skyHorizon);
+    // The sun sets into the sea where there is one.
+    const sea = this.view.theme.water;
+    this.sky.update(this.camera, this.skyTop, this.skyHorizon, this.skyCloud, h, dt, sea === 'beach' ? SUN_SEA_EAST : sea === 'harbor' ? SUN_SEA_SOUTH : SUN_DEFAULT);
 
     // Sun and moon both sit behind the default camera so the faces you look at are lit
     // and shadows fall away from the viewer.
@@ -348,24 +394,24 @@ export class World {
       const ang = clamp01((h - 5.5) / 14) * Math.PI;
       this.sun.position.set(40 + Math.cos(ang) * 80, 30 + Math.sin(ang) * 110, 100);
       this.sun.color.setHex(0xffb37a).lerp(WHITE, Math.min(1, Math.sin(ang) * 1.6));
-      this.sun.intensity = 0.5 + 3.6 * day;
+      this.sun.intensity = 0.45 + 1.8 * day;
     } else {
       this.sun.position.set(70, 130, 90);
       this.sun.color.setHex(0x8796ff);
-      this.sun.intensity = 1.2;
+      this.sun.intensity = 0.8;
     }
-    this.hemi.intensity = 1.05 + 1.15 * day;
-    this.hemi.color.setHex(0x6a5aa8).lerp(DAY_SKY, day);
-    this.hemi.groundColor.setHex(0x2a2238).lerp(DAY_GROUND, day);
+    this.hemi.intensity = 0.95 + 0.6 * day;
+    this.hemi.color.copy(NIGHT_SKY).lerp(DAY_SKY, day);
+    this.hemi.groundColor.copy(NIGHT_GROUND).lerp(DAY_GROUND, day);
     glows.apply(night);
-    for (const m of this.view.windowMats) m.emissiveIntensity = 0.02 + 0.7 * night;
-    this.bloom.strength = 0.12 + 0.38 * night;
+    kitNight(night);
+    this.bloom.strength = 0.04 + 0.46 * night;
 
     const layLow = s.cities[this.view.id]?.layLow ?? false;
     for (const lot of this.view.lots) {
       const v = game.venueAt(this.view.id, lot.index);
       const lit = !!v && game.isOpen(v) && !layLow;
-      lot.light.intensity = lit ? 2 + 30 * night : 0;
+      lot.light.intensity = (lit ? 2 + 30 * night : 0) + this.pulse(lot, dt) * (25 + 35 * night);
       lot.marker.rotation.y += dt * 1.5;
       lot.marker.position.y = 3.2 + Math.sin(this.time * 2 + lot.index) * 0.25;
       lot.ring.visible = this.hoverLot === lot.index || this.selectedLot === lot.index;
@@ -384,6 +430,7 @@ export class World {
     }
 
     this.updateActors(dt);
+    this.payouts.update(dt, night);
 
     if (this.focusTarget) {
       const delta = this.tmp.copy(this.focusTarget).sub(this.controls.target).multiplyScalar(1 - Math.exp(-dt * 4));
@@ -404,6 +451,26 @@ export class World {
     this.controls.update();
   }
 
+  /** Advances a lot's payout pulse; returns how strongly it flashes (1 → 0). */
+  private pulse(lot: LotView, dt: number): number {
+    const prev = this.pulses.get(lot.index);
+    if (prev === undefined) return 0;
+    const t = prev + dt;
+    if (t >= PULSE_TIME) {
+      this.pulses.delete(lot.index);
+      this.settle(lot);
+      return 0;
+    }
+    this.pulses.set(lot.index, t);
+    // A jelly wobble: the building stretches up, then settles (volume stays about the same).
+    const s = 1 + 0.11 * Math.exp(-7 * t) * Math.sin(19 * t);
+    const w = 1 / Math.sqrt(s);
+    lot.model?.scale.set(w, s, w);
+    const flash = (1 - t / PULSE_TIME) ** 2;
+    if (lot.modelType) lot.light.color.setHex(VENUE_TYPES[lot.modelType].neon).lerp(GOLD, Math.min(1, flash * 1.5));
+    return flash;
+  }
+
   render() {
     this.composer.render();
   }
@@ -417,17 +484,25 @@ export class World {
     this.composer.setSize(w, h);
   }
 
-  private sampleSky(h: number, sky: CityTheme['sky']): THREE.Color {
-    const out = this.tmpColor;
+  /** Blends the theme's sky tones for this hour into skyTop / skyHorizon / skyCloud. */
+  private sampleSky(h: number, sky: CityTheme['sky']) {
+    let a = sky.night;
+    let b = sky.night;
+    let k = 0;
     for (let i = 0; i < SKY_KEYS.length - 1; i++) {
       const [h0, k0] = SKY_KEYS[i];
       const [h1, k1] = SKY_KEYS[i + 1];
       if (h >= h0 && h <= h1) {
-        const k = (h - h0) / (h1 - h0 || 1);
-        return out.setHex(sky[k0]).lerp(this.tmpColor2.setHex(sky[k1]), k);
+        a = sky[k0];
+        b = sky[k1];
+        k = (h - h0) / (h1 - h0 || 1);
+        break;
       }
     }
-    return out.setHex(sky.night);
+    const mix = (out: THREE.Color, key: 'top' | 'horizon' | 'cloud') => out.setHex(a[key]).lerp(this.tmpColor.setHex(b[key]), k);
+    mix(this.skyTop, 'top');
+    mix(this.skyHorizon, 'horizon');
+    mix(this.skyCloud, 'cloud');
   }
 
   // ---------------------------------------------------------------- picking

@@ -1,0 +1,146 @@
+import { WIFE } from './home';
+import type { Cond } from './plot';
+
+/**
+ * Relationships — the people in your story and how they're connected, drawn as a map in the
+ * Relationships app: you in the middle, everyone you've met around you.
+ *
+ *  • CONTACTS are the people on the map: story characters (config/plot.ts CHARACTERS — name,
+ *    role, colour, blurb and trust come from there) and people who aren't (your wife). Companions,
+ *    staff and clients never appear. Someone appears once you've MET them:
+ *      – their first story email arrives (sender id = contact id), or
+ *      – for your wife, her first text lands, or
+ *      – a `meet` effect names them ({ kind: 'meet', who: 'nina' } — a gala, a phone call…), or
+ *      – their `met` condition holds.
+ *    Conditions can ask { met: 'sorrel' } in turn.
+ *  • BONDS label your line to someone: what they are to you right now. The first whose `when`
+ *    holds wins; the line's colour is their trust in you. Without a bond the line shows the trust.
+ *  • TIES are lines between two other people, read "from → label → to". A tie shows once you
+ *    know both people and its `when` holds (omit `when`: as soon as you know both).
+ *
+ * Map positions: `angle` in degrees, 0 = straight up, clockwise. Keep people who are tied to each
+ * other close together so their lines stay short. Without an angle, contacts are spread evenly.
+ *
+ * Text is English source, collected for translation by tools/i18n-data.ts. Roles and blurbs of
+ * people who aren't story characters can use {company}.
+ *
+ * ⚠ DEMO CONTENT — written for the demo story. Grow it with the real one.
+ */
+
+export interface Bond {
+  /** What they are to you, a few words: “Creditor”, “Business partner”. */
+  label: string;
+  when?: Cond;
+}
+
+export interface Contact {
+  /** A story character's id, or an id of its own (then give name or label, role, hue and blurb). */
+  id: string;
+  /** A real name (never translated). */
+  name?: string;
+  /** Instead of a name: how you know them, translated (e.g. “Wife”). */
+  label?: string;
+  /** Shown after the name or label. */
+  emoji?: string;
+  role?: string;
+  hue?: number;
+  blurb?: string;
+  /** You count as having met them when this holds (besides their first email or text). */
+  met?: Cond;
+  bonds?: Bond[];
+  /** Position around you, degrees clockwise from the top. */
+  angle?: number;
+}
+
+export interface Tie {
+  id: string;
+  from: string;
+  to: string;
+  /** Short label on the arrow, read “from → label → to”: a few words. */
+  label: string;
+  /** Shown once this holds (and you know both). */
+  when?: Cond;
+  /** Line colour: how they get on. */
+  tone?: 'friendly' | 'hostile' | 'neutral';
+}
+
+export const CONTACTS: Contact[] = [
+  {
+    id: 'velma',
+    angle: 0,
+    bonds: [{ label: 'Mentor' }],
+  },
+  {
+    id: 'sorrel',
+    angle: 58,
+    bonds: [
+      { label: 'At war', when: { flag: 'sorrel-war' } },
+      { label: 'You turned him in', when: { flag: 'sorrel-arrested' } },
+      { label: 'Business partner', when: { flag: 'sorrel-partner' } },
+      { label: 'Settled up', when: { flag: 'sorrel-resolved' } },
+      { label: 'Debt paid', when: { flag: 'sorrel-paid' } },
+      { label: 'Creditor' },
+    ],
+  },
+  {
+    id: 'calloway',
+    angle: 118,
+    bonds: [
+      { label: 'Your contact on the force', when: { flag: 'informant' } },
+      { label: 'An understanding', when: { flag: 'met-calloway' } },
+      { label: 'Sent to your lawyers', when: { flag: 'lawyered-calloway' } },
+      { label: 'Ignored her', when: { flag: 'snubbed-calloway' } },
+    ],
+  },
+  {
+    id: 'wife',
+    label: WIFE.contact,
+    emoji: WIFE.emoji,
+    role: 'Thinks you still work at {company}',
+    hue: WIFE.hue,
+    blurb: 'Pinned at the top of your Messages. She texts about home and her day, and she has no idea what you really do for a living.',
+    angle: 180,
+    bonds: [{ label: 'Married' }],
+  },
+  {
+    id: 'purdy',
+    angle: 236,
+    bonds: [
+      { label: 'You exposed him', when: { flag: 'exposed-purdy' } },
+      { label: 'You fund his campaign', when: { flag: 'paid-purdy' } },
+    ],
+  },
+  {
+    id: 'nina',
+    angle: 286,
+    bonds: [
+      { label: 'You’re her source', when: { any: [{ flag: 'sided-nina' }, { flag: 'exposed-purdy' }] } },
+      { label: 'Gave her an interview', when: { replied: 'herald-interview', choice: 0 } },
+    ],
+  },
+  {
+    id: 'countess',
+    angle: 330,
+    bonds: [
+      { label: 'Her favourite', when: { flag: 'sided-countess' } },
+      { label: 'You exposed her', when: { flag: 'sided-nina' } },
+      { label: 'Gala guest', when: { flag: 'attended-gala' } },
+    ],
+  },
+];
+
+export const TIES: Tie[] = [
+  { id: 'velma-sorrel', from: 'velma', to: 'sorrel', label: 'Owed money to', tone: 'neutral' },
+  { id: 'velma-calloway', from: 'velma', to: 'calloway', label: 'Had an understanding with', tone: 'friendly' },
+  {
+    id: 'calloway-sorrel',
+    from: 'calloway',
+    to: 'sorrel',
+    label: 'Building a case against',
+    tone: 'hostile',
+    when: { any: [{ received: 'calloway-ask' }, { flag: 'sorrel-arrested' }] },
+  },
+  { id: 'velma-countess', from: 'velma', to: 'countess', label: 'Warned you about', tone: 'neutral', when: { received: 'ch3-velma' } },
+  { id: 'nina-countess', from: 'nina', to: 'countess', label: 'Investigating', tone: 'hostile', when: { received: 'nina-countess' } },
+  { id: 'nina-purdy', from: 'nina', to: 'purdy', label: 'Exposed', tone: 'hostile', when: { flag: 'exposed-purdy' } },
+];

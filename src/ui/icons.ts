@@ -99,6 +99,11 @@ export const I = {
   flame: svg(fl('M12 2.8c.6 3-1.4 4.6-2.8 6.3C7.7 10.9 6.5 12.7 6.5 15a5.5 5.5 0 0 0 11 0c0-2.2-1-3.7-2.2-5 .1 1.4-.4 2.6-1.5 3.2.4-3.6-.7-7.6-1.8-10.4z')),
   globe: svg(ln(CIRCLE + 'M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z')),
   edit: svg(ln('M4.5 19.5h4l10-10-4-4-10 10zM13 7l4 4')),
+  graph: svg(
+    ln('M7.6 8.6l8.6-2.2M7 9.8l4 6.6M16.9 8.3l-3.6 8.2') +
+      '<circle cx="6" cy="8.4" r="2.6" fill="currentColor"/><circle cx="18" cy="6" r="2.6" fill="currentColor"/><circle cx="12.4" cy="18" r="2.6" fill="currentColor"/>',
+  ),
+  captions: svg(ln('M4.5 5.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM10.6 10.3a2.1 2.1 0 1 0 0 3.4M16.6 10.3a2.1 2.1 0 1 0 0 3.4')),
   newspaper: svg(ln('M5 5.5h11.5v13a1.5 1.5 0 0 0 1.5 1.5H6.5A1.5 1.5 0 0 1 5 18.5zM16.5 9H19v9.5a1.5 1.5 0 0 1-3 0M7.5 8.5h6M7.5 12h6M7.5 15.5h4')),
 
   // Music player (Encore).
@@ -124,6 +129,7 @@ const APP_GLYPH: Record<string, string> = {
   mail: I.mail,
   bank: I.bank,
   casebook: '<b class="ai-cb">C</b>',
+  relations: I.graph,
   settings: I.gear,
   driver: I.car,
   shredder: I.bin,

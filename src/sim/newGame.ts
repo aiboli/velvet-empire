@@ -28,6 +28,10 @@ export function createNewState(seed: number): GameState {
     news: [],
     newsDay: 1,
     newsToday: 0,
+    // Fresh, so the opening thought plays (ensureThoughts would skip it as an old save's past).
+    thoughts: { played: [], queue: [] },
+    relations: { met: {}, ties: {}, seen: 0 },
+    favors: { asked: {}, perks: [], debts: [], raids: [] },
     choices: [],
     goalsDone: [],
     stats: { served: 0, busts: 0, incidents: 0, earnedTotal: 0, inquiries: 0 },

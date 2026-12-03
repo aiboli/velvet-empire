@@ -507,3 +507,24 @@
     padding: 0 22px 32px;
   }
 }
+/* People page: link to the Relationships map. */
+.nb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 18px;
+  padding: 5px 10px;
+  border: 1px solid #e3e2de;
+  border-radius: 6px;
+  background: #fff;
+  color: #37352f;
+  font-size: 13px;
+}
+.nb-link:hover {
+  background: #f1f1ef;
+}
+.nb-link .ic {
+  width: 16px;
+  height: 16px;
+  color: #5b5bd6;
+}

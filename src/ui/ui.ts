@@ -15,12 +15,17 @@ import { stripEmoji } from './apps/events';
 import { cityName, clientName, inquiryText } from './apps/common';
 import { hireVenueFor } from './apps/hirewire';
 import { bankHasNews } from './apps/bank';
+import { personName, relHasNews } from './apps/relations';
+import { person } from '../sim/relations';
+import { TIES } from '../config/relationships';
+import { WIFE } from '../config/home';
 import { payeeList } from '../sim/bank';
 import { homeTyping, markHomeSeen } from '../sim/home';
 import { wifeName } from './apps/phone';
 import { renderWidgets } from './apps/widgets';
 import { unlockedTracks } from './apps/music';
 import { music } from './music';
+import { Subtitles, type SubSize } from './subtitles';
 import { animateReport, chapterCardHtml, endingCardHtml, reportHtml } from './cards';
 import { findTopic, helpPane, topicById, topicTitle } from './help/pane';
 import { appName } from './shell';
@@ -156,10 +161,16 @@ export class UI {
     helpPick: false,
     helpMiss: null,
     helpPeek: false,
+    relSel: null,
+    relSince: 0,
     setPage: 'language',
+    subs: { on: true, size: 'medium' },
   };
 
   private wm: WindowManager;
+  private subs!: Subtitles;
+  /** The Relationships app was on screen at the last render (its "new" marks reset when it comes back). */
+  private relShown = false;
   private el!: {
     labels: HTMLElement;
     desktop: HTMLElement;
@@ -221,6 +232,7 @@ export class UI {
       this.labelHtml = [];
       this.lotsDirty = true;
       this.wm.relabel();
+      this.subs.relabel();
       this.dirty = true;
     });
     world.onLotClick = (lot) => this.onLotClick(lot);
@@ -273,6 +285,8 @@ export class UI {
       bsod: $('bsod'),
       helpLayer: $('helplayer'),
     };
+    this.subs = new Subtitles(this.root);
+    this.st.subs = this.subs.settings;
   }
 
   private bind() {
@@ -552,7 +566,7 @@ export class UI {
         this.result(g.giveDayOff(n('id')));
         break;
       case 'laylow':
-        this.result(g.toggleLayLow(city));
+        this.result(g.toggleLayLow(d.city ?? city));
         break;
       case 'autoscreen':
         this.result(g.toggleAutoScreen(city));
@@ -828,6 +842,24 @@ export class UI {
       case 'set-page':
         st.setPage = d.p as UIState['setPage'];
         break;
+      case 'rel-sel':
+        st.relSel = d.id || null;
+        break;
+      case 'rel-open':
+        this.wm.open('relations');
+        st.relSel = d.id || null;
+        break;
+      case 'favor-ask':
+        this.result(g.askFavor(d.id!));
+        break;
+      case 'subs-on':
+        this.subs.set({ on: d.on === '1' });
+        st.subs = this.subs.settings;
+        break;
+      case 'subs-size':
+        this.subs.set({ size: d.size as SubSize });
+        st.subs = this.subs.settings;
+        break;
       case 'set-locale':
         if (d.code && d.code !== getLocale()) void setLocale(d.code as LocaleCode);
         break;
@@ -964,7 +996,10 @@ export class UI {
         this.gameToast(e.kind, e.text);
         break;
       case 'money':
-        if (here(e.cityId)) this.moneyPop(e.lot, e.amount);
+        if (here(e.cityId)) {
+          this.world.payout(e.lot, e.amount);
+          this.moneyPop(e.lot, e.amount);
+        }
         break;
       case 'arrive':
         if (here(e.cityId)) this.world.spawnClient(e.lot, e.kind);
@@ -1006,6 +1041,15 @@ export class UI {
         break;
       case 'track':
         this.onTrack(e.id);
+        break;
+      case 'thought':
+        this.subs.push(e.lines);
+        break;
+      case 'met':
+        this.onMet(e.id);
+        break;
+      case 'tie':
+        this.onTie(e.id);
         break;
       case 'objective':
         this.dirty = true;
@@ -1073,6 +1117,39 @@ export class UI {
     } else {
       this.wifeToast = this.toast({ app: 'phone', name: t('Messages'), title: who, body: text, act: 'open-wife', data: {} });
     }
+  }
+
+  /** You met someone: a toast that opens their profile on the Relationships map. */
+  private onMet(id: string) {
+    const p = person(id);
+    this.dirty = true;
+    if (!p) return;
+    const role = p.role ? t(p.role, { company: WIFE.company }) : '';
+    this.toast({
+      app: 'relations',
+      name: t('Relationships'),
+      title: t('New contact: {name}', { name: personName(p) }),
+      body: role,
+      act: 'rel-open',
+      data: { id },
+    });
+  }
+
+  /** You learned how two people are connected. */
+  private onTie(id: string) {
+    const x = TIES.find((y) => y.id === id);
+    const a = x && person(x.from);
+    const b = x && person(x.to);
+    this.dirty = true;
+    if (!x || !a || !b) return;
+    this.toast({
+      app: 'relations',
+      name: t('Relationships'),
+      title: t('New connection'),
+      body: t('{from} → {label} → {to}', { from: personName(a), label: t(x.label), to: personName(b) }),
+      act: 'rel-open',
+      data: { id: x.from },
+    });
   }
 
   /** A soundtrack track unlocked: tag it "New" in Encore and offer to play it. */
@@ -1167,10 +1244,13 @@ export class UI {
       helpPeek: false,
       musicNew: [],
       musicSeek: null,
+      relSel: null,
+      relSince: 0,
     });
     // A different save may not have unlocked the song that's playing.
     music.sync();
     this.hideHover();
+    this.subs.clear();
     this.lastThread = null;
     this.unreadNotes = 0;
     this.world.setCity(this.game.state.currentCityId);
@@ -1206,6 +1286,8 @@ export class UI {
 
   frame(dt: number) {
     this.syncHold();
+    // Thoughts wait while a dialog or the blue screen covers the city.
+    this.subs.update(dt, !!this.dialog || this.bsodOpen);
     if (this.lotsDirty) {
       this.world.syncLots(this.game);
       this.lotsDirty = false;
@@ -1270,6 +1352,13 @@ export class UI {
     }
     this.afterPatch();
 
+    // The Relationships map: what changed since you last looked is marked new; its dot clears while it's on screen.
+    const relShown = this.wm.isVisible('relations');
+    if (s.relations) {
+      if (relShown && !this.relShown) st.relSince = s.relations.seen;
+      if (relShown) s.relations.seen = s.minute;
+    }
+    this.relShown = relShown;
     // The bank's activity dot clears while the bank is on screen.
     if (this.wm.isVisible('bank')) {
       const tx = s.transactions;
@@ -1282,6 +1371,7 @@ export class UI {
     const dots = new Set<string>();
     if (bankHasNews(this.game)) dots.add('bank');
     if (st.musicNew.length) dots.add('music');
+    if (relHasNews(this.game)) dots.add('relations');
     patch(this.el.desktop, desktopIcons(st.desktopSel, this.game.day, dots));
     // Toasts sit bottom-right, but step left of the phone when it is docked on that side.
     const pr = this.wm.visibleRect('phone');
@@ -1551,12 +1641,12 @@ export class UI {
     this.world.lotScreen(lot, this.screen);
     if (!this.screen.visible) return;
     const d = document.createElement('div');
-    d.className = 'money-pop';
+    d.className = `money-pop${amount >= 1000 ? ' big' : ''}`;
     d.textContent = `+${fmtMoney(amount)}`;
     d.style.left = `${this.screen.x}px`;
     d.style.top = `${this.screen.y - 62}px`;
     this.el.labels.appendChild(d);
-    setTimeout(() => d.remove(), 1700);
+    setTimeout(() => d.remove(), 2100);
   }
 
   // ----------------------------------------------------------------- toasts
@@ -1731,6 +1821,7 @@ export class UI {
         ${item(appIcon('phone', 36), t('Phone · Messages'), t('Clients text you. Most are genuine — some are time-wasters, aggressive, or undercover cops. Read the profile, ask for ID or a deposit, then accept or decline. The clock stops while you read a conversation.'))}
         ${item(appIcon('mail', 36), 'Vmail', t('The story arrives by email. Some messages ask you to decide — reply to choose. Staff requests land here too.'))}
         ${item(appIcon('casebook', 36), 'Casebook', t('Your story notebook: the current chapter and its objectives, the people in your story and how far they trust you, and every decision you’ve made.'))}
+        ${item(appIcon('relations', 36), t('Relationships'), t('A map of everyone in your story: who trusts you, who you owe, and how they’re connected to each other. People appear once you’ve dealt with them.'))}
         ${item(appIcon('bank', 36), 'Liberty Crest Bank', t('Your balance and every transaction. Send money to your team and to people in the story. A red dot means new activity.'))}
         ${item(appIcon('news', 36), 'The Nightly Herald', t('Local news drops through the day. Police operations are announced ahead, celebrities turn up, storms keep clients home — plan around it.'))}
         ${item(appIcon('calendar', 36, day), t('Calendar'), t('Every booking in a column per companion. See who is busy, who is off, and what is coming up.'))}

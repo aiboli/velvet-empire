@@ -1395,9 +1395,104 @@ export const HELP: Record<AppId, AppHelp> = {
     ],
   },
 
+  // ============================================================ Relationships
+  relations: {
+    intro: `A map of everyone in your story: you in the middle, the people you've met around you, and how they're all connected. Companions, staff and clients aren't on it — only the people the story is about.`,
+    related: ['casebook', 'mail'],
+    sections: [
+      {
+        title: 'The map',
+        topics: [
+          {
+            id: 'people',
+            title: 'People',
+            sel: '.rel-node:not(.rel-you)',
+            text: `Someone joins the map the first time you deal with them: their first email, a text, a meeting in the story. Under each name: who they are, and what they are to you right now. A <b>New</b> tag marks people you haven't looked at yet.`,
+          },
+          {
+            id: 'lines',
+            title: 'Your lines',
+            sel: '.rel-spoke',
+            text: `The solid line from you to each person is coloured by how much they trust you — green for an ally, blue for friendly, grey for neutral, orange for hostile, red for an enemy — and thicker the stronger the feeling. Your replies, payments and choices move it. Family is pink.`,
+          },
+          {
+            id: 'arrows',
+            title: 'Arrows between people',
+            sel: '.rel-chip',
+            text: `Dashed arrows show how two other people are connected — who owes whom, who's investigating whom. Read them from the start of the arrow to its point. They appear as you find out, usually from the story's emails.`,
+          },
+          {
+            id: 'select',
+            title: 'Looking at one person',
+            sel: '.rel-node:not(.rel-you)',
+            text: `Click someone to bring their connections forward and open their profile on the right. Click the empty map, or yourself in the middle, to see everyone again.`,
+          },
+        ],
+      },
+      {
+        title: 'Profile',
+        topics: [
+          {
+            id: 'trust',
+            title: 'Trust in you',
+            sel: '.rel-trust',
+            where: 'Profile, after clicking someone.',
+            text: `From −100 (enemy) to +100 (ally). Story characters remember how you treat them, and some story choices are only offered to people who trust you enough.`,
+          },
+          {
+            id: 'history',
+            title: 'History',
+            sel: '.rel-hist',
+            where: 'Profile, after clicking someone.',
+            text: `Every email they've sent you, with what you answered or paid. Click one to open it in Vmail. For your wife, it opens your chat with her.`,
+          },
+          {
+            id: 'feed',
+            title: 'Latest',
+            sel: '.rel-feed',
+            where: 'Overview (nobody selected).',
+            text: `Who you met and what you found out, newest first. The app's icon gets a dot when there's something new here.`,
+          },
+        ],
+      },
+      {
+        title: 'Favors',
+        topics: [
+          {
+            id: 'favors',
+            title: 'Asking for a favor',
+            sel: '.rel-fav',
+            where: 'Profile, after clicking someone.',
+            text: `Trust is something you can spend. People who trust you enough will help: a police tip-off, a story killed, a loan, a lease pushed through, wealthy guests. Each card says what it does and what it costs; click <b>Ask</b> twice to send the request. Their answer arrives in Vmail and the help starts at once. A gold star on the map marks someone who'd do you a favor right now, and the dots on the trust bar show where each favor opens up.`,
+          },
+          {
+            id: 'favor-costs',
+            title: 'What it costs',
+            sel: '.rel-cost',
+            where: 'Profile, on each favor.',
+            text: `<b>Trust</b> — you spend some of their trust in you. <b>Money</b> — a fee or a “donation”. <b>IOU</b> — nothing now, but you owe them: later they write to ask for something back (or, for a loan, the repayment is due). Do it and they trust you more; refuse or ignore it and they trust you a lot less. While you owe someone, they won't do anything else for you.`,
+          },
+          {
+            id: 'rivals',
+            title: 'Rivals notice',
+            sel: '.rel-rivals',
+            where: 'Profile, on each favor.',
+            text: `If two people are at odds (a red arrow between them), asking one for help costs you trust with the other. The card warns you first.`,
+          },
+          {
+            id: 'iou',
+            title: 'IOU and help in effect',
+            sel: '.rel-badge.iou',
+            text: `An orange <b>IOU</b> tag on the map means you owe that person. The Favors list in the overview shows everything at once: what you owe and when, help that's still running, and any raid you've been warned about, with a button to lay low in time.`,
+          },
+        ],
+      },
+    ],
+  },
+
   // ================================================================== Settings
   settings: {
-    intro: `VelvetOS settings. For now that's the display language.`,
+    intro: `VelvetOS settings: the display language and the captions that show your thoughts.`,
     sections: [
       {
         title: 'Language',
@@ -1420,6 +1515,25 @@ export const HELP: Record<AppId, AppHelp> = {
             id: 'names',
             title: 'Names',
             text: `People's names and client handles stay exactly as they are in every language.`,
+          },
+        ],
+      },
+      {
+        title: 'Captions',
+        topics: [
+          {
+            id: 'captions',
+            title: 'Thought captions',
+            sel: '.st-toggle',
+            where: 'Accessibility page.',
+            text: `Now and then you think out loud: a line or two at the bottom of the screen, above the taskbar — at the start of the game, when something happens, as the story moves on. They play in real time at any game speed and wait while a dialog is open. Turn them off here if you'd rather not see them.`,
+          },
+          {
+            id: 'caption-size',
+            title: 'Caption size',
+            sel: '.st-seg',
+            where: 'Accessibility page.',
+            text: `Small, medium or large text. The preview above shows how it looks. Like the language, it's remembered on this computer, not in your save.`,
           },
         ],
       },

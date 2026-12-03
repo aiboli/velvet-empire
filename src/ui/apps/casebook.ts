@@ -1,7 +1,7 @@
 import { CHAPTERS, CHARACTERS, ENDINGS, STORY_TITLE, trustLabel } from '../../config/plot';
-import { SENDERS } from '../../config/story';
 import { t, tx } from '../../i18n';
 import { chapterNumber } from '../../sim/plot';
+import { isMet } from '../../sim/relations';
 import type { Game } from '../../sim/game';
 import type { JournalEntry } from '../../sim/types';
 import { dayOf, fmtTime, initials } from '../../util/format';
@@ -11,10 +11,9 @@ import type { Ctx, UIState } from '../state';
 
 const stamp = (m: number) => t('Day {day} · {time}', { day: dayOf(m), time: fmtTime(m) });
 
-/** Characters you've actually heard from (mystery characters stay hidden until they write). */
+/** Characters you've met — the same people as on the Relationships map (mystery characters stay hidden until then). */
 function knownCharacters(game: Game) {
-  const mail = game.state.mail ?? [];
-  return CHARACTERS.filter((c) => c.id === 'velma' || mail.some((m) => m.fromAddr === SENDERS[c.id]?.address));
+  return CHARACTERS.filter((c) => isMet(game, c.id));
 }
 
 /** Casebook: a Notion-style notebook tracking the main story. */
@@ -100,7 +99,7 @@ function peoplePage(game: Game): string {
     })
     .join('');
   const hidden = CHARACTERS.length - known.length;
-  return `${header('👥', t('People'), `<p class="nb-sub">${t('Everyone who matters in your story, and how much they trust you (−100 to +100). Your replies and payments change it.')}</p>`, 'c2')}
+  return `${header('👥', t('People'), `<p class="nb-sub">${t('Everyone who matters in your story, and how much they trust you (−100 to +100). Your replies and payments change it.')}</p><button class="nb-link"${act('open-app', { app: 'relations' })}>${I.graph}<span>${t('See how they’re connected in Relationships')}</span></button>`, 'c2')}
     <div class="nb-people">${cards}</div>
     ${hidden ? `<p class="nb-muted">${esc(t('{n, plural, one {# more person hasn’t} other {# more people haven’t}} entered your story yet.', { n: hidden }))}</p>` : ''}
   </div>`;

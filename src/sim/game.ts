@@ -1,4 +1,5 @@
 import { BALANCE, WEEKDAYS, WEEKEND } from '../config/game';
+import { FAVOR_RULES } from '../config/favors';
 import { CITIES, CITY_ORDER } from '../config/cities';
 import { VENUE_TYPES } from '../config/venues';
 import { AD_PLATFORMS, PLATFORMS } from '../config/platforms';
@@ -17,6 +18,9 @@ import { mailFromChoice, markChoiceMail, replyMail as replyToMail, systemMail, t
 import { transfer as bankTransfer } from './bank';
 import { ensurePlot, tickPlot } from './plot';
 import { answerHome, ensureHome, hourlyHome, tickHome } from './home';
+import { ensureThoughts, tickThoughts } from './thoughts';
+import { ensureRelations, tickRelations } from './relations';
+import { askFavor, ensureFavors, perkActive, tickFavors, usePermit, nameOf } from './favors';
 import { buildReport, markDay } from './report';
 import { saveGame } from './save';
 import type { ClientType, Companion, DayReport, GameState, LogKind, ModifierKind, PendingChoice, Staff, StaffRole, Venue } from './types';
@@ -43,6 +47,12 @@ export type GameEvent =
   | { type: 'objective'; id: string; text: string; status: 'done' | 'failed' }
   /** A soundtrack track was unlocked (config/music.ts). */
   | { type: 'track'; id: string }
+  /** You think something: subtitle lines to show (`id` is the thought in config/thoughts.ts, if any). */
+  | { type: 'thought'; id?: string; lines: Text[] }
+  /** You met someone (config/relationships.ts CONTACTS) — they're on the Relationships map now. */
+  | { type: 'met'; id: string }
+  /** You learned how two people are connected (config/relationships.ts TIES). */
+  | { type: 'tie'; id: string }
   | { type: 'gameover'; reason: Text };
 
 /** Player actions return an error message (already translated — it is shown at once), or undefined on success. */
@@ -66,6 +76,9 @@ export class Game {
     ensureNews(this);
     ensurePlot(this);
     ensureHome(this);
+    ensureThoughts(this);
+    ensureRelations(this);
+    ensureFavors(this);
     if (!this.state.dayMark) markDay(this);
     tickMail(this, false);
   }
@@ -79,6 +92,9 @@ export class Game {
     ensureNews(this);
     ensurePlot(this);
     ensureHome(this);
+    ensureThoughts(this);
+    ensureRelations(this);
+    ensureFavors(this);
     if (!this.state.dayMark) markDay(this);
     tickMail(this, false);
     this.emit({ type: 'reset' });
@@ -166,6 +182,9 @@ export class Game {
     if (mod === 6 * 60) this.morning();
     if (mod === 9 * 60) rollDailyEvent(this);
     if (mod === 21 * 60) raidCheck(this);
+    // Last, so they can react to anything that happened this minute.
+    tickRelations(this);
+    tickThoughts(this);
   }
 
   private tickEnergy() {
@@ -191,6 +210,7 @@ export class Game {
     checkGoals(this);
     tickPlot(this);
     tickMail(this);
+    tickFavors(this);
     hourlyHome(this);
   }
 
@@ -350,6 +370,11 @@ export class Game {
   venueSetupCost(cityId: string, typeId: string) {
     return Math.round((VENUE_TYPES[typeId].setupCost * CITIES[cityId].rentMult) / 50) * 50;
   }
+  /** What signing a lease costs right now: the setup cost, halved by a fast-tracked lease (a favor). */
+  leaseCost(cityId: string, typeId: string) {
+    const base = this.venueSetupCost(cityId, typeId);
+    return perkActive(this, 'permit', cityId) ? Math.round((base * FAVOR_RULES.permitDiscount) / 50) * 50 : base;
+  }
   venueRent(v: Venue) {
     return Math.round(VENUE_TYPES[v.typeId].rentPerDay * CITIES[v.cityId].rentMult);
   }
@@ -469,9 +494,10 @@ export class Game {
     const vt = VENUE_TYPES[typeId];
     if (!this.state.cities[cityId].unlocked) return t('You don’t operate in that city yet.');
     if (this.venueAt(cityId, lot)) return t('That lot is taken.');
-    const cost = this.venueSetupCost(cityId, typeId);
+    const cost = this.leaseCost(cityId, typeId);
     if (this.state.cash < cost) return t('Not enough cash — {cost} needed.', { cost: fmtMoney(cost) });
     this.book('Venues', -cost, msg('Lease & setup · {type}, {city}', { type: msg(vt.name), city: msg(CITIES[cityId].name) }));
+    const by = usePermit(this, cityId);
     const used = new Set(this.state.venues.map((v) => v.name));
     const name = vt.names.find((n) => !used.has(n)) ?? `${vt.name} ${lot + 1}`;
     this.state.venues.push({
@@ -486,6 +512,7 @@ export class Game {
       openedDay: this.day,
     });
     this.log('good', msg('🔑 Leased {venue} ({type}) in {city}.', { venue: name, type: msg(vt.name), city: msg(CITIES[cityId].name) }), cityId, true);
+    if (by) this.log('good', msg('🏛️ {name} fast-tracked the paperwork: the lease cost half.', { name: nameOf(by) }), cityId, true);
     this.changed();
     return undefined;
   }
@@ -814,6 +841,11 @@ export class Game {
   /** Answer your wife's question with one of the offered replies (Home chat). */
   answerWife(index: number): ActionResult {
     return answerHome(this, index);
+  }
+
+  /** Ask someone on your Relationships map for a favor (config/favors.ts). */
+  askFavor(id: string): ActionResult {
+    return askFavor(this, id);
   }
 
   /** Send money from the business account (bank app). */

@@ -23,11 +23,12 @@ const LABEL_COLOR: Record<string, string> = {
   Staff: '#188038',
   Bank: '#1a73e8',
   Hirewire: '#0a66c2',
+  Favor: '#b8860b',
 };
 // Label names are English source text; Hirewire is a brand and stays as it is.
-const LABEL_NAMES = [N_('Story'), N_('Side plot'), N_('Chapter end'), N_('Decision'), N_('Payment'), N_('Staff'), N_('Bank')];
+const LABEL_NAMES = [N_('Story'), N_('Side plot'), N_('Chapter end'), N_('Decision'), N_('Payment'), N_('Staff'), N_('Bank'), N_('Favor')];
 void LABEL_NAMES;
-const FOLDER_LABELS = ['Story', 'Staff', 'Bank', 'Hirewire'];
+const FOLDER_LABELS = ['Story', 'Favor', 'Staff', 'Bank', 'Hirewire'];
 
 const chip = (l: string) => `<span class="gm-label" style="--lc:${LABEL_COLOR[l] ?? '#5f6368'}">${esc(t(l))}</span>`;
 

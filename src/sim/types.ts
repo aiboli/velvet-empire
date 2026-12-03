@@ -179,6 +179,8 @@ export interface Inquiry {
   hue: number;
   /** Screening requests in the order the player sent them (drives the chat view). Absent in old saves. */
   asked?: { kind: 'verify' | 'deposit'; at: number }[];
+  /** The read (`hint`) comes from a police tip-off, not the front desk (a favor — sim/favors.ts). */
+  tip?: boolean;
 }
 
 export interface Booking {
@@ -404,6 +406,42 @@ export interface HomeState {
   recent: number[];
 }
 
+/** Who you've met and what you've learned about them (config/relationships.ts). Minutes are game minutes. */
+export interface RelationsState {
+  /** Contact id → when you met them. */
+  met: Record<string, number>;
+  /** Tie id → when it came to light. */
+  ties: Record<string, number>;
+  /** Newest change the player has seen in the Relationships app (drives the icon's dot). */
+  seen: number;
+}
+
+/** Lasting help from a favor (config/favors.ts PERKS). */
+export type PerkKind = 'tipoff' | 'guard' | 'permit';
+
+/** Favors you've asked of the people on your map (config/favors.ts). Minutes are game minutes. */
+export interface FavorState {
+  /** Favor id → when you last asked for it. */
+  asked: Record<string, number>;
+  /** Help in effect: what, where, until when, and who gave it (a contact id). */
+  perks: { perk: PerkKind; city: string; until: number; by: string }[];
+  /**
+   * What you owe. A favor asked on credit is called in by an email at `at` (`email` = its key in
+   * config/favors.ts); a loan's debt is the payment in their answer. `mailId` is the email that
+   * settles it — the debt is paid once that email is answered or its payment is paid or missed.
+   */
+  debts: { who: string; favor: string; email?: string; at: number; mailId?: number }[];
+  /** Raids a tip-off warned you about: they hit the venue at `at` unless you lay low in the city by then. */
+  raids: { city: string; venueId: number; at: number; by: string }[];
+}
+
+export interface ThoughtState {
+  /** Thoughts already played (or skipped by an old save's catch-up). Each plays once. */
+  played: string[];
+  /** Thoughts started by a `think` effect with a delay, due at `at` (game minute). */
+  queue: { key: string; at: number }[];
+}
+
 export interface JournalEntry {
   minute: number;
   kind: 'chapter' | 'decision' | 'objective' | 'event';
@@ -478,6 +516,12 @@ export interface GameState {
   home?: HomeState;
   /** Soundtrack tracks unlocked so far, in unlock order (config/music.ts). Absent in old saves. */
   tracks?: string[];
+  /** Your thoughts (subtitles, config/thoughts.ts): which have played and which are due later. Absent in old saves. */
+  thoughts?: ThoughtState;
+  /** Your Relationships map: who you've met and how they're connected. Absent in old saves. */
+  relations?: RelationsState;
+  /** Favors you've asked, help in effect and what you owe (config/favors.ts). Absent in old saves. */
+  favors?: FavorState;
   /** Snapshot taken at the start of each business day, for the closing report. */
   dayMark?: { minute: number; rep: Record<string, number>; heat: Record<string, number> };
   /** Goals completed since the last closing report. */

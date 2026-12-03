@@ -883,6 +883,14 @@
   border-color: #ffe0a8;
   background: #fff6e5;
 }
+/* A police tip-off (a favor): someone on the force named this client. */
+.th-note.tip {
+  border-color: #b9c8ec;
+  background: #eef3ff;
+}
+.th-note.tip .th-note-h {
+  color: #2f4f9e;
+}
 
 /* Composer replaced by quick replies */
 .ios-compose {

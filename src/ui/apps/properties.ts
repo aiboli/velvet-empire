@@ -180,7 +180,8 @@ function lease(game: Game, ui: UIState, cityId: string, night: boolean): string 
 
 function plan(game: Game, cityId: string, lot: number, type: string, night: boolean): string {
   const vt = VENUE_TYPES[type];
-  const cost = game.venueSetupCost(cityId, type);
+  const cost = game.leaseCost(cityId, type);
+  const full = game.venueSetupCost(cityId, type);
   const rent = Math.round(vt.rentPerDay * CITIES[cityId].rentMult);
   const vis = vt.visibility >= 1.2 ? t('High') : vt.visibility >= 0.8 ? t('Medium') : t('Low');
   const chips = [
@@ -196,6 +197,7 @@ function plan(game: Game, cityId: string, lot: number, type: string, night: bool
       <b>${esc(t(vt.name))}</b>
       <p>${esc(t(vt.desc))}</p>
       <div class="kr-chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
+      ${cost < full ? `<p class="kr-deal">${esc(t('Fast-tracked: half price (usually {cost})', { cost: fmtMoney(full) }))}</p>` : ''}
       <div class="kr-plan-f"><span><b>${fmtMoney(rent)}</b>${t('/day')}</span>${btn(esc(t('Sign lease · {cost}', { cost: fmtMoneyShort(cost) })), 'lease', { lot, type }, {
         cls: 'kr-btn primary',
         disabled: game.state.cash < cost,

@@ -9,6 +9,7 @@ export const LEDGER_LABEL: Record<string, string> = {
   Bookings: N_('Client bookings'),
   'Deposits kept': N_('Deposits kept'),
   Story: N_('Story'),
+  Favors: N_('Favors'),
   Rent: N_('Rent'),
   Wages: N_('Payroll'),
   Advertising: N_('Advertising'),

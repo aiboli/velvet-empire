@@ -36,6 +36,8 @@ export type Cond =
   | { venues: number }
   | { unlocked: string }
   | { rep: number; city?: string }
+  /** Police heat has reached this much in the city — or, without `city`, in any city. */
+  | { heat: number; city?: string }
   | { trust: string; atLeast?: number; below?: number }
   /** A story email's payment request was paid / missed. */
   | { paid: string }
@@ -50,6 +52,8 @@ export type Cond =
   | { hired: StaffRole }
   /** A story variable (changed by `var` effects, e.g. the wife's `suspicion`) is in this range. */
   | { var: string; atLeast?: number; below?: number }
+  /** You have met this person: they're on your Relationships map (config/relationships.ts). */
+  | { met: string }
   /** A Home chat beat (config/home.ts) has started. */
   | { texted: string }
   /** You answered a Home chat beat — optionally with a specific reply (its index in config; −1 = you never answered). */

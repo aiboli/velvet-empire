@@ -8,6 +8,7 @@ import * as TXT from '../config/text';
 import { fmtMoney, fmtTime, hashHue, round10 } from '../util/format';
 import { clientRef } from './bookings';
 import { effectiveClass, planBooking } from './schedule';
+import { tipOff } from './favors';
 import type { Rng } from './rng';
 import type { Game } from './game';
 import type { ClientType, Inquiry, Tier } from './types';
@@ -199,7 +200,11 @@ function makeMessage(rng: Rng, t: ClientType, plat: PlatformDef): string {
   return rng.pick(pool);
 }
 
-export function spawnInquiry(game: Game, cityId: string, platformId: string): Inquiry {
+/**
+ * A new inquiry. `ref` makes it a referral (a favor): a genuine client of that tier with a solid,
+ * verified account, writing `msgT` (English source; client-message placeholders).
+ */
+export function spawnInquiry(game: Game, cityId: string, platformId: string, ref?: { tier: Tier; msgT: string }): Inquiry {
   const s = game.state;
   const rng = game.rng;
   const def = CITIES[cityId];
@@ -213,7 +218,7 @@ export function spawnInquiry(game: Game, cityId: string, platformId: string): In
   );
 
   const regular =
-    plat.hasAccounts && cs.regulars.length > 0 && rng.chance(Math.min(0.35, cs.regulars.length * 0.04))
+    !ref && plat.hasAccounts && cs.regulars.length > 0 && rng.chance(Math.min(0.35, cs.regulars.length * 0.04))
       ? rng.pick(cs.regulars)
       : null;
 
@@ -230,6 +235,13 @@ export function spawnInquiry(game: Game, cityId: string, platformId: string): In
     accountAgeDays = rng.int(200, 2000);
     verifiedBadge = rng.chance(0.7);
     references = regular.visits;
+  } else if (ref) {
+    trueType = 'real';
+    tier = ref.tier;
+    handle = makeHandle(rng, trueType, def.name);
+    accountAgeDays = rng.int(400, 2500);
+    verifiedBadge = true;
+    references = rng.int(3, 8);
   } else {
     trueType = rollType(game, cityId, plat);
     tier = rollTier(game, cityId, plat);
@@ -254,7 +266,7 @@ export function spawnInquiry(game: Game, cityId: string, platformId: string): In
     platform: msg(plat.name),
     city: msg(def.name),
   };
-  const msgT = regular ? rng.pick(TXT.MSG_REGULAR) : makeMessage(rng, trueType, plat);
+  const msgT = ref ? ref.msgT : regular ? rng.pick(TXT.MSG_REGULAR) : makeMessage(rng, trueType, plat);
   const message = fill(msgT, vars);
 
   const inq: Inquiry = {
@@ -304,24 +316,34 @@ export function spawnInquiry(game: Game, cityId: string, platformId: string): In
 // Screening
 // ---------------------------------------------------------------------------
 
-/** The best receptionist in the city gives a read on the client. They can be wrong. */
+/**
+ * The best receptionist in the city gives a read on the client. They can be wrong. A police
+ * tip-off (a favor) overrules them for undercover officers — that read is never wrong.
+ */
 export function computeHint(game: Game, inq: Inquiry) {
   const r = game.bestStaff(inq.cityId, 'receptionist');
   if (!r) {
     inq.hint = null;
     inq.hintBy = '';
     inq.hintSkill = 0;
-    return;
+  } else {
+    const accuracy = SCREENING.hintAccuracyBase + r.skill * SCREENING.hintAccuracyPerSkill;
+    if (inq.regular || game.rng.chance(accuracy)) inq.hint = inq.trueType;
+    else
+      inq.hint = game.rng.weighted(
+        TYPES.filter((t) => t !== inq.trueType),
+        (t) => SCREENING.hintConfusion[t],
+      );
+    inq.hintBy = r.name;
+    inq.hintSkill = r.skill;
   }
-  const accuracy = SCREENING.hintAccuracyBase + r.skill * SCREENING.hintAccuracyPerSkill;
-  if (inq.regular || game.rng.chance(accuracy)) inq.hint = inq.trueType;
-  else
-    inq.hint = game.rng.weighted(
-      TYPES.filter((t) => t !== inq.trueType),
-      (t) => SCREENING.hintConfusion[t],
-    );
-  inq.hintBy = r.name;
-  inq.hintSkill = r.skill;
+  tipOff(game, inq);
+}
+
+/** Genuine clients someone sends your way (a favor): they get in touch at once. */
+export function spawnReferrals(game: Game, cityId: string, count: number, tier: Tier, msgT: string) {
+  if (!game.state.cities[cityId]?.unlocked) return;
+  for (let i = 0; i < count; i++) spawnInquiry(game, cityId, 'organic', { tier, msgT });
 }
 
 export function refreshHints(game: Game, cityId: string) {

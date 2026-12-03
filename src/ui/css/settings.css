@@ -277,3 +277,103 @@
   background: linear-gradient(160deg, #ffd44d, #e0a100);
   color: #2b2100;
 }
+
+/* Accessibility › Captions */
+.st-grow {
+  flex: 1;
+  min-width: 0;
+}
+.st-cc {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 168px;
+  padding: 0 18px 22px;
+  border-radius: 8px;
+  overflow: hidden;
+  /* A city-pop evening: deep blue sky, pink horizon, a sun on the sea. */
+  background:
+    radial-gradient(circle at 72% 58%, #ffe7b0 0 18px, rgba(255, 190, 150, 0.55) 19px, transparent 52px),
+    linear-gradient(180deg, #2a5bd0 0%, #5f97f0 34%, #ffb9cc 60%, #ffd2b8 64%, #2c7fd6 64.5%, #1d58ad 100%);
+}
+.st-cc .sub {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.2s;
+}
+.st-cc.off .sub {
+  opacity: 0.25;
+}
+.st-cc-tag {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1b1b1b;
+  font-size: 11px;
+  font-weight: 600;
+}
+.st-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: #1b1b1b;
+  font-size: 14px;
+}
+.st-toggle i {
+  position: relative;
+  width: 40px;
+  height: 20px;
+  border: 1px solid #8a8a8a;
+  border-radius: 10px;
+  background: #fff;
+  transition: background 0.15s, border-color 0.15s;
+}
+.st-toggle i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #5d5d5d;
+  transition: transform 0.15s;
+}
+.st-toggle.on i {
+  border-color: var(--st-accent);
+  background: var(--st-accent);
+}
+.st-toggle.on i::after {
+  background: #fff;
+  transform: translateX(19px);
+}
+.st-seg {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background: #f3f3f3;
+}
+.st-seg-b {
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #1b1b1b;
+  font-size: 13px;
+}
+.st-seg-b:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.st-seg-b.on {
+  background: var(--st-accent);
+  color: #fff;
+}

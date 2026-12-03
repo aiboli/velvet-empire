@@ -3,6 +3,7 @@ import { BEATS, CHATTER, WIFE, type HomeBeat } from '../config/home';
 import { msg, t, type Params } from '../i18n';
 import { clamp } from '../util/format';
 import { applyEffects, evalCond } from './plot';
+import { WIFE_CONTACT, meet } from './relations';
 import type { Game } from './game';
 import type { HomeAsk, HomeState, HomeText } from './types';
 
@@ -73,6 +74,7 @@ export function tickHome(game: Game) {
     const o = h.outbox.shift()!;
     const m: HomeText = { id: game.nextId(), minute: now, from: 'her', text: o.text };
     h.thread.push(m);
+    meet(game, WIFE_CONTACT);
     if (o.ask) h.ask = { ...o.ask, until: now + o.ask.hours * 60 };
     trim(h);
     game.emit({ type: 'text', id: m.id });

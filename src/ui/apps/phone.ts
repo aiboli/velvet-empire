@@ -195,6 +195,13 @@ function requestCard(game: Game, i: Inquiry): string {
 }
 
 function readNote(i: Inquiry): string {
+  // A police tip-off (a favor): someone on the force told you who this is.
+  if (i.tip) {
+    return `<div class="th-note cop tip">
+    <div class="th-note-h">${I.siren}<b>${esc(i.hintBy)}</b>&nbsp;· ${t('tip-off')}<span>${t('certain')}</span></div>
+    <p>“${esc(t('That one’s ours. Undercover. Walk away.'))}”</p>
+  </div>`;
+  }
   return `<div class="th-note ${i.hint}">
     <div class="th-note-h">${I.headset}<b>${esc(i.hintBy)}</b>&nbsp;· ${t('front desk')}<span>${confidence(i.hintSkill)}</span></div>
     <p>“${esc(t(HINT_TEXT[i.hint!]))}”</p>

@@ -32,7 +32,10 @@ export interface WinSpec {
 
 interface Win {
   spec: WinSpec;
+  /** Where the window is and how big it is on screen (a small screen can squeeze it). */
   rect: Rect;
+  /** The size the window wants: its first size, then the player's last resize or snap. */
+  want: { w: number; h: number };
   placed: boolean;
   open: boolean;
   min: boolean;
@@ -78,6 +81,7 @@ export class WindowManager {
       this.wins.set(spec.id, {
         spec,
         rect: { x: 0, y: 0, w: 0, h: 0 },
+        want: { w: 0, h: 0 },
         placed: false,
         open: false,
         min: false,
@@ -99,7 +103,7 @@ export class WindowManager {
     window.addEventListener('resize', () => {
       for (const w of this.wins.values()) {
         if (!w.el) continue;
-        this.clamp(w);
+        this.refit(w);
         this.apply(w);
       }
     });
@@ -213,6 +217,7 @@ export class WindowManager {
     if (w.el) return;
     if (!w.placed) {
       w.rect = w.spec.initial(this.desk, this.cascade++ % 6);
+      w.want = { w: w.rect.w, h: w.rect.h };
       w.placed = true;
     }
     const el = document.createElement('section');
@@ -290,13 +295,33 @@ export class WindowManager {
     this.onChange();
   }
 
+  /**
+   * Fits the window on the desktop. The size comes from what the window wants, never from what a
+   * smaller screen squeezed it to, so it grows back when there's room again.
+   */
   private clamp(w: Win) {
     const d = this.desk;
     const r = w.rect;
-    r.w = Math.min(Math.max(r.w, w.spec.minW), d.w);
-    r.h = Math.min(Math.max(r.h, w.spec.minH), d.h);
+    const want = this.wanted(w);
+    r.w = Math.min(Math.max(want.w, w.spec.minW), d.w);
+    r.h = Math.min(Math.max(want.h, w.spec.minH), d.h);
     r.x = Math.min(Math.max(r.x, -r.w + 140), d.w - 140);
     r.y = Math.min(Math.max(r.y, 0), d.h - 44);
+  }
+
+  /** A fixed-size window (the phone) is always its own size for this screen; others keep the player's choice. */
+  private wanted(w: Win): { w: number; h: number } {
+    if (w.spec.resizable !== false) return w.want;
+    const r = w.spec.initial(this.desk, 0);
+    return { w: r.w, h: r.h };
+  }
+
+  /** After the screen size changed: fit again, and keep a window that grew back from running off the bottom. */
+  private refit(w: Win) {
+    const h0 = w.rect.h;
+    this.clamp(w);
+    const d = this.desk;
+    if (w.rect.h > h0 && w.rect.y + w.rect.h > d.h) w.rect.y = Math.max(0, d.h - w.rect.h);
   }
 
   // ------------------------------------------------------------ persistence
@@ -305,7 +330,8 @@ export class WindowManager {
     const wins: Record<string, Saved> = {};
     for (const [id, w] of this.wins) {
       if (!w.placed) continue;
-      wins[id] = { r: { ...w.rect }, open: w.open, min: w.min, max: w.max };
+      // The size saved is the one the window wants, not one a small screen squeezed it to.
+      wins[id] = { r: { ...w.rect, ...this.wanted(w) }, open: w.open, min: w.min, max: w.max };
     }
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({ wins, order: this.order }));
@@ -329,6 +355,7 @@ export class WindowManager {
       const r = sv.r;
       if (r && [r.x, r.y, r.w, r.h].every((n) => Number.isFinite(n))) {
         w.rect = { x: r.x, y: r.y, w: r.w, h: r.h };
+        w.want = { w: r.w, h: r.h };
         w.placed = true;
       }
       w.max = !!sv.max;
@@ -343,7 +370,7 @@ export class WindowManager {
       const w = this.wins.get(id)!;
       if (!w.open) continue;
       this.ensureEl(w);
-      this.clamp(w);
+      this.refit(w);
       this.apply(w);
       w.el!.hidden = w.min;
     }
@@ -449,6 +476,7 @@ export class WindowManager {
       else if (snap) {
         const d = this.desk;
         w.rect = { x: snap === 'left' ? 0 : Math.round(d.w / 2), y: 0, w: Math.round(d.w / 2), h: d.h };
+        w.want = { w: w.rect.w, h: w.rect.h };
         this.clamp(w);
       }
       this.apply(w);
@@ -485,6 +513,7 @@ export class WindowManager {
         r.y = r0.y + r0.h - r.h;
       }
       w.rect = r;
+      w.want = { w: r.w, h: r.h };
       this.clamp(w);
       this.apply(w);
     };

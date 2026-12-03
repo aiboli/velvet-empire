@@ -10,6 +10,9 @@ import { CHAPTERS, CHARACTERS, ENDINGS, STORY_TITLE } from '../src/config/plot';
 import { PROMOS, STORY, type StoryEffect } from '../src/config/story';
 import { AUTHORS, CONVENTIONS, NEWS_TEMPLATES, ODD_NEWS, OPERATIONS } from '../src/config/news';
 import { BEATS, CHATTER } from '../src/config/home';
+import { THOUGHTS } from '../src/config/thoughts';
+import { CONTACTS, TIES } from '../src/config/relationships';
+import { FAVORS, FAVOR_MAILS, PERKS } from '../src/config/favors';
 import { TRACKS } from '../src/config/music';
 import { CITIES } from '../src/config/cities';
 import { VENUE_TYPES } from '../src/config/venues';
@@ -34,6 +37,7 @@ function effects(add: Add, list: StoryEffect[] | undefined, ref: string) {
   for (const [i, e] of (list ?? []).entries()) {
     if (e.kind === 'journal') add(e.text, 'story', `${ref}[${i}]`, 'Line in the Casebook’s “Story so far”.');
     else if (e.kind === 'modifier') add(e.label, 'story', `${ref}[${i}]`, 'Short label of a temporary effect, shown on the city widget.');
+    else if (e.kind === 'clients') add(e.text, 'clients', `${ref}[${i}]`, 'A client’s message: someone the player knows sent them. Placeholders: {time} {dur} {budget} {platform} {city}.');
     else if (e.kind === 'article') {
       add(e.headline, 'news', `${ref}[${i}].headline`, 'Newspaper headline.');
       add(e.deck, 'news', `${ref}[${i}].deck`, 'Newspaper sub-headline.');
@@ -100,6 +104,52 @@ export function collectData(add: Add) {
   }
   for (const [i, lines] of CHATTER.entries()) {
     for (const [j, x] of lines.entries()) add(x, 'story', `config/home.ts CHATTER[${i}][${j}]`, `${HER} Small talk.`);
+  }
+
+  // ---- Thoughts: the main character's inner voice, shown as subtitles (config/thoughts.ts)
+  const THINK = 'Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}.';
+  for (const th of THOUGHTS) {
+    for (const [i, x] of th.lines.entries()) add(x, 'story', `config/thoughts.ts ${th.id}.lines[${i}]`, THINK);
+    effects(add, th.onPlay, `config/thoughts.ts ${th.id}.onPlay`);
+  }
+
+  // ---- Relationships map (config/relationships.ts). Names are never translated; labels like “Wife” are marked in place.
+  for (const c of CONTACTS) {
+    const ref = `config/relationships.ts ${c.id}`;
+    if (c.role) add(c.role, 'story', `${ref}.role`, 'Who this person is, under their name on the relationships map. Placeholder: {company}.');
+    if (c.blurb) add(c.blurb, 'story', `${ref}.blurb`, 'A sentence or two about this person, in their profile. Placeholder: {company}.');
+    for (const [i, b] of (c.bonds ?? []).entries()) add(b.label, 'story', `${ref}.bonds[${i}]`, 'What this person is to you right now, a few words on a small label (“Creditor”, “Business partner”).');
+  }
+  for (const x of TIES) add(x.label, 'story', `config/relationships.ts ties.${x.id}`, 'Short label on an arrow between two people on the relationships map, read “person A → label → person B”. A few words.');
+
+  // ---- Favors (config/favors.ts): what people on the relationships map do for you.
+  for (const f of FAVORS) {
+    const ref = `config/favors.ts ${f.id}`;
+    add(f.title, 'story', `${ref}.title`, 'What you ask someone for, a few words (title of a card on the relationships map).');
+    add(f.desc, 'story', `${ref}.desc`, 'What the favor does, in plain words. Placeholder: {city}.');
+    if (f.memo) add(f.memo, 'story', `${ref}.memo`, 'Bank statement memo for what the favor costs.');
+    add(f.reply.subject, 'story', `${ref}.reply.subject`, 'Email subject line.');
+    const bodies = typeof f.reply.body === 'string' ? [f.reply.body] : f.reply.body.map((b) => b.text);
+    bodies.forEach((b, i) => add(b, 'story', `${ref}.reply.body${bodies.length > 1 ? `[${i}]` : ''}`, 'Email body: their answer to your favor. Placeholders: {city} {hot} {amount} {dueDay}. Keep the line breaks.'));
+    effects(add, f.effects, `${ref}.effects`);
+    effects(add, f.reply.payment?.onPaid, `${ref}.reply.payment.onPaid`);
+    effects(add, f.reply.payment?.onMissed, `${ref}.reply.payment.onMissed`);
+  }
+  for (const m of FAVOR_MAILS) {
+    const ref = `config/favors.ts mails.${m.key}`;
+    add(m.subject, 'story', `${ref}.subject`, 'Email subject line.');
+    add(m.body, 'story', `${ref}.body`, 'Email body. Placeholders: {city} {venue} {amount} {dueDay}. Keep the line breaks.');
+    for (const [i, r] of (m.replies ?? []).entries()) {
+      add(r.label, 'story', `${ref}.replies[${i}].label`, 'Short reply button (Gmail smart-reply style).');
+      if (r.text) add(r.text, 'story', `${ref}.replies[${i}].text`, 'The reply the player sends.');
+      effects(add, r.effects, `${ref}.replies[${i}].effects`);
+    }
+    effects(add, m.payment?.onPaid, `${ref}.payment.onPaid`);
+    effects(add, m.payment?.onMissed, `${ref}.payment.onMissed`);
+  }
+  for (const [id, p] of Object.entries(PERKS)) {
+    add(p.name, 'story', `config/favors.ts PERKS.${id}.name`, 'Name of lasting help from a favor, a few words.');
+    add(p.text, 'story', `config/favors.ts PERKS.${id}.text`, 'What that help does, one sentence.');
   }
 
   // ---- News
