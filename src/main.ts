@@ -24,9 +24,9 @@ function frame(now: number) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   game.update(dt);
-  world.update(dt, game);
+  if (!world.paused) world.update(dt, game);
   ui.frame(dt);
-  world.render();
+  if (!world.paused) world.render();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -9,7 +9,10 @@ import { VENUE_TYPES } from '../config/venues';
 import type { Game } from '../sim/game';
 import type { ClientType } from '../sim/types';
 import { buildCity, type CityView, type LotView } from './cityBuilder';
-import { BASE_Y, CAMERA_OFFSET, HALF } from './layout';
+import { closestOnSeg, inPoly, pointAlong, lineLength } from '../plan/geom';
+import type { Poly } from '../plan/types';
+import { BASE_Y, CAMERA_OFFSET } from './layout';
+import { headingOf } from './traffic';
 import { PayoutFx } from './payout';
 import { kitNight } from './kit/materials';
 import { SkyDome } from './sky';
@@ -25,8 +28,10 @@ interface Walker {
 
 interface PoliceRun {
   t: number;
-  from: THREE.Vector3;
-  to: THREE.Vector3;
+  /** The drive in (ends at the kerb), and the way out (straight on). */
+  path: Poly;
+  len: number;
+  exit: { x: number; y: number };
 }
 
 export interface ScreenPos {
@@ -85,6 +90,10 @@ export class World {
   selectedLot: number | null = null;
   nightness = 0;
   onLotClick: ((lot: number | null) => void) | null = null;
+  /** Scrolling out past the furthest zoom (the paper map takes over). */
+  onZoomOutPast: (() => void) | null = null;
+  /** Not drawn while the paper map covers it. */
+  paused = false;
 
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
@@ -109,6 +118,9 @@ export class World {
   private tmpColor = new THREE.Color();
   private time = 0;
   private down: { x: number; y: number } | null = null;
+  private pastZoom = 0;
+  /** A camera move (into the sky towards the map, or down from it). */
+  private flight: { t: number; dur: number; p0: THREE.Vector3; t0: THREE.Vector3; p1: THREE.Vector3; t1: THREE.Vector3 } | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     const w = window.innerWidth;
@@ -172,6 +184,20 @@ export class World {
     canvas.addEventListener('pointerdown', (e) => (this.down = { x: e.clientX, y: e.clientY }));
     canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
     canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        if (this.flight || this.paused) return;
+        if (e.deltaY > 0 && this.controls.getDistance() >= this.controls.maxDistance - 1.5) {
+          this.pastZoom += e.deltaY;
+          if (this.pastZoom > 260) {
+            this.pastZoom = 0;
+            this.onZoomOutPast?.();
+          }
+        } else this.pastZoom = 0;
+      },
+      { passive: true },
+    );
     window.addEventListener('resize', () => this.resize());
   }
 
@@ -198,7 +224,9 @@ export class World {
     this.hoverLot = null;
     this.selectedLot = null;
     this.focusTarget = null;
-    this.controls.target.set(0, 0, 6);
+    this.flight = null;
+    this.controls.enabled = true;
+    this.controls.target.set(v.plan.start.x, 0, v.plan.start.y);
     this.camera.position.copy(CAM_OFFSET).add(this.controls.target);
     this.controls.update();
   }
@@ -248,16 +276,60 @@ export class World {
     out.y = (-this.tmp.y * 0.5 + 0.5) * window.innerHeight;
   }
 
+  // ----------------------------------------------------------------- camera
+
+  /** Rises up and away from the streets (while the paper map fades in over them). */
+  liftOff() {
+    const t = this.controls.target.clone();
+    const up = this.camera.position.clone().sub(t).setY(0).normalize().multiplyScalar(70).setY(300);
+    this.fly(t.clone().add(up), t, 1.1);
+  }
+
+  /** Comes down out of the sky onto a point on the map (clamped to where you play). */
+  landAt(x: number, z: number) {
+    const p = this.clampToZone(x, z);
+    const target = new THREE.Vector3(p.x, 0, p.y);
+    const dir = CAM_OFFSET.clone().normalize();
+    this.camera.position.copy(target).add(new THREE.Vector3(dir.x * 40, 300, dir.z * 40));
+    this.controls.target.copy(target);
+    this.camera.lookAt(target);
+    this.fly(target.clone().addScaledVector(dir, 150), target, 1.6);
+  }
+
+  private fly(p1: THREE.Vector3, t1: THREE.Vector3, dur: number) {
+    this.focusTarget = null;
+    this.flight = { t: 0, dur, p0: this.camera.position.clone(), t0: this.controls.target.clone(), p1, t1 };
+    this.controls.enabled = false;
+  }
+
+  private clampToZone(x: number, z: number) {
+    const zone = this.view.plan.zone;
+    if (inPoly({ x, y: z }, zone)) return { x, y: z };
+    let best = { x, y: z };
+    let bd = Infinity;
+    for (let i = 0; i < zone.length; i++) {
+      const c = closestOnSeg({ x, y: z }, zone[i], zone[(i + 1) % zone.length]);
+      if (c.d < bd) {
+        bd = c.d;
+        best = c.p;
+      }
+    }
+    return best;
+  }
+
   // ----------------------------------------------------------------- actors
 
   spawnClient(lotIndex: number, kind: ClientType) {
     const lot = this.view.lots[lotIndex];
     if (!lot) return;
-    const side = Math.random() < 0.5 ? -1 : 1;
+    // Along the sidewalk from whichever side has room, then in at the door.
+    const side = lot.span[1] > 4 && (lot.span[0] < 4 || Math.random() < 0.5) ? 1 : -1;
+    const far = Math.min(14, lot.span[side > 0 ? 1 : 0]);
+    const out = lot.walk.clone().sub(lot.door).setY(0).normalize();
     const path = [
-      new THREE.Vector3(lot.door.x + side * 14, BASE_Y, lot.walkZ),
-      new THREE.Vector3(lot.door.x - 1.3, BASE_Y, lot.walkZ),
-      new THREE.Vector3(lot.door.x - 1.3, BASE_Y, lot.door.z - lot.facing * 0.4),
+      lot.walk.clone().addScaledVector(lot.along, side * far).setY(BASE_Y),
+      lot.walk.clone().addScaledVector(lot.along, -1.3 * side).setY(BASE_Y),
+      lot.door.clone().addScaledVector(lot.along, -1.3 * side).addScaledVector(out, 0.4).setY(BASE_Y),
     ];
     const obj = makePerson(Math.random(), kind === 'cop' || kind === 'real');
     obj.position.copy(path[0]);
@@ -267,12 +339,14 @@ export class World {
 
   spawnPolice(lotIndex: number) {
     const lot = this.view.lots[lotIndex];
-    if (!lot) return;
-    const to = new THREE.Vector3(lot.door.x + 2.5, 0.04, lot.laneZ);
-    const from = to.clone().add(new THREE.Vector3(50, 0, 0));
-    this.police.group.position.copy(from);
-    this.police.group.rotation.y = Math.PI;
-    this.policeRun = { t: 0, from, to };
+    if (!lot || lot.approach.length < 2) return;
+    const path = lot.approach.map((p) => ({ x: p.x, y: p.z }));
+    const n = path.length;
+    const dx = path[n - 1].x - path[n - 2].x;
+    const dy = path[n - 1].y - path[n - 2].y;
+    const l = Math.hypot(dx, dy) || 1;
+    this.policeRun = { t: 0, path, len: lineLength(path), exit: { x: dx / l, y: dy / l } };
+    this.police.group.position.set(path[0].x, 0.04, path[0].y);
   }
 
   /** A booking paid out at this lot: coins and notes burst from the roof and the venue lights up gold. */
@@ -299,34 +373,7 @@ export class World {
   }
 
   private updateActors(dt: number) {
-    const v = this.view;
-    const wrap = HALF + 20;
-    for (const c of v.cars) {
-      c.pos += c.dir * c.speed * dt;
-      if (c.pos > wrap) c.pos = -wrap;
-      else if (c.pos < -wrap) c.pos = wrap;
-      if (c.axis === 'x') c.obj.position.set(c.pos, 0.04, c.line);
-      else c.obj.position.set(c.line, 0.04, c.pos);
-      c.obj.scale.setScalar(clamp01((wrap - Math.abs(c.pos)) / 6));
-    }
-    for (const p of v.peds) {
-      p.pos += p.dir * p.speed * dt;
-      if (p.pos > p.max) {
-        p.pos = p.max;
-        p.dir = -1;
-      } else if (p.pos < p.min) {
-        p.pos = p.min;
-        p.dir = 1;
-      }
-      const bob = Math.abs(Math.sin((this.time + p.phase) * 6)) * 0.08;
-      if (p.axis === 'x') {
-        p.obj.position.set(p.pos, BASE_Y + bob, p.line);
-        p.obj.rotation.y = p.dir > 0 ? 0 : Math.PI;
-      } else {
-        p.obj.position.set(p.line, BASE_Y + bob, p.pos);
-        p.obj.rotation.y = p.dir > 0 ? -Math.PI / 2 : Math.PI / 2;
-      }
-    }
+    this.view.traffic.update(dt, this.time);
 
     for (const w of this.walkers) {
       if (w.seg >= w.path.length - 1) {
@@ -357,10 +404,15 @@ export class World {
     if (run) {
       run.t += dt;
       const g = this.police.group;
-      if (run.t < 2.4) g.position.lerpVectors(run.from, run.to, smooth(run.t / 2.4));
-      else if (run.t > 16) {
-        const k = smooth((run.t - 16) / 2.4);
-        g.position.set(run.to.x - 50 * k, 0.04, run.to.z);
+      const end = run.path[run.path.length - 1];
+      if (run.t < 3) {
+        const at = pointAlong(run.path, run.len * smooth(run.t / 3));
+        g.position.set(at.p.x, 0.04, at.p.y);
+        g.rotation.y = headingOf(at.dir);
+      } else if (run.t > 16) {
+        const k = smooth((run.t - 16) / 2.4) * 45;
+        g.position.set(end.x + run.exit.x * k, 0.04, end.y + run.exit.y * k);
+        g.rotation.y = headingOf(run.exit);
       }
       const on = Math.floor(this.time * 6) % 2 === 0;
       this.police.red.emissiveIntensity = on ? 5 : 0.2;
@@ -439,16 +491,30 @@ export class World {
       if (this.focusTarget.distanceTo(this.controls.target) < 0.1) this.focusTarget = null;
     }
     const t = this.controls.target;
-    const lim = HALF + 10;
-    const cx = THREE.MathUtils.clamp(t.x, -lim, lim);
-    const cz = THREE.MathUtils.clamp(t.z, -lim, lim);
-    if (cx !== t.x || cz !== t.z) {
-      this.camera.position.x += cx - t.x;
-      this.camera.position.z += cz - t.z;
-      t.x = cx;
-      t.z = cz;
+    const fl = this.flight;
+    if (fl) {
+      fl.t = Math.min(1, fl.t + dt / fl.dur);
+      const k = fl.t * fl.t * (3 - 2 * fl.t);
+      this.camera.position.lerpVectors(fl.p0, fl.p1, k);
+      t.lerpVectors(fl.t0, fl.t1, k);
+      this.camera.lookAt(t);
+      if (fl.t >= 1) {
+        this.flight = null;
+        this.controls.enabled = true;
+      }
+    } else {
+      const c = this.clampToZone(t.x, t.z);
+      if (c.x !== t.x || c.y !== t.z) {
+        this.camera.position.x += c.x - t.x;
+        this.camera.position.z += c.y - t.z;
+        t.x = c.x;
+        t.z = c.y;
+      }
     }
-    this.controls.update();
+    // Shadows follow the camera round the city.
+    this.sun.position.add(t);
+    this.sun.target.position.copy(t);
+    if (!this.flight) this.controls.update();
   }
 
   /** Advances a lot's payout pulse; returns how strongly it flashes (1 → 0). */

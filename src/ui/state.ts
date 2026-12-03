@@ -128,6 +128,9 @@ export interface UIState {
   setPage: 'language' | 'captions' | 'about';
   /** Subtitle preferences (a device setting; the Subtitles player owns and saves them). */
   subs: SubPrefs;
+
+  /** The paper City plan is showing instead of the streets. */
+  mapOn: boolean;
 }
 
 export interface Ctx {

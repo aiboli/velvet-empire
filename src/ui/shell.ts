@@ -100,7 +100,8 @@ export function taskbarLeft({ game, ui }: Ctx): string {
   return `<button class="tb-wx${ui.flyout === 'widgets' ? ' on' : ''}"${act('flyout', { f: 'widgets' })} data-flyout-toggle title="${esc(t('Widgets — city overview'))}">
     <span class="tb-wx-ico ${cls}">${icon}</span>
     <span class="tb-wx-t"><b>${esc(cityName(s.currentCityId))}</b><span>${esc(sub)}</span></span>
-  </button>`;
+  </button>
+  <button class="tb-map${ui.mapOn ? ' on' : ''}"${act('map')} title="${esc(ui.mapOn ? t('Back to the streets (M)') : t('City map (M)'))}">${ui.mapOn ? I.home : I.map}</button>`;
 }
 
 export function taskbarCenter({ game, ui }: Ctx, wm: WindowManager): string {

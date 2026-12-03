@@ -1,34 +1,35 @@
 import * as THREE from 'three';
 import type { CityDef, CityTheme, TreeKind } from '../config/cities';
+import { getPlan } from '../plan/build';
+import { add, bbox, dist, inPoly, lineLength, mul, norm, offset, pointAlong, right, sub } from '../plan/geom';
+import type { CityPlan, PlanLot, Poly, Pt } from '../plan/types';
 import { Rng } from '../sim/rng';
-import {
-  BASE_Y,
-  BLOCK,
-  GRID,
-  HALF,
-  LOTS,
-  PARCEL_OFFSET,
-  PARCEL_SIZE,
-  ROAD,
-  ROAD_LINES,
-  SIDEWALK,
-  blockCenter,
-  isLotBlock,
-  lotPlacement,
-  viewHeightCap,
-} from './layout';
-import { planBuilding, writeBuilding, FLOOR } from './kit/buildings';
+import { FLOOR, planBuilding, writeBuilding } from './kit/buildings';
 import { Parts } from './kit/materials';
 import { foliageMaterial, treeGeometry } from './kit/nature';
-import { box, cone, cyl, glows, makeCar, makeLeaseSign, makePerson, makeTape, merge, plain, vcMat, xf } from './props';
+import { BASE_Y, PARCEL_SIZE, viewHeightCap } from './layout';
+import { buildSurfaces, inArea } from './planSurfaces';
+import { box, cone, cyl, glows, makeLeaseSign, makeTape, merge, plain, vcMat, xf } from './props';
+import { Traffic } from './traffic';
+
+/**
+ * Builds a city in 3D from its plan (plan/build.ts): the ground and streets, every building on
+ * its plot facing its street, the venue lots, trees, street lamps, the harbour or beach, the
+ * station, and the traffic. The same plan draws the paper city map, so the two always match.
+ */
 
 export interface LotView {
   index: number;
   center: THREE.Vector3;
-  facing: 1 | -1;
+  /** Rotation about y that turns the lot's front (local +z) towards its street. */
+  rot: number;
   door: THREE.Vector3;
-  walkZ: number;
-  laneZ: number;
+  /** On the sidewalk in front of the door, the street's direction, and how far you can walk each way. */
+  walk: THREE.Vector3;
+  along: THREE.Vector3;
+  span: [number, number];
+  /** A drive along the streets to the kerb in front (police cars). */
+  approach: THREE.Vector3[];
   group: THREE.Group;
   hit: THREE.Mesh;
   ring: THREE.Mesh;
@@ -41,288 +42,481 @@ export interface LotView {
   height: number;
 }
 
-export interface Car {
-  obj: THREE.Group;
-  axis: 'x' | 'z';
-  line: number;
-  dir: 1 | -1;
-  pos: number;
-  speed: number;
-}
-
-export interface Ped {
-  obj: THREE.Mesh;
-  axis: 'x' | 'z';
-  line: number;
-  min: number;
-  max: number;
-  pos: number;
-  dir: 1 | -1;
-  speed: number;
-  phase: number;
-}
-
 export interface CityView {
   id: string;
   theme: CityTheme;
+  plan: CityPlan;
   root: THREE.Group;
   lots: LotView[];
-  cars: Car[];
-  peds: Ped[];
+  traffic: Traffic;
   water: { mesh: THREE.Mesh; base: Float32Array } | null;
 }
 
-// ---------------------------------------------------------------------------
-// Builder
-// ---------------------------------------------------------------------------
-
-const QUAY = 0xd9d2c6;
 const PASTEL_CONTAINERS = [0xff8fa3, 0x7fc8f8, 0xffd166, 0x8fd3b6, 0xc3a6ff, 0xffb385];
 const UMBRELLAS = [0xff6f91, 0x00c2a8, 0xffc75f, 0x2f6fde, 0xff9671, 0xffffff];
 
+/** Rotation about y that turns local +z towards a map direction. */
+const facing = (f: Pt) => Math.atan2(f.x, f.y);
+
 export function buildCity(def: CityDef): CityView {
   const th = def.theme;
+  const plan = getPlan(def.id);
   const rng = new Rng(th.seed);
   const root = new THREE.Group();
   root.name = def.id;
-  const kit = new Parts();
-  const plainParts: THREE.BufferGeometry[] = [];
+  const near = offset([plan.zone], 45)[0] ?? plan.zone;
+  const busy = offset([plan.zone], 30)[0] ?? plan.zone;
 
-  // Ground
-  // Land stops at the shore so the sea can run out to the horizon.
-  const gx1 = th.water === 'beach' ? HALF + 29 : 450;
-  const gz1 = th.water === 'harbor' ? HALF + 14 : 450;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(gx1 + 450, gz1 + 450), new THREE.MeshStandardMaterial({ color: th.ground, roughness: 1 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.set((gx1 - 450) / 2, 0, (gz1 - 450) / 2);
+  // Ground, streets, blocks, river, railway bed.
+  const surf = buildSurfaces(plan, th, near);
+  const ground = new THREE.Mesh(surf.geo.build(), vcMat);
   ground.receiveShadow = true;
   root.add(ground);
 
-  // Roads: lane dashes and zebra crossings in clean white.
-  const L = HALF * 2;
-  const roadParts: THREE.BufferGeometry[] = [];
-  const line = th.roadLine;
-  for (const r of ROAD_LINES) {
-    roadParts.push(box(L, 0.04, ROAD, th.road, xf(0, 0.02, r)), box(ROAD, 0.04, L, th.road, xf(r, 0.021, 0)));
-    for (let p = -HALF + 2; p < HALF - 2; p += 4) {
-      if (ROAD_LINES.some((c) => Math.abs(p - c) < ROAD / 2 + 3)) continue;
-      roadParts.push(box(1.8, 0.03, 0.16, line, xf(p, 0.05, r)), box(0.16, 0.03, 1.8, line, xf(r, 0.05, p)));
-    }
-  }
-  const lim = HALF - ROAD;
-  for (const rx of ROAD_LINES) {
-    for (const rz of ROAD_LINES) {
-      for (const [dx, dz] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]) {
-        const cx = rx + dx * (ROAD / 2 + 1.1);
-        const cz = rz + dz * (ROAD / 2 + 1.1);
-        if (Math.abs(cx) > lim + ROAD / 2 || Math.abs(cz) > lim + ROAD / 2) continue;
-        for (let k = -ROAD / 2 + 0.7; k <= ROAD / 2 - 0.6; k += 0.9) {
-          if (dx !== 0) roadParts.push(box(1.7, 0.03, 0.45, line, xf(cx, 0.05, rz + k)));
-          else roadParts.push(box(0.45, 0.03, 1.7, line, xf(rx + k, 0.05, cz)));
-        }
-      }
-    }
-  }
-  const roads = new THREE.Mesh(merge(roadParts), vcMat);
-  roads.receiveShadow = true;
-  root.add(roads);
-
-  // Parks: a couple of non-lot blocks become parks
-  const parkBlocks = new Set<string>();
-  const parkCount = th.extras.includes('park') ? 3 : th.treeDensity > 0.3 ? 2 : 1;
-  for (let tries = 0; parkBlocks.size < parkCount && tries < 50; tries++) {
-    const bx = rng.int(0, GRID - 1);
-    const bz = rng.int(0, GRID - 1);
-    if (!isLotBlock(bx, bz)) parkBlocks.add(`${bx},${bz}`);
-  }
-
+  const kit = new Parts();
+  const parts: THREE.BufferGeometry[] = [];
   const treeSpots: TreeSpot[] = [];
-  const tree = (x: number, z: number, s: number) => treeSpots.push({ x, z, s, kind: rng.pick(th.trees) });
+  const tree = (p: Pt, s: number, kind = rng.pick(th.trees)) => treeSpots.push({ x: p.x, z: p.y, s, kind });
   const lampSpots: { x: number; z: number; ry: number }[] = [];
-  const paving = new THREE.Color(th.sidewalk).multiplyScalar(0.93).getHex();
 
-  for (let bx = 0; bx < GRID; bx++) {
-    for (let bz = 0; bz < GRID; bz++) {
-      const cx = blockCenter(bx);
-      const cz = blockCenter(bz);
-      const centrality = 1 - Math.min(1, Math.hypot(cx, cz) / 70);
-      plainParts.push(box(BLOCK, BASE_Y, BLOCK, th.sidewalk, xf(cx, BASE_Y / 2, cz)));
-      const inner = BLOCK - SIDEWALK * 2;
-      // Lamps on each edge, arm pointing at the road
-      lampSpots.push(
-        { x: cx, z: cz - BLOCK / 2 + 0.5, ry: Math.PI / 2 },
-        { x: cx, z: cz + BLOCK / 2 - 0.5, ry: -Math.PI / 2 },
-        { x: cx - BLOCK / 2 + 0.5, z: cz, ry: Math.PI },
-        { x: cx + BLOCK / 2 - 0.5, z: cz, ry: 0 },
-      );
-      // Street trees
-      for (const [ox, oz] of [
-        [-4.5, -BLOCK / 2 + 0.7],
-        [4.5, -BLOCK / 2 + 0.7],
-        [-4.5, BLOCK / 2 - 0.7],
-        [4.5, BLOCK / 2 - 0.7],
-        [-BLOCK / 2 + 0.7, 4.5],
-        [BLOCK / 2 - 0.7, -4.5],
-      ]) {
-        if (rng.chance(th.treeDensity)) tree(cx + ox, cz + oz, rng.range(0.7, 1.0));
+  // Buildings, each on its plot and facing its street.
+  // Keep the lots, and the spot the camera opens on, in view from the default camera.
+  const lotPts = [...plan.lots.map((l) => l.c), plan.start];
+  const themes = new Map<string, CityTheme>();
+  const themeOf = (id: string) => {
+    let t = themes.get(id);
+    if (!t) {
+      const d = plan.districts.find((x) => x.id === id)?.character;
+      t = {
+        ...th,
+        styles: d?.styles ?? th.styles,
+        heights: (d?.heights as [number, number]) ?? th.heights,
+        tallChance: d?.tall ?? th.tallChance,
+        pitched: d?.pitched ?? th.pitched,
+      };
+      themes.set(id, t);
+    }
+    return t;
+  };
+  for (const p of plan.parcels) {
+    const dt = themeOf(p.district);
+    const w = p.w * rng.range(0.88, 1);
+    const d = p.d * rng.range(0.86, 1);
+    let h = rng.range(dt.heights[0], dt.heights[1]) * (1 + (1 - p.far) * 0.3) * (p.lite ? 0.85 : 1);
+    if (!p.lite && rng.chance(dt.tallChance * (0.4 + (1 - p.far) * 1.5))) h = rng.range(dt.tallHeights[0], dt.tallHeights[1]);
+    const cap = Math.min(viewHeightCap(p.c.x, p.c.y, lotPts), 60);
+    const spec = planBuilding(rng, dt, w, d, Math.max(FLOOR, h), Math.max(FLOOR + 0.5, cap), p.lite);
+    // Keep the facade on the street line when the building is shallower than its plot.
+    const c = add(p.c, mul(p.f, (p.d - d) / 2));
+    kit.at(_place.makeTranslation(c.x, BASE_Y, c.y).multiply(_turn.makeRotationY(facing(p.f))));
+    writeBuilding(kit, rng, spec);
+    kit.at(null);
+  }
+
+  // Street trees and lamps along the kerbs (lamps only near where you play).
+  const walks = plan.lots.map((l) => l.walk);
+  let k = 0;
+  for (const kb of surf.kerbs) {
+    k++;
+    if (walks.some((w) => dist(w, kb.p) < 5)) continue;
+    const isNear = inPoly(kb.p, near);
+    if (isNear && k % 4 === 0) lampSpots.push({ x: kb.p.x, z: kb.p.y, ry: Math.atan2(-kb.out.y, kb.out.x) });
+    else if (k % 2 === 1 && rng.chance(th.treeDensity * (isNear ? 1 : 0.6))) tree(kb.p, rng.range(0.7, 1.0));
+  }
+
+  // Parks: trees and a fountain.
+  for (const b of plan.blocks) {
+    if (b.kind === 'park') {
+      const lawn = offset([b.poly], -2.4);
+      const bb = bbox(b.poly);
+      const n = Math.round(b.area / 42);
+      for (let i = 0, tries = 0; i < n && tries < n * 8; tries++) {
+        const p = { x: rng.range(bb.x0, bb.x1), y: rng.range(bb.y0, bb.y1) };
+        if (!lawn.some((l) => inPoly(p, l))) continue;
+        tree(p, rng.range(0.8, 1.3));
+        i++;
       }
-
-      if (parkBlocks.has(`${bx},${bz}`)) {
-        plainParts.push(box(inner, 0.08, inner, th.park, xf(cx, BASE_Y + 0.04, cz)));
-        plainParts.push(box(inner, 0.09, 1.4, th.sidewalk, xf(cx, BASE_Y + 0.05, cz)), box(1.4, 0.09, inner, th.sidewalk, xf(cx, BASE_Y + 0.05, cz)));
-        plainParts.push(cyl(1.7, 1.8, 0.5, 12, 0xffffff, xf(cx, BASE_Y + 0.25, cz)), cyl(1.35, 1.35, 0.52, 12, 0x5fd0e6, xf(cx, BASE_Y + 0.27, cz)));
-        plainParts.push(cyl(0.18, 0.25, 1.4, 8, 0xffffff, xf(cx, BASE_Y + 0.7, cz)), cyl(0.6, 0.15, 0.25, 8, 0xffffff, xf(cx, BASE_Y + 1.45, cz)));
-        for (let i = 0; i < 9; i++) {
-          const x = cx + rng.range(-inner / 2 + 1, inner / 2 - 1);
-          const z = cz + rng.range(-inner / 2 + 1, inner / 2 - 1);
-          if (Math.abs(x - cx) < 1.6 || Math.abs(z - cz) < 1.6) continue;
-          tree(x, z, rng.range(0.8, 1.3));
-        }
-        continue;
+      if (b.area > 500) {
+        const c = { x: (bb.x0 + bb.x1) / 2, y: (bb.y0 + bb.y1) / 2 };
+        if (inPoly(c, b.poly)) fountain(parts, c, BASE_Y);
       }
+    } else if (b.kind === 'plaza' && b.area > 60) {
+      const bb = bbox(b.poly);
+      const c = { x: (bb.x0 + bb.x1) / 2, y: (bb.y0 + bb.y1) / 2 };
+      if (inPoly(c, offset([b.poly], -1.5)[0] ?? b.poly)) tree(c, 1.1);
+    }
+  }
+  for (const isl of plan.islands) {
+    parts.push(cyl(isl.r, isl.r + 0.1, 0.3, 28, 0xe8e2d4, xf(isl.c.x, 0.15, isl.c.y)), cyl(isl.r - 0.5, isl.r - 0.5, 0.32, 28, th.park, xf(isl.c.x, 0.17, isl.c.y)));
+    if (isl.r > 4) fountain(parts, isl.c, 0.3);
+    else tree(isl.c, 1.2);
+  }
 
-      plainParts.push(box(inner, 0.05, inner, paving, xf(cx, BASE_Y + 0.02, cz)));
-      for (let q = 0; q < 4; q++) {
-        if (LOTS.some((l) => l.bx === bx && l.bz === bz && l.q === q)) continue;
-        const px = cx + (q % 2 === 0 ? -PARCEL_OFFSET : PARCEL_OFFSET);
-        const pz = cz + (q < 2 ? -PARCEL_OFFSET : PARCEL_OFFSET);
-        // Face the street: the block's near z edge, or sometimes its near x edge.
-        const rot = rng.chance(0.6) ? (q < 2 ? Math.PI : 0) : q % 2 === 0 ? -Math.PI / 2 : Math.PI / 2;
-        addBuilding(kit, rng, th, px, pz, rot, PARCEL_SIZE, centrality, 1, false);
+  // Boulevard trees on the median.
+  for (const e of plan.edges) {
+    const road = plan.roads[e.road];
+    if (!road.boulevard) continue;
+    const A = plan.nodes[e.a].p;
+    const B = plan.nodes[e.b].p;
+    const d = norm(sub(B, A));
+    for (let s = 6; s < e.len - 6; s += 7.5) tree(add(A, mul(d, s)), rng.range(0.9, 1.15));
+  }
+
+  // Trees along the river walk.
+  if (plan.river) {
+    const L = lineLength(plan.river.line);
+    for (const side of [-1, 1]) {
+      for (let s = 4; s < L; s += 9) {
+        const at = pointAlong(plan.river.line, s);
+        const p = add(at.p, mul(right(at.dir), side * (plan.river.width / 2 + 1.4)));
+        if (!plan.land.some((l) => inPoly(p, l)) || inArea(p, plan.roadArea)) continue;
+        tree(p, rng.range(0.8, 1.05));
       }
     }
   }
 
-  // Outskirts beyond the ring road (fills the horizon)
-  const sides: Array<'-x' | '+x' | '-z' | '+z'> = ['-x', '-z'];
-  if (th.water !== 'beach') sides.push('+x');
-  if (th.water !== 'harbor') sides.push('+z');
-  for (const side of sides) {
-    for (let i = 0; i < 26; i++) {
-      const along = rng.range(-HALF - 30, HALF + 30);
-      const out = HALF + rng.range(6, 46);
-      const x = side === '-x' ? -out : side === '+x' ? out : along;
-      const z = side === '-z' ? -out : side === '+z' ? out : along;
-      // Face the city.
-      const rot = side === '-x' ? Math.PI / 2 : side === '+x' ? -Math.PI / 2 : side === '-z' ? 0 : Math.PI;
-      if (rng.chance(0.55)) addBuilding(kit, rng, th, x, z, rot, rng.range(5, 8), 0, 0.7, true);
-      else for (let t = 0; t < 2; t++) tree(x + rng.range(-3, 3), z + rng.range(-3, 3), rng.range(0.8, 1.2));
-    }
+  // Countryside past the edge of town.
+  const bb = plan.bounds;
+  for (let i = 0; i < 420; i++) {
+    const p = { x: rng.range(bb.x0 - 90, bb.x1 + 90), y: rng.range(bb.y0 - 90, bb.y1 + 90) };
+    if (plan.land.some((l) => inPoly(p, l)) || plan.sea.some((s) => inPoly(p, s))) continue;
+    tree(p, rng.range(0.9, 1.4));
   }
 
-  // Water features
-  let water: CityView['water'] = null;
-  if (th.water === 'harbor') {
-    plainParts.push(box(HALF * 2 + 60, 1.2, 14, QUAY, xf(0, -0.35, HALF + 7)));
-    plainParts.push(box(HALF * 2 + 60, 0.08, 0.5, 0xffffff, xf(0, 0.29, HALF + 13.6)));
-    for (let i = 0; i < 26; i++) {
-      const x = rng.range(-HALF + 4, HALF - 4);
-      const z = HALF + rng.range(3, 11);
-      const stack = rng.int(1, 3);
-      const c = rng.pick(PASTEL_CONTAINERS);
-      for (let k = 0; k < stack; k++) plainParts.push(box(6, 2.5, 2.4, c, xf(x, 0.25 + 1.25 + k * 2.5, z)));
-    }
-    for (const x of [-34, 2, 38]) {
-      const col = 0xff6f61;
-      for (const [lx, lz] of [
-        [-3, -2],
-        [3, -2],
-        [-3, 2],
-        [3, 2],
-      ]) {
-        plainParts.push(box(0.7, 16, 0.7, col, xf(x + lx, 8.25, HALF + 8 + lz)));
-      }
-      plainParts.push(box(7.4, 1.4, 5, col, xf(x, 16.6, HALF + 8)), box(2, 1.2, 30, 0xffffff, xf(x, 17.8, HALF + 16)));
-      plainParts.push(box(2.4, 2, 2.4, 0x2f6fde, xf(x, 18.2, HALF + 4)));
-    }
-    // A white ferry with a blue stripe
-    plainParts.push(
-      box(40, 4, 9, 0xf7f7f7, xf(10, 0.6, HALF + 30)),
-      box(40.2, 0.6, 9.2, 0x2f6fde, xf(10, 2.0, HALF + 30)),
-      box(40.2, 0.8, 9.2, 0xd64545, xf(10, -1.0, HALF + 30)),
-      box(14, 3, 7, 0xffffff, xf(-2, 4.1, HALF + 30)),
-      box(14.1, 0.9, 7.1, 0x2b4f9e, xf(-2, 4.3, HALF + 30)),
-      box(6, 2.4, 5, 0xffffff, xf(-4, 6.8, HALF + 30)),
-      cyl(0.9, 1.0, 2.6, 10, 0xff6f61, xf(6, 6.7, HALF + 30)),
-    );
-    // Yachts moored off the quay
-    for (let i = 0; i < 5; i++) {
-      const x = -50 + i * 21 + rng.range(-4, 4);
-      const z = HALF + 19 + rng.range(-1, 2);
-      plainParts.push(box(6, 1.1, 2.2, 0xffffff, xf(x, 0.0, z)), box(6.05, 0.25, 2.25, rng.pick([0x2f6fde, 0x18a999, 0xff6f91]), xf(x, 0.35, z)));
-      plainParts.push(box(2.6, 0.9, 1.6, 0xf4f4f4, xf(x - 0.4, 1.0, z)), box(2.62, 0.35, 1.62, 0x2b4f9e, xf(x - 0.4, 1.15, z)));
-      if (rng.chance(0.6)) plainParts.push(cyl(0.06, 0.06, 7, 4, 0xffffff, xf(x + 0.6, 4.0, z)));
-    }
-    water = makeWater(root, new THREE.Vector3(0, -0.8, HALF + 160), 700, 290, 0x2a63c4, rng);
-    openSea(root, -1500, 1500, HALF + 14, 1500, 0x2a63c4);
-  } else if (th.water === 'beach') {
-    plainParts.push(box(30, 0.3, HALF * 2 + 80, 0xf3e2c0, xf(HALF + 14, 0.05, 0)));
-    // The seaside promenade railing
-    for (let z = -HALF - 38; z < HALF + 38; z += 1.6) plainParts.push(box(0.12, 1.0, 0.12, 0xffffff, xf(HALF + 1.4, 0.7, z)));
-    plainParts.push(box(0.16, 0.12, HALF * 2 + 76, 0xffffff, xf(HALF + 1.4, 1.2, 0)), box(0.1, 0.08, HALF * 2 + 76, 0xffffff, xf(HALF + 1.4, 0.75, 0)));
-    for (let i = 0; i < 22; i++) {
-      const x = HALF + rng.range(8, 24);
-      const z = rng.range(-HALF, HALF);
-      const c = rng.pick(UMBRELLAS);
-      plainParts.push(cyl(0.06, 0.06, 2.4, 4, 0xeeeeee, xf(x, 1.3, z)), cone(1.5, 0.7, 8, c, xf(x, 2.5, z)));
-      plainParts.push(box(1.8, 0.06, 0.9, rng.pick(UMBRELLAS), xf(x + 1.2, 0.24, z + 0.4, rng.range(0, Math.PI))));
-    }
-    for (let i = 0; i < 18; i++) tree(HALF + rng.range(3, 7), rng.range(-HALF - 20, HALF + 20), rng.range(1.0, 1.35));
-    water = makeWater(root, new THREE.Vector3(HALF + 175, -0.5, 0), 300, 700, 0x2c7fd6, rng);
-    openSea(root, HALF + 29, 1500, -1500, 1500, 0x2c7fd6);
-  }
+  // The harbour, the beach, the station.
+  if (th.water === 'harbor') harbour(parts, plan, surf.quayEdges, rng);
+  if (th.water === 'beach') beach(parts, plan, rng, tree);
+  station(parts, plan);
+  railway(parts, plan);
 
-  // Merge static geometry
-  const statics = new THREE.Mesh(merge(plainParts), vcMat);
-  statics.castShadow = statics.receiveShadow = true;
-  root.add(statics);
+  if (parts.length) {
+    const statics = new THREE.Mesh(merge(parts), vcMat);
+    statics.castShadow = statics.receiveShadow = true;
+    root.add(statics);
+  }
   for (const mesh of kit.meshes()) root.add(mesh);
-
   addLamps(root, th, lampSpots);
   addTrees(root, th, treeSpots, rng);
 
-  const lots = LOTS.map((l, i) => makeLot(i, l));
+  // The sea out to the horizon.
+  let water: CityView['water'] = null;
+  if (plan.sea.length) {
+    const coast = bbox(plan.land);
+    const sb = bbox(plan.sea);
+    if (th.water === 'beach') {
+      water = makeWater(root, new THREE.Vector3(coast.x1 + 150, -0.5, (coast.y0 + coast.y1) / 2), 300, 700, 0x2c7fd6, rng);
+      openSea(root, Math.max(sb.x0, coast.x0) - 5, 1500, -1500, 1500, 0x2c7fd6);
+    } else {
+      water = makeWater(root, new THREE.Vector3((coast.x0 + coast.x1) / 2, -0.8, coast.y1 + 150), 700, 290, 0x2a63c4, rng);
+      openSea(root, -1500, 1500, Math.max(sb.y0, coast.y0) - 5, 1500, 0x2a63c4);
+    }
+  }
+  if (plan.river) {
+    const geo = new THREE.ShapeGeometry(plan.river.water.map((w) => new THREE.Shape(w.map((p) => new THREE.Vector2(p.x, -p.y)))));
+    geo.rotateX(-Math.PI / 2);
+    const river = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2f6fc9, roughness: 0.3, metalness: 0.1 }));
+    river.position.y = -0.7;
+    river.receiveShadow = true;
+    root.add(river);
+  }
+
+  const lots = plan.lots.map((l) => makeLot(l));
   for (const lot of lots) root.add(lot.group);
 
-  const cars = makeCars(root, rng);
-  const peds = makePeds(root, rng);
-
-  return { id: def.id, theme: th, root, lots, cars, peds, water };
+  const traffic = new Traffic(root, plan, rng, busy, surf.walks);
+  return { id: def.id, theme: th, plan, root, lots, traffic, water };
 }
 
 const _place = new THREE.Matrix4();
 const _turn = new THREE.Matrix4();
 
-function addBuilding(
-  kit: Parts,
-  rng: Rng,
-  th: CityTheme,
-  x: number,
-  z: number,
-  rot: number,
-  size: number,
-  centrality: number,
-  heightScale: number,
-  lite: boolean,
-) {
-  const w = rng.range(size * 0.78, size);
-  const d = rng.range(size * 0.78, size);
-  let h = rng.range(th.heights[0], th.heights[1]) * (1 + centrality * 0.5) * heightScale;
-  if (!lite && rng.chance(th.tallChance * (0.4 + centrality * 1.5))) h = rng.range(th.tallHeights[0], th.tallHeights[1]);
-  // Keep venue lots visible from the default camera.
-  const cap = Math.min(viewHeightCap(x, z), 60);
-  const spec = planBuilding(rng, th, w, d, Math.max(FLOOR, h), Math.max(FLOOR + 0.5, cap), lite);
-  kit.at(_place.makeTranslation(x, BASE_Y, z).multiply(_turn.makeRotationY(rot)));
-  writeBuilding(kit, rng, spec);
-  kit.at(null);
+// ------------------------------------------------------------------ props
+
+function fountain(parts: THREE.BufferGeometry[], c: Pt, y: number) {
+  parts.push(cyl(1.7, 1.8, 0.5, 12, 0xffffff, xf(c.x, y + 0.25, c.y)), cyl(1.35, 1.35, 0.52, 12, 0x5fd0e6, xf(c.x, y + 0.27, c.y)));
+  parts.push(cyl(0.18, 0.25, 1.4, 8, 0xffffff, xf(c.x, y + 0.7, c.y)), cyl(0.6, 0.15, 0.25, 8, 0xffffff, xf(c.x, y + 1.45, c.y)));
+}
+
+/** Containers on the quays, cranes over the water, a ferry and yachts offshore. */
+function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][], rng: Rng) {
+  for (const b of plan.blocks) {
+    if (b.kind !== 'quay') continue;
+    const inner = offset([b.poly], -3);
+    const bb = bbox(b.poly);
+    const long = longestEdge(b.poly);
+    const ry = Math.atan2(-long.y, long.x);
+    const n = Math.round(b.area / 70);
+    for (let i = 0, tries = 0; i < n && tries < n * 10; tries++) {
+      const p = { x: rng.range(bb.x0, bb.x1), y: rng.range(bb.y0, bb.y1) };
+      if (!inner.some((q) => inPoly(p, q)) || plan.landmarks.some((l) => dist(l.at, p) < 9)) continue;
+      const stack = rng.int(1, 3);
+      const c = rng.pick(PASTEL_CONTAINERS);
+      for (let s = 0; s < stack; s++) parts.push(box(6, 2.5, 2.4, c, xf(p.x, BASE_Y + 1.25 + s * 2.5, p.y, ry)));
+      i++;
+    }
+  }
+  // Cranes along the longest stretches of quay, reaching out over the water.
+  const runs = edges.map(([a, b]) => ({ a, b, l: dist(a, b) })).sort((p, q) => q.l - p.l);
+  let cranes = 0;
+  for (const r of runs) {
+    if (cranes >= 3 || r.l < 20) break;
+    const d = norm(sub(r.b, r.a));
+    let out = right(d);
+    const mid = mul(add(r.a, r.b), 0.5);
+    if (!plan.sea.some((s) => inPoly(add(mid, mul(out, 3)), s))) out = mul(out, -1);
+    for (let s = 14; s < r.l - 10 && cranes < 3; s += 36) {
+      crane(parts, add(add(r.a, mul(d, s)), mul(out, -5)), facingOf(out));
+      cranes++;
+    }
+    if (cranes) {
+      // A ferry and yachts moored off the main quay.
+      const base = add(mid, mul(out, 20));
+      ferry(parts, base, Math.atan2(-d.y, d.x));
+      for (let i = -2; i <= 2; i++) {
+        const p = add(add(mid, mul(d, i * 21 + rng.range(-4, 4))), mul(out, 9 + rng.range(-1, 1.5)));
+        yacht(parts, p, Math.atan2(-d.y, d.x), rng);
+      }
+      break;
+    }
+  }
+}
+
+const facingOf = (f: Pt) => Math.atan2(f.x, f.y);
+
+function longestEdge(poly: Poly): Pt {
+  let best = { x: 1, y: 0 };
+  let bl = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const l = dist(poly[i], poly[(i + 1) % poly.length]);
+    if (l > bl) {
+      bl = l;
+      best = norm(sub(poly[(i + 1) % poly.length], poly[i]));
+    }
+  }
+  return best;
+}
+
+/** A harbour crane at p, its jib pointing along local +z (rotated by ry). */
+function crane(parts: THREE.BufferGeometry[], p: Pt, ry: number) {
+  const col = 0xff6f61;
+  const m = (x: number, y: number, z: number) => {
+    const v = new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
+    return { x: p.x + v.x, y, z: p.y + v.z };
+  };
+  for (const [lx, lz] of [
+    [-3, -2],
+    [3, -2],
+    [-3, 2],
+    [3, 2],
+  ]) {
+    const q = m(lx, 8.25, lz);
+    parts.push(box(0.7, 16, 0.7, col, xf(q.x, q.y, q.z, ry)));
+  }
+  const top = m(0, 16.6, 0);
+  parts.push(box(7.4, 1.4, 5, col, xf(top.x, top.y, top.z, ry)));
+  const jib = m(0, 17.8, 8);
+  parts.push(box(2, 1.2, 30, 0xffffff, xf(jib.x, jib.y, jib.z, ry)));
+  const cab = m(0, 18.2, -4);
+  parts.push(box(2.4, 2, 2.4, 0x2f6fde, xf(cab.x, cab.y, cab.z, ry)));
+}
+
+function ferry(parts: THREE.BufferGeometry[], p: Pt, ry: number) {
+  const at = (x: number, y: number, z = 0) => {
+    const v = new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
+    return xf(p.x + v.x, y, p.y + v.z, ry);
+  };
+  parts.push(
+    box(40, 4, 9, 0xf7f7f7, at(10, 0.6)),
+    box(40.2, 0.6, 9.2, 0x2f6fde, at(10, 2.0)),
+    box(40.2, 0.8, 9.2, 0xd64545, at(10, -1.0)),
+    box(14, 3, 7, 0xffffff, at(-2, 4.1)),
+    box(14.1, 0.9, 7.1, 0x2b4f9e, at(-2, 4.3)),
+    box(6, 2.4, 5, 0xffffff, at(-4, 6.8)),
+    cyl(0.9, 1.0, 2.6, 10, 0xff6f61, at(6, 6.7)),
+  );
+}
+
+function yacht(parts: THREE.BufferGeometry[], p: Pt, ry: number, rng: Rng) {
+  const at = (x: number, y: number) => {
+    const v = new THREE.Vector3(x, y, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
+    return xf(p.x + v.x, y, p.y + v.z, ry);
+  };
+  parts.push(box(6, 1.1, 2.2, 0xffffff, at(0, 0)), box(6.05, 0.25, 2.25, rng.pick([0x2f6fde, 0x18a999, 0xff6f91]), at(0, 0.35)));
+  parts.push(box(2.6, 0.9, 1.6, 0xf4f4f4, at(-0.4, 1.0)), box(2.62, 0.35, 1.62, 0x2b4f9e, at(-0.4, 1.15)));
+  if (rng.chance(0.6)) parts.push(cyl(0.06, 0.06, 7, 4, 0xffffff, at(0.6, 4.0)));
+}
+
+/** Sand, umbrellas and palms on beach areas, and a promenade railing. */
+function beach(parts: THREE.BufferGeometry[], plan: CityPlan, rng: Rng, tree: (p: Pt, s: number, kind?: TreeKind) => void) {
+  for (const b of plan.blocks) {
+    if (b.kind !== 'beach') continue;
+    const bb = bbox(b.poly);
+    const n = Math.round(b.area / 60);
+    for (let i = 0, tries = 0; i < n && tries < n * 10; tries++) {
+      const p = { x: rng.range(bb.x0, bb.x1), y: rng.range(bb.y0, bb.y1) };
+      if (!inPoly(p, b.poly)) continue;
+      const c = rng.pick(UMBRELLAS);
+      parts.push(cyl(0.06, 0.06, 2.4, 4, 0xeeeeee, xf(p.x, 1.3, p.y)), cone(1.5, 0.7, 8, c, xf(p.x, 2.5, p.y)));
+      parts.push(box(1.8, 0.06, 0.9, rng.pick(UMBRELLAS), xf(p.x + 1.2, 0.24, p.y + 0.4, rng.range(0, Math.PI))));
+      i++;
+    }
+    for (let i = 0; i < Math.round(b.area / 260); i++) {
+      const p = { x: rng.range(bb.x0, bb.x1), y: rng.range(bb.y0, bb.y1) };
+      if (inPoly(p, b.poly)) tree(p, rng.range(1.0, 1.35), 'palm');
+    }
+  }
+}
+
+/** The station: a platform with a canopy beside the tracks and a hall with a clock tower. */
+function station(parts: THREE.BufferGeometry[], plan: CityPlan) {
+  const st = plan.rail?.station;
+  if (!st) return;
+  const side = Math.sign((plan.start.x - st.at.x) * -st.dir.y + (plan.start.y - st.at.y) * st.dir.x) || 1;
+  const n = mul(right(st.dir), side);
+  const ry = Math.atan2(-st.dir.y, st.dir.x);
+  const at = (along: number, across: number, y: number) => {
+    const p = add(add(st.at, mul(st.dir, along)), mul(n, across));
+    return xf(p.x, y, p.y, ry);
+  };
+  parts.push(box(34, 0.9, 3.2, 0xe8e0d0, at(0, 4.9, 0.45)));
+  for (let s = -15; s <= 15; s += 5) parts.push(box(0.25, 3, 0.25, 0xf4f1ea, at(s, 5.6, 2.4)));
+  parts.push(box(34, 0.25, 3.8, 0x2f6fde, at(0, 5.3, 3.95)));
+  parts.push(box(20, 6, 7, 0xf6efe2, at(0, 11, BASE_Y + 3)), box(20.2, 0.6, 7.2, 0x2f6fde, at(0, 11, BASE_Y + 5.4)));
+  parts.push(box(3.4, 11, 3.4, 0xf6efe2, at(-7, 11, BASE_Y + 5.5)), box(3.8, 0.8, 3.8, 0x2f6fde, at(-7, 11, BASE_Y + 11.2)));
+  parts.push(cone(2.6, 2.4, 4, 0x2b4f9e, at(-7, 11, BASE_Y + 12.8)));
+  const clock = add(add(st.at, mul(st.dir, -7)), mul(n, 12.75));
+  parts.push(cyl(1.1, 1.1, 0.12, 16, 0xffffff, xf(clock.x, BASE_Y + 9, clock.y, ry + Math.PI / 2, Math.PI / 2)));
+}
+
+/** Rails and sleepers along the railway, and steel girders on its bridges. */
+function railway(parts: THREE.BufferGeometry[], plan: CityPlan) {
+  const rail = plan.rail;
+  if (!rail) return;
+  const line = rail.line;
+  const water = plan.river?.water ?? [];
+  for (let i = 0; i < line.length - 1; i++) {
+    const a = line[i];
+    const b = line[i + 1];
+    const d = norm(sub(b, a));
+    const n = right(d);
+    const L = dist(a, b);
+    const ry = Math.atan2(-d.y, d.x);
+    for (let s = 0.6; s < L; s += 1.25) {
+      const p = add(a, mul(d, s));
+      if (!plan.land.some((l) => inPoly(p, l)) && !water.some((w) => inPoly(p, w))) continue;
+      const y = water.some((w) => inPoly(p, w)) ? 0.34 : 0.14;
+      parts.push(box(0.32, 0.08, 2.4, 0x5b4636, xf(p.x, y, p.y, ry)));
+    }
+    for (const off of [-0.72, 0.72]) {
+      const p0 = add(a, mul(n, off));
+      const p1 = add(b, mul(n, off));
+      const c = mul(add(p0, p1), 0.5);
+      parts.push(box(L, 0.1, 0.1, 0x9aa3ad, xf(c.x, 0.24, c.y, ry)));
+    }
+  }
+  // Girders where the railway crosses the river.
+  if (plan.river) {
+    for (let i = 0; i < line.length - 1; i++) {
+      const a = line[i];
+      const b = line[i + 1];
+      const d = norm(sub(b, a));
+      const n = right(d);
+      const L = dist(a, b);
+      let s0 = -1;
+      for (let s = 0; s <= L; s += 0.5) {
+        const over = water.some((w) => inPoly(add(a, mul(d, s)), w));
+        if (over && s0 < 0) s0 = s;
+        if ((!over || s + 0.5 > L) && s0 >= 0) {
+          const s1 = s;
+          const c = add(a, mul(d, (s0 + s1) / 2));
+          const len = s1 - s0 + 4;
+          for (const off of [-2.9, 2.9]) {
+            const p = add(c, mul(n, off));
+            parts.push(box(len, 2.2, 0.3, 0x3d5a80, xf(p.x, 1.4, p.y, Math.atan2(-d.y, d.x))));
+          }
+          s0 = -1;
+        }
+      }
+    }
+  }
+}
+
+// ------------------------------------------------------------------ lots
+
+function makeLot(l: PlanLot): LotView {
+  const group = new THREE.Group();
+  const rot = facing(l.f);
+  group.position.set(l.c.x, BASE_Y, l.c.y);
+  group.rotation.y = rot;
+
+  const pad = new THREE.Mesh(box(PARCEL_SIZE, 0.08, PARCEL_SIZE, 0xe2d6ca, xf(0, 0.04, 0)), vcMat);
+  pad.receiveShadow = true;
+  group.add(pad);
+
+  const sign = makeLeaseSign();
+  sign.position.set(1.3, 0, 2.2);
+  group.add(sign);
+
+  const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), glows.get(0xff3d7f, 1.0, 2));
+  marker.position.set(0, 3.2, 0);
+  group.add(marker);
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(4.3, 4.75, 40),
+    new THREE.MeshBasicMaterial({ color: 0xff3d7f, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.12;
+  ring.visible = false;
+  group.add(ring);
+
+  const tape = makeTape(PARCEL_SIZE + 0.4);
+  tape.visible = false;
+  group.add(tape);
+
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(PARCEL_SIZE + 0.4, 9, PARCEL_SIZE + 0.4), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.y = 4.5;
+  hit.userData.lot = l.index;
+  group.add(hit);
+
+  const light = new THREE.PointLight(0xff3d7f, 0, 22, 2);
+  light.position.set(0, 2.6, PARCEL_SIZE / 2 + 1.6);
+  group.add(light);
+
+  const v3 = (p: Pt, y = BASE_Y) => new THREE.Vector3(p.x, y, p.y);
+  return {
+    index: l.index,
+    center: v3(l.c),
+    rot,
+    door: v3(l.door),
+    walk: v3(l.walk),
+    along: new THREE.Vector3(l.along.x, 0, l.along.y),
+    span: l.span,
+    approach: l.approach.map((p) => v3(p, 0.04)),
+    group,
+    hit,
+    ring,
+    sign,
+    marker,
+    tape,
+    light,
+    model: null,
+    modelType: null,
+    height: 3.5,
+  };
+}
+
+// ------------------------------------------------------------------ instanced
+
+interface TreeSpot {
+  x: number;
+  z: number;
+  s: number;
+  kind: TreeKind;
 }
 
 function addLamps(root: THREE.Group, th: CityTheme, spots: { x: number; z: number; ry: number }[]) {
+  if (!spots.length) return;
   const poleGeo = merge([cyl(0.07, 0.09, 3.4, 6, 0xeef0f4, xf(0, 1.7, 0)), box(0.9, 0.08, 0.08, 0xeef0f4, xf(0.42, 3.36, 0))]);
   const headGeo = plain(new THREE.BoxGeometry(0.5, 0.12, 0.28), xf(0.84, 3.28, 0));
   const poles = new THREE.InstancedMesh(poleGeo, vcMat, spots.length);
@@ -334,13 +528,6 @@ function addLamps(root: THREE.Group, th: CityTheme, spots: { x: number; z: numbe
   });
   poles.castShadow = true;
   root.add(poles, heads);
-}
-
-interface TreeSpot {
-  x: number;
-  z: number;
-  s: number;
-  kind: TreeKind;
 }
 
 function addTrees(root: THREE.Group, th: CityTheme, spots: TreeSpot[], rng: Rng) {
@@ -381,108 +568,4 @@ function openSea(root: THREE.Group, x0: number, x1: number, z0: number, z1: numb
   sea.rotation.x = -Math.PI / 2;
   sea.position.set((x0 + x1) / 2, -0.9, (z0 + z1) / 2);
   root.add(sea);
-}
-
-function makeLot(index: number, def: (typeof LOTS)[number]): LotView {
-  const p = lotPlacement(def);
-  const group = new THREE.Group();
-  group.position.set(p.cx, BASE_Y, p.cz);
-  if (p.facing < 0) group.rotation.y = Math.PI;
-
-  const pad = new THREE.Mesh(box(PARCEL_SIZE, 0.08, PARCEL_SIZE, 0xe2d6ca, xf(0, 0.04, 0)), vcMat);
-  pad.receiveShadow = true;
-  group.add(pad);
-
-  const sign = makeLeaseSign();
-  sign.position.set(1.3, 0, 2.2);
-  group.add(sign);
-
-  const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), glows.get(0xff3d7f, 1.0, 2));
-  marker.position.set(0, 3.2, 0);
-  group.add(marker);
-
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(4.3, 4.75, 40),
-    new THREE.MeshBasicMaterial({ color: 0xff3d7f, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.12;
-  ring.visible = false;
-  group.add(ring);
-
-  const tape = makeTape(PARCEL_SIZE + 0.4);
-  tape.visible = false;
-  group.add(tape);
-
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(PARCEL_SIZE + 0.4, 9, PARCEL_SIZE + 0.4), new THREE.MeshBasicMaterial({ visible: false }));
-  hit.position.y = 4.5;
-  hit.userData.lot = index;
-  group.add(hit);
-
-  const light = new THREE.PointLight(0xff3d7f, 0, 22, 2);
-  light.position.set(0, 2.6, PARCEL_SIZE / 2 + 1.6);
-  group.add(light);
-
-  return {
-    index,
-    center: new THREE.Vector3(p.cx, BASE_Y, p.cz),
-    facing: p.facing,
-    door: new THREE.Vector3(p.cx, BASE_Y, p.doorZ),
-    walkZ: p.walkZ,
-    laneZ: p.laneZ,
-    group,
-    hit,
-    ring,
-    sign,
-    marker,
-    tape,
-    light,
-    model: null,
-    modelType: null,
-    height: 3.5,
-  };
-}
-
-/** Eighties paint: red convertibles, white coupés, teal, lemon, navy, pink. */
-const CAR_COLORS = [0xe63946, 0xffffff, 0x2ec4b6, 0xffd166, 0x1d3557, 0xff8fab, 0x8ecae6, 0xf4f1ea];
-
-function makeCars(root: THREE.Group, rng: Rng): Car[] {
-  const cars: Car[] = [];
-  for (let i = 0; i < 16; i++) {
-    const obj = makeCar(rng.pick(CAR_COLORS));
-    const axis = rng.chance(0.5) ? 'x' : 'z';
-    const dir = rng.chance(0.5) ? 1 : -1;
-    const line = rng.pick(ROAD_LINES) + dir * ROAD * 0.22;
-    const car: Car = { obj, axis, line, dir, pos: rng.range(-HALF, HALF), speed: rng.range(7, 12) };
-    if (axis === 'x') obj.rotation.y = dir > 0 ? 0 : Math.PI;
-    else obj.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
-    root.add(obj);
-    cars.push(car);
-  }
-  return cars;
-}
-
-function makePeds(root: THREE.Group, rng: Rng): Ped[] {
-  const peds: Ped[] = [];
-  for (let i = 0; i < 28; i++) {
-    const obj = makePerson(rng.next());
-    const axis = rng.chance(0.5) ? 'x' : 'z';
-    const bA = blockCenter(rng.int(0, GRID - 1));
-    const bB = blockCenter(rng.int(0, GRID - 1));
-    const line = bA + (rng.chance(0.5) ? 1 : -1) * (BLOCK / 2 - SIDEWALK / 2);
-    const ped: Ped = {
-      obj,
-      axis,
-      line,
-      min: bB - BLOCK / 2 + 0.8,
-      max: bB + BLOCK / 2 - 0.8,
-      pos: bB + rng.range(-6, 6),
-      dir: rng.chance(0.5) ? 1 : -1,
-      speed: rng.range(1.0, 1.7),
-      phase: rng.range(0, 10),
-    };
-    root.add(obj);
-    peds.push(ped);
-  }
-  return peds;
 }

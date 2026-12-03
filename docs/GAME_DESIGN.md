@@ -74,6 +74,30 @@ sometimes sound suspicious ("what does $X include exactly?").
 | Palm Cove | $40k | ×1.25 | ×1.15 | ×1.5 (weekends ×1.5) | 7% | 3% | mixed, tourists |
 | Goldcrest | $100k | ×1.8 | ×1.5 | ×1.0 | 13% | 2% | 50% high-rollers |
 
+### City plans (`config/plans/`, `plan/build.ts`)
+
+Every city is authored as a set of **districts**, each an outline with its own street grid (angle,
+spacing), building plots and character (which building styles, how tall), plus the sea, a river,
+a railway with its station, named avenues and boulevards with roundabouts, parks, quays and
+beaches. `plan/build.ts` turns that into streets (grid streets, roads where districts meet, the
+avenues), blocks with sidewalks, building plots facing their streets, the 5 venue lots and a road
+graph. Blocks thin out towards the edge of town. Both the 3D streets and the paper City plan are
+drawn from it.
+
+- **Where you play:** each plan has a zone. The camera stays inside it and the lots are in it; the
+  districts beyond are town to look at. Districts are flavour for now (a name and a line), but
+  every block knows its district, so rules (heat by district, turf) can attach to them later.
+- **Lots** are points beside a street; the generator puts a lot there facing the street, and
+  works out where clients walk in and police pull up. The lot order matches the addresses in
+  `config/text.ts`, and lot numbers are what saves store.
+- **City plan (paper map):** scroll out past the furthest zoom, press `M` or use the taskbar button.
+  The streets fade to the Nightly Herald's map of the town, printed in the city's spot colour.
+  Pointing at a district shows its card (your venues there, lots to lease, people you know);
+  venues are in red with how busy they are; police closures are stamped, warned raids circled,
+  payouts written in. Clicking a venue opens Properties, clicking someone's initials opens their
+  profile. Scrolling back in over the zone lands the camera on that spot.
+- Rides between venues still take time by lot number, not by road distance.
+
 ## Venues (`config/venues.ts`) — 5 lots per city
 
 | Type | Rooms | Setup | Rent/day | Class | Visibility | Walk-ins/day |

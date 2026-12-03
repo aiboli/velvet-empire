@@ -222,6 +222,30 @@
   width: 24px;
   height: 24px;
 }
+/* City map / streets toggle, beside the city widget. */
+.tb-map {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg-2);
+}
+.tb-map .ic {
+  width: 20px;
+  height: 20px;
+}
+.tb-map:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+}
+.tb-map.on {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f2d48a;
+}
 .tb-wx-ico.sun {
   color: #ffc83d;
 }

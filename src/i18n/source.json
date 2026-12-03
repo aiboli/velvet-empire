@@ -3,7 +3,7 @@
     "source": "“{title}” is in your library now. Click to play it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1165"
+      "src/ui/ui.ts:1233"
     ],
     "args": [
       "title"
@@ -176,7 +176,8 @@
     "source": "{busy}/{rooms} rooms busy",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1628"
+      "src/ui/cityMap.ts:511",
+      "src/ui/ui.ts:1700"
     ],
     "args": [
       "busy",
@@ -210,7 +211,7 @@
     "source": "{client} with {name} · {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:666"
+      "src/ui/ui.ts:700"
     ],
     "args": [
       "client",
@@ -223,7 +224,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/hirewire.ts:124",
-      "src/ui/shell.ts:263"
+      "src/ui/shell.ts:264"
     ],
     "args": [
       "cost"
@@ -244,7 +245,7 @@
     "source": "{done} of {total} complete",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:205"
+      "src/ui/shell.ts:206"
     ],
     "args": [
       "done",
@@ -292,7 +293,7 @@
       "src/ui/apps/relations.ts:221",
       "src/ui/apps/relations.ts:292",
       "src/ui/apps/relations.ts:460",
-      "src/ui/ui.ts:1149"
+      "src/ui/ui.ts:1217"
     ],
     "args": [
       "from",
@@ -315,7 +316,7 @@
     "source": "{game} runs on this desktop. You manage a discreet companionship business — start small in {city} and build an empire across four cities.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1819"
+      "src/ui/ui.ts:1891"
     ],
     "args": [
       "city",
@@ -435,7 +436,7 @@
     "source": "{n, plural, one {# new message} other {# new messages}}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1088"
+      "src/ui/ui.ts:1156"
     ],
     "args": [
       "n"
@@ -445,7 +446,7 @@
     "source": "{n, plural, one {# open inquiry} other {# open inquiries}}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:354"
+      "src/ui/shell.ts:355"
     ],
     "args": [
       "n"
@@ -506,7 +507,7 @@
     "source": "{n, plural, one {# venue} other {# venues}} · Heat {heat} · Rep {rep}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:350"
+      "src/ui/shell.ts:351"
     ],
     "args": [
       "heat",
@@ -589,6 +590,36 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/news.ts:123"
+    ],
+    "args": [
+      "n"
+    ]
+  },
+  "{n} km": {
+    "source": "{n} km",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:333"
+    ],
+    "args": [
+      "n"
+    ]
+  },
+  "{n} lots": {
+    "source": "{n} lots",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:449"
+    ],
+    "args": [
+      "n"
+    ]
+  },
+  "{n} m": {
+    "source": "{n} m",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:333"
     ],
     "args": [
       "n"
@@ -693,7 +724,7 @@
     "source": "{n}× speed ({key})",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:141"
+      "src/ui/shell.ts:142"
     ],
     "args": [
       "key",
@@ -741,7 +772,7 @@
     "source": "{name} — double-click to open",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:171"
+      "src/ui/shell.ts:172"
     ],
     "args": [
       "name"
@@ -926,7 +957,7 @@
     "source": "{weekday} · Day {day}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:156"
+      "src/ui/shell.ts:157"
     ],
     "args": [
       "day",
@@ -940,7 +971,7 @@
       "src/ui/apps/calendar.ts:19",
       "src/ui/apps/news.ts:160",
       "src/ui/apps/widgets.ts:46",
-      "src/ui/shell.ts:303"
+      "src/ui/shell.ts:304"
     ],
     "args": [
       "day",
@@ -951,7 +982,7 @@
     "source": "{weekday}, Day {day} · {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:371"
+      "src/ui/shell.ts:372"
     ],
     "args": [
       "day",
@@ -1037,7 +1068,7 @@
     "source": "<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1836"
+      "src/ui/ui.ts:1908"
     ],
     "args": []
   },
@@ -1046,6 +1077,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/hirewire.ts:84"
+    ],
+    "args": []
+  },
+  "1 lot": {
+    "source": "1 lot",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:449"
     ],
     "args": []
   },
@@ -1063,7 +1102,7 @@
     "source": "100% complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1859"
+      "src/ui/ui.ts:1931"
     ],
     "args": []
   },
@@ -1146,7 +1185,7 @@
     "source": "A map of everyone in your story: who trusts you, who you owe, and how they’re connected to each other. People appear once you’ve dealt with them.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1824"
+      "src/ui/ui.ts:1896"
     ],
     "args": []
   },
@@ -1279,7 +1318,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:49",
-      "src/ui/ui.ts:1677"
+      "src/ui/ui.ts:1749"
     ],
     "args": []
   },
@@ -1377,7 +1416,7 @@
     "source": "Advertise. Cheap boards bring volume — and trouble.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1831"
+      "src/ui/ui.ts:1903"
     ],
     "args": []
   },
@@ -1499,7 +1538,7 @@
     "source": "All apps",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:198"
+      "src/ui/shell.ts:199"
     ],
     "args": []
   },
@@ -1767,7 +1806,7 @@
     "source": "Auto-screen",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:262"
+      "src/ui/shell.ts:263"
     ],
     "args": []
   },
@@ -1787,7 +1826,7 @@
     "source": "Autosave · Day {day}, {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:954"
+      "src/ui/ui.ts:988"
     ],
     "args": [
       "day",
@@ -1873,6 +1912,14 @@
     ],
     "args": []
   },
+  "Back to the streets (M)": {
+    "source": "Back to the streets (M)",
+    "domain": "ui",
+    "refs": [
+      "src/ui/shell.ts:104"
+    ],
+    "args": []
+  },
   "Bad for business": {
     "source": "Bad for business",
     "domain": "ui",
@@ -1947,7 +1994,7 @@
     "source": "Begin",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1793"
+      "src/ui/ui.ts:1865"
     ],
     "args": []
   },
@@ -2006,7 +2053,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:59",
-      "src/ui/ui.ts:665"
+      "src/ui/ui.ts:699"
     ],
     "args": []
   },
@@ -2042,7 +2089,7 @@
     "source": "Breaking · {section}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1180"
+      "src/ui/ui.ts:1248"
     ],
     "args": [
       "section"
@@ -2060,7 +2107,7 @@
     "source": "Browser storage is unavailable.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:897"
+      "src/ui/ui.ts:931"
     ],
     "args": []
   },
@@ -2153,8 +2200,8 @@
       "src/ui/help/pane.ts:40",
       "src/ui/shell.ts:58",
       "src/ui/shell.ts:59",
-      "src/ui/ui.ts:664",
-      "src/ui/ui.ts:1827"
+      "src/ui/ui.ts:698",
+      "src/ui/ui.ts:1899"
     ],
     "args": []
   },
@@ -2210,7 +2257,7 @@
     "refs": [
       "src/ui/apps/phone.ts:403",
       "src/ui/help/pane.ts:121",
-      "src/ui/ui.ts:918"
+      "src/ui/ui.ts:952"
     ],
     "args": []
   },
@@ -2302,7 +2349,7 @@
     "source": "Cash {amount}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:206"
+      "src/ui/shell.ts:207"
     ],
     "args": [
       "amount"
@@ -2322,7 +2369,7 @@
     "source": "Cash on hand — open Ledger.xlsx",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:149"
+      "src/ui/shell.ts:150"
     ],
     "args": []
   },
@@ -2368,7 +2415,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/casebook.ts:55",
-      "src/ui/ui.ts:1788"
+      "src/ui/ui.ts:1860"
     ],
     "args": []
   },
@@ -2463,6 +2510,24 @@
       "Help topic title."
     ]
   },
+  "CITY GUIDE · DAY {day} EDITION · PRICE 5¢": {
+    "source": "CITY GUIDE · DAY {day} EDITION · PRICE 5¢",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:531"
+    ],
+    "args": [
+      "day"
+    ]
+  },
+  "City map (M)": {
+    "source": "City map (M)",
+    "domain": "ui",
+    "refs": [
+      "src/ui/shell.ts:104"
+    ],
+    "args": []
+  },
   "City-wide": {
     "source": "City-wide",
     "domain": "ui",
@@ -2513,7 +2578,7 @@
     "source": "Clear all",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:299"
+      "src/ui/shell.ts:300"
     ],
     "args": []
   },
@@ -2530,6 +2595,32 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/news.ts:158"
+    ],
+    "args": []
+  },
+  "Click to open {name}’s profile": {
+    "source": "Click to open {name}’s profile",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:456"
+    ],
+    "args": [
+      "name"
+    ]
+  },
+  "Click to open in Properties": {
+    "source": "Click to open in Properties",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:454"
+    ],
+    "args": []
+  },
+  "Click to see the lease": {
+    "source": "Click to see the lease",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:454"
     ],
     "args": []
   },
@@ -2588,7 +2679,7 @@
     "source": "Clients text you. Most are genuine — some are time-wasters, aggressive, or undercover cops. Read the profile, ask for ID or a deposit, then accept or decline. The clock stops while you read a conversation.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1821"
+      "src/ui/ui.ts:1893"
     ],
     "args": []
   },
@@ -2610,6 +2701,14 @@
     ],
     "args": []
   },
+  "CLOSED": {
+    "source": "CLOSED",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:513"
+    ],
+    "args": []
+  },
   "Closed {time}": {
     "source": "Closed {time}",
     "domain": "ui",
@@ -2625,7 +2724,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/properties.ts:100",
-      "src/ui/ui.ts:1628"
+      "src/ui/cityMap.ts:511",
+      "src/ui/ui.ts:1700"
     ],
     "args": []
   },
@@ -2830,7 +2930,7 @@
     "source": "Confirm · {cost}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:347"
+      "src/ui/shell.ts:348"
     ],
     "args": [
       "cost"
@@ -2921,7 +3021,7 @@
     "source": "Couldn’t save",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:896"
+      "src/ui/ui.ts:930"
     ],
     "args": []
   },
@@ -3104,7 +3204,7 @@
     "source": "Day {day} closing report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1766"
+      "src/ui/ui.ts:1838"
     ],
     "args": [
       "day"
@@ -3144,7 +3244,7 @@
     "source": "Days in business: {days} · Clients served: {served} · House income: {income} · Police busts: {busts}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1864"
+      "src/ui/ui.ts:1936"
     ],
     "args": [
       "busts",
@@ -3214,7 +3314,7 @@
     "source": "Declined inquiries are destroyed immediately — no paper trail, nothing to restore.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:946"
+      "src/ui/ui.ts:980"
     ],
     "args": []
   },
@@ -3324,7 +3424,7 @@
     "source": "Desktops",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:363"
+      "src/ui/shell.ts:364"
     ],
     "args": []
   },
@@ -3365,7 +3465,7 @@
     "source": "didn’t hear back in time and moved on.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1325"
+      "src/ui/ui.ts:1397"
     ],
     "args": []
   },
@@ -3406,7 +3506,7 @@
     "source": "Dismiss",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1678"
+      "src/ui/ui.ts:1750"
     ],
     "args": []
   },
@@ -3528,7 +3628,7 @@
     "source": "Each city is its own desktop. Expand to bigger cities with bigger risks.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1833"
+      "src/ui/ui.ts:1905"
     ],
     "args": []
   },
@@ -3536,7 +3636,7 @@
     "source": "Each city runs on its own desktop",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:363"
+      "src/ui/shell.ts:364"
     ],
     "args": []
   },
@@ -3612,7 +3712,7 @@
     "source": "Ending",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1805"
+      "src/ui/ui.ts:1877"
     ],
     "args": []
   },
@@ -3781,7 +3881,7 @@
     "source": "Every booking in a column per companion. See who is busy, who is off, and what is coming up.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1827"
+      "src/ui/ui.ts:1899"
     ],
     "args": []
   },
@@ -3870,8 +3970,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:72",
-      "src/ui/shell.ts:347",
-      "src/ui/shell.ts:348"
+      "src/ui/shell.ts:348",
+      "src/ui/shell.ts:349"
     ],
     "args": [
       "cost"
@@ -4074,7 +4174,9 @@
     "source": "For lease",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1624"
+      "src/ui/cityMap.ts:449",
+      "src/ui/cityMap.ts:514",
+      "src/ui/ui.ts:1696"
     ],
     "args": []
   },
@@ -4324,7 +4426,7 @@
     "source": "Game saved",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:896"
+      "src/ui/ui.ts:930"
     ],
     "args": []
   },
@@ -4332,7 +4434,7 @@
     "source": "Game speed",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:268"
+      "src/ui/shell.ts:269"
     ],
     "args": []
   },
@@ -4365,8 +4467,8 @@
     "source": "Get started",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:204",
-      "src/ui/ui.ts:1756"
+      "src/ui/shell.ts:205",
+      "src/ui/ui.ts:1828"
     ],
     "args": []
   },
@@ -4383,7 +4485,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/events.ts:35",
-      "src/ui/shell.ts:205"
+      "src/ui/shell.ts:206"
     ],
     "args": []
   },
@@ -4440,7 +4542,7 @@
     "source": "Halves fines and shortens police closures, in every city",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:263"
+      "src/ui/shell.ts:264"
     ],
     "args": []
   },
@@ -4502,7 +4604,7 @@
     "refs": [
       "src/ui/apps/adpilot.ts:82",
       "src/ui/apps/widgets.ts:110",
-      "src/ui/shell.ts:266"
+      "src/ui/shell.ts:267"
     ],
     "args": []
   },
@@ -4840,7 +4942,7 @@
     "source": "How VelvetOS and the game work",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:204"
+      "src/ui/shell.ts:205"
     ],
     "args": []
   },
@@ -4959,7 +5061,7 @@
     "source": "In the red",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:256"
+      "src/ui/shell.ts:257"
     ],
     "args": []
   },
@@ -5224,7 +5326,7 @@
     "source": "Keep playing",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1810"
+      "src/ui/ui.ts:1882"
     ],
     "args": []
   },
@@ -5293,7 +5395,7 @@
     "source": "Lawyer",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:263"
+      "src/ui/shell.ts:264"
     ],
     "args": []
   },
@@ -5302,7 +5404,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:111",
-      "src/ui/shell.ts:261"
+      "src/ui/shell.ts:262"
     ],
     "args": []
   },
@@ -5352,6 +5454,14 @@
     ],
     "args": []
   },
+  "Laying low: every venue dark tonight": {
+    "source": "Laying low: every venue dark tonight",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:529"
+    ],
+    "args": []
+  },
   "Lease a vacant lot to open your first venue here.": {
     "source": "Lease a vacant lot to open your first venue here.",
     "domain": "ui",
@@ -5388,7 +5498,7 @@
     "source": "Lease venues on vacant lots — or click a lot in the city. More rooms means more clients at once.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1828"
+      "src/ui/ui.ts:1900"
     ],
     "args": []
   },
@@ -5454,7 +5564,7 @@
     "source": "Load last save",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:207"
+      "src/ui/shell.ts:208"
     ],
     "args": []
   },
@@ -5494,7 +5604,7 @@
     "source": "Local news drops through the day. Police operations are announced ahead, celebrities turn up, storms keep clients home — plan around it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1826"
+      "src/ui/ui.ts:1898"
     ],
     "args": []
   },
@@ -5553,7 +5663,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/common.ts:87",
-      "src/ui/ui.ts:1624"
+      "src/ui/ui.ts:1696"
     ],
     "args": [
       "n"
@@ -5627,7 +5737,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/settings.ts:24",
-      "src/ui/shell.ts:211"
+      "src/ui/shell.ts:212"
     ],
     "args": []
   },
@@ -5642,6 +5752,16 @@
     "args": [],
     "notes": [
       "Help topic title."
+    ]
+  },
+  "MAP OF {city}.": {
+    "source": "MAP OF {city}.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:143"
+    ],
+    "args": [
+      "city"
     ]
   },
   "Mark all as read ({n})": {
@@ -5729,8 +5849,8 @@
       "src/ui/apps/phone.ts:31",
       "src/ui/apps/phone.ts:98",
       "src/ui/shell.ts:63",
-      "src/ui/ui.ts:1095",
-      "src/ui/ui.ts:1118"
+      "src/ui/ui.ts:1163",
+      "src/ui/ui.ts:1186"
     ],
     "args": []
   },
@@ -6005,7 +6125,7 @@
     "source": "Needs receptionist",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:262"
+      "src/ui/shell.ts:263"
     ],
     "args": []
   },
@@ -6068,7 +6188,7 @@
     "source": "New account activity",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:118"
+      "src/ui/shell.ts:119"
     ],
     "args": []
   },
@@ -6092,7 +6212,7 @@
     "source": "New connection",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1148"
+      "src/ui/ui.ts:1216"
     ],
     "args": []
   },
@@ -6100,7 +6220,7 @@
     "source": "New contact: {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1131"
+      "src/ui/ui.ts:1199"
     ],
     "args": [
       "name"
@@ -6159,8 +6279,8 @@
     "source": "New song unlocked",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:120",
-      "src/ui/ui.ts:1164"
+      "src/ui/shell.ts:121",
+      "src/ui/ui.ts:1232"
     ],
     "args": []
   },
@@ -6202,7 +6322,7 @@
     "source": "Next day ›",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1772"
+      "src/ui/ui.ts:1844"
     ],
     "args": []
   },
@@ -6246,7 +6366,7 @@
     "source": "No apps match your search.",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:199"
+      "src/ui/shell.ts:200"
     ],
     "args": []
   },
@@ -6345,7 +6465,7 @@
     "source": "No new inquiries, ads paused, heat cools faster. Rent and wages still apply.",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:261"
+      "src/ui/shell.ts:262"
     ],
     "args": []
   },
@@ -6353,7 +6473,7 @@
     "source": "No new notifications",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:300"
+      "src/ui/shell.ts:301"
     ],
     "args": []
   },
@@ -6419,7 +6539,7 @@
     "source": "No running costs",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:254"
+      "src/ui/shell.ts:255"
     ],
     "args": []
   },
@@ -6427,7 +6547,7 @@
     "source": "No save found",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:907"
+      "src/ui/ui.ts:941"
     ],
     "args": []
   },
@@ -6435,7 +6555,7 @@
     "source": "No save yet",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:954"
+      "src/ui/ui.ts:988"
     ],
     "args": []
   },
@@ -6486,7 +6606,7 @@
     "source": "No venue here has a free slot.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:584"
+      "src/ui/ui.ts:618"
     ],
     "args": []
   },
@@ -6494,7 +6614,7 @@
     "source": "No venue here has room for more staff.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:594"
+      "src/ui/ui.ts:628"
     ],
     "args": []
   },
@@ -6536,6 +6656,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/bank.ts:218"
+    ],
+    "args": []
+  },
+  "Nobody yet": {
+    "source": "Nobody yet",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:450"
     ],
     "args": []
   },
@@ -6619,7 +6747,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:99",
-      "src/ui/shell.ts:261"
+      "src/ui/shell.ts:262"
     ],
     "args": []
   },
@@ -6660,6 +6788,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/calendar.ts:160"
+    ],
+    "args": []
+  },
+  "Nothing yet": {
+    "source": "Nothing yet",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:448"
     ],
     "args": []
   },
@@ -6711,7 +6847,7 @@
     "refs": [
       "src/ui/apps/hirewire.ts:162",
       "src/ui/apps/people.ts:91",
-      "src/ui/shell.ts:299"
+      "src/ui/shell.ts:300"
     ],
     "args": []
   },
@@ -6719,7 +6855,7 @@
     "source": "Notifications and calendar",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:155"
+      "src/ui/shell.ts:156"
     ],
     "args": []
   },
@@ -6754,7 +6890,7 @@
     "source": "Objective complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1059"
+      "src/ui/ui.ts:1127"
     ],
     "args": []
   },
@@ -6762,7 +6898,7 @@
     "source": "Objective failed",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1059"
+      "src/ui/ui.ts:1127"
     ],
     "args": []
   },
@@ -6823,7 +6959,7 @@
     "source": "OK",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1719"
+      "src/ui/ui.ts:1791"
     ],
     "args": []
   },
@@ -6831,7 +6967,7 @@
     "source": "On retainer",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:263"
+      "src/ui/shell.ts:264"
     ],
     "args": []
   },
@@ -6866,7 +7002,7 @@
     "source": "Open {app}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:238"
+      "src/ui/shell.ts:239"
     ],
     "args": [
       "app"
@@ -6877,8 +7013,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/music.ts:88",
-      "src/ui/ui.ts:1792",
-      "src/ui/ui.ts:1809"
+      "src/ui/ui.ts:1864",
+      "src/ui/ui.ts:1881"
     ],
     "args": []
   },
@@ -6895,6 +7031,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:83"
+    ],
+    "args": []
+  },
+  "OPEN FROM 8 P.M. UNTIL DAWN": {
+    "source": "OPEN FROM 8 P.M. UNTIL DAWN",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:102"
     ],
     "args": []
   },
@@ -6918,7 +7062,7 @@
     "source": "Open ledger",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1771"
+      "src/ui/ui.ts:1843"
     ],
     "args": []
   },
@@ -7032,6 +7176,14 @@
     ],
     "args": []
   },
+  "Outside your patch": {
+    "source": "Outside your patch",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:446"
+    ],
+    "args": []
+  },
   "Overdrawn": {
     "source": "Overdrawn",
     "domain": "ui",
@@ -7122,7 +7274,7 @@
     "source": "Pause (Space)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:141"
+      "src/ui/shell.ts:142"
     ],
     "args": []
   },
@@ -7132,7 +7284,7 @@
     "refs": [
       "src/ui/apps/adpilot.ts:67",
       "src/ui/apps/adpilot.ts:102",
-      "src/ui/shell.ts:268"
+      "src/ui/shell.ts:269"
     ],
     "args": []
   },
@@ -7140,7 +7292,7 @@
     "source": "Paused while you read",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:147"
+      "src/ui/shell.ts:148"
     ],
     "args": []
   },
@@ -7177,7 +7329,7 @@
     "source": "Pay, morale, time off, staff and legal. Keep people rested, paid and safe or they quit.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1830"
+      "src/ui/ui.ts:1902"
     ],
     "args": []
   },
@@ -7284,6 +7436,14 @@
     ],
     "args": []
   },
+  "People you know": {
+    "source": "People you know",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:450"
+    ],
+    "args": []
+  },
   "People you may want to hire": {
     "source": "People you may want to hire",
     "domain": "ui",
@@ -7347,7 +7507,7 @@
     "source": "Phone · Messages",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1821"
+      "src/ui/ui.ts:1893"
     ],
     "args": []
   },
@@ -7364,7 +7524,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/phone.ts:301",
-      "src/ui/shell.ts:198"
+      "src/ui/shell.ts:199"
     ],
     "args": []
   },
@@ -7489,7 +7649,7 @@
     "source": "Power",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:214"
+      "src/ui/shell.ts:215"
     ],
     "args": []
   },
@@ -7617,11 +7777,21 @@
     "source": "Quick settings · Heat {heat} · Reputation {rep}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:150"
+      "src/ui/shell.ts:151"
     ],
     "args": [
       "heat",
       "rep"
+    ]
+  },
+  "Raid expected — {name}": {
+    "source": "Raid expected — {name}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:525"
+    ],
+    "args": [
+      "name"
     ]
   },
   "Raid on {venue}, {when}": {
@@ -7639,7 +7809,7 @@
     "source": "Raids possible above {n}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:266"
+      "src/ui/shell.ts:267"
     ],
     "args": [
       "n"
@@ -7692,7 +7862,7 @@
     "source": "Recommended",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:202"
+      "src/ui/shell.ts:203"
     ],
     "args": []
   },
@@ -7708,7 +7878,7 @@
     "source": "Recruit companions and support staff: receptionists read clients, security protects, cleaners maintain.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1829"
+      "src/ui/ui.ts:1901"
     ],
     "args": []
   },
@@ -7786,9 +7956,9 @@
       "src/ui/apps/index.ts:91",
       "src/ui/apps/index.ts:93",
       "src/ui/help/pane.ts:38",
-      "src/ui/ui.ts:1130",
-      "src/ui/ui.ts:1147",
-      "src/ui/ui.ts:1824"
+      "src/ui/ui.ts:1198",
+      "src/ui/ui.ts:1215",
+      "src/ui/ui.ts:1896"
     ],
     "args": []
   },
@@ -7899,7 +8069,7 @@
     "source": "Reply sent",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:772"
+      "src/ui/ui.ts:806"
     ],
     "args": []
   },
@@ -7937,7 +8107,7 @@
     "refs": [
       "src/ui/apps/hirewire.ts:205",
       "src/ui/apps/widgets.ts:110",
-      "src/ui/shell.ts:267"
+      "src/ui/shell.ts:268"
     ],
     "args": []
   },
@@ -7961,8 +8131,8 @@
     "source": "Restart",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:917",
-      "src/ui/ui.ts:1868"
+      "src/ui/ui.ts:951",
+      "src/ui/ui.ts:1940"
     ],
     "args": []
   },
@@ -7970,7 +8140,7 @@
     "source": "Restart (new game)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:217"
+      "src/ui/shell.ts:218"
     ],
     "args": []
   },
@@ -7978,7 +8148,7 @@
     "source": "Restart and start a new game?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:913"
+      "src/ui/ui.ts:947"
     ],
     "args": []
   },
@@ -8065,6 +8235,14 @@
     ],
     "args": []
   },
+  "ROOMS TO LET · DISCREET · ENQUIRE AFTER DARK": {
+    "source": "ROOMS TO LET · DISCREET · ENQUIRE AFTER DARK",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:102"
+    ],
+    "args": []
+  },
   "Route": {
     "source": "Route",
     "domain": "ui",
@@ -8093,7 +8271,7 @@
     "source": "Runway {days} days",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:257"
+      "src/ui/shell.ts:258"
     ],
     "args": [
       "days"
@@ -8144,7 +8322,7 @@
     "source": "Save now",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:217"
+      "src/ui/shell.ts:218"
     ],
     "args": []
   },
@@ -8152,7 +8330,7 @@
     "source": "Saved at {time}, Day {day}.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:897"
+      "src/ui/ui.ts:931"
     ],
     "args": [
       "day",
@@ -8216,7 +8394,7 @@
     "source": "Search apps",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:196"
+      "src/ui/shell.ts:197"
     ],
     "args": []
   },
@@ -8224,7 +8402,7 @@
     "source": "Search for apps",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:196"
+      "src/ui/shell.ts:197"
     ],
     "args": []
   },
@@ -8352,7 +8530,7 @@
       "src/ui/apps/index.ts:192",
       "src/ui/apps/mail.ts:75",
       "src/ui/help/pane.ts:49",
-      "src/ui/shell.ts:213"
+      "src/ui/shell.ts:214"
     ],
     "args": []
   },
@@ -8377,6 +8555,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/phone.ts:343"
+    ],
+    "args": []
+  },
+  "SHIPPING NOTICES · TIDES · CLASSIFIEDS": {
+    "source": "SHIPPING NOTICES · TIDES · CLASSIFIEDS",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:102"
     ],
     "args": []
   },
@@ -8410,8 +8596,8 @@
     "source": "Shredder",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:167",
-      "src/ui/ui.ts:945"
+      "src/ui/shell.ts:168",
+      "src/ui/ui.ts:979"
     ],
     "args": []
   },
@@ -8471,7 +8657,7 @@
     "source": "Sleep (pause game)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:217"
+      "src/ui/shell.ts:218"
     ],
     "args": []
   },
@@ -8495,7 +8681,7 @@
     "source": "Someone new on your map",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:122"
+      "src/ui/shell.ts:123"
     ],
     "args": []
   },
@@ -8584,7 +8770,7 @@
     "source": "Start",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:127"
+      "src/ui/shell.ts:128"
     ],
     "args": []
   },
@@ -8639,7 +8825,7 @@
     "source": "Stop code: {code}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1865"
+      "src/ui/ui.ts:1937"
     ],
     "args": [
       "code"
@@ -8810,7 +8996,7 @@
     "source": "Switch to {city}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:353"
+      "src/ui/shell.ts:354"
     ],
     "args": [
       "city"
@@ -8868,7 +9054,7 @@
     "source": "Task view",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1833"
+      "src/ui/ui.ts:1905"
     ],
     "args": []
   },
@@ -8876,7 +9062,7 @@
     "source": "Task view — switch city",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:126"
+      "src/ui/shell.ts:127"
     ],
     "args": []
   },
@@ -8884,7 +9070,7 @@
     "source": "Task view — switch city ({n} messages in other cities)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:126"
+      "src/ui/shell.ts:127"
     ],
     "args": [
       "n"
@@ -8969,7 +9155,7 @@
     "source": "That didn’t work",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:458"
+      "src/ui/ui.ts:489"
     ],
     "args": []
   },
@@ -9072,6 +9258,14 @@
     ],
     "args": []
   },
+  "THE NIGHTLY HERALD": {
+    "source": "THE NIGHTLY HERALD",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:114"
+    ],
+    "args": []
+  },
   "The police were busy. Lay low if the heat keeps climbing.": {
     "source": "The police were busy. Lay low if the heat keeps climbing.",
     "domain": "ui",
@@ -9092,7 +9286,7 @@
     "source": "The shredder is empty.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:946"
+      "src/ui/ui.ts:980"
     ],
     "args": []
   },
@@ -9100,7 +9294,7 @@
     "source": "The story arrives by email. Some messages ask you to decide — reply to choose. Staff requests land here too.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1822"
+      "src/ui/ui.ts:1894"
     ],
     "args": []
   },
@@ -9227,7 +9421,7 @@
     "source": "Time stands still while a conversation is open — click to close it",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:147"
+      "src/ui/shell.ts:148"
     ],
     "args": []
   },
@@ -9287,7 +9481,7 @@
     "source": "To {name}: “{reply}”",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:772"
+      "src/ui/ui.ts:806"
     ],
     "args": [
       "name",
@@ -9381,7 +9575,7 @@
     "refs": [
       "src/ui/apps/cells.ts:99",
       "src/ui/apps/widgets.ts:132",
-      "src/ui/shell.ts:270"
+      "src/ui/shell.ts:271"
     ],
     "args": []
   },
@@ -9703,7 +9897,7 @@
     "source": "VelvetOS Security · Threat report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1728"
+      "src/ui/ui.ts:1800"
     ],
     "args": []
   },
@@ -9837,7 +10031,7 @@
     "source": "Watch the heat in the system tray — when it climbs, <b>lay low</b> from Quick settings. Every morning at 06:00 your <b>closing report</b> pops up; the next day starts when you’re ready.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1835"
+      "src/ui/ui.ts:1907"
     ],
     "args": []
   },
@@ -9894,7 +10088,7 @@
     "source": "Welcome",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1753"
+      "src/ui/ui.ts:1825"
     ],
     "args": []
   },
@@ -9902,7 +10096,7 @@
     "source": "Welcome to VelvetOS",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1819"
+      "src/ui/ui.ts:1891"
     ],
     "args": []
   },
@@ -10213,7 +10407,7 @@
     "source": "You need {amount} more",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:348"
+      "src/ui/shell.ts:349"
     ],
     "args": [
       "amount"
@@ -10324,7 +10518,7 @@
     "source": "Your balance and every transaction. Send money to your team and to people in the story. A red dot means new activity.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1825"
+      "src/ui/ui.ts:1897"
     ],
     "args": []
   },
@@ -10340,7 +10534,7 @@
     "source": "Your books. End three midnights in a row in the red and you’re bankrupt.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1832"
+      "src/ui/ui.ts:1904"
     ],
     "args": []
   },
@@ -10356,7 +10550,7 @@
     "source": "Your current empire and its save will be lost.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:914"
+      "src/ui/ui.ts:948"
     ],
     "args": []
   },
@@ -10380,7 +10574,7 @@
     "source": "Your empire ran into a problem and needs to restart. We’re just collecting some error info, and then you can start over.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1858"
+      "src/ui/ui.ts:1930"
     ],
     "args": []
   },
@@ -10421,7 +10615,7 @@
     "source": "Your receptionist accepts or declines new inquiries on gut feeling",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:262"
+      "src/ui/shell.ts:263"
     ],
     "args": []
   },
@@ -10445,7 +10639,7 @@
     "source": "Your story notebook: the current chapter and its objectives, the people in your story and how far they trust you, and every decision you’ve made.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1823"
+      "src/ui/ui.ts:1895"
     ],
     "args": []
   },
@@ -10455,6 +10649,14 @@
     "refs": [
       "src/ui/apps/bank.ts:199",
       "src/ui/apps/bank.ts:218"
+    ],
+    "args": []
+  },
+  "Yours": {
+    "source": "Yours",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:448"
     ],
     "args": []
   },
@@ -11981,6 +12183,17 @@
       "Help text. Keep HTML tags and {placeholders}."
     ]
   },
+  "Districts": {
+    "source": "Districts",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts properties.districts.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
+  },
   "Done, current and locked chapters, and the endings you can reach. Your choices decide which ending you get. After an ending, your business keeps running as a sandbox.": {
     "source": "Done, current and locked chapters, and the endings you can reach. Your choices decide which ending you get. After an ending, your business keeps running as a sandbox.",
     "domain": "help",
@@ -12170,6 +12383,17 @@
     "domain": "help",
     "refs": [
       "ui/help/content.ts casebook.decisions.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
+  "Every city is a patchwork of districts, each with its own streets. Point at one for its card: what’s yours there, the lots for lease, and the people you know. The deeper colour is where you do business; the rest of town is just for looking.": {
+    "source": "Every city is a patchwork of districts, each with its own streets. Point at one for its card: what’s yours there, the lots for lease, and the people you know. The deeper colour is where you do business; the rest of town is just for looking.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts properties.districts.text"
     ],
     "args": [],
     "notes": [
@@ -12791,6 +13015,17 @@
       "Help text. Keep HTML tags and {placeholders}."
     ]
   },
+  "Marked in red": {
+    "source": "Marked in red",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts properties.redpen.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
+  },
   "Midnight line": {
     "source": "Midnight line",
     "domain": "help",
@@ -13025,6 +13260,18 @@
     "domain": "help",
     "refs": [
       "ui/help/content.ts mail.flags.where"
+    ],
+    "args": [],
+    "notes": [
+      "Where to find something on screen."
+    ]
+  },
+  "On the city map.": {
+    "source": "On the city map.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts properties.districts.where",
+      "ui/help/content.ts properties.redpen.where"
     ],
     "args": [],
     "notes": [
@@ -13780,6 +14027,17 @@
       "Help section heading."
     ]
   },
+  "Scroll all the way out over the city (or press <b>M</b>, or the map button beside the city on the taskbar) and the streets give way to the <b>City plan</b>: the Nightly Herald’s map of the whole town. Scroll in past it, over the part of town you work in, and you’re back down on that street.": {
+    "source": "Scroll all the way out over the city (or press <b>M</b>, or the map button beside the city on the taskbar) and the streets give way to the <b>City plan</b>: the Nightly Herald’s map of the whole town. Scroll in past it, over the part of town you work in, and you’re back down on that street.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts properties.citymap.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
   "Search help": {
     "source": "Search help",
     "domain": "help",
@@ -14075,6 +14333,17 @@
       "Help topic title."
     ]
   },
+  "Streets and city map": {
+    "source": "Streets and city map",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts properties.citymap.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
+  },
   "Support staff tab.": {
     "source": "Support staff tab.",
     "domain": "help",
@@ -14152,6 +14421,17 @@
     "args": [],
     "notes": [
       "Help text. Keep HTML tags and {placeholders}."
+    ]
+  },
+  "The city map": {
+    "source": "The city map",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts properties section"
+    ],
+    "args": [],
+    "notes": [
+      "Help section heading."
     ]
   },
   "The client is answering your check. The clock keeps running while you wait (it only pauses while you're reading), so the answer can arrive.": {
@@ -15104,6 +15384,17 @@
     "args": [],
     "notes": [
       "Help pane introduction."
+    ]
+  },
+  "Your venues are printed in red with how busy they are. Police closures are stamped, a raid you’ve been warned about is circled, and money coming in is written beside the venue. Click a venue to open it here; click someone you know (their initials on a landmark) to open their profile.": {
+    "source": "Your venues are printed in red with how busy they are. Police closures are stamped, a raid you’ve been warned about is circled, and money coming in is written beside the venue. Click a venue to open it here; click someone you know (their initials on a landmark) to open their profile.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts properties.redpen.text"
+    ],
+    "args": [],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
     ]
   },
   "Your venues in this city, or the vacant lots you can lease.": {
@@ -20098,11 +20389,13 @@
     "source": "City Hall",
     "domain": "news",
     "refs": [
-      "config/news.ts AUTHORS.Politics"
+      "config/news.ts AUTHORS.Politics",
+      "config/plans/rustport.ts landmarks.cityhall"
     ],
     "args": [],
     "notes": [
-      "Newspaper desk (after a reporter’s name) or a byline."
+      "Newspaper desk (after a reporter’s name) or a byline.",
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
     ]
   },
   "City installs 400 parking meters, zero parking spaces": {
@@ -21633,6 +21926,17 @@
       "Its sub-headline."
     ]
   },
+  "14th Precinct": {
+    "source": "14th Precinct",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts landmarks.precinct"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
   "A legit-looking storefront with steady walk-in traffic.": {
     "source": "A legit-looking storefront with steady walk-in traffic.",
     "domain": "world",
@@ -21649,6 +21953,28 @@
     ],
     "args": []
   },
+  "Anchor Circle": {
+    "source": "Anchor Circle",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts roads.circles"
+    ],
+    "args": [],
+    "notes": [
+      "A roundabout or plaza on the city map."
+    ]
+  },
+  "Arc Gardens": {
+    "source": "Arc Gardens",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.arc.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
   "At the door": {
     "source": "At the door",
     "domain": "world",
@@ -21658,6 +21984,17 @@
     "args": [],
     "notes": [
       "Kind of advertising platform."
+    ]
+  },
+  "Bankers’ mansions on the ridge": {
+    "source": "Bankers’ mansions on the ridge",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.northcrest.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
     ]
   },
   "Bar and music downstairs, private rooms upstairs. Busy, loud — and noticed.": {
@@ -21676,6 +22013,107 @@
     ],
     "args": []
   },
+  "Bells on Sunday, whispers the rest of the week": {
+    "source": "Bells on Sunday, whispers the rest of the week",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.cathedral.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Big hotels with bigger swimming pools": {
+    "source": "Big hotels with bigger swimming pools",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.northshore.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Boathouses and mosquitoes": {
+    "source": "Boathouses and mosquitoes",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.lagoon.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Brick walk-ups and the council chamber": {
+    "source": "Brick walk-ups and the council chamber",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.oldtown.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Bungalows, lawn sprinklers, neighbours who notice": {
+    "source": "Bungalows, lawn sprinklers, neighbours who notice",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.coral.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Cannery Row": {
+    "source": "Cannery Row",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.cannery.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Cathedral Close": {
+    "source": "Cathedral Close",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.cathedral.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Cathedral Square": {
+    "source": "Cathedral Square",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts areas"
+    ],
+    "args": [],
+    "notes": [
+      "A park, beach, square or quay on the city map."
+    ]
+  },
+  "Central Station": {
+    "source": "Central Station",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts landmarks.station",
+      "config/plans/lumen.ts rail.station"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map.",
+      "A railway station."
+    ]
+  },
   "Cheap and busy. Full of time-wasters — and the vice squad reads it too.": {
     "source": "Cheap and busy. Full of time-wasters — and the vice squad reads it too.",
     "domain": "world",
@@ -21691,6 +22129,28 @@
       "config/cities.ts rustport.blurb"
     ],
     "args": []
+  },
+  "Cheap rent, late nights, the smell of fish": {
+    "source": "Cheap rent, late nights, the smell of fish",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.cannery.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Circuit Row": {
+    "source": "Circuit Row",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.circuit.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
   },
   "Classifieds board": {
     "source": "Classifieds board",
@@ -21712,6 +22172,162 @@
     "args": [],
     "notes": [
       "Job title."
+    ]
+  },
+  "Clerks, schools and Sunday lunches": {
+    "source": "Clerks, schools and Sunday lunches",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.northgate.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Clubs, arcades and signs bright enough to read by": {
+    "source": "Clubs, arcades and signs bright enough to read by",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.strip.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Coast Line": {
+    "source": "Coast Line",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts rail"
+    ],
+    "args": [],
+    "notes": [
+      "A railway line on the city map."
+    ]
+  },
+  "Convention Center": {
+    "source": "Convention Center",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts landmarks.convention"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Convention Quarter": {
+    "source": "Convention Quarter",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.convention.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Coral Gardens": {
+    "source": "Coral Gardens",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.coral.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Coral Park": {
+    "source": "Coral Park",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts areas"
+    ],
+    "args": [],
+    "notes": [
+      "A park, beach, square or quay on the city map."
+    ]
+  },
+  "Counting houses, now galleries and wine bars": {
+    "source": "Counting houses, now galleries and wine bars",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.oldmint.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Cove Marina": {
+    "source": "Cove Marina",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts landmarks.marina",
+      "config/plans/palmcove.ts areas"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map.",
+      "A park, beach, square or quay on the city map."
+    ]
+  },
+  "Cranes, containers and Sorrel’s men": {
+    "source": "Cranes, containers and Sorrel’s men",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.docks.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Crest Cathedral": {
+    "source": "Crest Cathedral",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts landmarks.cathedral"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Crown Circus": {
+    "source": "Crown Circus",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts roads.circles"
+    ],
+    "args": [],
+    "notes": [
+      "A roundabout or plaza on the city map."
+    ]
+  },
+  "Crown Line": {
+    "source": "Crown Line",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts rail"
+    ],
+    "args": [],
+    "notes": [
+      "A railway line on the city map."
+    ]
+  },
+  "Crown Terrace": {
+    "source": "Crown Terrace",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.crown.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
   "Discreet Apartment": {
@@ -21736,6 +22352,50 @@
       "A goal / achievement."
     ]
   },
+  "East End": {
+    "source": "East End",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.eastend.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Eighteen holes and a clubhouse bar": {
+    "source": "Eighteen holes and a clubhouse bar",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.links.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Embassy Row": {
+    "source": "Embassy Row",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.embassy.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Estates you can’t see from the road": {
+    "source": "Estates you can’t see from the road",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.kingsgate.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
   "Expand into a second city": {
     "source": "Expand into a second city",
     "domain": "world",
@@ -21747,6 +22407,72 @@
       "A goal / achievement."
     ]
   },
+  "Ferry Point": {
+    "source": "Ferry Point",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.ferry.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Fishing shacks on stilts": {
+    "source": "Fishing shacks on stilts",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.saltmarsh.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Flags, limousines and diplomatic plates": {
+    "source": "Flags, limousines and diplomatic plates",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.embassy.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Founders Circle": {
+    "source": "Founders Circle",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts roads.circles"
+    ],
+    "args": [],
+    "notes": [
+      "A roundabout or plaza on the city map."
+    ]
+  },
+  "Founders Park": {
+    "source": "Founders Park",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts areas"
+    ],
+    "args": [],
+    "notes": [
+      "A park, beach, square or quay on the city map."
+    ]
+  },
+  "Fountain Circle": {
+    "source": "Fountain Circle",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts roads.circles"
+    ],
+    "args": [],
+    "notes": [
+      "A roundabout or plaza on the city map."
+    ]
+  },
   "Free. Grows with your reputation in the city.": {
     "source": "Free. Grows with your reputation in the city.",
     "domain": "world",
@@ -21755,6 +22481,50 @@
     ],
     "args": []
   },
+  "Freight sheds and night shifts": {
+    "source": "Freight sheds and night shifts",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.railyards.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Freight yards and all-night diners": {
+    "source": "Freight yards and all-night diners",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.sidings.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Fruit stands, cantinas and card games in back rooms": {
+    "source": "Fruit stands, cantinas and card games in back rooms",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.mango.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Garden flats behind iron railings": {
+    "source": "Garden flats behind iron railings",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.ivy.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
   "Gated, discreet and luxurious. Wealthy clients feel at home here.": {
     "source": "Gated, discreet and luxurious. Wealthy clients feel at home here.",
     "domain": "world",
@@ -21762,6 +22532,17 @@
       "config/venues.ts villa.desc"
     ],
     "args": []
+  },
+  "Glass towers that never switch the lights off": {
+    "source": "Glass towers that never switch the lights off",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.exchange.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
   },
   "Goldcrest": {
     "source": "Goldcrest",
@@ -21774,6 +22555,41 @@
       "Fictional city. Translate or transliterate, and keep it the same everywhere (see glossary)."
     ]
   },
+  "Goldcrest Police HQ": {
+    "source": "Goldcrest Police HQ",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts landmarks.police"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Goldcrest Terminus": {
+    "source": "Goldcrest Terminus",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts landmarks.station",
+      "config/plans/goldcrest.ts rail.station"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map.",
+      "A railway station."
+    ]
+  },
+  "Grand Palms Hotel": {
+    "source": "Grand Palms Hotel",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts landmarks.grandpalms"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
   "Gritty harbor town": {
     "source": "Gritty harbor town",
     "domain": "world",
@@ -21781,6 +22597,39 @@
       "config/cities.ts rustport.tagline"
     ],
     "args": []
+  },
+  "Halo Park": {
+    "source": "Halo Park",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts areas"
+    ],
+    "args": [],
+    "notes": [
+      "A park, beach, square or quay on the city map."
+    ]
+  },
+  "Halo Plaza": {
+    "source": "Halo Plaza",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts roads.circles"
+    ],
+    "args": [],
+    "notes": [
+      "A roundabout or plaza on the city map."
+    ]
+  },
+  "Harbour Quay": {
+    "source": "Harbour Quay",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts areas"
+    ],
+    "args": [],
+    "notes": [
+      "A park, beach, square or quay on the city map."
+    ]
   },
   "Have $100,000 cash on hand": {
     "source": "Have $100,000 cash on hand",
@@ -21804,6 +22653,17 @@
       "A goal / achievement."
     ]
   },
+  "Hedges trimmed to the inch": {
+    "source": "Hedges trimmed to the inch",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.laurel.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
   "High-roller": {
     "source": "High-roller",
     "domain": "world",
@@ -21815,6 +22675,28 @@
       "How wealthy a client is."
     ]
   },
+  "Highline": {
+    "source": "Highline",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.highline.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Hillside": {
+    "source": "Hillside",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.hillside.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
   "Hire a receptionist to help screen inquiries": {
     "source": "Hire a receptionist to help screen inquiries",
     "domain": "world",
@@ -21824,6 +22706,39 @@
     "args": [],
     "notes": [
       "A goal / achievement."
+    ]
+  },
+  "Hotel Row": {
+    "source": "Hotel Row",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.hotelrow.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Hotel Sovereign": {
+    "source": "Hotel Sovereign",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts landmarks.hotel"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Hotels, theatres and the best-dressed doormen": {
+    "source": "Hotels, theatres and the best-dressed doormen",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.midtown.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
     ]
   },
   "Huge audience, lots of noise. Works better the more people talk about you.": {
@@ -21850,6 +22765,94 @@
     ],
     "args": []
   },
+  "Ivy Court": {
+    "source": "Ivy Court",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.ivy.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Kingsgate": {
+    "source": "Kingsgate",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.kingsgate.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Lagoon": {
+    "source": "Lagoon",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.lagoon.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Lagoon Creek": {
+    "source": "Lagoon Creek",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts river"
+    ],
+    "args": [],
+    "notes": [
+      "A river or canal on the city map."
+    ]
+  },
+  "Laurel Gardens": {
+    "source": "Laurel Gardens",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.laurel.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Leafy terraces for people who made it": {
+    "source": "Leafy terraces for people who made it",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.arc.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Lofts in the old textile mills": {
+    "source": "Lofts in the old textile mills",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.mill.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Long sheds where rope was spun": {
+    "source": "Long sheds where rope was spun",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.ropewalk.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
   "Lumen City": {
     "source": "Lumen City",
     "domain": "world",
@@ -21859,6 +22862,50 @@
     "args": [],
     "notes": [
       "Fictional city. Translate or transliterate, and keep it the same everywhere (see glossary)."
+    ]
+  },
+  "Lumen Tower": {
+    "source": "Lumen Tower",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts landmarks.tower"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Mango Row": {
+    "source": "Mango Row",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.mango.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Market Quarter": {
+    "source": "Market Quarter",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.market.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Marquees, stage doors and late suppers": {
+    "source": "Marquees, stage doors and late suppers",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.theatre.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
     ]
   },
   "Massage Parlor": {
@@ -21872,6 +22919,17 @@
       "Kind of venue."
     ]
   },
+  "Metro Line": {
+    "source": "Metro Line",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts rail"
+    ],
+    "args": [],
+    "notes": [
+      "A railway line on the city map."
+    ]
+  },
   "Mid-range": {
     "source": "Mid-range",
     "domain": "world",
@@ -21883,6 +22941,50 @@
       "How wealthy a client is."
     ]
   },
+  "Midtown": {
+    "source": "Midtown",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.midtown.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Mill District": {
+    "source": "Mill District",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.mill.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Mint Hill": {
+    "source": "Mint Hill",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.minthill.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Name badges, expense accounts, lonely salesmen": {
+    "source": "Name badges, expense accounts, lonely salesmen",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.convention.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
   "Neon downtown": {
     "source": "Neon downtown",
     "domain": "world",
@@ -21891,6 +22993,94 @@
     ],
     "args": []
   },
+  "Neon Strip": {
+    "source": "Neon Strip",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.strip.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "North Shore": {
+    "source": "North Shore",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.northshore.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Northcrest": {
+    "source": "Northcrest",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.northcrest.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Northgate": {
+    "source": "Northgate",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.northgate.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Offices by day, empty canyons by night": {
+    "source": "Offices by day, empty canyons by night",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.highline.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Old Cove": {
+    "source": "Old Cove",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.oldcove.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Old ironworks turned into lofts and galleries": {
+    "source": "Old ironworks turned into lofts and galleries",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.foundry.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Old Mint": {
+    "source": "Old Mint",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.oldmint.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
   "Old money": {
     "source": "Old money",
     "domain": "world",
@@ -21898,6 +23088,39 @@
       "config/cities.ts goldcrest.tagline"
     ],
     "args": []
+  },
+  "Old money in new penthouses": {
+    "source": "Old money in new penthouses",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.uptown.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Old stables made into very discreet homes": {
+    "source": "Old stables made into very discreet homes",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.mews.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Old Town": {
+    "source": "Old Town",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.oldtown.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
   },
   "Palm Cove": {
     "source": "Palm Cove",
@@ -21910,6 +23133,63 @@
       "Fictional city. Translate or transliterate, and keep it the same everywhere (see glossary)."
     ]
   },
+  "Palm Cove Beach": {
+    "source": "Palm Cove Beach",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.beach.name",
+      "config/plans/palmcove.ts areas"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short.",
+      "A park, beach, square or quay on the city map."
+    ]
+  },
+  "Palm Cove Police": {
+    "source": "Palm Cove Police",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts landmarks.police"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Palm Hills": {
+    "source": "Palm Hills",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.palmhills.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Palmetto": {
+    "source": "Palmetto",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.palmetto.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Parkside": {
+    "source": "Parkside",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.parkside.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
   "People who walk in off the street. Comes from venues with street presence.": {
     "source": "People who walk in off the street. Comes from venues with street presence.",
     "domain": "world",
@@ -21917,6 +23197,28 @@
       "config/platforms.ts walkin.desc"
     ],
     "args": []
+  },
+  "Pink stucco, sea views and room service at 3 a.m.": {
+    "source": "Pink stucco, sea views and room service at 3 a.m.",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.hotelrow.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Precinct 9": {
+    "source": "Precinct 9",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts landmarks.precinct"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
   },
   "Private Villa": {
     "source": "Private Villa",
@@ -21927,6 +23229,39 @@
     "args": [],
     "notes": [
       "Kind of venue."
+    ]
+  },
+  "Quiet streets the tourists never find": {
+    "source": "Quiet streets the tourists never find",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.palmetto.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Radio shops, repair benches and pirate tapes": {
+    "source": "Radio shops, repair benches and pirate tapes",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.circuit.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Rail Yards": {
+    "source": "Rail Yards",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.railyards.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
   "Reach 60 reputation in any city": {
@@ -21970,6 +23305,17 @@
       "Kind of advertising platform."
     ]
   },
+  "Regent Park": {
+    "source": "Regent Park",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts areas"
+    ],
+    "args": [],
+    "notes": [
+      "A park, beach, square or quay on the city map."
+    ]
+  },
   "Removes aggressive clients, may spot sting teams, and makes companions feel safe.": {
     "source": "Removes aggressive clients, may spot sting teams, and makes companions feel safe.",
     "domain": "world",
@@ -21985,6 +23331,39 @@
       "config/staff.ts cleaner.desc"
     ],
     "args": []
+  },
+  "Ropewalk": {
+    "source": "Ropewalk",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.ropewalk.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Row houses and corner shops": {
+    "source": "Row houses and corner shops",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.eastend.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Royal Canal": {
+    "source": "Royal Canal",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts river"
+    ],
+    "args": [],
+    "notes": [
+      "A river or canal on the city map."
+    ]
   },
   "Run 2 venues at once": {
     "source": "Run 2 venues at once",
@@ -22008,6 +23387,17 @@
       "A goal / achievement."
     ]
   },
+  "Rust River": {
+    "source": "Rust River",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts river"
+    ],
+    "args": [],
+    "notes": [
+      "A river or canal on the city map."
+    ]
+  },
   "Rustport": {
     "source": "Rustport",
     "domain": "world",
@@ -22017,6 +23407,28 @@
     "args": [],
     "notes": [
       "Fictional city. Translate or transliterate, and keep it the same everywhere (see glossary)."
+    ]
+  },
+  "Salon Lumière": {
+    "source": "Salon Lumière",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts landmarks.salon"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Saltmarsh": {
+    "source": "Saltmarsh",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.saltmarsh.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
   "Security": {
@@ -22052,6 +23464,61 @@
       "Kind of advertising platform."
     ]
   },
+  "Sorrel & Sons": {
+    "source": "Sorrel & Sons",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts landmarks.sorrel"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Southgate": {
+    "source": "Southgate",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.southgate.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Stalls by day, neon by night": {
+    "source": "Stalls by day, neon by night",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.market.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Sunset Strip": {
+    "source": "Sunset Strip",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.sunset.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Tenements on the wrong side of the tracks": {
+    "source": "Tenements on the wrong side of the tracks",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.southgate.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
   "The deepest pockets in the country — and a mayor running on zero tolerance.": {
     "source": "The deepest pockets in the country — and a mayor running on zero tolerance.",
     "domain": "world",
@@ -22060,6 +23527,151 @@
     ],
     "args": []
   },
+  "The Docks": {
+    "source": "The Docks",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.docks.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "The Exchange": {
+    "source": "The Exchange",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.exchange.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "The ferry, the fish market and the lighthouse": {
+    "source": "The ferry, the fish market and the lighthouse",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.ferry.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "The fishing village Palm Cove used to be": {
+    "source": "The fishing village Palm Cove used to be",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.oldcove.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "The Foundry": {
+    "source": "The Foundry",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.foundry.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "The Links": {
+    "source": "The Links",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.links.name",
+      "config/plans/goldcrest.ts areas"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short.",
+      "A park, beach, square or quay on the city map."
+    ]
+  },
+  "The Majestic": {
+    "source": "The Majestic",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts landmarks.majestic"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "The Marina": {
+    "source": "The Marina",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.marina.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "The Mews": {
+    "source": "The Mews",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.mews.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "The Nightly Herald": {
+    "source": "The Nightly Herald",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts landmarks.herald"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "The Regent Club": {
+    "source": "The Regent Club",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts landmarks.club"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "The Sidings": {
+    "source": "The Sidings",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.sidings.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Theatre Row": {
+    "source": "Theatre Row",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.theatre.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
   "Tourists, conventions and packed weekends. Wallets open wide on vacation.": {
     "source": "Tourists, conventions and packed weekends. Wallets open wide on vacation.",
     "domain": "world",
@@ -22067,6 +23679,63 @@
       "config/cities.ts palmcove.blurb"
     ],
     "args": []
+  },
+  "Town Hall": {
+    "source": "Town Hall",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts landmarks.hall"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Townhouses that look at the park and nothing else": {
+    "source": "Townhouses that look at the park and nothing else",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.parkside.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Umbrellas, lifeguards and sunburn": {
+    "source": "Umbrellas, lifeguards and sunburn",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.beach.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Union Station": {
+    "source": "Union Station",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts landmarks.station",
+      "config/plans/rustport.ts rail.station"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map.",
+      "A railway station."
+    ]
+  },
+  "Uptown": {
+    "source": "Uptown",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.uptown.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
   },
   "Velvet Lounge": {
     "source": "Velvet Lounge",
@@ -22090,6 +23759,94 @@
       "Kind of advertising platform."
     ]
   },
+  "Villa Rousseau": {
+    "source": "Villa Rousseau",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts landmarks.villa"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Villas behind hedges, and the people who own them": {
+    "source": "Villas behind hedges, and the people who own them",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.palmhills.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Villas, hedges and long memories": {
+    "source": "Villas, hedges and long memories",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts districts.hillside.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Walk-ups, laundromats and night buses": {
+    "source": "Walk-ups, laundromats and night buses",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.westend.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "West End": {
+    "source": "West End",
+    "domain": "world",
+    "refs": [
+      "config/plans/lumen.ts districts.westend.name"
+    ],
+    "args": [],
+    "notes": [
+      "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Where the old coin was struck and the new money lives": {
+    "source": "Where the old coin was struck and the new money lives",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.minthill.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Where the tourists go after the tourists go to bed": {
+    "source": "Where the tourists go after the tourists go to bed",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.sunset.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "White terraces with brass door knockers": {
+    "source": "White terraces with brass door knockers",
+    "domain": "world",
+    "refs": [
+      "config/plans/goldcrest.ts districts.crown.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
+  },
   "Word of mouth": {
     "source": "Word of mouth",
     "domain": "world",
@@ -22108,6 +23865,17 @@
       "config/staff.ts driver.desc"
     ],
     "args": []
+  },
+  "Yachts, yacht brokers and yacht brokers’ wives": {
+    "source": "Yachts, yacht brokers and yacht brokers’ wives",
+    "domain": "world",
+    "refs": [
+      "config/plans/palmcove.ts districts.marina.blurb"
+    ],
+    "args": [],
+    "notes": [
+      "One line of flavour about a district (the map’s district card)."
+    ]
   },
   "\"You get paid when I get what I want.\"": {
     "source": "\"You get paid when I get what I want.\"",

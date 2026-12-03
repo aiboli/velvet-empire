@@ -18,6 +18,7 @@
     "test:music": "esbuild tools/test-music.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/test-music.mjs && node node_modules/.cache/test-music.mjs"
   },
   "dependencies": {
+    "clipper2-ts": "2.0.1",
     "morphdom": "^2.7.8",
     "three": "0.187.0"
   },

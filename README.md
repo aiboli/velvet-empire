@@ -17,6 +17,12 @@ palms, a deep blue sky and a sea that sets the sun. The buildings come from a pr
 The interface is **VelvetOS**, a parody desktop: the 3D city is the wallpaper, and every
 management screen is an "app" in a draggable, resizable window that looks like a real-world tool.
 
+Each city is a real-looking town: a patchwork of districts, each with its own street grid, cut by
+rivers, a railway and boulevards. Scroll all the way out (or press `M`) and the streets give way
+to the **City plan**, the whole town printed like an old newspaper map, in one spot colour on
+newsprint, with your venues and warnings marked in red pen. Both views are drawn from the same
+city plan (`src/config/plans/`), so they always match.
+
 | App | Looks like | What it does |
 |---|---|---|
 | Phone | iPhone Messages | Client inquiries as chats — read, ask for ID or a deposit, accept or decline. Your wife's chat is always pinned on top: she thinks you still work in tech |
@@ -108,6 +114,14 @@ origin's `localStorage`, so `npm run story-map` only sees a save when no other d
 the map picks the new save up by itself; in the game's console, `debug.storyMap()` saves and opens it.
 It is never part of `npm run build`, which only builds `index.html`.
 
+### City plan viewer (dev tool)
+
+**/tools/city-plan.html** on the dev server draws a city's generated plan: districts, roads, blocks,
+building plots, lots (with the paths clients and police take to them) and the road graph, with the
+pointer's coordinates for editing the plans in `src/config/plans/`. It lists problems such as
+districts that don't share a corner or a lot that doesn't fit on a street front. Not part of
+`npm run build`.
+
 ### City kit (dev tool)
 
 **/tools/city-kit.html** on the dev server shows every building archetype of the kit (hotel slab,
@@ -120,6 +134,7 @@ as a glTF binary for use in other tools. Not part of `npm run build`.
 | Input | Action |
 |---|---|
 | Left-drag / right-drag / wheel | Pan / rotate / zoom the city |
+| Wheel out past the furthest zoom, `M`, or the map button on the taskbar | The City plan (paper map); wheel back in over where you play to land on that street |
 | Click a lot or its label | Open it in Keyring (manage the venue, or lease the lot) |
 | Taskbar / double-click desktop icons | Open apps; drag title bars, resize from edges, double-click to maximise, drag to a screen edge to snap |
 | `Space` | Pause / resume |
@@ -172,7 +187,10 @@ src/
     bank.ts        Payees and transfers (every money movement is also a bank transaction)
   i18n/          Localization: t()/msg() API, message format, locales, catalogs per language
   music/         Soundtrack audio files (listed in config/music.ts)
-  render/        Three.js low-poly world: procedural cities, venue models, actors, day/night, sky
+  plan/          The city plan behind both views: build.ts turns a city's authored districts, water,
+                 railway and avenues into streets, blocks, building plots, lots and a road graph
+  render/        Three.js low-poly world: the city built from its plan (cityBuilder.ts, ground and
+                 streets in planSurfaces.ts), traffic.ts (cars, walkers, trains), day/night, sky
     kit/           The city-pop building kit: geometry writer, painted glass/sign textures,
                    shared materials, building archetypes + venue models (buildings.ts), trees
   ui/            VelvetOS: window manager (wm.ts), shell (taskbar, Start, flyouts), the closing
@@ -180,12 +198,16 @@ src/
     help/          In-game help: content.ts (topics per app, numbers read from config) and the pane
     music.ts       The audio player behind Encore (one <audio> element for the whole page)
     subtitles.ts   The subtitle player: shows your thoughts line by line, timed to be read
+    cityMap.ts     The City plan: the paper map, its district cards and red-pen marks
+    streetLabels.ts  District, street and landmark names over the 3D streets, by zoom
   dev/cityKit/   The city kit showroom (tools/city-kit.html)
+  dev/cityPlan/  The city plan viewer (tools/city-plan.html)
   dev/storyMap/  The story map dev tool: model.ts reads the story config into a graph and lints it,
                  layout.ts places it, live.ts reads a save, main.ts draws the page
 tools/simulate.ts  Balance simulator that plays the real rules with a scripted manager
 tools/story-map.html  Entry page of the story map (dev server only)
 tools/city-kit.html   Entry page of the city kit showroom (dev server only)
+tools/city-plan.html  Entry page of the city plan viewer (dev server only)
 tools/i18n.ts      Localization tool: extract, check, export / import for translators
 docs/GAME_DESIGN.md  Current rules, where each lives, and open design questions
 docs/LOCALIZATION.md How localization works and the rules for player-facing text

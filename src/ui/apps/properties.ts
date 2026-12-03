@@ -1,7 +1,7 @@
 import { BALANCE } from '../../config/game';
 import { CITIES } from '../../config/cities';
 import { VENUE_ORDER, VENUE_TYPES } from '../../config/venues';
-import { LOTS } from '../../render/layout';
+import { lotCount } from '../../plan/build';
 import { N_, t, tc } from '../../i18n';
 import type { Game } from '../../sim/game';
 import type { Venue } from '../../sim/types';
@@ -62,7 +62,7 @@ export function renderProperties({ game, ui }: Ctx): string {
   const id = s.currentCityId;
   const cs = s.cities[id];
   const venues = game.venuesIn(id);
-  const vacant = LOTS.length - venues.length;
+  const vacant = lotCount(id) - venues.length;
   const night = game.hour >= 19 || game.hour < 6;
   const tab = (tb: UIState['propTab'], label: string, n: number) =>
     `<button class="${ui.propTab === tb ? 'on' : ''}"${act('prop-tab', { t: tb })}>${esc(label)}<span>${n}</span></button>`;
@@ -150,7 +150,7 @@ function venueCard(game: Game, ui: UIState, v: Venue, night: boolean): string {
 }
 
 function lease(game: Game, ui: UIState, cityId: string, night: boolean): string {
-  const vacant = LOTS.map((_, i) => i).filter((i) => !game.venueAt(cityId, i));
+  const vacant = Array.from({ length: lotCount(cityId) }, (_, i) => i).filter((i) => !game.venueAt(cityId, i));
   const city = cityName(cityId);
   if (!vacant.length) {
     return `<div class="kr-empty">${I.key}<b>${esc(t('No vacant lots in {city}', { city }))}</b><span>${t('Every lot is leased. End a lease to free one up.')}</span></div>`;

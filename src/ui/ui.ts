@@ -34,6 +34,10 @@ import { I, appIcon } from './icons';
 import { desktopIcons, notificationCenter, quickSettings, sourceOf, startMenu, taskView, taskbarCenter, taskbarLeft, taskbarTray } from './shell';
 import type { AppId, Ctx, FlyoutId, PhoneBanner, UIState } from './state';
 import { WindowManager } from './wm';
+import { CityMap } from './cityMap';
+import { StreetLabels } from './streetLabels';
+import { getPlan } from '../plan/build';
+import type { Pt } from '../plan/types';
 
 interface DialogButton {
   label: string;
@@ -165,10 +169,16 @@ export class UI {
     relSince: 0,
     setPage: 'language',
     subs: { on: true, size: 'medium' },
+    mapOn: false,
   };
 
   private wm: WindowManager;
   private subs!: Subtitles;
+  /** The paper City plan (shown when you zoom right out). */
+  private map!: CityMap;
+  private mapTimer = 0;
+  /** District, street and landmark names over the 3D streets. */
+  private streetLabels!: StreetLabels;
   /** The Relationships app was on screen at the last render (its "new" marks reset when it comes back). */
   private relShown = false;
   private el!: {
@@ -230,12 +240,14 @@ export class UI {
     // A new language re-renders everything; window captions and city labels refresh too.
     onLocaleChange(() => {
       this.labelHtml = [];
+      this.streetLabels.rebuild(getPlan(this.game.state.currentCityId));
       this.lotsDirty = true;
       this.wm.relabel();
       this.subs.relabel();
       this.dirty = true;
     });
     world.onLotClick = (lot) => this.onLotClick(lot);
+    world.onZoomOutPast = () => this.setMap(true);
     // Encore plays the tracks this save has unlocked; a song counts as heard once it's in the player.
     music.playlist = () => unlockedTracks(this.game);
     music.onChange = () => {
@@ -287,6 +299,23 @@ export class UI {
     };
     this.subs = new Subtitles(this.root);
     this.st.subs = this.subs.settings;
+    this.map = new CityMap(this.root, this.game, {
+      openLot: (lot) => {
+        this.focusLot(lot, true);
+        this.dirty = true;
+      },
+      openPerson: (id) => {
+        this.wm.open('relations');
+        this.st.relSel = id;
+        this.dirty = true;
+      },
+      exit: (at) => this.setMap(false, at),
+    });
+    const sl = document.createElement('div');
+    sl.className = 'labels sl-layer';
+    this.el.labels.before(sl);
+    this.streetLabels = new StreetLabels(sl, this.world);
+    this.streetLabels.setCity(getPlan(this.game.state.currentCityId));
   }
 
   private bind() {
@@ -427,6 +456,8 @@ export class UI {
         this.game.setSpeed(Number(e.key));
       } else if (e.key === 'i' || e.key === 'I') {
         this.wm.taskbarClick('phone');
+      } else if ((e.key === 'm' || e.key === 'M') && !this.dialog) {
+        this.setMap(!this.st.mapOn);
       } else if (e.key === 'Enter' && this.dialog) {
         // Enter presses the dialog's main button ("Next day ›", "Begin"…).
         e.preventDefault();
@@ -501,6 +532,9 @@ export class UI {
       case 'city':
         this.selectCity(d.city!);
         st.flyout = null;
+        break;
+      case 'map':
+        this.setMap(!st.mapOn);
         break;
       case 'unlock':
         this.result(g.unlockCity(d.city!), () => {
@@ -959,7 +993,35 @@ export class UI {
     this.world.setCity(id);
     this.world.syncLots(this.game);
     this.rebuildLabels();
+    this.streetLabels.setCity(getPlan(id));
+    if (this.st.mapOn) {
+      this.map.setCity(id);
+      this.map.open(getPlan(id).start);
+    }
     Object.assign(this.st, { focusLot: null, hrPerson: null, calSel: null, calDay: null, calHidden: [] });
+    this.dirty = true;
+  }
+
+  /** Swaps between the streets and the paper City plan, with a crossfade and a camera flight. */
+  private setMap(on: boolean, at?: Pt) {
+    if (on === this.st.mapOn) return;
+    this.st.mapOn = on;
+    clearTimeout(this.mapTimer);
+    if (on) {
+      const t = this.world.controls.target;
+      this.map.setCity(this.game.state.currentCityId);
+      this.map.open({ x: t.x, y: t.z });
+      this.world.liftOff();
+      // Stop drawing the streets once the paper covers them.
+      this.mapTimer = window.setTimeout(() => {
+        if (this.st.mapOn) this.world.paused = true;
+      }, 700);
+    } else {
+      const c = at ?? this.map.center;
+      this.world.paused = false;
+      this.world.landAt(c.x, c.y);
+      this.map.close();
+    }
     this.dirty = true;
   }
 
@@ -997,15 +1059,21 @@ export class UI {
         break;
       case 'money':
         if (here(e.cityId)) {
-          this.world.payout(e.lot, e.amount);
-          this.moneyPop(e.lot, e.amount);
+          if (this.st.mapOn) this.map.money(e.lot, e.amount);
+          else {
+            this.world.payout(e.lot, e.amount);
+            this.moneyPop(e.lot, e.amount);
+          }
         }
         break;
       case 'arrive':
-        if (here(e.cityId)) this.world.spawnClient(e.lot, e.kind);
+        if (here(e.cityId) && !this.st.mapOn) this.world.spawnClient(e.lot, e.kind);
         break;
       case 'police':
-        if (here(e.cityId)) this.world.spawnPolice(e.lot);
+        if (here(e.cityId)) {
+          if (this.st.mapOn) this.map.police(e.lot);
+          else this.world.spawnPolice(e.lot);
+        }
         break;
       case 'modal':
         this.showDialog({
@@ -1253,9 +1321,12 @@ export class UI {
     this.subs.clear();
     this.lastThread = null;
     this.unreadNotes = 0;
+    // A new or loaded game starts down on the streets.
+    if (this.st.mapOn) this.setMap(false);
     this.world.setCity(this.game.state.currentCityId);
     this.world.syncLots(this.game);
     this.rebuildLabels();
+    this.streetLabels.setCity(getPlan(this.game.state.currentCityId));
     this.syncHold();
     this.dirty = true;
     if (!this.game.state.seenIntro) this.showWelcome();
@@ -1292,7 +1363,11 @@ export class UI {
       this.world.syncLots(this.game);
       this.lotsDirty = false;
     }
-    this.updateLabels();
+    if (this.st.mapOn) this.map.update();
+    else {
+      this.updateLabels();
+      this.streetLabels.update();
+    }
     if (this.confirmTimer > 0) {
       this.confirmTimer -= dt;
       if (this.confirmTimer <= 0) {

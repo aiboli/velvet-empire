@@ -15,6 +15,7 @@ import { CONTACTS, TIES } from '../src/config/relationships';
 import { FAVORS, FAVOR_MAILS, PERKS } from '../src/config/favors';
 import { TRACKS } from '../src/config/music';
 import { CITIES } from '../src/config/cities';
+import { PLAN_DEFS } from '../src/config/plans';
 import { VENUE_TYPES } from '../src/config/venues';
 import { PLATFORMS } from '../src/config/platforms';
 import { STAFF_ROLES } from '../src/config/staff';
@@ -179,6 +180,23 @@ export function collectData(add: Add) {
     add(c.name, 'world', `config/cities.ts ${id}.name`, 'Fictional city. Translate or transliterate, and keep it the same everywhere (see glossary).');
     add(c.tagline, 'world', `config/cities.ts ${id}.tagline`);
     add(c.blurb, 'world', `config/cities.ts ${id}.blurb`);
+  }
+  // City plans (config/plans/): the districts, landmarks, parks and waters on the map. Street
+  // names stay as they are, like addresses.
+  for (const [id, p] of Object.entries(PLAN_DEFS)) {
+    const ref = `config/plans/${id}.ts`;
+    for (const d of p.districts) {
+      add(d.name, 'world', `${ref} districts.${d.id}.name`, 'A district of a fictional city, printed on the city map. Keep it short.');
+      add(d.blurb, 'world', `${ref} districts.${d.id}.blurb`, 'One line of flavour about a district (the map’s district card).');
+    }
+    for (const l of p.landmarks) add(l.name, 'world', `${ref} landmarks.${l.id}`, 'A landmark (station, hall, newspaper, club…) printed on the city map.');
+    for (const a of p.areas) if (a.name) add(a.name, 'world', `${ref} areas`, 'A park, beach, square or quay on the city map.');
+    for (const r of p.roads) for (const c of r.circles ?? []) if (c.name) add(c.name, 'world', `${ref} roads.circles`, 'A roundabout or plaza on the city map.');
+    if (p.river) add(p.river.name, 'world', `${ref} river`, 'A river or canal on the city map.');
+    if (p.rail) {
+      add(p.rail.name, 'world', `${ref} rail`, 'A railway line on the city map.');
+      if (p.rail.station) add(p.rail.station.name, 'world', `${ref} rail.station`, 'A railway station.');
+    }
   }
   for (const [id, v] of Object.entries(VENUE_TYPES)) {
     add(v.name, 'world', `config/venues.ts ${id}.name`, 'Kind of venue.');

@@ -857,6 +857,31 @@ export const HELP: Record<AppId, AppHelp> = {
           },
         ],
       },
+      {
+        title: 'The city map',
+        topics: [
+          {
+            id: 'citymap',
+            title: 'Streets and city map',
+            sel: '.tb-map',
+            text: `Scroll all the way out over the city (or press <b>M</b>, or the map button beside the city on the taskbar) and the streets give way to the <b>City plan</b>: the Nightly Herald’s map of the whole town. Scroll in past it, over the part of town you work in, and you’re back down on that street.`,
+          },
+          {
+            id: 'districts',
+            title: 'Districts',
+            sel: '.cmap-svg',
+            where: 'On the city map.',
+            text: `Every city is a patchwork of districts, each with its own streets. Point at one for its card: what’s yours there, the lots for lease, and the people you know. The deeper colour is where you do business; the rest of town is just for looking.`,
+          },
+          {
+            id: 'redpen',
+            title: 'Marked in red',
+            sel: '.cmap-live',
+            where: 'On the city map.',
+            text: `Your venues are printed in red with how busy they are. Police closures are stamped, a raid you’ve been warned about is circled, and money coming in is written beside the venue. Click a venue to open it here; click someone you know (their initials on a landmark) to open their profile.`,
+          },
+        ],
+      },
     ],
   },
 
