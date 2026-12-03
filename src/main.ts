@@ -1,23 +1,36 @@
 import './ui/css/index.css';
 import { Game } from './sim/game';
-import { loadGame } from './sim/save';
+import { deleteSave, loadGame } from './sim/save';
 import { World } from './render/world';
 import { UI } from './ui/ui';
 import { rollStory } from './sim/news';
 import { initialLocale, setLocale } from './i18n/loader';
 import { t } from './i18n';
+import { TitleScreen } from './title/titleScreen';
 
 // The language loads first so the very first frame is already translated.
 await setLocale(initialLocale(), false);
 
+// The title screen first: the game is set up once the player has chosen, under the boot screen.
+const saved = loadGame();
+const title = new TitleScreen(saved);
+const choice = await title.run();
+if (choice === 'new') deleteSave();
+
 const canvas = document.getElementById('scene') as HTMLCanvasElement;
 const uiRoot = document.getElementById('ui') as HTMLElement;
 
-const game = new Game(loadGame());
+const game = new Game(choice === 'load' ? saved : null);
 const world = new World(canvas);
 world.setCity(game.state.currentCityId);
 world.syncLots(game);
 const ui = new UI(uiRoot, game, world);
+
+// One frame now, while the boot screen still covers the page, so the city's shaders are compiled
+// before the desktop shows.
+world.update(0, game);
+ui.frame(0);
+world.render();
 
 let last = performance.now();
 function frame(now: number) {
@@ -30,6 +43,7 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+void title.finish();
 
 // Handy for debugging from the browser console during development.
 if (import.meta.env.DEV) {

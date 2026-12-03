@@ -1,0 +1,255 @@
+/* ---------------------------------------------------------------- title screen (src/title/) */
+.ttl {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #050409;
+  user-select: none;
+  transition: opacity 0.85s ease;
+}
+.ttl.out {
+  opacity: 0;
+  pointer-events: none;
+}
+.ttl-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* Darkens the left of the shot so the title and menu read. */
+.ttl-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 4, 10, 0.72) 0%, rgba(5, 4, 10, 0.38) 30%, rgba(5, 4, 10, 0) 55%),
+    linear-gradient(0deg, rgba(5, 4, 10, 0.6) 0%, rgba(5, 4, 10, 0) 42%);
+  transition: opacity 0.6s ease;
+}
+.ttl-ui {
+  position: absolute;
+  left: clamp(32px, 7vw, 128px);
+  bottom: clamp(44px, 12vh, 150px);
+  max-width: min(560px, 80vw);
+  transition:
+    opacity 0.45s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ttl.go .ttl-ui,
+.ttl.go .ttl-shade {
+  opacity: 0;
+}
+.ttl.go .ttl-ui {
+  transform: translateX(-18px);
+  pointer-events: none;
+}
+
+.ttl-title {
+  margin: 0;
+  font: 400 clamp(50px, 7vw, 116px) / 0.88 Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  text-transform: uppercase;
+  color: #f3e7ea;
+  text-shadow:
+    0 0 32px rgba(255, 92, 147, 0.28),
+    0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.ttl-w {
+  display: block;
+  opacity: 0;
+  letter-spacing: 0.32em;
+  filter: blur(10px);
+  animation: ttl-in 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s forwards;
+}
+.ttl-w2 {
+  padding-left: 0.62em;
+  animation-delay: 0.8s;
+}
+@keyframes ttl-in {
+  to {
+    opacity: 1;
+    letter-spacing: 0.04em;
+    filter: none;
+  }
+}
+.ttl-rule {
+  width: 0;
+  height: 1px;
+  margin: 28px 0 20px;
+  background: linear-gradient(90deg, #ff5c93, rgba(255, 92, 147, 0));
+  box-shadow: 0 0 10px rgba(255, 92, 147, 0.6);
+  animation: ttl-rule 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.6s forwards;
+}
+@keyframes ttl-rule {
+  to {
+    width: min(300px, 60vw);
+  }
+}
+
+.ttl-menu,
+.ttl-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.ttl-item {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 9px 0 9px 30px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: rgba(243, 231, 234, 0.6);
+  font: 500 15px/1.2 var(--font);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  transition:
+    color 0.25s ease,
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ttl-menu .ttl-item {
+  opacity: 0;
+  animation: ttl-fade 0.9s ease forwards;
+}
+.ttl-menu .ttl-item:nth-child(1) {
+  animation-delay: 2s;
+}
+.ttl-menu .ttl-item:nth-child(2) {
+  animation-delay: 2.15s;
+}
+@keyframes ttl-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ttl-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(9px + 0.6em);
+  width: 14px;
+  height: 1px;
+  background: rgba(243, 231, 234, 0.32);
+  transition:
+    width 0.35s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.ttl-item:not(:disabled):hover,
+.ttl-item:not(:disabled):focus {
+  color: #fff;
+  transform: translateX(6px);
+  outline: none;
+}
+.ttl-item:not(:disabled):hover::before,
+.ttl-item:not(:disabled):focus::before {
+  width: 22px;
+  background: #ff5c93;
+  box-shadow: 0 0 8px #ff5c93;
+}
+.ttl-item:disabled {
+  color: rgba(243, 231, 234, 0.26);
+}
+.ttl-sub {
+  font: 400 12.5px/1.2 var(--font);
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: rgba(243, 231, 234, 0.42);
+}
+.ttl-item:disabled .ttl-sub {
+  color: rgba(243, 231, 234, 0.24);
+}
+
+.ttl-confirm {
+  animation: ttl-fade 0.35s ease;
+}
+.ttl-q {
+  margin: 0 0 6px;
+  font: 400 26px/1.2 Didot, 'Bodoni 72', 'Bodoni MT', Georgia, serif;
+  color: #f3e7ea;
+}
+.ttl-note {
+  margin: 0 0 12px;
+  font: 400 13.5px/1.45 var(--font);
+  color: rgba(243, 231, 234, 0.6);
+}
+
+/* The page's copy of the laptop's boot screen, laid over it as the camera arrives. */
+.ttl-boot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.ttl-boot.push {
+  transform: scale(1.05);
+  transition: transform 2.4s cubic-bezier(0.1, 0.6, 0.3, 1);
+}
+.ttl-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ttl-spin {
+  position: fixed;
+  left: 50%;
+  top: 60%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  animation: ttl-spin 0.9s linear infinite;
+  transition: opacity 0.4s ease 0.15s;
+}
+.ttl.booting .ttl-spin {
+  opacity: 1;
+}
+@keyframes ttl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ttl-curtain {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  animation: ttl-curtain 2.6s ease 0.2s forwards;
+}
+@keyframes ttl-curtain {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ttl-w,
+  .ttl-rule,
+  .ttl-menu .ttl-item,
+  .ttl-curtain {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}

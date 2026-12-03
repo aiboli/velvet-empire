@@ -957,6 +957,11 @@ export class UI {
         deleteSave();
         g.newGame();
         break;
+      case 'sign-out':
+        // Back to the title screen, which is where the page starts.
+        if (!s.gameOver) g.save();
+        location.reload();
+        break;
       case 'howto':
         st.flyout = null;
         this.showWelcome();

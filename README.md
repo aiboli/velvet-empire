@@ -17,6 +17,12 @@ palms, a deep blue sky and a sea that sets the sun. The buildings come from a pr
 The interface is **VelvetOS**, a parody desktop: the 3D city is the wallpaper, and every
 management screen is an "app" in a draggable, resizable window that looks like a real-world tool.
 
+The game opens on a **title screen**: a low-poly study at dusk, red neon striped through the blinds,
+smoke off a cigarette, a car's headlights now and then, and the camera drifting as if hand-held.
+Choose **New game** or **Load game** and the camera pushes into the laptop on the desk; its boot
+screen fills the view and becomes VelvetOS. **Sign out** in Start's power menu saves and comes back
+here. The room is code like everything else (`src/title/`).
+
 Each city is a real-looking town: a patchwork of districts, each with its own street grid, cut by
 rivers, a railway and boulevards. Scroll all the way out (or press `M`) and the streets give way
 to the **City plan**, the whole town printed like an old newspaper map, in one spot colour on
@@ -133,6 +139,7 @@ as a glTF binary for use in other tools. Not part of `npm run build`.
 
 | Input | Action |
 |---|---|
+| Title screen: click, `↑`/`↓` + `Enter` | New game / Load game (a click or key during the camera's push into the laptop hurries it) |
 | Left-drag / right-drag / wheel | Pan / rotate / zoom the city |
 | Wheel out past the furthest zoom, `M`, or the map button on the taskbar | The City plan (paper map); wheel back in over where you play to land on that street |
 | Click a lot or its label | Open it in Keyring (manage the venue, or lease the lot) |
@@ -200,6 +207,8 @@ src/
     subtitles.ts   The subtitle player: shows your thoughts line by line, timed to be read
     cityMap.ts     The City plan: the paper map, its district cards and red-pen marks
     streetLabels.ts  District, street and landmark names over the 3D streets, by zoom
+  title/         The title screen: the room (room.ts), its painted textures (textures.ts), and the menu
+                 and the camera's dive into the laptop (titleScreen.ts)
   dev/cityKit/   The city kit showroom (tools/city-kit.html)
   dev/cityPlan/  The city plan viewer (tools/city-plan.html)
   dev/storyMap/  The story map dev tool: model.ts reads the story config into a graph and lints it,
@@ -211,6 +220,7 @@ tools/city-plan.html  Entry page of the city plan viewer (dev server only)
 tools/i18n.ts      Localization tool: extract, check, export / import for translators
 docs/GAME_DESIGN.md  Current rules, where each lives, and open design questions
 docs/LOCALIZATION.md How localization works and the rules for player-facing text
+docs/BACKLOG.md      Brainstormed mechanics, endings and follow-ups not built yet
 docs/screenshots/    Images used in this README
 ```
 

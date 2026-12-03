@@ -215,7 +215,7 @@ export function startMenu({ game, ui }: Ctx, saveInfo: string): string {
       <button class="sm-pow${ui.powerOpen ? ' on' : ''}"${act('power')} title="${esc(t('Power'))}">${I.power}</button>
       ${
         ui.powerOpen
-          ? `<div class="sm-powmenu">${btn(`${I.pause}${t('Sleep (pause game)')}`, 'sleep')}${btn(`${I.note}${t('Save now')}`, 'save')}${btn(`${I.refresh}${t('Restart (new game)')}`, 'new-game-ask')}</div>`
+          ? `<div class="sm-powmenu">${btn(`${I.pause}${t('Sleep (pause game)')}`, 'sleep')}${btn(`${I.note}${t('Save now')}`, 'save')}${btn(`${I.refresh}${t('Restart (new game)')}`, 'new-game-ask')}${btn(`${I.user}${t('Sign out (to the title screen)')}`, 'sign-out')}</div>`
           : ''
       }
     </div>
