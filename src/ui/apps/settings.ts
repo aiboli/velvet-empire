@@ -6,6 +6,9 @@ import { act, esc } from '../html';
 import { I } from '../icons';
 import type { Ctx, UIState } from '../state';
 import type { SubSize } from '../subtitles';
+import type { Bus } from '../../config/sounds';
+import { sound, soundCoverage } from '../../audio/engine';
+import { music } from '../music';
 
 /** Share of the game's text translated into `code` (from `npm run i18n -- check`), or null if unknown. */
 function coverage(code: string): number | null {
@@ -15,7 +18,7 @@ function coverage(code: string): number | null {
   return s.total > 0 && done !== undefined ? done / s.total : null;
 }
 
-/** VelvetOS Settings — the display language, captions for your thoughts, and an About page. */
+/** VelvetOS Settings — the display language, sound, captions for your thoughts, and an About page. */
 export function renderSettings({ ui }: Ctx): string {
   const nav = (id: UIState['setPage'], icon: string, label: string) =>
     `<button class="st-nav${ui.setPage === id ? ' on' : ''}"${act('set-page', { p: id })}>${icon}<span>${label}</span></button>`;
@@ -25,12 +28,13 @@ export function renderSettings({ ui }: Ctx): string {
       <div class="st-search">${I.search}<span>${t('Find a setting')}</span></div>
       <nav>
         ${nav('language', I.globe, t('Time & language'))}
+        ${nav('sound', I.volume, t('Sound'))}
         ${nav('captions', I.captions, t('Accessibility'))}
         ${nav('about', I.info, t('About'))}
       </nav>
       <button class="st-help"${act('help', { app: 'settings' })}>${I.help}<span>${t('Get help')}</span></button>
     </aside>
-    <main class="st-main">${ui.setPage === 'about' ? about() : ui.setPage === 'captions' ? captions(ui) : language()}</main>
+    <main class="st-main">${ui.setPage === 'about' ? about() : ui.setPage === 'captions' ? captions(ui) : ui.setPage === 'sound' ? soundPage() : language()}</main>
   </div>`;
 }
 
@@ -66,6 +70,61 @@ function language(): string {
       <div class="st-card st-note">${I.user}<div><b>${t('Names stay as they are')}</b><small>${t('People’s names and client handles are never translated.')}</small></div></div>
       <div class="st-card st-note">${I.info}<div><b>${t('Missing translations show in English')}</b><small>${t('A language that is still being translated mixes in English text until it’s finished.')}</small></div></div>
       <div class="st-card st-note">${I.dollar}<div><b>${t('Money and time')}</b><small>${t('Prices stay in dollars and the clock uses 24-hour time in every language.')}</small></div></div>
+    </section>`;
+}
+
+/** An on/off switch for a sound setting. */
+function soundSwitch(key: 'bgMute' | 'tones' | 'monitor'): string {
+  const on = sound.prefs[key];
+  // i18n: State of an on/off switch in Settings.
+  const label = on ? tc('switch', 'On') : tc('switch', 'Off');
+  return `<button class="st-toggle${on ? ' on' : ''}"${act('snd-pref', { k: key })} role="switch" aria-checked="${on}"><span>${label}</span><i></i></button>`;
+}
+
+/** Sound: the master volume and one slider per mixer channel (audio/engine.ts, config/sounds.ts). */
+function soundPage(): string {
+  const p = sound.prefs;
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+  const slider = (which: Bus | 'master' | 'music', v: number, label: string) =>
+    `<input class="st-range" type="range" min="0" max="1" step="0.01" value="${v.toFixed(2)}" style="--p:${pct(v)}" data-input="snd-vol" data-bus="${which}" aria-label="${esc(label)}"/><span class="st-pct">${pct(v)}</span>`;
+  const channel = (which: Bus | 'music', icon: string, label: string, sub: string, v: number) =>
+    `<div class="st-card st-vol${sound.volume ? '' : ' muted'}">${icon}<div class="st-grow"><b>${label}</b><small>${sub}</small></div>${slider(which, v, label)}</div>`;
+  const vol = sound.volume;
+  const dev = import.meta.env.DEV
+    ? `<section class="st-group">
+      <h3>${t('Developer')}</h3>
+      <div class="st-card st-note">${I.music}<div><b>${t('Sounds')}</b><small>${t('{files} of {total} sounds have an audio file and {synth} are made in code (src/audio/synth/). An audio file in src/sfx/ replaces a sound made in code; the list of sounds is in src/config/sounds.ts.', { files: soundCoverage.files, synth: soundCoverage.synth, total: soundCoverage.cues })}</small></div></div>
+      <div class="st-card">${I.bell}<div class="st-grow"><b>${t('Placeholder tones')}</b><small>${t('A short beep for each sound that doesn’t exist yet')}</small></div>${soundSwitch('tones')}</div>
+      <div class="st-card">${I.eventlog}<div class="st-grow"><b>${t('Sound monitor')}</b><small>${t('List sounds in a corner of the screen as they play')}</small></div>${soundSwitch('monitor')}</div>
+    </section>`
+    : '';
+  return `<h1 class="st-h1">${t('Sound')}</h1>
+    <section class="st-group">
+      <div class="st-card st-vol st-master">
+        <button class="st-mute"${act('snd-mute')} title="${esc(p.muted ? t('Unmute') : t('Mute'))}" aria-pressed="${p.muted}">${vol ? I.volume : I.mute}</button>
+        <div class="st-grow"><b>${t('Volume')}</b><small>${t('Everything VelvetOS plays, music included')}</small></div>
+        ${slider('master', vol, t('Volume'))}
+      </div>
+    </section>
+    <section class="st-group">
+      <h3>${t('Mixer')}</h3>
+      ${channel('ui', I.pointer, t('Interface'), t('Clicks, windows and the things you do'), p.bus.ui)}
+      ${channel('alerts', I.bell, t('Notifications'), t('Messages, mail, news and story moments'), p.bus.alerts)}
+      ${channel('world', I.car, t('City'), t('Payouts, doors, sirens and trains in the streets'), p.bus.world)}
+      ${channel('ambience', I.moon, t('Ambience'), t('The city around you: traffic, the harbor, wind, the night'), p.bus.ambience)}
+      ${channel('music', I.music, t('Music'), t('Encore’s volume — the same slider as in the app'), music.volume)}
+    </section>
+    <section class="st-group">
+      <div class="st-card">${I.music}<div class="st-grow"><b>${t('Music when the game starts')}</b><small>${t('The Welcome to Rustport songs play quietly on a loop; pick any song in Encore to take over')}</small></div>
+        <button class="st-toggle${music.autoplay ? ' on' : ''}"${act('music-auto')} role="switch" aria-checked="${music.autoplay}"><span>${music.autoplay ? tc('switch', 'On') : tc('switch', 'Off')}</span><i></i></button>
+      </div>
+      <div class="st-card">${I.taskview}<div class="st-grow"><b>${t('Mute in the background')}</b><small>${t('Silence the game while you’re in another tab or window')}</small></div>${soundSwitch('bgMute')}</div>
+    </section>
+    ${dev}
+    <section class="st-group">
+      <h3>${t('Good to know')}</h3>
+      <div class="st-card st-note">${I.map}<div><b>${t('City sounds come from where they happen')}</b><small>${t('Zoom in to hear the streets up close; what happens on the left of the screen is heard on the left.')}</small></div></div>
+      <div class="st-card st-note">${I.info}<div><b>${t('Saved on this computer')}</b><small>${t('Like the display language, these settings aren’t part of your save.')}</small></div></div>
     </section>`;
 }
 

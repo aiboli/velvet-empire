@@ -7,6 +7,8 @@ import { SAVE_KEY } from '../../config/game';
 import { CHAPTERS, ENDINGS, type Cond } from '../../config/plot';
 import { STORY } from '../../config/story';
 import { BEATS } from '../../config/home';
+import { CALLS } from '../../config/calls';
+import { CROSSROADS } from '../../config/endings';
 import { TRACKS } from '../../config/music';
 import { FAVORS } from '../../config/favors';
 import type { Game } from '../../sim/game';
@@ -83,7 +85,9 @@ export function statusOf(live: Live, n: StoryNode): NodeStatus {
       return { status: 'locked', note: 'Not reached' };
     }
     case 'ending':
-      return p?.ending === n.key ? { status: 'done', note: 'Your ending' } : { status: 'locked', note: 'Not reached' };
+      if (p?.ending === n.key) return { status: 'done', note: 'Your ending' };
+      if (p?.exit && CROSSROADS.find((x) => x.id === p.exit!.id)?.endings.some((e) => e.ending === n.key)) return { status: 'queued', note: `Your way out — plays out ${when(p.exit.due)}`, at: p.exit.due };
+      return { status: 'locked', note: p?.crossroads !== undefined && !p.exit ? 'At the Crossroads: choose a way out' : 'Not reached' };
     case 'mail': {
       const queued = s.mailQueue?.find((q) => q.key === n.key);
       if (queued) return { status: 'queued', note: `Arrives ${when(queued.at)}`, at: queued.at };
@@ -117,6 +121,16 @@ export function statusOf(live: Live, n: StoryNode): NodeStatus {
         return { status: 'done', note: `Answered #${a} “${BEATS.find((b) => b.id === n.key)?.replies?.[a]?.label ?? '?'}”` };
       }
       if (n.when && holds(live, n.when)) return { status: 'ready', note: 'Trigger holds — starts when she’s awake and free' };
+      return { status: 'locked', note: n.when ? 'Waiting for its trigger' : 'Started by another event' };
+    }
+    case 'call': {
+      const cs = s.calls;
+      const a = cs?.done[n.key];
+      if (a !== undefined) return { status: 'done', note: a === -1 ? 'You said nothing (or missed it)' : `Answered #${a} “${CALLS.find((c) => c.id === n.key)?.choices[a]?.label ?? '?'}”` };
+      if (cs?.active === n.key) return { status: 'waiting', note: 'Ringing / on the line now' };
+      const queued = cs?.queue.find((q) => q.key === n.key);
+      if (queued) return { status: 'queued', note: `Rings ${when(queued.at)}`, at: queued.at };
+      if (n.when && holds(live, n.when)) return { status: 'ready', note: 'Trigger holds — rings within the next game minute (one call at a time)' };
       return { status: 'locked', note: n.when ? 'Waiting for its trigger' : 'Started by another event' };
     }
     case 'thought': {

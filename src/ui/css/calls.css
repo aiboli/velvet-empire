@@ -1,0 +1,213 @@
+/* ------------------------------------------- Phone calls (ui/calls.ts) */
+/* Where the thought captions go (they wait while a call is on), with the caller above. */
+.call {
+  --sub-fs: clamp(16px, 0.62vw + 9px, 20px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--tb-h) + 26px);
+  z-index: 16;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 10px;
+  width: min(680px, calc(100vw - 32px));
+  transform: translate(-50%, 10px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.call[data-size='small'] {
+  --sub-fs: clamp(14px, 0.5vw + 8px, 17px);
+}
+.call[data-size='large'] {
+  --sub-fs: clamp(19px, 0.8vw + 11px, 25px);
+}
+.call.in {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+.call-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 8px 7px 7px;
+  border-radius: 999px;
+  background: rgba(16, 14, 36, 0.8);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow:
+    0 10px 30px rgba(12, 8, 40, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  color: #fff;
+  pointer-events: auto;
+}
+.call-av {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: hsl(var(--h) 52% 44%);
+  font: 600 14px/1 var(--font);
+  letter-spacing: 0.02em;
+}
+.call[data-phase='ring'] .call-av {
+  animation: call-pulse 1.25s ease-out infinite;
+}
+@keyframes call-pulse {
+  0% {
+    box-shadow: 0 0 0 0 hsl(var(--h) 70% 60% / 0.65);
+  }
+  100% {
+    box-shadow: 0 0 0 14px hsl(var(--h) 70% 60% / 0);
+  }
+}
+.call-who {
+  min-width: 0;
+  padding-right: 8px;
+}
+.call-who b {
+  display: block;
+  overflow: hidden;
+  font: 600 14px/1.25 var(--font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.call-who small {
+  display: block;
+  color: rgba(255, 255, 255, 0.6);
+  font: 400 12px/1.25 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.call-btn {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font: 600 13px/1 var(--font);
+}
+.call-btn.yes {
+  background: #2fbf71;
+}
+.call-btn.no {
+  background: #e5484d;
+}
+.call-btn:hover {
+  filter: brightness(1.1);
+}
+.call-line {
+  max-width: 100%;
+  margin: 0;
+  padding: 0.38em 1.1em 0.46em;
+  border-radius: 0.65em;
+  background: rgba(16, 14, 36, 0.66);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow:
+    0 8px 28px rgba(12, 8, 40, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: 400 var(--sub-fs) / 1.42 var(--font);
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.call-line.in {
+  opacity: 1;
+  transform: none;
+}
+.call-sp {
+  display: block;
+  color: hsl(var(--h) 85% 74%);
+  font: 600 0.6em/1.5 var(--font);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.call-line.me .call-sp {
+  color: rgba(255, 255, 255, 0.55);
+}
+.call-line.me .call-tx {
+  font-style: italic;
+}
+:root:lang(zh) .call-line.me .call-tx,
+:root:lang(ja) .call-line.me .call-tx,
+:root:lang(ko) .call-line.me .call-tx {
+  font-style: normal;
+}
+.call-choices {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 9px;
+  pointer-events: auto;
+  animation: call-choices 0.3s ease;
+}
+@keyframes call-choices {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.call-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(16, 14, 36, 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font: 500 14px/1.2 var(--font);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.call-choice:hover,
+.call-choice:focus-visible {
+  border-color: #ff5c93;
+  background: rgba(40, 18, 46, 0.92);
+  outline: none;
+}
+.call-choice kbd {
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.7);
+  font: 600 11px/1.2 var(--font);
+}
+/* The time left to answer, draining. */
+.call-timer {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ff5c93 calc(var(--left) * 100%), rgba(255, 255, 255, 0.14) 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .call,
+  .call-line {
+    transform: translate(-50%, 0);
+    transition: opacity 0.2s;
+  }
+  .call-line {
+    transform: none;
+  }
+  .call[data-phase='ring'] .call-av,
+  .call-choices {
+    animation: none;
+  }
+}

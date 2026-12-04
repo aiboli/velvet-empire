@@ -11,8 +11,22 @@ import type { StoryEffect } from './story';
  * chapters: they arrive when their `when` condition holds and their replies set flags, change
  * trust with CHARACTERS, move money and so on. Everything branches on the same conditions.
  *
- * ⚠ DEMO STORY — "The Rousseau Inheritance": three chapters and three endings written to
- * exercise the whole system. Replace with the real main story.
+ * ⚠ DEMO STORY — "The Rousseau Inheritance": three chapters written to exercise the whole system.
+ * Replace with the real main story.
+ *
+ * The story follows the theme song, "Welcome to Rustport" (src/music/): each chapter is a part of
+ * the song, opened by one of its lines (`epigraph`), and its images run through the writing —
+ *   Verse 1        your name painted on dockside steel; the cranes that know your plan; the tide
+ *                  that takes your hand                              → Chapter 1, Your Name on Steel
+ *   Verse 2        torn nets and who takes the bait; the arrow that's flown; cheating death with a
+ *                  midnight laugh                                    → Chapter 2, Torn Nets
+ *   Pre-chorus 2   fog that comes low and burns off; a heart that shakes and talks → Chapter 3
+ *   Bridge         every broken thing here learns to keep time        → the Crossroads
+ *   Pre-chorus 3   death knocks twice and we let him wait; another borrowed night → the fates and
+ *                  the last night of every ending (config/endings.ts)
+ *   Chorus         stay for the weather, stay for the trouble; lose your way here and you'll find
+ *                  me double — the double life at the heart of it all.
+ * Velma is the song's voice: she brought you here and signs off with it.
  */
 
 export const STORY_TITLE = 'The Rousseau Inheritance';
@@ -57,7 +71,13 @@ export type Cond =
   /** A Home chat beat (config/home.ts) has started. */
   | { texted: string }
   /** You answered a Home chat beat — optionally with a specific reply (its index in config; −1 = you never answered). */
-  | { answered: string; choice?: number };
+  | { answered: string; choice?: number }
+  /** The story has reached an ending (any of them). */
+  | { ended: true }
+  /** Your companions' morale, on average, is at least this (0–100; false with no companions). */
+  | { morale: number }
+  /** A phone call (config/calls.ts) happened — optionally with a specific answer (its option's index; −1 = you said nothing). */
+  | { called: string; choice?: number };
 
 export interface Character {
   id: string;
@@ -94,17 +114,23 @@ export interface Chapter {
   title: string;
   /** Shown on the chapter title card and in the Casebook. */
   blurb: string;
+  /** A line from the theme song, “Welcome to Rustport”, over the title card. */
+  epigraph?: string;
   objectives: Objective[];
   onStart?: StoryEffect[];
-  /** The first rule whose `if` holds decides what comes next: another chapter or an ending. */
-  next: { if?: Cond; chapter?: string; ending?: string }[];
+  /**
+   * The first rule whose `if` holds decides what comes next: another chapter, an ending, or the
+   * Crossroads (you choose your way out from the ones you've earned — config/endings.ts).
+   */
+  next: { if?: Cond; chapter?: string; ending?: string; crossroads?: true }[];
 }
 
 export const CHAPTERS: Chapter[] = [
   {
     id: 'ch1',
-    title: 'The Keys',
-    blurb: 'Velma Rousseau has retired and left you her business in Rustport: one apartment, one companion — and a few debts she forgot to mention.',
+    title: 'Your Name on Steel',
+    epigraph: 'Down by the docks, I saw your name, painted on steel, half-rusted frame',
+    blurb: 'Velma Rousseau has retired and left you her business down by the docks, your name already painted on the sign: one apartment, one companion — and a few debts she forgot to mention.',
     objectives: [
       { id: 'c1-velma', text: 'Answer Velma’s letter (Vmail)', done: { replied: 'prologue' } },
       { id: 'c1-client', text: 'Serve your first client', done: { goal: 'first-client' } },
@@ -121,8 +147,9 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'ch2',
-    title: 'Sharks in the Harbor',
-    blurb: 'Rustport is starting to notice you. So is everyone who makes money from Rustport.',
+    title: 'Torn Nets',
+    epigraph: 'Casting torn nets, who’ll take the bait?',
+    blurb: 'Rustport is starting to notice you. Everyone who makes money from Rustport is casting a net — a loan shark, a detective, a newspaper. Every net here is torn somewhere. Mind which one you swim into.',
     objectives: [
       { id: 'c2-venue', text: 'Run two venues', done: { venues: 2 } },
       { id: 'c2-rep', text: 'Reach 40 reputation in Rustport', done: { rep: 40, city: 'rustport' } },
@@ -133,49 +160,21 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'ch3',
-    title: 'Lumen Calling',
-    blurb: 'Lumen City is bigger, brighter and richer — and it belongs to a woman everyone calls the Countess.',
+    title: 'Fog Over Lumen',
+    epigraph: 'Fog comes low, then it burns right off',
+    blurb: 'Lumen City is bigger, brighter and richer — and it belongs to a woman everyone calls the Countess. Her fog comes in low over the towers every night. Sooner or later, it burns off.',
     objectives: [
       { id: 'c3-lumen', text: 'Expand into Lumen City', done: { unlocked: 'lumen' } },
       { id: 'c3-gala', text: 'Attend the Countess’s gala', optional: true, done: { flag: 'attended-gala' }, fail: { flag: 'skipped-gala' } },
       { id: 'c3-side', text: 'Decide who to trust: Nina or the Countess', done: { any: [{ flag: 'sided-nina' }, { flag: 'sided-countess' }, { flag: 'sided-none' }] } },
     ],
-    next: [
-      { if: { flag: 'sided-nina' }, ending: 'whistleblower' },
-      { if: { flag: 'sided-countess' }, ending: 'favourite' },
-      { ending: 'lone-wolf' },
-    ],
+    // Who you sided with opens some ways out; how you played opens the others.
+    next: [{ crossroads: true }],
   },
 ];
 
-export interface Ending {
-  id: string;
-  title: string;
-  text: string;
-  /** Story email sent when the ending is reached. */
-  email?: string;
-}
-
-export const ENDINGS: Ending[] = [
-  {
-    id: 'whistleblower',
-    title: 'The Whistleblower',
-    text: 'Nina’s story ran on the front page and the Countess’s network came apart in a week. Lumen City is open territory now — and you have a reputation as someone who talks. That cuts both ways.',
-    email: 'end-whistleblower',
-  },
-  {
-    id: 'favourite',
-    title: 'The Countess’s Favourite',
-    text: 'The story never ran. Nina was moved to the weather desk. The Countess sends flowers every week, and every week she asks for a small favour.',
-    email: 'end-favourite',
-  },
-  {
-    id: 'lone-wolf',
-    title: 'Lone Wolf',
-    text: 'You kept your head down while the big players fought. You still have your business and your freedom — and two powerful people who remember you didn’t help them.',
-    email: 'end-lone-wolf',
-  },
-];
+// Endings live in config/endings.ts (they're long); re-exported here for the story code.
+export { ENDINGS, ROUTES, type Ending, type Route } from './endings';
 
 export function trustLabel(t: number): [string, string] {
   // Labels are English source text: show them with t().

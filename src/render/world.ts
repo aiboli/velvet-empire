@@ -17,6 +17,10 @@ import { PayoutFx } from './payout';
 import { kitNight } from './kit/materials';
 import { SkyDome } from './sky';
 import { glows, makePerson, makePoliceCar, makeVenueModel } from './props';
+import { sound, type Loop, type Vec3 } from '../audio/engine';
+
+/** City sounds are at full loudness this close to the camera, and fade with distance beyond it. */
+const HEAR_NEAR = 45;
 
 interface Walker {
   obj: THREE.Mesh;
@@ -94,6 +98,8 @@ export class World {
   onZoomOutPast: (() => void) | null = null;
   /** Not drawn while the paper map covers it. */
   paused = false;
+  /** Light the city at this hour instead of the game clock's (the ending's dusk). */
+  timeOverride: number | null = null;
 
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
@@ -103,6 +109,8 @@ export class World {
   private police = makePoliceCar();
   private policeLights: [THREE.PointLight, THREE.PointLight];
   private policeRun: PoliceRun | null = null;
+  /** The police car's siren, while it's on the scene. */
+  private siren: Loop | null = null;
   private walkers: Walker[] = [];
   private payouts = new PayoutFx();
   /** Lot index → seconds since its last payout, while the venue is still reacting. */
@@ -111,6 +119,7 @@ export class World {
   private ray = new THREE.Raycaster();
   private ndc = new THREE.Vector2();
   private tmp = new THREE.Vector3();
+  private hearTmp = new THREE.Vector3();
   private sky = new SkyDome();
   private skyTop = new THREE.Color();
   private skyHorizon = new THREE.Color();
@@ -119,6 +128,8 @@ export class World {
   private time = 0;
   private down: { x: number; y: number } | null = null;
   private pastZoom = 0;
+  /** The ending's camera: drifting round the city on its own. */
+  private cine: { t: number; center: THREE.Vector3; angle: number; from: THREE.Vector3 } | null = null;
   /** A camera move (into the sky towards the map, or down from it). */
   private flight: { t: number; dur: number; p0: THREE.Vector3; t0: THREE.Vector3; p1: THREE.Vector3; t1: THREE.Vector3 } | null = null;
 
@@ -180,6 +191,7 @@ export class World {
     this.police.group.position.set(0, -60, 0);
     this.scene.add(this.police.group);
     this.scene.add(this.payouts.root);
+    sound.setSpatializer((p) => this.hear(p));
 
     canvas.addEventListener('pointerdown', (e) => (this.down = { x: e.clientX, y: e.clientY }));
     canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
@@ -206,6 +218,7 @@ export class World {
   setCity(cityId: string) {
     if (this.view?.id === cityId) return;
     if (this.view) {
+      this.view.traffic.silence();
       this.scene.remove(this.view.root);
       for (const i of this.pulses.keys()) this.settle(this.view.lots[i]);
     }
@@ -268,6 +281,27 @@ export class World {
     this.focusTarget = lot.center.clone();
   }
 
+  /** How far out the camera is: 0 down close to the streets … 1 fully zoomed out (or higher). */
+  get zoom(): number {
+    const c = this.controls;
+    return clamp01((c.getDistance() - c.minDistance) / (c.maxDistance - c.minDistance));
+  }
+
+  /**
+   * How a sound at `p` is heard from the camera: panned by where it is on screen, quieter with
+   * distance and off screen. Nothing in the streets is heard while the paper map covers them.
+   */
+  private hear(p: Vec3): { pan: number; gain: number } | null {
+    if (this.paused) return null;
+    const v = this.hearTmp.set(p.x, p.y, p.z);
+    const dist = v.distanceTo(this.camera.position);
+    v.project(this.camera);
+    if (v.z > 1) return null;
+    const off = Math.max(0, Math.max(Math.abs(v.x), Math.abs(v.y)) - 1);
+    const gain = Math.min(1, HEAR_NEAR / Math.max(1, dist)) * Math.max(0, 1 - off * 1.5);
+    return gain < 0.02 ? null : { pan: THREE.MathUtils.clamp(v.x, -1, 1) * 0.75, gain };
+  }
+
   lotScreen(index: number, out: ScreenPos) {
     const lot = this.view.lots[index];
     this.tmp.set(lot.center.x, lot.center.y + lot.height + 1.4, lot.center.z).project(this.camera);
@@ -277,6 +311,23 @@ export class World {
   }
 
   // ----------------------------------------------------------------- camera
+
+  /** The ending: the camera lets go of the player and drifts slowly round the city. */
+  cinematic(on: boolean) {
+    if (on) {
+      const c = this.controls.target.clone();
+      const off = this.camera.position.clone().sub(c);
+      this.cine = { t: 0, center: c, angle: Math.atan2(off.z, off.x), from: this.camera.position.clone() };
+      this.flight = null;
+      this.focusTarget = null;
+      this.controls.enabled = false;
+    } else {
+      this.cine = null;
+      this.controls.enabled = true;
+      this.camera.position.copy(CAM_OFFSET).add(this.controls.target);
+      this.camera.lookAt(this.controls.target);
+    }
+  }
 
   /** Rises up and away from the streets (while the paper map fades in over them). */
   liftOff() {
@@ -347,6 +398,8 @@ export class World {
     const l = Math.hypot(dx, dy) || 1;
     this.policeRun = { t: 0, path, len: lineLength(path), exit: { x: dx / l, y: dy / l } };
     this.police.group.position.set(path[0].x, 0.04, path[0].y);
+    this.siren?.stop(0.3);
+    this.siren = sound.loop('city.siren', { at: this.police.group.position });
   }
 
   /** A booking paid out at this lot: coins and notes burst from the roof and the venue lights up gold. */
@@ -356,6 +409,7 @@ export class World {
     const top = new THREE.Vector3(lot.center.x, lot.center.y + lot.height + 0.2, lot.center.z);
     this.payouts.burst(top, lot.center, amount);
     this.pulses.set(lotIndex, 0);
+    sound.play(amount >= 1000 ? 'city.payout.big' : 'city.payout', { at: top });
   }
 
   /** Puts a venue back to normal after its payout pulse. */
@@ -366,6 +420,8 @@ export class World {
   }
 
   private endPolice() {
+    this.siren?.stop(1.5);
+    this.siren = null;
     this.policeRun = null;
     this.police.group.position.set(0, -60, 0);
     this.policeLights[0].intensity = this.policeLights[1].intensity = 0;
@@ -390,6 +446,8 @@ export class World {
       if (dist <= stepLen) {
         pos.set(target.x, BASE_Y, target.z);
         w.seg++;
+        // At the door.
+        if (w.seg === w.path.length - 1) sound.play('city.door', { at: pos });
       } else {
         pos.x += (dx / dist) * stepLen;
         pos.z += (dz / dist) * stepLen;
@@ -428,7 +486,7 @@ export class World {
   update(dt: number, game: Game) {
     this.time += dt;
     const s = game.state;
-    const h = (game.minuteFloat % 1440) / 60;
+    const h = this.timeOverride ?? (game.minuteFloat % 1440) / 60;
     const day = daylight(h);
     const night = 1 - day;
     this.nightness = night;
@@ -492,7 +550,17 @@ export class World {
     }
     const t = this.controls.target;
     const fl = this.flight;
-    if (fl) {
+    const cine = this.cine;
+    if (cine) {
+      // A slow, high orbit; the first few seconds ease over from wherever the camera was.
+      cine.t += dt;
+      cine.angle += dt * 0.04;
+      const orbit = this.tmp.set(cine.center.x + Math.cos(cine.angle) * 125, 70, cine.center.z + Math.sin(cine.angle) * 125);
+      const k = Math.min(1, cine.t / 5);
+      this.camera.position.lerpVectors(cine.from, orbit, k * k * (3 - 2 * k));
+      t.copy(cine.center);
+      this.camera.lookAt(t.x, 6, t.z);
+    } else if (fl) {
       fl.t = Math.min(1, fl.t + dt / fl.dur);
       const k = fl.t * fl.t * (3 - 2 * fl.t);
       this.camera.position.lerpVectors(fl.p0, fl.p1, k);
@@ -514,7 +582,7 @@ export class World {
     // Shadows follow the camera round the city.
     this.sun.position.add(t);
     this.sun.target.position.copy(t);
-    if (!this.flight) this.controls.update();
+    if (!this.flight && !this.cine) this.controls.update();
   }
 
   /** Advances a lot's payout pulse; returns how strongly it flashes (1 → 0). */

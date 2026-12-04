@@ -1,4 +1,5 @@
 import { I } from './icons';
+import { sound } from '../audio/engine';
 import { t } from '../i18n';
 import type { AppId } from './state';
 
@@ -154,7 +155,10 @@ export class WindowManager {
     w.min = false;
     this.clamp(w);
     this.apply(w);
-    if (!wasVisible) this.show(w);
+    if (!wasVisible) {
+      this.show(w);
+      sound.play('os.window.open');
+    }
     this.focus(id);
   }
 
@@ -164,6 +168,7 @@ export class WindowManager {
     w.open = false;
     w.min = false;
     this.hide(w);
+    sound.play('os.window.close');
     this.changed();
   }
 
@@ -172,6 +177,7 @@ export class WindowManager {
     if (!w.open || w.min) return;
     w.min = true;
     this.hide(w, 'minimizing');
+    sound.play('os.window.min');
     this.changed();
   }
 
@@ -180,6 +186,7 @@ export class WindowManager {
     if (w.spec.resizable === false) return;
     w.max = !w.max;
     this.apply(w);
+    sound.play('os.window.max');
     this.changed();
   }
 
@@ -196,6 +203,7 @@ export class WindowManager {
     else if (w.min) {
       w.min = false;
       this.show(w);
+      sound.play('os.window.restore');
       this.focus(id);
     } else if (this.activeId() === id) this.minimize(id);
     else this.focus(id);
@@ -472,6 +480,7 @@ export class WindowManager {
       el.removeEventListener('pointercancel', up);
       el.classList.remove('dragging');
       this.showPreview('');
+      if (snap) sound.play('os.window.snap');
       if (snap === 'max') w.max = true;
       else if (snap) {
         const d = this.desk;

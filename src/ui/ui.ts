@@ -1,5 +1,8 @@
 import morphdom from 'morphdom';
-import { GAME_TITLE } from '../config/game';
+import { BALANCE, GAME_TITLE } from '../config/game';
+import type { Bus, SoundId } from '../config/sounds';
+import { sound } from '../audio/engine';
+import { CityAmbience } from '../audio/ambience';
 import { TRACK_BY_ID } from '../config/music';
 import { VENUE_TYPES } from '../config/venues';
 import type { Game, GameEvent } from '../sim/game';
@@ -18,6 +21,7 @@ import { bankHasNews } from './apps/bank';
 import { personName, relHasNews } from './apps/relations';
 import { person } from '../sim/relations';
 import { TIES } from '../config/relationships';
+import { CALL_BY_ID } from '../config/calls';
 import { WIFE } from '../config/home';
 import { payeeList } from '../sim/bank';
 import { homeTyping, markHomeSeen } from '../sim/home';
@@ -26,7 +30,11 @@ import { renderWidgets } from './apps/widgets';
 import { unlockedTracks } from './apps/music';
 import { music } from './music';
 import { Subtitles, type SubSize } from './subtitles';
-import { animateReport, chapterCardHtml, endingCardHtml, reportHtml } from './cards';
+import { CallPlayer } from './calls';
+import { animateReport, chapterCardHtml, reportHtml } from './cards';
+import { EndingSequence } from './ending';
+import { crossroadsHtml } from './crossroads';
+import { recordEnding } from './endingLog';
 import { findTopic, helpPane, topicById, topicTitle } from './help/pane';
 import { appName } from './shell';
 import { act, esc } from './html';
@@ -59,6 +67,8 @@ interface DialogSpec {
   onOpen?: (root: HTMLElement) => void;
   buttons?: DialogButton[];
   onClose?: () => void;
+  /** Its sound as it appears (default: a security alarm or the system dialog sound; null: none). */
+  sound?: SoundId | null;
 }
 
 interface ToastSpec {
@@ -70,7 +80,20 @@ interface ToastSpec {
   act?: string;
   data?: Record<string, string | number>;
   achievement?: boolean;
+  /** Its sound (default: the notification sound for its tone; null: none). */
+  sound?: SoundId | null;
 }
+
+/** App actions that switch a tab, page or view (they share one sound). */
+const TAB_ACTS = new Set([
+  'power', 'prop-tab', 'hr-page', 'hr-back', 'hw-tab', 'phone-filter', 'back', 'cal-today', 'cal-nav', 'cal-goto', 'cal-view',
+  'sheet', 'ev-log', 'news-back', 'news-section', 'news-city', 'mail-folder', 'mail-tab', 'mail-back', 'bank-tab', 'bank-filter',
+  'bank-edit', 'bank-new', 'nb-page', 'set-page', 'subs-size', 'help-topic',
+]);
+/** App actions that pick an item (they share one sound). */
+const SELECT_ACTS = new Set(['focus-lot', 'hr-person', 'cal-toggle', 'cal-sel', 'cell', 'ev-sel', 'rel-sel', 'mail-open', 'open-inq', 'assign', 'unassign']);
+/** What a volume slider in Settings plays while you drag it, to hear the level. */
+const VOLUME_PREVIEW: Partial<Record<Bus | 'master', SoundId>> = { master: 'notify.info', ui: 'ui.click', alerts: 'notify.info', world: 'city.payout' };
 
 /** Patches `el`'s children to match `html`, keeping focus, scroll and hover state. */
 function patch(el: HTMLElement, html: string) {
@@ -170,10 +193,17 @@ export class UI {
     setPage: 'language',
     subs: { on: true, size: 'medium' },
     mapOn: false,
+    xrOpen: false,
   };
 
   private wm: WindowManager;
   private subs!: Subtitles;
+  /** Phone calls on screen. */
+  private calls!: CallPlayer;
+  /** The closing sequence when the story reaches an ending. */
+  private ending!: EndingSequence;
+  /** An ending reached during a phone call: it starts once the call has played out. */
+  private endingNext: string | null = null;
   /** The paper City plan (shown when you zoom right out). */
   private map!: CityMap;
   private mapTimer = 0;
@@ -193,6 +223,7 @@ export class UI {
     dialog: HTMLElement;
     bsod: HTMLElement;
     helpLayer: HTMLElement;
+    xr: HTMLElement;
   };
   private dirty = true;
   private lotsDirty = true;
@@ -221,6 +252,11 @@ export class UI {
   private peekTimer = 0;
   private hoverEl: Element | null = null;
   private hoverBox: HTMLElement | null = null;
+  /** The city's background sound. */
+  private amb = new CityAmbience();
+  /** True while a player action runs: the toasts it raises stay quiet, its own sound covers them. */
+  private acting = false;
+  private previewAt = 0;
 
   constructor(
     private root: HTMLElement,
@@ -255,10 +291,16 @@ export class UI {
       if (cur && this.st.musicNew.includes(cur)) this.st.musicNew = this.st.musicNew.filter((id) => id !== cur);
       this.dirty = true;
     };
+    sound.onPrefs(() => {
+      this.dirty = true;
+    });
     this.rebuildLabels();
     if (!this.wm.hadLayout) this.wm.open('phone');
     if (!game.state.seenIntro || !this.wm.hadLayout) this.showWelcome();
     this.showStoryCard();
+    // A call that was ringing when the game was saved rings again; the Crossroads waits for its choice.
+    if (game.state.calls?.active) this.calls.ring(game.state.calls.active);
+    this.st.xrOpen = this.atCrossroads();
   }
 
   private get ctx(): Ctx {
@@ -280,6 +322,7 @@ export class UI {
         <div class="tb-center" id="tb-center"></div>
         <div class="tb-right" id="tb-right"></div>
       </footer>
+      <div class="xr-root" id="xr"></div>
       <div class="toasts" id="toasts"></div>
       <div class="dialog-root" id="dialog"></div>
       <div class="bsod" id="bsod" hidden></div>`;
@@ -296,9 +339,20 @@ export class UI {
       dialog: $('dialog'),
       bsod: $('bsod'),
       helpLayer: $('helplayer'),
+      xr: $('xr'),
     };
     this.subs = new Subtitles(this.root);
     this.st.subs = this.subs.settings;
+    this.calls = new CallPlayer(this.root, this.game, (id, choice, missed) => this.onCallEnd(id, choice, missed));
+    this.calls.setSize(this.subs.settings.size);
+    this.ending = new EndingSequence(this.root, this.game, this.world, {
+      onFinish: () => {
+        this.syncHold();
+        this.dirty = true;
+      },
+      onSignOut: () => this.act('sign-out', {}),
+      onNewGame: () => this.act('new-game', {}),
+    });
     this.map = new CityMap(this.root, this.game, {
       openLot: (lot) => {
         this.focusLot(lot, true);
@@ -323,11 +377,13 @@ export class UI {
       const t = e.target as HTMLElement;
       const closeToast = t.closest<HTMLElement>('[data-toast-close]');
       if (closeToast) {
+        sound.play('ui.click');
         this.dismissToast(closeToast.closest<HTMLElement>('.toast')!);
         return;
       }
       const dicon = t.closest<HTMLElement>('[data-dicon]');
       if (dicon) {
+        if (this.st.desktopSel !== dicon.dataset.dicon) sound.play('ui.select');
         this.st.desktopSel = dicon.dataset.dicon!;
         this.dirty = true;
         return;
@@ -338,14 +394,23 @@ export class UI {
       if (key && this.st.confirm !== key) {
         this.st.confirm = key;
         this.confirmTimer = 3;
+        sound.play('ui.confirm');
         this.dirty = true;
         return;
       }
       this.st.confirm = null;
+      // Actions play their own sounds; any that doesn't gets the plain click.
+      const plays = sound.plays;
       const toast = el.closest<HTMLElement>('.toast');
       if (toast) this.dismissToast(toast);
       if (el.closest('#dialog')) this.closeDialog();
-      this.act(el.dataset.act!, el.dataset);
+      this.acting = true;
+      try {
+        this.act(el.dataset.act!, el.dataset);
+      } finally {
+        this.acting = false;
+      }
+      if (sound.plays === plays) sound.play('ui.click');
       this.syncHold();
       this.dirty = true;
     });
@@ -381,6 +446,7 @@ export class UI {
 
     this.root.addEventListener('change', (e) => {
       const el = e.target as HTMLSelectElement;
+      if (el.dataset.change === 'move' || el.dataset.change === 'hire-venue' || el.dataset.change === 'bank-payee') sound.play('ui.select');
       if (el.dataset.change === 'move') this.result(this.game.moveCompanion(Number(el.dataset.id), Number(el.value)));
       else if (el.dataset.change === 'hire-venue') this.st.hireVenue[Number(el.dataset.id)] = Number(el.value);
       else if (el.dataset.change === 'bank-payee') this.st.bankPayee = el.value;
@@ -394,12 +460,15 @@ export class UI {
 
     this.root.addEventListener('input', (e) => {
       const el = e.target as HTMLInputElement;
+      const typed = ['start-q', 'bank-amt', 'bank-memo', 'help-q'].includes(el.dataset.input ?? '');
+      if (typed) sound.play('ui.type');
       if (el.dataset.input === 'start-q') this.st.startQuery = el.value;
-      else if (el.dataset.input === 'speed') this.game.setSpeed(Number(el.value));
+      else if (el.dataset.input === 'speed') this.setSpeed(Number(el.value));
       else if (el.dataset.input === 'bank-amt') this.st.bankAmt = el.value;
       else if (el.dataset.input === 'bank-memo') this.st.bankMemo = el.value;
       else if (el.dataset.input === 'music-seek') this.st.musicSeek = Number(el.value);
       else if (el.dataset.input === 'music-vol') music.setVolume(Number(el.value));
+      else if (el.dataset.input === 'snd-vol') this.setVolume(el.dataset.bus as Bus | 'master' | 'music', Number(el.value));
       else if (el.dataset.input === 'help-q') {
         this.st.helpQ = el.value;
         this.st.helpMiss = null;
@@ -413,6 +482,7 @@ export class UI {
       (e) => {
         const t = e.target as HTMLElement;
         if (this.st.flyout && !t.closest('.fly, [data-flyout-toggle]')) {
+          sound.play(this.st.flyout === 'start' ? 'os.start.close' : 'os.flyout.close');
           this.st.flyout = null;
           this.st.powerOpen = false;
           this.dirty = true;
@@ -426,16 +496,30 @@ export class UI {
     );
 
     window.addEventListener('keydown', (e) => {
+      // While an ending plays, its keys are the only ones.
+      if (this.ending.key(e)) {
+        e.preventDefault();
+        return;
+      }
       // F1 opens the help of the app in front, like Windows. Esc closes help before anything else.
       if (e.key === 'F1') {
         e.preventDefault();
-        if (!this.dialog && !this.bsodOpen) this.helpForActive();
+        if (!this.dialog && !this.bsodOpen) {
+          const was = this.st.help;
+          this.helpForActive();
+          if (this.st.help !== was) sound.play(this.st.help ? 'os.flyout.open' : 'os.flyout.close');
+        }
         this.dirty = true;
         return;
       }
       if (e.key === 'Escape' && this.st.help && !this.dialog && !this.st.flyout) {
-        if (this.st.helpPick) this.st.helpPick = false;
-        else this.closeHelp();
+        if (this.st.helpPick) {
+          this.st.helpPick = false;
+          sound.play('ui.toggle.off');
+        } else {
+          this.closeHelp();
+          sound.play('os.flyout.close');
+        }
         this.hideHover();
         this.dirty = true;
         return;
@@ -443,17 +527,23 @@ export class UI {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
         if (e.key === 'Escape' && this.st.flyout) {
+          sound.play(this.st.flyout === 'start' ? 'os.start.close' : 'os.flyout.close');
           this.st.flyout = null;
           this.dirty = true;
         }
         return;
       }
       if (this.bsodOpen) return;
+      if (!this.dialog && this.calls.key(e)) {
+        e.preventDefault();
+        this.dirty = true;
+        return;
+      }
       if (e.code === 'Space') {
         e.preventDefault();
-        if (!this.dialog) this.game.togglePause();
+        if (!this.dialog) this.setSpeed(-1);
       } else if (e.key >= '1' && e.key <= '4') {
-        this.game.setSpeed(Number(e.key));
+        this.setSpeed(Number(e.key));
       } else if (e.key === 'i' || e.key === 'I') {
         this.wm.taskbarClick('phone');
       } else if ((e.key === 'm' || e.key === 'M') && !this.dialog) {
@@ -466,11 +556,19 @@ export class UI {
         this.openDesktopItem(this.st.desktopSel);
       } else if (e.key === 'Escape') {
         if (this.dialog) return;
-        if (this.st.flyout) this.st.flyout = null;
-        else if (this.st.assigning) this.st.assigning = false;
-        else if (this.st.wifeOpen) this.st.wifeOpen = false;
-        else if (this.st.inquiryId !== null) this.st.inquiryId = null;
-        else if (this.st.calSel !== null) this.st.calSel = null;
+        if (this.st.xrOpen) {
+          this.st.xrOpen = false;
+        } else if (this.st.flyout) {
+          sound.play(this.st.flyout === 'start' ? 'os.start.close' : 'os.flyout.close');
+          this.st.flyout = null;
+        } else {
+          if (this.st.assigning) this.st.assigning = false;
+          else if (this.st.wifeOpen) this.st.wifeOpen = false;
+          else if (this.st.inquiryId !== null) this.st.inquiryId = null;
+          else if (this.st.calSel !== null) this.st.calSel = null;
+          else return;
+          sound.play('ui.tab');
+        }
       } else return;
       this.dirty = true;
     });
@@ -486,8 +584,31 @@ export class UI {
   // ---------------------------------------------------------------- actions
 
   private result(error: string | undefined, onOk?: () => void) {
-    if (error) this.toast({ app: 'system', name: 'VelvetOS', title: t('That didn’t work'), body: error, tone: 'warn' });
+    if (error) this.toast({ app: 'system', name: 'VelvetOS', title: t('That didn’t work'), body: error, tone: 'warn', sound: 'ui.error' });
     else onOk?.();
+  }
+
+  /** Changes the game speed (index into BALANCE.speeds; −1 pauses or resumes) with its sound. */
+  private setSpeed(i: number) {
+    const g = this.game;
+    const was = g.speedIndex;
+    if (i < 0) g.togglePause();
+    else g.setSpeed(i);
+    const now = g.speedIndex;
+    if (now === was) return;
+    sound.play(now === 0 ? 'os.pause' : was === 0 ? 'os.resume' : 'os.speed', { rate: now === 0 ? 1 : 0.85 + now * 0.1 });
+  }
+
+  /** A volume slider in Settings or Quick settings, with a sample of that channel while you drag. */
+  private setVolume(which: Bus | 'master' | 'music', v: number) {
+    if (which === 'music') music.setVolume(v);
+    else sound.setLevel(which, v);
+    const cue = which === 'music' ? undefined : VOLUME_PREVIEW[which];
+    const now = performance.now();
+    if (cue && now - this.previewAt > 180) {
+      this.previewAt = now;
+      sound.play(cue);
+    }
   }
 
   private act(name: string, d: DOMStringMap) {
@@ -500,8 +621,11 @@ export class UI {
       // ---- shell
       case 'flyout': {
         const f = d.f as FlyoutId;
+        const was = st.flyout;
         st.flyout = st.flyout === f ? null : f;
         st.powerOpen = false;
+        if (st.flyout) sound.play(st.flyout === 'start' ? 'os.start.open' : 'os.flyout.open');
+        else sound.play(was === 'start' ? 'os.start.close' : 'os.flyout.close');
         if (st.flyout === 'notifications') this.unreadNotes = 0;
         if (st.flyout === 'start') {
           st.startQuery = '';
@@ -511,6 +635,7 @@ export class UI {
         break;
       }
       case 'flyout-close':
+        sound.play(st.flyout === 'start' ? 'os.start.close' : 'os.flyout.close');
         st.flyout = null;
         break;
       case 'power':
@@ -523,13 +648,14 @@ export class UI {
         this.openApp(d.app as AppId, d.tab);
         break;
       case 'speed':
-        g.setSpeed(n('i'));
+        this.setSpeed(n('i'));
         break;
       case 'sleep':
-        g.setSpeed(0);
+        this.setSpeed(0);
         st.flyout = null;
         break;
       case 'city':
+        if (d.city !== s.currentCityId) sound.play('os.desktop');
         this.selectCity(d.city!);
         st.flyout = null;
         break;
@@ -538,6 +664,7 @@ export class UI {
         break;
       case 'unlock':
         this.result(g.unlockCity(d.city!), () => {
+          sound.play('biz.expand');
           this.selectCity(d.city!);
           st.flyout = null;
         });
@@ -552,18 +679,19 @@ export class UI {
         break;
       case 'lease':
         this.result(g.leaseVenue(city, n('lot'), d.type!), () => {
+          sound.play('biz.lease');
           st.propTab = 'mine';
           this.scrollToLot = n('lot');
         });
         break;
       case 'giveup':
-        this.result(g.giveUpVenue(n('id')));
+        this.result(g.giveUpVenue(n('id')), () => sound.play('biz.giveup'));
         break;
       case 'decor':
-        this.result(g.upgradeDecor(n('id')));
+        this.result(g.upgradeDecor(n('id')), () => sound.play('biz.decor'));
         break;
       case 'clean':
-        this.result(g.deepClean(n('id')));
+        this.result(g.deepClean(n('id')), () => sound.play('biz.clean'));
         break;
       case 'focus-lot':
         this.focusLot(n('lot'), false);
@@ -585,28 +713,30 @@ export class UI {
         st.hrPerson = null;
         break;
       case 'fire':
-        this.result(g.fireCompanion(n('id')));
+        this.result(g.fireCompanion(n('id')), () => sound.play('biz.fire'));
         break;
       case 'fire-staff':
-        this.result(g.fireStaff(n('id')));
+        this.result(g.fireStaff(n('id')), () => sound.play('biz.fire'));
         break;
       case 'cut':
         this.result(g.adjustCut(n('id'), n('dir') > 0 ? 1 : -1));
         break;
       case 'bonus':
-        this.result(g.giveBonus(n('id')));
+        this.result(g.giveBonus(n('id')), () => sound.play('biz.bonus'));
         break;
       case 'dayoff':
         this.result(g.giveDayOff(n('id')));
         break;
-      case 'laylow':
-        this.result(g.toggleLayLow(d.city ?? city));
+      case 'laylow': {
+        const c = d.city ?? city;
+        this.result(g.toggleLayLow(c), () => sound.play(s.cities[c].layLow ? 'biz.laylow' : 'ui.toggle.off'));
         break;
+      }
       case 'autoscreen':
-        this.result(g.toggleAutoScreen(city));
+        this.result(g.toggleAutoScreen(city), () => sound.play(s.cities[city].autoScreen ? 'ui.toggle.on' : 'ui.toggle.off'));
         break;
       case 'lawyer':
-        this.result(g.toggleLawyer());
+        this.result(g.toggleLawyer(), () => sound.play(s.lawyer ? 'biz.lawyer' : 'ui.toggle.off'));
         break;
 
       // ---- Hirewire
@@ -615,26 +745,26 @@ export class UI {
         break;
       case 'hire': {
         const v = hireVenueFor(g, st, n('id'), 'companion');
-        this.result(v === null ? t('No venue here has a free slot.') : g.hireCompanion(city, n('id'), v));
+        this.result(v === null ? t('No venue here has a free slot.') : g.hireCompanion(city, n('id'), v), () => sound.play('biz.hire'));
         break;
       }
       case 'hire-staff': {
         // Drivers work for the whole city: no venue to pick.
         if (s.cities[city].staffCandidates.find((x) => x.id === n('id'))?.role === 'driver') {
-          this.result(g.hireStaff(city, n('id'), 0));
+          this.result(g.hireStaff(city, n('id'), 0), () => sound.play('biz.hire'));
           break;
         }
         const v = hireVenueFor(g, st, n('id'), 'staff');
-        this.result(v === null ? t('No venue here has room for more staff.') : g.hireStaff(city, n('id'), v));
+        this.result(v === null ? t('No venue here has room for more staff.') : g.hireStaff(city, n('id'), v), () => sound.play('biz.hire'));
         break;
       }
       case 'refresh-pool':
-        this.result(g.refreshPool(city));
+        this.result(g.refreshPool(city), () => sound.play('biz.refresh'));
         break;
 
       // ---- AdPilot
       case 'ad':
-        this.result(g.toggleAd(city, d.platform!));
+        this.result(g.toggleAd(city, d.platform!), () => sound.play(s.cities[city].ads[d.platform!] ? 'biz.ad' : 'ui.toggle.off'));
         break;
 
       // ---- Phone
@@ -660,7 +790,7 @@ export class UI {
         st.wifeOpen = true;
         break;
       case 'wife-reply':
-        this.result(g.answerWife(n('i')));
+        this.result(g.answerWife(n('i')), () => sound.play('phone.send'));
         break;
       case 'back':
         st.inquiryId = null;
@@ -668,14 +798,14 @@ export class UI {
         st.wifeOpen = false;
         break;
       case 'verify':
-        this.result(g.verifyInquiry(n('id')));
+        this.result(g.verifyInquiry(n('id')), () => sound.play('phone.send'));
         break;
       case 'deposit':
-        this.result(g.requestDeposit(n('id')));
+        this.result(g.requestDeposit(n('id')), () => sound.play('phone.send'));
         break;
       case 'decline':
         this.lastThread = null;
-        this.result(g.declineInquiry(n('id')));
+        this.result(g.declineInquiry(n('id')), () => sound.play('phone.decline'));
         st.inquiryId = null;
         st.assigning = false;
         break;
@@ -692,8 +822,10 @@ export class UI {
           this.lastThread = null;
           st.inquiryId = null;
           st.assigning = false;
+          sound.play('phone.accept');
           if (inq && c) {
             this.toast({
+              sound: null,
               app: 'calendar',
               name: t('Calendar'),
               title: t('Booking confirmed'),
@@ -752,6 +884,7 @@ export class UI {
       case 'news-open': {
         const a = s.news?.find((x) => x.id === n('id'));
         this.wm.open('news');
+        sound.play('news.page');
         if (a) {
           a.read = true;
           st.newsSel = a.id;
@@ -797,13 +930,15 @@ export class UI {
       case 'mail-star': {
         const m = s.mail?.find((x) => x.id === n('id'));
         if (m) m.starred = !m.starred;
+        sound.play(m?.starred ? 'ui.toggle.on' : 'ui.toggle.off');
         break;
       }
       case 'mail-reply': {
         const m = s.mail?.find((x) => x.id === n('id'));
         const label = m?.replies?.[n('i')]?.label ?? '';
         this.result(g.replyMail(n('id'), n('i')), () => {
-          if (m) this.toast({ app: 'mail', name: 'Vmail', title: t('Reply sent'), body: t('To {name}: “{reply}”', { name: m.from, reply: label }) });
+          sound.play('mail.send');
+          if (m) this.toast({ app: 'mail', name: 'Vmail', title: t('Reply sent'), body: t('To {name}: “{reply}”', { name: m.from, reply: label }), sound: null });
         });
         break;
       }
@@ -831,6 +966,7 @@ export class UI {
         const amount = Math.round(Number(st.bankAmt));
         const memo = st.bankMemo.trim();
         this.result(g.transfer(st.bankPayee, amount, memo), () => {
+          sound.play('bank.sent');
           const conf = `LC-${dayOf(s.minute)}${String(s.minute % 1440).padStart(4, '0')}-${String(s.nextId % 10000).padStart(4, '0')}`;
           Object.assign(st, { bankStep: 'done', bankReceipt: { conf, amount, to: to?.name ?? '', memo, balance: s.cash }, bankAmt: '', bankMemo: '' });
         });
@@ -847,6 +983,23 @@ export class UI {
       // ---- Casebook
       case 'nb-page':
         st.nbPage = d.p as UIState['nbPage'];
+        break;
+      case 'ending-replay':
+        if (s.plot?.ending) this.ending.play(s.plot.ending, true);
+        break;
+      case 'xr-open':
+        st.xrOpen = true;
+        sound.play('os.dialog');
+        break;
+      case 'xr-later':
+        st.xrOpen = false;
+        break;
+      case 'xr-choose':
+        this.result(g.chooseExit(d.id!), () => {
+          st.xrOpen = false;
+          sound.play('story.choice');
+          this.subs.push([t('Tomorrow at dusk, it’s over. One way or another.')]);
+        });
         break;
 
       // ---- Encore
@@ -871,6 +1024,14 @@ export class UI {
       case 'music-mute':
         music.toggleMute();
         break;
+      case 'music-ver':
+        music.setVersion(d.id!, d.v ?? '');
+        sound.play('ui.tab');
+        break;
+      case 'music-auto':
+        music.setAutoplay(!music.autoplay);
+        sound.play(music.autoplay ? 'ui.toggle.on' : 'ui.toggle.off');
+        break;
 
       // ---- Settings
       case 'set-page':
@@ -889,10 +1050,22 @@ export class UI {
       case 'subs-on':
         this.subs.set({ on: d.on === '1' });
         st.subs = this.subs.settings;
+        sound.play(d.on === '1' ? 'ui.toggle.on' : 'ui.toggle.off');
         break;
+      case 'snd-mute':
+        sound.toggleMute();
+        sound.play(sound.prefs.muted ? 'ui.toggle.off' : 'ui.toggle.on');
+        break;
+      case 'snd-pref': {
+        const k = d.k as 'bgMute' | 'tones' | 'monitor';
+        sound.setPref(k, !sound.prefs[k]);
+        sound.play(sound.prefs[k] ? 'ui.toggle.on' : 'ui.toggle.off');
+        break;
+      }
       case 'subs-size':
         this.subs.set({ size: d.size as SubSize });
         st.subs = this.subs.settings;
+        this.calls.setSize(this.subs.settings.size);
         break;
       case 'set-locale':
         if (d.code && d.code !== getLocale()) void setLocale(d.code as LocaleCode);
@@ -901,9 +1074,11 @@ export class UI {
       // ---- Help pane
       case 'help':
         this.openHelp(d.app as AppId);
+        sound.play(st.help ? 'os.flyout.open' : 'os.flyout.close');
         break;
       case 'help-close':
         this.closeHelp();
+        sound.play('os.flyout.close');
         break;
       case 'help-topic':
         st.helpTopic = st.helpTopic === d.t ? null : (d.t ?? null);
@@ -913,18 +1088,22 @@ export class UI {
         st.helpPick = !st.helpPick;
         st.helpMiss = null;
         this.hideHover();
+        sound.play(st.helpPick ? 'ui.toggle.on' : 'ui.toggle.off');
         break;
       case 'help-show':
         this.showMe(d.t ?? '');
+        sound.play(st.helpMiss === (d.t ?? '') ? 'ui.error' : 'os.highlight');
         break;
 
       // ---- dialogs & system
       case 'choice':
+        sound.play('story.choice');
         g.resolveChoice(n('id'), n('opt'));
         break;
       case 'save': {
         const ok = g.save();
         this.toast({
+          sound: ok ? 'os.save' : 'ui.error',
           app: 'system',
           name: 'VelvetOS',
           title: ok ? t('Game saved') : t('Couldn’t save'),
@@ -937,8 +1116,10 @@ export class UI {
       case 'load': {
         st.flyout = null;
         const saved = loadGame();
-        if (saved) g.load(saved);
-        else this.toast({ app: 'system', name: 'VelvetOS', title: t('No save found'), tone: 'warn' });
+        if (saved) {
+          sound.play('os.load');
+          g.load(saved);
+        } else this.toast({ app: 'system', name: 'VelvetOS', title: t('No save found'), tone: 'warn', sound: 'ui.error' });
         break;
       }
       case 'new-game-ask':
@@ -954,14 +1135,34 @@ export class UI {
         });
         break;
       case 'new-game':
+        sound.play('os.load');
         deleteSave();
         g.newGame();
         break;
-      case 'sign-out':
-        // Back to the title screen, which is where the page starts.
-        if (!s.gameOver) g.save();
-        location.reload();
+      case 'walk-away-ask':
+        st.flyout = null;
+        st.powerOpen = false;
+        this.showDialog({
+          title: t('Walk away?'),
+          body: `<p>${t('Wipe everything, leave the keys on the desk and take the last train out with {cash}. Your story ends here, and this game with it.', { cash: fmtMoney(Math.max(0, s.cash)) })}</p>`,
+          tone: 'bad',
+          buttons: [
+            { label: t('Walk away'), act: 'walk-away', primary: true },
+            { label: t('Stay'), act: 'dialog-close' },
+          ],
+        });
         break;
+      case 'walk-away':
+        g.walkAway();
+        break;
+      case 'sign-out': {
+        // Back to the title screen, which is where the page starts (once the sign-out sound has played).
+        if (!s.gameOver) g.save();
+        const len = sound.play('os.signout');
+        sound.fadeOut(Math.min(1.6, len));
+        setTimeout(() => location.reload(), Math.min(1600, len * 1000));
+        break;
+      }
       case 'howto':
         st.flyout = null;
         this.showWelcome();
@@ -969,6 +1170,8 @@ export class UI {
       default:
         break;
     }
+    if (TAB_ACTS.has(name)) sound.play('ui.tab');
+    else if (SELECT_ACTS.has(name)) sound.play('ui.select');
   }
 
   private openApp(id: AppId, tab?: string) {
@@ -1012,6 +1215,8 @@ export class UI {
     if (on === this.st.mapOn) return;
     this.st.mapOn = on;
     clearTimeout(this.mapTimer);
+    sound.play(on ? 'map.open' : 'map.close');
+    sound.mix('map', on);
     if (on) {
       const t = this.world.controls.target;
       this.map.setCity(this.game.state.currentCityId);
@@ -1043,7 +1248,10 @@ export class UI {
 
   private onLotClick(lot: number | null) {
     if (lot === null) this.st.focusLot = null;
-    else this.focusLot(lot, true);
+    else {
+      sound.play('ui.select');
+      this.focusLot(lot, true);
+    }
     this.dirty = true;
   }
 
@@ -1064,8 +1272,10 @@ export class UI {
         break;
       case 'money':
         if (here(e.cityId)) {
-          if (this.st.mapOn) this.map.money(e.lot, e.amount);
-          else {
+          if (this.st.mapOn) {
+            this.map.money(e.lot, e.amount);
+            sound.play('map.money');
+          } else {
             this.world.payout(e.lot, e.amount);
             this.moneyPop(e.lot, e.amount);
           }
@@ -1076,8 +1286,10 @@ export class UI {
         break;
       case 'police':
         if (here(e.cityId)) {
-          if (this.st.mapOn) this.map.police(e.lot);
-          else this.world.spawnPolice(e.lot);
+          if (this.st.mapOn) {
+            this.map.police(e.lot);
+            sound.play('map.police');
+          } else this.world.spawnPolice(e.lot);
         }
         break;
       case 'modal':
@@ -1117,12 +1329,23 @@ export class UI {
         break;
       case 'thought':
         this.subs.push(e.lines);
+        sound.play('story.thought');
         break;
       case 'met':
         this.onMet(e.id);
         break;
       case 'tie':
         this.onTie(e.id);
+        break;
+      case 'call':
+        this.calls.ring(e.id);
+        this.syncHold();
+        break;
+      case 'crossroads':
+        this.st.xrOpen = true;
+        sound.play('story.chapter');
+        this.syncHold();
+        this.dirty = true;
         break;
       case 'objective':
         this.dirty = true;
@@ -1132,6 +1355,7 @@ export class UI {
           title: e.status === 'done' ? t('Objective complete') : t('Objective failed'),
           body: t(e.text),
           tone: e.status === 'done' ? 'good' : 'warn',
+          sound: e.status === 'done' ? 'story.done' : 'story.failed',
           act: 'open-app',
           data: { app: 'casebook' },
         });
@@ -1153,10 +1377,12 @@ export class UI {
     const text = full.length > 90 ? `${full.slice(0, 88)}…` : full;
     if (this.wm.isVisible('phone')) {
       if (this.st.inquiryId !== null || this.st.wifeOpen) this.phoneBanner({ id: inq.id, handle: clientName(inq), text });
+      sound.play('phone.banner');
       return;
     }
     const mt = this.msgToast;
     if (mt && mt.el.isConnected && !mt.el.classList.contains('out')) {
+      sound.play('phone.message');
       mt.count++;
       mt.el.querySelector('.t-b b')!.textContent = t('{n, plural, one {# new message} other {# new messages}}', { n: mt.count });
       mt.el.querySelector('.t-b p')!.textContent = `${clientName(inq)}: ${text}`;
@@ -1165,7 +1391,7 @@ export class UI {
       delete mt.el.dataset.id;
       this.armToast(mt.el, 6000);
     } else {
-      const el = this.toast({ app: 'phone', name: t('Messages'), title: clientName(inq), body: text, act: 'open-inq', data: { id: inq.id } });
+      const el = this.toast({ app: 'phone', name: t('Messages'), title: clientName(inq), body: text, act: 'open-inq', data: { id: inq.id }, sound: 'phone.message' });
       this.msgToast = { el, count: 1 };
     }
   }
@@ -1178,6 +1404,7 @@ export class UI {
     const full = tx(m.text);
     const text = full.length > 90 ? `${full.slice(0, 88)}…` : full;
     const who = wifeName();
+    sound.play('phone.wife');
     if (this.wm.isVisible('phone')) {
       if (!this.st.wifeOpen) this.phoneBanner({ id: 0, handle: who, text, wife: true });
       return;
@@ -1188,8 +1415,24 @@ export class UI {
       wt.querySelector('.t-b p')!.textContent = text;
       this.armToast(wt, 6000);
     } else {
-      this.wifeToast = this.toast({ app: 'phone', name: t('Messages'), title: who, body: text, act: 'open-wife', data: {} });
+      this.wifeToast = this.toast({ app: 'phone', name: t('Messages'), title: who, body: text, act: 'open-wife', data: {}, sound: null });
     }
+  }
+
+  /** The story is waiting at the Crossroads for you to choose a way out. */
+  private atCrossroads(): boolean {
+    const p = this.game.state.plot;
+    return !!p && p.crossroads !== undefined && !p.exit && !p.ending && !this.game.state.gameOver;
+  }
+
+  /** A call ended: the game applies the answer; a call that rang out leaves a “missed call”. */
+  private onCallEnd(id: string, choice: number, missed: boolean) {
+    this.game.endCall(id, choice);
+    this.syncHold();
+    this.dirty = true;
+    const from = CALL_BY_ID.get(id)?.from;
+    const p = from ? person(from) : undefined;
+    if (missed && p) this.toast({ app: 'phone', name: t('Phone'), title: t('Missed call'), body: personName(p), tone: 'warn' });
   }
 
   /** You met someone: a toast that opens their profile on the Relationships map. */
@@ -1205,6 +1448,7 @@ export class UI {
       body: role,
       act: 'rel-open',
       data: { id },
+      sound: 'story.contact',
     });
   }
 
@@ -1222,6 +1466,7 @@ export class UI {
       body: t('{from} → {label} → {to}', { from: personName(a), label: t(x.label), to: personName(b) }),
       act: 'rel-open',
       data: { id: x.from },
+      sound: 'story.tie',
     });
   }
 
@@ -1239,6 +1484,7 @@ export class UI {
       tone: 'good',
       act: 'music-play',
       data: { id, open: 1 },
+      sound: 'music.unlock',
     });
   }
 
@@ -1255,6 +1501,7 @@ export class UI {
       tone: a.tone === 'bad' ? 'bad' : a.tone === 'mixed' ? 'warn' : 'good',
       act: 'news-open',
       data: { id: a.id },
+      sound: a.tone === 'bad' ? 'news.breaking' : 'news.new',
     });
   }
 
@@ -1271,6 +1518,7 @@ export class UI {
       tone: m.replies?.length || m.payment ? 'warn' : undefined,
       act: 'mail-open',
       data: { id: m.id },
+      sound: 'mail.new',
     });
   }
 
@@ -1292,6 +1540,8 @@ export class UI {
     this.bsodOpen = false;
     this.el.bsod.hidden = true;
     this.el.bsod.innerHTML = '';
+    sound.mix('dialog', false);
+    sound.mix('bsod', false);
     if (this.st.help) this.dropPane(this.st.help);
     Object.assign(this.st, {
       inquiryId: null,
@@ -1324,6 +1574,11 @@ export class UI {
     music.sync();
     this.hideHover();
     this.subs.clear();
+    this.calls.clear();
+    this.ending.clear();
+    this.endingNext = null;
+    this.st.xrOpen = this.atCrossroads();
+    if (this.game.state.calls?.active) this.calls.ring(this.game.state.calls.active);
     this.lastThread = null;
     this.unreadNotes = 0;
     // A new or loaded game starts down on the streets.
@@ -1351,9 +1606,9 @@ export class UI {
     return !!inq && !inq.pendingAction;
   }
 
-  /** Time stands still for dialogs, the blue screen, and while you read a client's messages. */
+  /** Time stands still for dialogs, the blue screen, phone calls, and while you read a client's messages. */
   private syncHold() {
-    const held = !!this.dialog || this.bsodOpen || this.reading;
+    const held = !!this.dialog || this.bsodOpen || this.reading || this.calls.active || this.ending.active || this.st.xrOpen;
     if (this.game.held !== held) {
       this.game.held = held;
       this.dirty = true;
@@ -1362,8 +1617,17 @@ export class UI {
 
   frame(dt: number) {
     this.syncHold();
-    // Thoughts wait while a dialog or the blue screen covers the city.
-    this.subs.update(dt, !!this.dialog || this.bsodOpen);
+    sound.update(dt);
+    this.ambience();
+    // Thoughts wait while a dialog or the blue screen covers the city, or a call is on.
+    this.subs.update(dt, !!this.dialog || this.bsodOpen || this.calls.active);
+    this.calls.update(dt, !!this.dialog || this.bsodOpen);
+    if (this.endingNext && !this.calls.active) {
+      const id = this.endingNext;
+      this.endingNext = null;
+      this.showEnding(id);
+    }
+    this.ending.update(dt);
     if (this.lotsDirty) {
       this.world.syncLots(this.game);
       this.lotsDirty = false;
@@ -1390,6 +1654,14 @@ export class UI {
     }
   }
 
+  /** Feeds the city's background sound what the player sees and how tense things are. */
+  private ambience() {
+    const cs = this.game.state.cities[this.world.view.id];
+    const thr = BALANCE.raidHeatThreshold;
+    const tension = cs?.unlocked && !cs.layLow ? Math.min(1, Math.max(0, (cs.heat - thr * 0.6) / (thr * 0.4))) : 0;
+    this.amb.update({ night: this.world.nightness, high: this.world.zoom, map: this.st.mapOn, water: this.world.view.theme.water, tension });
+  }
+
   private render() {
     const s = this.game.state;
     const st = this.st;
@@ -1404,6 +1676,7 @@ export class UI {
         const note = entry && typeof entry.text === 'object' ? entry.text.p?.note : undefined;
         const said = note !== undefined ? tx(note as Text) : entry ? enText(entry.text).slice(lt.handle.length).trim() : t('didn’t hear back in time and moved on.');
         this.phoneBanner({ id: 0, handle: lt.handle, text: said.charAt(0).toUpperCase() + said.slice(1) });
+        sound.play('phone.banner');
       }
       st.inquiryId = null;
       st.assigning = false;
@@ -1448,6 +1721,7 @@ export class UI {
     patch(this.el.tbCenter, taskbarCenter(ctx, this.wm));
     patch(this.el.tbRight, taskbarTray(ctx, this.unreadNotes, this.reading && this.game.speed > 0));
     patch(this.el.flyouts, this.flyoutHtml(ctx));
+    patch(this.el.xr, crossroadsHtml(ctx));
     const dots = new Set<string>();
     if (bankHasNews(this.game)) dots.add('bank');
     if (st.musicNew.length) dots.add('music');
@@ -1743,10 +2017,14 @@ export class UI {
       achievement: src.app === 'trophy',
       act: src.open ? 'open-app' : undefined,
       data: src.open ? { app: src.open } : undefined,
+      // Toasts raised by the player's own action stay quiet: the action made its sound.
+      sound: this.acting ? null : undefined,
     });
   }
 
   toast(o: ToastSpec): HTMLElement {
+    const cue = o.sound === undefined ? (o.achievement ? 'notify.achievement' : (`notify.${o.tone ?? 'info'}` as const)) : o.sound;
+    if (cue) sound.play(cue);
     const d = document.createElement('div');
     d.className = `toast ${o.tone ?? ''}${o.achievement ? ' ach' : ''}`;
     if (o.act) {
@@ -1790,12 +2068,15 @@ export class UI {
     const spec = this.dialogs.shift() ?? null;
     this.dialog = spec;
     this.syncHold();
+    sound.mix('dialog', !!spec);
     const root = this.el.dialog;
     if (!spec) {
       root.classList.remove('open');
       root.innerHTML = '';
       return;
     }
+    const cue = spec.sound === undefined ? (spec.variant === 'security' ? 'alert.security' : 'os.dialog') : spec.sound;
+    if (cue) sound.play(cue);
     const buttons = (spec.buttons ?? [{ label: t('OK'), act: 'dialog-close', primary: true }])
       .map((b) => `<button class="dlg-btn${b.primary ? ' primary' : ''}"${act(b.act, b.data ?? {})}>${esc(b.label)}</button>`)
       .join('');
@@ -1834,6 +2115,8 @@ export class UI {
       body: '',
       variant: 'welcome',
       buttons: [{ label: t('Get started'), act: 'dialog-close', primary: true }],
+      // It greets you right after the startup sound.
+      sound: null,
       onClose: () => {
         this.game.state.seenIntro = true;
       },
@@ -1846,7 +2129,8 @@ export class UI {
       title: t('Day {day} closing report', { day: r.day }),
       body: '',
       html: (buttons) => reportHtml(this.game, r, buttons),
-      onOpen: (root) => animateReport(root),
+      onOpen: (root) => animateReport(root, r),
+      sound: 'report.open',
       buttons: [
         { label: t('Open ledger'), act: 'open-app', data: { app: 'cells' } },
         { label: t('Next day ›'), act: 'dialog-close', primary: true },
@@ -1868,6 +2152,7 @@ export class UI {
       title: t('Chapter'),
       body: '',
       html: (buttons) => chapterCardHtml(id, buttons),
+      sound: 'story.chapter',
       buttons: [
         { label: t('Open Casebook'), act: 'open-app', data: { app: 'casebook' } },
         { label: t('Begin'), act: 'dialog-close', primary: true },
@@ -1879,18 +2164,16 @@ export class UI {
     });
   }
 
+  /** The story reached an ending: its closing sequence (ui/ending.ts). */
   private showEnding(id: string) {
-    this.showDialog({
-      key: `ending:${id}`,
-      title: t('Ending'),
-      body: '',
-      html: (buttons) => endingCardHtml(this.game, id, buttons),
-      buttons: [
-        { label: t('Open Casebook'), act: 'open-app', data: { app: 'casebook' } },
-        { label: t('Keep playing'), act: 'dialog-close', primary: true },
-      ],
-    });
+    if (this.calls.active) {
+      this.endingNext = id;
+      return;
+    }
+    this.ending.play(id);
+    this.syncHold();
   }
+
 
   private welcomeHtml(buttons: string): string {
     const day = this.game.day;
@@ -1922,6 +2205,10 @@ export class UI {
     const s = this.game.state;
     this.bsodOpen = true;
     this.syncHold();
+    sound.play('os.bsod');
+    sound.mix('bsod', true, true);
+    // Going bankrupt is one of the endings in the gallery.
+    recordEnding('bankrupt', this.game.day);
     const code = /bankrupt/i.test(enText(reason)) ? 'EMPIRE_INSOLVENCY' : 'CRITICAL_BUSINESS_FAILURE';
     let h = hashHue(enText(reason)) + 7;
     let qr = '';

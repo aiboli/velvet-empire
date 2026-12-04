@@ -4,6 +4,7 @@ import type { CityPlan, PlanEdge, Poly, Pt } from '../plan/types';
 import type { Rng } from '../sim/rng';
 import { BASE_Y } from './layout';
 import { box, glows, makeCar, makePerson, merge, vcMat, xf } from './props';
+import { sound, type Loop } from '../audio/engine';
 
 /**
  * Everything that moves on its own: cars following the streets (curving through junctions),
@@ -54,6 +55,8 @@ export class Traffic {
   private cars: Car[] = [];
   private walkers: Walker[] = [];
   private train: Train | null = null;
+  /** The train's rumble while it's running (follows the lead car). */
+  private rumble: Loop | null = null;
   private allowed: Set<number>;
 
   constructor(
@@ -140,6 +143,12 @@ export class Traffic {
     car.turn = { p0, c, p2, len, t: 0, next, to };
   }
 
+  /** Stops the train's sound (it has gone, or the city is no longer on screen). */
+  silence() {
+    this.rumble?.stop(1.5);
+    this.rumble = null;
+  }
+
   update(dt: number, time: number) {
     for (const car of this.cars) {
       if (car.turn) {
@@ -186,9 +195,11 @@ export class Traffic {
         return;
       }
       tr.group.visible = true;
+      this.rumble ??= sound.loop('city.train', { at: tr.cars[0].position });
       tr.s += tr.speed * dt;
       const total = tr.len + tr.cars.length * CAR_GAP + 40;
       if (tr.s > total) {
+        this.silence();
         tr.s = -40;
         tr.dir = tr.dir === 1 ? -1 : 1;
         tr.wait = 25 + Math.random() * 35;

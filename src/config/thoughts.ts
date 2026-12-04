@@ -25,6 +25,9 @@ import type { StoryEffect } from './story';
  *     (Saves made before thoughts existed skip everything that already holds.)
  *   • When several are due at once they play in the order they're listed here.
  *
+ * The story follows the theme song, “Welcome to Rustport” (see config/plot.ts): thoughts carry its
+ * images — the name on the sign, the cranes, the tide, torn nets, the fog, death knocking twice.
+ *
  * ⚠ DEMO CONTENT — a few thoughts that exercise the system. Write the real ones here.
  */
 
@@ -44,8 +47,8 @@ export const THOUGHTS: Thought[] = [
     id: 'intro',
     when: { day: 1, hour: 15 },
     lines: [
-      '{city}. Salt air, cheap rent, and a business I never planned to own.',
-      'One apartment, one companion, and an inbox full of Velma’s loose ends.',
+      'Down by the docks, my name’s already on the sign. Velma didn’t wait for a yes.',
+      'Fresh paint on old steel. Give it a month of salt air.',
       'Keep it quiet. Keep it clean. Keep it far away from home.',
     ],
   },
@@ -57,14 +60,14 @@ export const THOUGHTS: Thought[] = [
   {
     id: 'first-night',
     when: { all: [{ day: 1, hour: 21 }, { not: { day: 2 } }] },
-    lines: ['Nine o’clock. {city} wakes up when everyone else goes to bed.'],
+    lines: ['Nine o’clock. {city} wakes up when everyone else goes to bed.', 'The old cranes lean over the waterfront like they know my plan.'],
   },
 
   // ------------------------------------------------------------------- reactions
   {
     id: 'first-client',
     when: { all: [{ served: 1 }, { not: { served: 4 } }] },
-    lines: ['First client, no drama. Ruby made it look easy.', 'Velma kept half of everything. Now I see how she paid for that beach.'],
+    lines: ['First client, no drama. Ruby made it look as easy as the tide coming in.', 'Velma kept half of everything. Now I see how she paid for that beach.'],
   },
   {
     id: 'first-morning',
@@ -79,14 +82,35 @@ export const THOUGHTS: Thought[] = [
   {
     id: 'heat',
     when: { heat: 60 },
-    lines: ['Too many patrol cars on my street tonight.', 'Maybe it’s time to close the curtains for a few days.'],
+    lines: ['Too many patrol cars on my street tonight. The fog’s coming in low.', 'Close the curtains. Wait for it to burn off.'],
+  },
+  {
+    // Death knocks twice in Rustport before he lets himself in: these are the knocks before Busted (config/endings.ts).
+    id: 'knock-once',
+    when: { all: [{ busts: 2 }, { heat: 70 }] },
+    lines: ['Velma used to say death knocks twice in Rustport before he lets himself in.', 'That was the first knock.'],
+  },
+  {
+    id: 'knock-twice',
+    when: { all: [{ busts: 3 }, { heat: 80 }] },
+    lines: ['That’s the second knock.', 'I can let him wait on the step a while. I can’t let him in.'],
+  },
+  {
+    id: 'double',
+    when: { var: 'suspicion', atLeast: 30 },
+    lines: ['She says I’m different lately. Like there are two of me.', 'Rustport does that. Lose your way here, and you find yourself double.'],
+  },
+  {
+    id: 'keep-time',
+    when: { all: [{ morale: 75 }, { served: 30 }] },
+    lines: ['Everyone who works for me arrived broken somehow.', 'Funny how the broken ones keep the best time.'],
   },
 
   // ------------------------------------------------------------------- the story
   {
     id: 'sorrel-letter',
     when: { received: 'sorrel-debt' },
-    lines: ['Sorrel & Sons. Polite letterhead, impolite numbers.', 'Velma, what exactly did you leave me?'],
+    lines: ['Sorrel & Sons. Polite letterhead, impolite numbers.', 'Somebody’s casting a net. Let’s see who takes the bait.'],
   },
   {
     // Started by the reply to Velma's letter that asks about Sorrel (config/story.ts, prologue).
@@ -101,11 +125,26 @@ export const THOUGHTS: Thought[] = [
   {
     id: 'chapter-2',
     when: { chapter: 'ch2' },
-    lines: ['{city} has started to notice me.', 'Good for business. Bad for everything else.'],
+    lines: ['{city} has started to notice me.', 'Everybody here casts a net. Every net here is torn somewhere.'],
+  },
+  {
+    id: 'midnight-laugh',
+    when: { any: [{ called: 'sorrel-pier', choice: 1 }, { called: 'sorrel-pier', choice: 2 }, { called: 'sorrel-pier', choice: -1 }] },
+    lines: ['Midnight at Pier Nine, and I wasn’t on it.', 'Cheated death again. I laughed about it, alone, with every light off.'],
   },
   {
     id: 'lumen',
     when: { unlocked: 'lumen' },
-    lines: ['Lumen City. Glass towers, old money, and a woman nobody calls by her real name.'],
+    lines: ['Lumen City. Glass towers, old money, and a woman nobody calls by her real name.', 'The fog comes in low over Lumen every night. By noon, nobody admits it was there.'],
+  },
+  {
+    id: 'heart-shakes',
+    when: { received: 'nina-countess' },
+    lines: ['Nina or the Countess. My hands won’t keep still.', 'Velma said: if your heart shakes, let it shake. Let it talk. Then decide.'],
+  },
+  {
+    id: 'arrow',
+    when: { flag: 'sided-nina' },
+    lines: ['The arrow’s flown. Nina’s story is set for the front page.', 'Now we find out who stands in its way.'],
   },
 ];

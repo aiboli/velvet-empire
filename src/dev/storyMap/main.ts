@@ -14,6 +14,8 @@ import { MAIL, PROMOS, STORY_PAYEES, type StoryEffect, type StoryMail } from '..
 import { CHATTER, WIFE, type HomeBeat } from '../../config/home';
 import type { Track } from '../../config/music';
 import type { Thought } from '../../config/thoughts';
+import { CALL_RULES, type Call } from '../../config/calls';
+import { CROSSROADS } from '../../config/endings';
 import { FAVOR_MAILS, type Favor } from '../../config/favors';
 import { NEWS, NEWS_TEMPLATES, type NewsEffect } from '../../config/news';
 import { SAVE_KEY } from '../../config/game';
@@ -37,8 +39,8 @@ const st = {
   cam: { x: 0, y: 0, k: 1 },
 };
 
-const ICON: Record<StoryNode['kind'], string> = { chapter: '📖', ending: '🏁', mail: '✉️', beat: '💬', thought: '💭', track: '🎵', favor: '🤝' };
-const KIND_NAME: Record<StoryNode['kind'], string> = { chapter: 'Chapter', ending: 'Ending', mail: 'Story email', beat: 'Wife beat', thought: 'Thought', track: 'Song', favor: 'Favor' };
+const ICON: Record<StoryNode['kind'], string> = { chapter: '📖', ending: '🏁', mail: '✉️', beat: '💬', thought: '💭', call: '📞', track: '🎵', favor: '🤝' };
+const KIND_NAME: Record<StoryNode['kind'], string> = { chapter: 'Chapter', ending: 'Ending', mail: 'Story email', beat: 'Wife beat', thought: 'Thought', call: 'Call', track: 'Song', favor: 'Favor' };
 const EDGE: Record<EdgeKind, { name: string; color: string; hint: string }> = {
   next: { name: 'next', color: '#ff5c93', hint: 'A chapter moves on to the next chapter or an ending' },
   sends: { name: 'sends', color: '#5b9bff', hint: 'An effect sends an email, starts a wife beat or plays a thought (reply, payment, chapter start…)' },
@@ -523,7 +525,15 @@ function kindDetail(n: StoryNode): string {
         )
         .join('');
       const next = ch.next
-        .map((r) => `<li>${r.if ? `If ${condHtml(r.if)}` : 'Otherwise'} → ${r.chapter ? go(`chapter:${r.chapter}`, nodeLabel(`chapter:${r.chapter}`)) : go(`ending:${r.ending}`, nodeLabel(`ending:${r.ending}`))}</li>`)
+        .map((r) =>
+          r.crossroads
+            ? `<li>${r.if ? `If ${condHtml(r.if)}` : 'Otherwise'} → the Crossroads: ${CROSSROADS.map(
+                (x) => `<div class="sm-reply"><b>${esc(x.label)}</b>${x.earned ? ` — offered if ${condHtml(x.earned)}` : ' — always offered'}<ul>${x.endings
+                  .map((e) => `<li>${e.if ? `If ${condHtml(e.if)}` : 'Otherwise'} → ${go(`ending:${e.ending}`, nodeLabel(`ending:${e.ending}`))}</li>`)
+                  .join('')}</ul></div>`,
+              ).join('')}</li>`
+            : `<li>${r.if ? `If ${condHtml(r.if)}` : 'Otherwise'} → ${r.chapter ? go(`chapter:${r.chapter}`, nodeLabel(`chapter:${r.chapter}`)) : go(`ending:${r.ending}`, nodeLabel(`ending:${r.ending}`))}</li>`,
+        )
         .join('');
       return `${sec('Blurb', `<p>${esc(ch.blurb)}</p>`)}
         ${ch.onStart?.length ? sec('When it starts', fxHtml(ch.onStart)) : ''}
@@ -533,6 +543,19 @@ function kindDetail(n: StoryNode): string {
     case 'ending': {
       const e = n.src as Ending;
       return `${sec('Text', `<p>${esc(e.text)}</p>`)}${e.email ? sec('Email', go(`mail:${e.email}`, nodeLabel(`mail:${e.email}`))) : ''}`;
+    }
+    case 'call': {
+      const c = n.src as Call;
+      const said = c.choices
+        .map(
+          (ch, i) =>
+            `<div class="sm-reply">${ch.if ? `<div class="sm-if">Offered if ${condHtml(ch.if)}</div>` : ''}<b>#${i} ${esc(ch.label)}</b> — “${esc(ch.say)}”${ch.reply?.length ? `<p class="sm-think">${ch.reply.map(esc).join('<br>')}</p>` : ''}${ch.effects?.length ? fxHtml(ch.effects) : ''}</div>`,
+        )
+        .join('');
+      return `${sec(`${c.from === 'wife' ? 'Your wife' : esc(c.from)} says · one subtitle per line`, `<p class="sm-think">${c.lines.map(esc).join('<br>')}</p>`)}
+        ${sec(`Your answer · ${c.seconds ?? CALL_RULES.answerSeconds} s${c.mustAnswer ? ' · can’t be declined' : ''}`, said)}
+        ${sec('Said nothing', `${c.silence?.reply?.length ? `<p class="sm-think">${c.silence.reply.map(esc).join('<br>')}</p>` : ''}${fxHtml(c.silence?.effects ?? [])}`)}
+        ${c.missed?.effects?.length ? sec('Declined or missed', fxHtml(c.missed.effects)) : ''}`;
     }
     case 'thought': {
       const th = n.src as Thought;

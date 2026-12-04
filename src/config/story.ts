@@ -71,6 +71,8 @@ export type StoryEffect =
   | { kind: 'text'; key: string; delayHours: number }
   /** Play one of your thoughts (config/thoughts.ts) as subtitles — now, or after a delay. */
   | { kind: 'think'; key: string; delayHours?: number }
+  /** Someone phones you (config/calls.ts) — now, or after a delay. */
+  | { kind: 'call'; key: string; delayHours?: number }
   /** You meet someone: they appear on your Relationships map (config/relationships.ts). */
   | { kind: 'meet'; who: string }
   /** Lasting help for a few days (config/favors.ts PERKS), from `by` (a contact id; a favor fills it in). */
@@ -124,14 +126,18 @@ export const STORY: StoryMail[] = [
     attachments: ['keys.jpg', 'Unit-4B-lease.pdf'],
     body: `Darling,
 
-By the time you read this I'll be on a beach with a very large drink. The business is yours now: the lease on Unit 4B in Rustport, my little black book, and Ruby. Be good to her, she's the best I ever had.
+By the time you read this I'll be on a beach with a very large drink. The business is yours now: the lease on Unit 4B down by the docks, my little black book, and Ruby. Be good to her, she's the best I ever had.
+
+I had your name painted on the sign before you'd even said yes. Don't fuss, it's only paint. The salt will have it rusting by spring; in Rustport everything does.
 
 A few things I learned the hard way:
 • Screen every client. The ones who push you to spell out prices are usually wearing a badge.
-• Watch the heat. When the Herald writes about vice sweeps, close the curtains for a few days.
-• Pay people what they're worth. Unhappy people walk, and they take your secrets with them.
+• Watch the heat. When the fog comes in low — vice sweeps in the Herald, patrol cars on the corner — close the curtains until it burns off.
+• Pay people what they're worth. Everybody here arrived broken somehow, and the ones you treat well learn to keep time. Unhappy people walk, and they take your secrets with them.
 
 One more thing. A man called Sorrel may write to you about some money I borrowed. Be polite to him.
+
+Welcome to Rustport. Stay for the weather.
 
 Kisses,
 V.`,
@@ -160,9 +166,11 @@ V.`,
     from: 'velma',
     subject: 'Re: The keys are yours',
     labels: S,
-    body: `Oh, sweetheart. Sorrel is a businessman, the way sharks are fish.
+    body: `Oh, sweetheart. Sorrel is a businessman, the way sharks are fish. He casts a very wide net, and he mends the torn ones himself.
 
 It was only a little loan. Pay him on time and he'll be the best friend you ever had. Don't, and... well. Just pay him.
+
+Stay for the weather, darling. Not for the trouble.
 
 V.`,
   },
@@ -335,7 +343,9 @@ R.C.`,
     when: { chapter: 'ch2' },
     body: `Even out here I hear things, and what I hear is that you're doing well. Good.
 
-Now the sharks will circle. Grow — a second place, a better name — but settle things with Sorrel one way or another before he settles them for you.
+Now everyone will cast their nets: Sorrel, the police, the papers. Every net in that harbour is torn somewhere, darling. The trick is knowing where, and never being the bait.
+
+Grow — a second place, a better name — but settle things with Sorrel one way or another before he settles them for you.
 
 V.`,
   },
@@ -613,9 +623,11 @@ D.P.`,
     subject: 'Bigger fish',
     labels: S,
     when: { chapter: 'ch3' },
-    body: `Rustport was the pond. Lumen City is the ocean.
+    body: `Rustport was the pond. Lumen City is the ocean, and it lives under a fog.
 
-The money there is serious, and so is the woman who controls it. They call her the Countess. Expand there when you can afford it — she'll find you before you find her. When she does, be charming, be careful, and don't promise her anything.
+The money there is serious, and so is the woman who controls it. They call her the Countess. Her fog comes in low over the towers every evening and burns off by noon, and nobody in Lumen will admit it was ever there. Expand when you can afford it — she'll find you before you find her. When she does, be charming, be careful, and don't promise her anything.
+
+And if your heart shakes, let it shake. Let it talk. Just don't let it decide for you.
 
 V.`,
   },
@@ -718,9 +730,9 @@ Nina`,
     from: 'velma',
     subject: 'Front page',
     labels: ['Story', 'Ending'],
-    body: `I read the Herald on the beach this morning. The Countess, gone in a week. You've made Lumen a free city, darling — and made yourself a very visible person.
+    body: `I read the Herald on the beach this morning. The Countess, gone in a week. The arrow flew, darling, and nobody stood in its way. You've made Lumen a free city — and made yourself a very visible person.
 
-Enjoy it. And lock your doors.
+Enjoy it. And lock your doors. You came for the weather and stayed for the trouble; I'd have done the same.
 
 V.
 
@@ -731,7 +743,7 @@ V.
     from: 'velma',
     subject: 'Flowers',
     labels: ['Story', 'Ending'],
-    body: `I hear you're sending flowers to the Countess these days, and she's sending them back. Careful — her gifts all come with invoices.
+    body: `I hear you're sending flowers to the Countess these days, and she's sending them back. Careful — her gifts all come with invoices, and her fog never quite burns off.
 
 Still: you're in the room now. I never was.
 
@@ -746,7 +758,7 @@ V.
     labels: ['Story', 'Ending'],
     body: `You kept out of it. Smart, maybe. The big players will remember you didn't take a side — some will respect that, some won't.
 
-Either way, it's your empire now. I'm proud of you.
+Either way, it's your empire now, and your name on the steel. I'm proud of you. Welcome to Rustport.
 
 V.
 

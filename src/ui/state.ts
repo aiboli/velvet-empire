@@ -99,7 +99,7 @@ export interface UIState {
   bankReceipt: { conf: string; amount: number; to: string; memo: string; balance: number } | null;
 
   // Casebook (story notebook)
-  nbPage: 'story' | 'people' | 'decisions' | 'chapters';
+  nbPage: 'story' | 'people' | 'decisions' | 'chapters' | 'endings';
 
   // Encore (music)
   /** Tracks unlocked this session that haven't been played yet ("New" tag). */
@@ -125,12 +125,14 @@ export interface UIState {
   relSince: number;
 
   // Settings
-  setPage: 'language' | 'captions' | 'about';
+  setPage: 'language' | 'sound' | 'captions' | 'about';
   /** Subtitle preferences (a device setting; the Subtitles player owns and saves them). */
   subs: SubPrefs;
 
   /** The paper City plan is showing instead of the streets. */
   mapOn: boolean;
+  /** The Crossroads screen is up (ui/crossroads.ts). */
+  xrOpen: boolean;
 }
 
 export interface Ctx {

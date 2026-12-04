@@ -11,6 +11,7 @@
   --l-side: #b18cff;
   --l-home: #f5a524;
   --l-thoughts: #7cc4ff;
+  --l-calls: #5eead4;
   --l-favors: #f5c542;
   --l-music: #2dd4bf;
   --l-system: #8a91a6;
@@ -241,6 +242,9 @@ a {
 }
 .l-thoughts {
   --lc: var(--l-thoughts);
+}
+.l-calls {
+  --lc: var(--l-calls);
 }
 .l-favors {
   --lc: var(--l-favors);

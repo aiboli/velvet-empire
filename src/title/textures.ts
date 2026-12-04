@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sound } from '../audio/engine';
 
 /**
  * Painted textures for the title room: the laptop's screen, the poster, the city outside the
@@ -110,7 +111,11 @@ export class ScreenTexture {
       const tt = this.toast;
       if (tt.t < 0) {
         tt.next -= dt;
-        if (tt.next <= 0) tt.t = 0;
+        if (tt.next <= 0) {
+          tt.t = 0;
+          // Heard from across the room (the laptop is right of centre).
+          sound.play('title.laptop', { pan: 0.3 });
+        }
       } else {
         tt.t += dt;
         this.dirty = true;

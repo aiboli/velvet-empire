@@ -1,0 +1,52 @@
+import type { SoundId } from '../../config/sounds';
+
+/**
+ * The sounds made in code (recipes in recipes.ts), and how many variations of each. The engine
+ * reads only this small list; the recipes themselves load in the synth worker. A file in
+ * src/sfx/ always wins over a sound made in code.
+ */
+export const SYNTHS: Partial<Record<SoundId, number>> = {
+  'ui.click': 3,
+  'ui.tab': 2,
+  'ui.select': 2,
+  'ui.toggle.on': 1,
+  'ui.toggle.off': 1,
+  'ui.error': 1,
+  'os.boot': 1,
+  'os.start.open': 1,
+  'os.start.close': 1,
+  'os.flyout.open': 1,
+  'os.flyout.close': 1,
+  'os.window.open': 1,
+  'os.window.close': 1,
+  'os.dialog': 1,
+  'phone.send': 1,
+  'phone.accept': 1,
+  'notify.info': 1,
+  'notify.good': 1,
+  'notify.warn': 1,
+  'notify.bad': 1,
+  'phone.message': 1,
+  'phone.banner': 1,
+  'phone.wife': 1,
+  'phone.ring': 1,
+  'phone.pickup': 1,
+  'phone.hangup': 1,
+  'mail.new': 1,
+  'story.chapter': 1,
+  'report.open': 1,
+  'report.reels': 1,
+  'report.profit': 1,
+  'report.loss': 1,
+  'alert.security': 1,
+  'city.payout': 3,
+  'city.payout.big': 2,
+  'city.door': 3,
+  'amb.day': 1,
+  'amb.night': 1,
+  'amb.harbor': 1,
+  'amb.room': 1,
+  'title.hover': 2,
+  'title.select': 1,
+  'title.dive': 1,
+};

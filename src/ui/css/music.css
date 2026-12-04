@@ -443,6 +443,30 @@
   color: var(--mu-fg2);
   font-size: 12px;
 }
+.mu-vers {
+  display: flex;
+  gap: 4px;
+  margin-top: 5px;
+}
+.mu .mu-ver {
+  padding: 2px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mu-fg2);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.mu .mu-ver:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: var(--mu-fg);
+}
+.mu .mu-ver.on {
+  border-color: var(--mu-acc);
+  background: var(--mu-acc);
+  color: #000;
+}
 .mu-now .mu-idle {
   color: var(--mu-fg2);
   font-size: 13px;

@@ -442,6 +442,15 @@ export interface ThoughtState {
   queue: { key: string; at: number }[];
 }
 
+export interface CallState {
+  /** Calls that have happened: id → the option you chose (−1: you said nothing, declined or missed it). */
+  done: Record<string, number>;
+  /** Calls started by a `call` effect with a delay, due at `at` (game minute). */
+  queue: { key: string; at: number }[];
+  /** The call ringing or on now (it rings again after a reload). */
+  active?: string;
+}
+
 export interface JournalEntry {
   minute: number;
   kind: 'chapter' | 'decision' | 'objective' | 'event';
@@ -462,6 +471,10 @@ export interface PlotState {
   /** Chapter title cards already shown. */
   cards: string[];
   ending?: string;
+  /** The game minute the story reached the Crossroads (config/endings.ts); a way out is still to be chosen. */
+  crossroads?: number;
+  /** The way out you chose, and when (dusk the next day) it plays out. */
+  exit?: { id: string; due: number };
 }
 
 export interface GameStats {
@@ -518,6 +531,8 @@ export interface GameState {
   tracks?: string[];
   /** Your thoughts (subtitles, config/thoughts.ts): which have played and which are due later. Absent in old saves. */
   thoughts?: ThoughtState;
+  /** Phone calls (config/calls.ts). Absent in old saves. */
+  calls?: CallState;
   /** Your Relationships map: who you've met and how they're connected. Absent in old saves. */
   relations?: RelationsState;
   /** Favors you've asked, help in effect and what you owe (config/favors.ts). Absent in old saves. */

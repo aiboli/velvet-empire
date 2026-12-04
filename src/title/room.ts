@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { CityTexture, ScreenTexture, floorTexture, keyboardTexture, posterTexture, rand } from './textures';
+import { sound } from '../audio/engine';
 
 /**
  * The room behind the title screen: a dark study at dusk, low-poly and faceted. The window's
@@ -660,7 +661,10 @@ export class Room {
     const f = this.flicker;
     if (f.t < 0) {
       f.next -= dt;
-      if (f.next <= 0) f.t = 0;
+      if (f.next <= 0) {
+        f.t = 0;
+        sound.play('title.neon', { pan: -0.6 });
+      }
     } else {
       f.t += dt;
       const k = f.t;
@@ -676,7 +680,10 @@ export class Room {
     const c = this.carRun;
     if (c.t < 0) {
       c.next -= dt;
-      if (c.next <= 0) c.t = 0;
+      if (c.next <= 0) {
+        c.t = 0;
+        sound.play('title.car', { pan: -0.3 });
+      }
       this.car.intensity = 0;
     } else {
       c.t += dt;

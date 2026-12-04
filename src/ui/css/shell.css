@@ -974,6 +974,25 @@
   height: 18px;
   color: var(--fg-2);
 }
+.qs-mute {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg-2);
+}
+.qs-mute:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+}
+.qs-mute .ic {
+  width: 18px;
+  height: 18px;
+}
 .qs-m > div {
   flex: 1;
   min-width: 0;

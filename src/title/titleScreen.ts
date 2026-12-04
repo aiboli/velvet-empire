@@ -12,6 +12,7 @@ import { esc } from '../ui/html';
 import { I } from '../ui/icons';
 import { dayOf, fmtMoney } from '../util/format';
 import { Room, SCREEN_DIM } from './room';
+import { sound } from '../audio/engine';
 import { BOOT } from './textures';
 
 /**
@@ -90,6 +91,9 @@ export class TitleScreen {
   private logoEl: HTMLElement;
   private spinEl: HTMLElement;
   private onResize = () => this.resize();
+  /** The room's sound: the city through the window, the neon's hum. */
+  private roomTone = sound.loop('amb.room');
+  private hovered: Element | null = null;
 
   constructor(private save: GameState | null) {
     this.root = document.createElement('div');
@@ -122,6 +126,11 @@ export class TitleScreen {
       this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       this.mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
     });
+    this.root.addEventListener('pointerover', (e) => {
+      const item = (e.target as HTMLElement).closest('.ttl-item:not(:disabled)');
+      if (item && item !== this.hovered && !this.chosen) sound.play('title.hover');
+      this.hovered = item;
+    });
     this.root.addEventListener('click', (e) => this.onClick(e));
     this.root.addEventListener('keydown', (e) => this.onKey(e));
 
@@ -144,6 +153,8 @@ export class TitleScreen {
     const shown = performance.now() - this.filledAt;
     if (shown < 900) await new Promise((r) => setTimeout(r, 900 - shown));
     this.root.classList.add('out');
+    // The desktop appears: VelvetOS's startup sound.
+    sound.play('os.boot');
     await new Promise((r) => setTimeout(r, 850));
     this.dispose();
   }
@@ -188,10 +199,15 @@ export class TitleScreen {
     }
     const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
     if (!act) return;
-    if (act === 'new' && this.save) this.confirm(true);
-    else if (act === 'new' || act === 'new-yes') this.start('new');
+    if (act === 'new' && this.save) {
+      sound.play('title.select');
+      this.confirm(true);
+    } else if (act === 'new' || act === 'new-yes') this.start('new');
     else if (act === 'load' && this.save) this.start('load');
-    else if (act === 'cancel') this.confirm(false);
+    else if (act === 'cancel') {
+      sound.play('title.back');
+      this.confirm(false);
+    }
   }
 
   private onKey(e: KeyboardEvent) {
@@ -199,12 +215,16 @@ export class TitleScreen {
       this.dive.speed = 3;
       return;
     }
-    if (e.key === 'Escape') this.confirm(false);
+    if (e.key === 'Escape' && this.root.querySelector('.ttl-confirm:not([hidden])')) {
+      sound.play('title.back');
+      this.confirm(false);
+    }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     const open = this.root.querySelector('.ttl-confirm:not([hidden])') ? '.ttl-confirm' : '.ttl-menu';
     const items = [...this.root.querySelectorAll<HTMLButtonElement>(`${open} .ttl-item:not(:disabled)`)];
     const at = items.indexOf(document.activeElement as HTMLButtonElement);
     const next = items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
+    if (next && next !== document.activeElement) sound.play('title.hover');
     next?.focus();
     e.preventDefault();
   }
@@ -225,6 +245,10 @@ export class TitleScreen {
     this.root.classList.add('go');
     (document.activeElement as HTMLElement | null)?.blur();
     this.room.screenTex.startBoot();
+    sound.play('title.select');
+    // The room's sound is drawn into the screen with the camera.
+    if (!this.still) sound.play('title.dive');
+    this.roomTone.stop(this.still ? 0.5 : DIVE_SECONDS * 0.85);
     if (this.still) {
       // No camera move for players who asked for less motion: the boot screen just fades in.
       Object.assign(this.bootEl.style, { left: '0', top: '0', width: '100vw', height: '100vh' });
@@ -351,6 +375,7 @@ export class TitleScreen {
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.time += dt;
+    sound.update(dt);
     this.room.update(this.time, dt);
     if (this.dive) this.updateDive(dt);
     else if (!this.chosen || this.still) this.rest(dt);
@@ -399,6 +424,7 @@ export class TitleScreen {
   }
 
   private dispose() {
+    this.roomTone.stop();
     cancelAnimationFrame(this.raf);
     window.removeEventListener('resize', this.onResize);
     this.room.scene.traverse((o) => {

@@ -52,18 +52,46 @@ character at the start of the game, when something happens and as the story move
 real time at any game speed and wait while a dialog is open. Each one plays once per save; they're
 written in `config/thoughts.ts` and can be started by a condition or by any story effect (`think`).
 
+**Phone calls** use the same subtitles: someone rings, their lines play under their name, and you
+have a few seconds to choose what to say (or say nothing). `config/calls.ts`.
+
+**Endings.** The last chapter ends at **the Crossroads**: every way out of this life you've earned —
+sell up and go home, tell your wife everything, take the city, testify, go legit, hand the keys to
+Ruby, keep your head down, take the last train — and you choose one. It plays out at dusk the next
+day, and how you played decides exactly how. Some fates don't wait (too many raids, a midnight
+meeting at the pier, a deal with the wrong detective), and you can walk away any time from Start ›
+Power. Every ending plays the same closing sequence: the city at dusk to *The King of Rustport* and
+your last thoughts, the laptop's own end, the Herald's front page, where everyone ended up, and a
+gallery of all seventeen endings that remembers the ones you've reached. `config/endings.ts`.
+
 **Drivers** are city-wide staff: when a companion's own room is taken (or their venue is closed), a
 driver takes them to a free room at another venue in the city so the booking still happens. Rides show
 up in the phone's booking sheet, the calendar and Synergy HCM's dispatch board.
 
-**Encore** plays the soundtrack. The songs unlock with the story (Chapter 2 and Chapter 3), and a
-notification lets you play a new song straight away. Locked songs say which chapter unlocks them.
+**Encore** plays the soundtrack. Three versions of *Welcome to Rustport* are there from the start and
+play by themselves, quietly and on a loop, once the desktop appears (Settings › Sound can switch that
+off). The other songs unlock with the story: *Perfectly Legal* in Chapter 2, and *The King of
+Rustport*, in two recordings to choose between, when the story reaches an ending. A notification lets
+you play a new song straight away, and locked songs say what unlocks them.
 
 ![Encore on the VelvetOS desktop: “Welcome to Rustport” playing, “Perfectly Legal” just unlocked and tagged New, and the last song still locked until Chapter 3](docs/screenshots/encore.jpg)
 
 The music keeps going when Encore is closed; Quick settings shows what's playing, with controls.
 
 ![The Quick settings flyout with a media card for “Welcome to Rustport” above the Lay low, Auto-screen and Lawyer tiles](docs/screenshots/encore-quick-settings.png)
+
+**Sound effects** run through a small mixer (`src/audio/`): every click, window, message, payout,
+siren and city ambience already calls a named sound cue, listed with a short brief in
+`src/config/sounds.ts`. The 43 most important ones are made in code like everything else
+(`src/audio/synth/`: a vibraphone for VelvetOS, Rhodes and upright bass for the noir side, foley
+and city ambience), built in a worker when the audio starts. The rest are silent placeholders for
+now: drop a file named after the cue into `src/sfx/` (e.g. `phone.message.ogg`) and it plays, also in
+place of a sound made in code. The full list to make, with specs, is [docs/ASSETS_TODO.md](docs/ASSETS_TODO.md). City sounds come from
+where they happen (panned with the view, quieter when you zoom out), the city's background follows
+day and night, water and height, and a drone creeps in as heat nears a raid. **Settings › Sound** has
+the master volume and a slider per channel (Interface, Notifications, City, Ambience, Music); Quick
+settings has the master volume. In development, the same page can beep a test tone for cues without
+a file and list cues on screen as they fire.
 
 The game is **localized** (English and Simplified Chinese; names are never translated). See
 [docs/LOCALIZATION.md](docs/LOCALIZATION.md) for the system and the rules for writing new text.
@@ -169,13 +197,16 @@ src/
     screening.ts   Client-screening odds (verification, deposits, receptionist accuracy)
     text.ts        Names and client message templates (the screening "tells")
     news.ts        The Nightly Herald: story templates, their effects and how often they drop
-    plot.ts        Main story structure: chapters, objectives, branches, endings, characters, conditions (demo story)
+    plot.ts        Main story structure: chapters, objectives, branches, characters, conditions (demo story)
+    endings.ts     Endings: the Crossroads' ways out, fates, and each ending's closing sequence (demo story)
+    calls.ts       Phone calls: who calls, when, what they say and what you can answer (demo content)
     story.ts       Story emails: triggers, reply decisions, payment requests (demo story)
     home.ts        The Home sub-plot: your wife's texts, story beats and small talk (demo content)
     thoughts.ts    Your thoughts: subtitle lines and what starts each one (demo content)
     relationships.ts  The Relationships map: who's on it, what they are to you, how they're connected (demo content)
     favors.ts      Favors people on the map do for you: costs, effects, their answers, debts they call in (demo content)
     music.ts       The soundtrack: songs, their files and what unlocks each one
+    sounds.ts      Every sound effect cue: its mixer channel, loudness, repeat limits and a brief for the sound
   sim/           Simulation — plain TypeScript, no DOM, JSON-serialisable state
     game.ts        Game class: minute-by-minute loop, daily cycle, player actions
     inquiries.ts   Inquiry generation, screening checks, receptionist auto-screening
@@ -189,13 +220,19 @@ src/
     plot.ts        Story progress: conditions, effects, objectives, chapter changes, endings, trust, journal
     home.ts        The wife chat: typing, questions and deadlines, story beats, small talk
     thoughts.ts    Your thoughts: when each plays (once per save), delayed ones, old-save catch-up
+    calls.ts       Phone calls: when they ring (one at a time), the answer and what it does
     relations.ts   Who you've met and which connections have come to light (and when)
     report.ts      The daily closing report
     bank.ts        Payees and transfers (every money movement is also a bank transaction)
+  audio/         Sound effects: the engine and mixer (engine.ts), the city ambience (ambience.ts),
+                 and the developer's sound monitor (monitor.ts)
+    synth/         Sounds made in code: signal parts (dsp.ts), instruments (voices.ts), one recipe per
+                   sound (recipes.ts), the list the engine reads (catalog.ts), the worker that builds them
   i18n/          Localization: t()/msg() API, message format, locales, catalogs per language
   music/         Soundtrack audio files (listed in config/music.ts)
   plan/          The city plan behind both views: build.ts turns a city's authored districts, water,
                  railway and avenues into streets, blocks, building plots, lots and a road graph
+  sfx/           Sound effect files, named after their cue in config/sounds.ts
   render/        Three.js low-poly world: the city built from its plan (cityBuilder.ts, ground and
                  streets in planSurfaces.ts), traffic.ts (cars, walkers, trains), day/night, sky
     kit/           The city-pop building kit: geometry writer, painted glass/sign textures,
@@ -205,6 +242,9 @@ src/
     help/          In-game help: content.ts (topics per app, numbers read from config) and the pane
     music.ts       The audio player behind Encore (one <audio> element for the whole page)
     subtitles.ts   The subtitle player: shows your thoughts line by line, timed to be read
+    calls.ts       A phone call on screen: ringing, the caller's lines, the timed choice
+    ending.ts      The closing sequence every ending shares; endingLog.ts keeps the gallery
+    crossroads.ts  The Crossroads: choosing your way out
     cityMap.ts     The City plan: the paper map, its district cards and red-pen marks
     streetLabels.ts  District, street and landmark names over the 3D streets, by zoom
   title/         The title screen: the room (room.ts), its painted textures (textures.ts), and the menu
@@ -221,6 +261,7 @@ tools/i18n.ts      Localization tool: extract, check, export / import for transl
 docs/GAME_DESIGN.md  Current rules, where each lives, and open design questions
 docs/LOCALIZATION.md How localization works and the rules for player-facing text
 docs/BACKLOG.md      Brainstormed mechanics, endings and follow-ups not built yet
+docs/ASSETS_TODO.md  Assets still to make (the sound effects), with specs and a checklist
 docs/screenshots/    Images used in this README
 ```
 

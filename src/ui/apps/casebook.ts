@@ -1,4 +1,7 @@
-import { CHAPTERS, CHARACTERS, ENDINGS, STORY_TITLE, trustLabel } from '../../config/plot';
+import { CHAPTERS, CHARACTERS, ENDINGS, ROUTES, STORY_TITLE, trustLabel } from '../../config/plot';
+import { reachedEndings } from '../endingLog';
+import { epigraph } from '../cards';
+import { CROSSROADS } from '../../config/endings';
 import { t, tx } from '../../i18n';
 import { chapterNumber } from '../../sim/plot';
 import { isMet } from '../../sim/relations';
@@ -21,7 +24,15 @@ export function renderCasebook({ game, ui }: Ctx): string {
   const nav = (id: UIState['nbPage'], icon: string, label: string) =>
     `<button class="nb-nav${ui.nbPage === id ? ' on' : ''}"${act('nb-page', { p: id })}><span class="nb-emoji">${icon}</span><span>${label}</span></button>`;
   const page =
-    ui.nbPage === 'people' ? peoplePage(game) : ui.nbPage === 'decisions' ? decisionsPage(game) : ui.nbPage === 'chapters' ? chaptersPage(game) : storyPage(game);
+    ui.nbPage === 'people'
+      ? peoplePage(game)
+      : ui.nbPage === 'decisions'
+        ? decisionsPage(game)
+        : ui.nbPage === 'chapters'
+          ? chaptersPage(game)
+          : ui.nbPage === 'endings'
+            ? endingsPage(game)
+            : storyPage(game);
   return `<div class="nb">
     <aside class="nb-side">
       <div class="nb-ws"><span class="nb-ws-i">${I.logo}</span><b>Velvet Empire</b>${I.chevD}</div>
@@ -31,6 +42,7 @@ export function renderCasebook({ game, ui }: Ctx): string {
       ${nav('people', '👥', t('People'))}
       ${nav('decisions', '🧭', t('Decisions'))}
       ${nav('chapters', '📚', t('Chapters'))}
+      ${nav('endings', '🏁', t('Endings'))}
       <div class="nb-side-f">${I.plus}<span>${t('New page')}</span></div>
     </aside>
     <main class="nb-main">${page}</main>
@@ -72,7 +84,11 @@ function storyPage(game: Game): string {
     ${
       ending
         ? `<div class="nb-callout end"><span class="nb-emoji">🏁</span><div><b>${esc(t('Ending: {title}', { title: t(ending.title) }))}</b><p>${esc(t(ending.text))}</p><p class="nb-muted">${t('That’s the end of the demo story — your business keeps running in sandbox mode.')}</p></div></div>`
-        : `<div class="nb-callout"><span class="nb-emoji">💡</span><div><b>${esc(t('Chapter {n}: {title}', { n, title: t(ch.title) }))}</b><p>${esc(t(ch.blurb))}</p></div></div>`
+        : p.exit
+          ? `<div class="nb-callout xr"><span class="nb-emoji">🌆</span><div><b>${esc(t('Your last day: {way}', { way: t(CROSSROADS.find((x) => x.id === p.exit!.id)?.label ?? '') }))}</b><p>${esc(t('It plays out at dusk, Day {day}, 19:00. Until then, anything can still happen.', { day: dayOf(p.exit.due) }))}</p></div></div>`
+          : p.crossroads !== undefined
+            ? `<div class="nb-callout xr"><span class="nb-emoji">🔀</span><div><b>${esc(t('The Crossroads'))}</b><p>${esc(t('The story is done. Every way out of this life has a price; choose the one you’ve earned.'))}</p><button class="nb-btn"${act('xr-open')}>${t('Choose your way out')}</button></div></div>`
+            : `<div class="nb-callout"><span class="nb-emoji">💡</span><div><b>${esc(t('Chapter {n}: {title}', { n, title: t(ch.title) }))}</b>${ch.epigraph ? epigraph(ch.epigraph, 'nb-epi') : ''}<p>${esc(t(ch.blurb))}</p></div></div>`
     }
     <h2>${t('Objectives')}</h2>
     <div class="nb-prog"><span><i style="width:${required.length ? (doneReq / required.length) * 100 : 100}%"></i></span><small>${esc(t('{done} of {total} required done', { done: doneReq, total: required.length }))}</small></div>
@@ -135,5 +151,29 @@ function chaptersPage(game: Game): string {
   return `${header('📚', t('Chapters'), `<p class="nb-sub">${esc(t('{story} — a demo story in {chapters} chapters with {endings} endings.', { story: t(STORY_TITLE), chapters: CHAPTERS.length, endings: ENDINGS.length }))}</p>`, 'c1')}
     <h2>${t('Chapters')}</h2><ul class="nb-chapters">${rows}</ul>
     <h2>${t('Endings')}</h2><ul class="nb-chapters">${endings}</ul>
+  </div>`;
+}
+
+/** Every ending, by route: the ones reached on this computer (in any save) and hints for the rest. */
+function endingsPage(game: Game): string {
+  const got = reachedEndings();
+  const mine = game.state.plot?.ending;
+  const n = ENDINGS.filter((e) => got[e.id] || e.id === mine).length;
+  const routes = ROUTES.map((r) => {
+    const list = ENDINGS.filter((e) => e.route === r.id);
+    if (!list.length) return '';
+    const items = list
+      .map((e) => {
+        const reached = !!got[e.id] || e.id === mine;
+        const sub = e.id === mine ? t('Your ending in this story') : reached ? t('Reached on Day {day}', { day: got[e.id].day }) : t(e.hint);
+        return `<li class="${reached ? 'done' : 'locked'}${e.id === mine ? ' cur' : ''}"><span class="nb-ch-n">${reached ? '🏁' : I.lock}</span><div><b>${reached ? esc(t(e.title)) : '???'}</b><small>${esc(sub)}</small>${
+          reached ? `<p class="nb-end-t">${esc(t(e.text))}</p>` : ''
+        }</div>${e.id === mine ? `<button class="nb-btn"${act('ending-replay')}>${t('Watch again')}</button>` : ''}</li>`;
+      })
+      .join('');
+    return `<h2>${esc(t(r.name))}</h2><ul class="nb-chapters">${items}</ul>`;
+  }).join('');
+  return `${header('🏁', t('Endings'), `<p class="nb-sub">${esc(t('{n} of {total} endings reached on this computer. They stay here when you start a new game.', { n, total: ENDINGS.length }))}</p>`, 'c3')}
+    ${routes}
   </div>`;
 }

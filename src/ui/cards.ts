@@ -1,8 +1,9 @@
-import { CHAPTERS, ENDINGS, STORY_TITLE } from '../config/plot';
+import { CHAPTERS, STORY_TITLE } from '../config/plot';
 import { chapterNumber } from '../sim/plot';
 import type { Game } from '../sim/game';
 import type { DayReport } from '../sim/types';
-import { clamp, fmtMoney, fmtMoneyShort } from '../util/format';
+import { clamp, fmtMoney } from '../util/format';
+import { sound } from '../audio/engine';
 import { N_, t, tx } from '../i18n';
 import { cityName, dayShort, weekdayOf } from './apps/common';
 import { esc } from './html';
@@ -150,17 +151,22 @@ function fmtCount(fmt: string | undefined, v: number): string {
 }
 
 /** Starts the rolling digits and count-ups once the report is in the DOM. */
-export function animateReport(root: HTMLElement) {
+export function animateReport(root: HTMLElement, r: DayReport) {
   const odo = root.querySelector<HTMLElement>('.odo');
   const net = root.querySelector<HTMLElement>('.rp-net');
   const reels = root.querySelectorAll('.odo-d').length;
   // Force a layout so the reels start from 0, then let them spin.
   void root.offsetHeight;
-  requestAnimationFrame(() => odo?.classList.add('go'));
+  requestAnimationFrame(() => {
+    odo?.classList.add('go');
+    sound.play('report.reels');
+  });
   window.setTimeout(
     () => {
       net?.classList.add('done');
       root.querySelector('.rp-confetti')?.classList.add('go');
+      sound.play(r.net < 0 ? 'report.loss' : 'report.profit');
+      if (r.record) window.setTimeout(() => sound.play('report.record'), 350);
     },
     ODO_MS + Math.max(0, reels - 1) * ODO_STAGGER + 60,
   );
@@ -198,6 +204,7 @@ export function chapterCardHtml(id: string, buttons: string): string {
     <div class="chc-c">
       <small class="chc-k">${esc(t('{story} · Chapter {n} of {total}', { story: t(STORY_TITLE), n, total: CHAPTERS.length }))}</small>
       <h1 class="chc-t">${esc(t(ch.title))}</h1>
+      ${ch.epigraph ? epigraph(ch.epigraph, 'chc-epi') : ''}
       <p class="chc-b">${esc(t(ch.blurb))}</p>
       <div class="chc-o"><b>${t('Objectives')}</b><ul>${obj}</ul></div>
     </div>
@@ -205,23 +212,7 @@ export function chapterCardHtml(id: string, buttons: string): string {
   </div>`;
 }
 
-export function endingCardHtml(game: Game, id: string, buttons: string): string {
-  const e = ENDINGS.find((x) => x.id === id);
-  const s = game.state;
-  const decisions = (s.plot?.journal ?? []).filter((j) => j.kind === 'decision').length;
-  return `<div class="dlg chc end">
-    <span class="chc-num" aria-hidden="true">${I.star}</span>
-    <div class="chc-c">
-      <small class="chc-k">${esc(t('{story} · Ending', { story: t(STORY_TITLE) }))}</small>
-      <h1 class="chc-t">${esc(e ? t(e.title) : id)}</h1>
-      <p class="chc-b">${esc(e ? t(e.text) : '')}</p>
-      <div class="chc-stats">
-        <span><b>${game.day}</b>${t('days in business')}</span>
-        <span><b>${decisions}</b>${t('decisions made')}</span>
-        <span><b>${fmtMoneyShort(s.stats.earnedTotal)}</b>${t('house income')}</span>
-      </div>
-      <p class="chc-note">${t('That’s the end of the demo story. Your business keeps running — play on as long as you like.')}</p>
-    </div>
-    <div class="chc-f">${buttons}</div>
-  </div>`;
+/** A line from the theme song, “Welcome to Rustport”, set as an epigraph. */
+export function epigraph(line: string, cls: string): string {
+  return `<p class="${cls}"><span>“${esc(t(line))}”</span><small>— ${esc(t('Welcome to Rustport'))}</small></p>`;
 }

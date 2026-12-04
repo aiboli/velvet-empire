@@ -1,0 +1,651 @@
+import type { Cond } from './plot';
+import type { StoryEffect } from './story';
+
+/**
+ * Endings, and how each one is shown (ui/ending.ts). Every ending plays the same sequence:
+ *
+ *   1. the last night: the desktop falls away, the camera drifts over the city at dusk, The King
+ *      of Rustport plays and your last `thoughts` run as subtitles;
+ *   2. the computer's own end: `screen` (it shuts down, wipes itself, gets seized…);
+ *   3. the Herald's front page the morning after (`herald`);
+ *   4. where everyone on your Relationships map ends up (`fates`, else DEFAULT_FATES; your wife
+ *      always gets a coda, by how much she suspects — WIFE_CODA);
+ *   5. the Casebook's gallery of endings (kept on this computer, across saves).
+ *
+ * How an ending is reached:
+ *   • the CROSSROADS — when the last chapter is done, you choose a way out from the ones your
+ *     play has earned; the next evening at dusk it plays out, and the way you played decides
+ *     exactly how (selling up while she suspects you is not the same as while she doesn't);
+ *   • a FATE_RULES line (checked all the time, whatever the chapter — even on your last day);
+ *   • a chapter's `next` rule naming an ending directly (config/plot.ts);
+ *   • walking away (Start › Power), or going bankrupt.
+ *
+ * Every ending's last night opens on a line of the theme song (EPIGRAPHS), and their last thoughts
+ * answer it: the name on the steel, cheating death with a midnight laugh, death knocking twice,
+ * finding yourself double, the broken things that learn to keep time.
+ *
+ * Text placeholders: {company} (your cover job), {cash}, {day}.
+ *
+ * ⚠ DEMO STORY — written to exercise the system; replace with the real endings.
+ */
+
+/** The families of endings (the Casebook's gallery groups by them). */
+export type Route = 'double' | 'empire' | 'informant' | 'legacy' | 'fate';
+
+export const ROUTES: { id: Route; name: string }[] = [
+  { id: 'double', name: 'Double life' },
+  { id: 'empire', name: 'Empire' },
+  { id: 'informant', name: 'Informant' },
+  { id: 'legacy', name: 'Legacy' },
+  { id: 'fate', name: 'Noir fate' },
+];
+
+/**
+ * What the laptop does at the very end.
+ *   shutdown  “Shutting down”; `blockers` are apps that refuse to close (Windows-style)
+ *   wipe      a secure erase running through your files
+ *   sent      files copied out to someone (`to`)
+ *   takeover  your account moved under someone else's organisation (`to`)
+ *   seized    a police lock screen: the device is evidence
+ *   intake    a prison intake form instead of a desktop
+ *   ringing   the dark desktop, the phone ringing and ringing, messages piling up unread
+ *   reset     “Resetting this PC”, then a fresh “Hi there”
+ *   letter    a letter typed out on screen (`lines`), then the lid closes
+ */
+export type EndingScreen =
+  | { kind: 'shutdown'; blockers?: string[] }
+  | { kind: 'wipe' }
+  | { kind: 'sent'; to: string }
+  | { kind: 'takeover'; to: string }
+  | { kind: 'seized' }
+  | { kind: 'intake' }
+  | { kind: 'ringing'; from: string; messages: string[] }
+  | { kind: 'reset' }
+  | { kind: 'letter'; lines: string[] };
+
+/** One possible fate line for someone; the first whose `if` holds is used. */
+export interface Fate {
+  text: string;
+  if?: Cond;
+}
+
+export interface Ending {
+  id: string;
+  title: string;
+  /** The summary in the Casebook. */
+  text: string;
+  route: Route;
+  /** Shown in the gallery while it's locked: a hint, not a spoiler. */
+  hint: string;
+  /** Story email sent when the ending is reached. */
+  email?: string;
+  /** Your last thoughts over the city at dusk: one short sentence per line. */
+  thoughts: string[];
+  screen: EndingScreen;
+  /** The Nightly Herald's front page the morning after. */
+  herald: { headline: string; deck: string; body: string };
+  /** Where people end up, by person (config/relationships.ts ids). Anyone not listed: DEFAULT_FATES. */
+  fates?: Record<string, Fate[]>;
+  /** The game is over after it (jail, worse, gone): no playing on, only a new game. */
+  final?: boolean;
+  /** Reached another way than the story's rules: walking away (Start › Power), or the blue screen. */
+  via?: 'walk-away' | 'bankrupt';
+}
+
+export const ENDINGS: Ending[] = [
+  {
+    id: 'whistleblower',
+    title: 'The Whistleblower',
+    route: 'informant',
+    hint: 'Trust someone with a printing press.',
+    text: 'Nina’s story ran on the front page and the Countess’s network came apart in a week. Lumen City is open territory now — and you have a reputation as someone who talks. That cuts both ways.',
+    email: 'end-whistleblower',
+    thoughts: [
+      'Nina’s story ran at six. The arrow flew, and nobody stood in its way.',
+      'Lumen City is open territory now. Everyone knows who opened it.',
+      'In this business, a man who talks is worth more alive than dead. For now.',
+    ],
+    screen: { kind: 'sent', to: 'NINA_SOL (USB)' },
+    herald: {
+      headline: 'COUNTESS NETWORK EXPOSED',
+      deck: 'Documents from an anonymous source detail a decade of quiet favours across Lumen City',
+      body: 'Ledgers, letters and a guest list nobody was meant to see reached this newspaper last week. Three councillors have resigned; a fourth has discovered a passion for sailing. The Countess could not be reached for comment. Her staff say she is “resting abroad”.',
+    },
+    fates: {
+      nina: [{ text: 'Nina Sol won the Harlan Prize for the story and framed the front page. She still owes you a drink, and she knows it.' }],
+      countess: [{ text: 'The Countess left for a long rest abroad. Her parties stopped. Her favours didn’t — somebody still collects them.' }],
+    },
+  },
+  {
+    id: 'favourite',
+    title: 'The Countess’s Favourite',
+    route: 'empire',
+    hint: 'Accept an invitation you can’t refuse.',
+    text: 'The story never ran. Nina was moved to the weather desk. The Countess sends flowers every week, and every week she asks for a small favour.',
+    email: 'end-favourite',
+    thoughts: [
+      'The story never ran. Nina writes about the weather now.',
+      'Flowers arrive every Monday. Every Monday, a small favour.',
+      'Velma had a name for this. A cage with very good lighting.',
+    ],
+    screen: { kind: 'takeover', to: 'COUNTESS HOLDINGS' },
+    herald: {
+      headline: 'LUMEN GALA RAISES RECORD SUM',
+      deck: 'The Countess thanks her “new friends in Rustport” at a glittering night',
+      body: 'Champagne, a string quartet and a guest list that read like a who’s who of the harbour: the Countess’s winter gala outdid itself. In other news, the Herald’s long-promised investigation into Lumen City nightlife has been postponed indefinitely.',
+    },
+    fates: {
+      countess: [{ text: 'The Countess calls you “my Rustport” at parties. You’ve learned not to correct her.' }],
+      nina: [{ text: 'Nina Sol was moved to the weather desk. Every forecast she writes calls for storms.' }],
+    },
+  },
+  {
+    id: 'lone-wolf',
+    title: 'Lone Wolf',
+    route: 'fate',
+    hint: 'Refuse to take a side.',
+    text: 'You kept your head down while the big players fought. You still have your business and your freedom — and two powerful people who remember you didn’t help them.',
+    email: 'end-lone-wolf',
+    thoughts: [
+      'Nina got her story somewhere else. The Countess got her answer somewhere else.',
+      'Stay for the weather, not the trouble. Turns out you can.',
+      'Somewhere there’s a ledger with my name in it, under “didn’t help”.',
+    ],
+    screen: { kind: 'shutdown', blockers: ['Countess Holdings', 'The Nightly Herald'] },
+    herald: {
+      headline: 'WHO RUNS RUSTPORT NOW?',
+      deck: 'With the Countess and the Herald at war, an independent operator quietly keeps the lights on',
+      body: 'Ask anyone on the waterfront who won the summer and you get a shrug. The big names spent it fighting each other. Meanwhile one small operation kept its doors open, its staff paid and its name out of the papers — until now, almost.',
+    },
+  },
+  {
+    id: 'walk-away',
+    title: 'Walk Away',
+    route: 'fate',
+    hint: 'Sometimes the only winning move is the last train.',
+    via: 'walk-away',
+    final: true,
+    text: 'You wiped everything, left the keys on the desk and took the last train out with what you could carry. No goodbyes, no forwarding address, no ledger with your name in it.',
+    thoughts: [
+      'Everything’s wiped. The ledger, the mail, Velma’s little black book.',
+      'Down by the docks my name’s still on the sign. Let the rust have it.',
+      'The last train leaves at 11:52. One bag. {cash}. No forwarding address.',
+    ],
+    screen: { kind: 'wipe' },
+    herald: {
+      headline: 'THE VANISHING ACT OF FRONT STREET',
+      deck: 'Staff arrive to find doors locked, wages paid in full and a note: “Thanks for everything”',
+      body: 'Neighbours say the lights went off on a Tuesday and never came back on. The landlord has been paid to the end of the year. Nobody seems to know where the owner went, and the few who might are not, it is fair to say, the kind who talk to newspapers.',
+    },
+    fates: {
+      velma: [{ text: 'Velma got a postcard from you, from nowhere in particular. She laughed for a week.' }],
+      wife: [
+        { if: { var: 'suspicion', atLeast: 60 }, text: 'She came home to an empty wardrobe and a note. She kept the note. She burned everything else.' },
+        { text: 'She thinks it’s a long work trip for {company}. It’s been a very long work trip.' },
+      ],
+    },
+  },
+  {
+    id: 'busted',
+    title: 'Busted',
+    route: 'fate',
+    hint: 'The fifth raid doesn’t knock.',
+    final: true,
+    text: 'Four raids were warnings. The fifth came at dawn with a warrant in your name. The business is evidence now, and so are you.',
+    thoughts: [
+      'They came at six, the way Velma always said they would.',
+      'Death knocked twice. The third time, he brought a warrant.',
+      'Somewhere a clerk is typing my name onto a form. In capitals.',
+    ],
+    screen: { kind: 'intake' },
+    herald: {
+      headline: 'DAWN RAIDS BREAK RUSTPORT VICE RING',
+      deck: 'Operator held without bail as detectives carry boxes of ledgers from four addresses',
+      body: 'Officers from the Vice Division moved on several properties at first light. A spokesperson called it “the end of a long and patient operation”. The suspect’s lawyer said only that his client “looks forward to his day in court”, which, observers note, is what they all say.',
+    },
+    fates: {
+      calloway: [{ text: 'Calloway signed the arrest report herself. She didn’t look happy about it. She didn’t look sad, either.' }],
+      wife: [
+        { if: { var: 'suspicion', atLeast: 60 }, text: 'She wasn’t surprised, and that was the worst part. She visits on Sundays with a book and doesn’t ask.' },
+        { text: 'She found out from the six o’clock news. She hasn’t visited yet. She hasn’t filed, either.' },
+      ],
+    },
+  },
+  {
+    id: 'harbor',
+    title: 'The Harbor',
+    route: 'fate',
+    hint: 'Some debts are settled at midnight, at the water’s edge.',
+    final: true,
+    text: 'Sorrel offered to settle things like gentlemen, at the pier, at midnight. You went. Your car was found there the next morning, keys still in it.',
+    thoughts: [
+      'Sorrel’s nephew says the boat ride only takes a minute.',
+      'Every other time, I cheated death with a midnight laugh. Nobody’s laughing out on the water.',
+      'I should have paid him. I should have called her back.',
+    ],
+    screen: { kind: 'ringing', from: 'wife', messages: ['Where are you??', 'You said you’d be home by nine', 'I called the hospitals', 'Please just call me back'] },
+    herald: {
+      headline: 'LOCAL BUSINESSMAN MISSING',
+      deck: 'Car found at Pier Nine with the keys in the ignition; family appeals for information',
+      body: 'Harbour police found the vehicle shortly after dawn. There were no signs of a struggle, a detective said, and no witnesses, “which on Pier Nine is less unusual than you’d hope”. Anyone with information is asked to call the Rustport Police Department.',
+    },
+    fates: {
+      sorrel: [{ text: 'Sorrel bought your business at auction for a dollar. He kept the name. He’s sentimental like that.' }],
+      calloway: [{ text: 'Calloway has your file open on her desk. She drives out to Pier Nine some nights and just looks at the water.' }],
+      wife: [
+        { if: { var: 'suspicion', atLeast: 60 }, text: 'She knew it would end like this, somehow. She still calls your number to hear the voicemail.' },
+        { text: 'She still calls your number some nights, just to hear the voicemail. {company} sent flowers.' },
+      ],
+    },
+  },
+  {
+    id: 'fall-guy',
+    title: 'Fall Guy',
+    route: 'informant',
+    hint: 'Never trust a detective who doesn’t trust you.',
+    final: true,
+    text: 'You made a deal with Detective Calloway. When the case needed a face, she gave them yours. Everyone else walked.',
+    thoughts: [
+      'Calloway said she’d keep my name out of it. She painted it across the front page instead.',
+      'Everyone else walked. Sorrel. The Countess. Purdy. Everyone.',
+      'The fall guy always thinks he’s the smartest man in the room. Right up until the floor goes.',
+    ],
+    screen: { kind: 'seized' },
+    herald: {
+      headline: '“HE RAN IT ALL”',
+      deck: 'Detective names a single operator as the mastermind behind the city’s vice trade',
+      body: 'In a press conference on the courthouse steps, Detective Rhea Calloway described the accused as “the spider at the centre of the web”. Asked about the many other names in the case files, the detective said the investigation was “closed, and closed for good”.',
+    },
+    fates: {
+      calloway: [{ text: 'Calloway made captain on the back of your case. She sent a fruit basket to the courthouse. No card.' }],
+      countess: [{ text: 'The Countess was never named. She sent your lawyer a very generous cheque, and a note: “Courage.”' }],
+      sorrel: [{ text: 'Sorrel was never named, either. He lit a candle for you. He lights a lot of candles.' }],
+    },
+  },
+  {
+    id: 'new-name',
+    title: 'New Name',
+    route: 'informant',
+    hint: 'Some witnesses get a new life. Most just get a new name.',
+    text: 'You testified, the Countess’s people went down, and you went into witness protection with a new name in a city you’d never heard of. Whether she came with you depended on how much she already knew.',
+    final: true,
+    thoughts: [
+      'Tomorrow I’ll be someone called Daniel. Daniel sells insurance.',
+      'Calloway kept her word. I keep reading that sentence back, looking for the catch.',
+      'New city. New name. Same face in the mirror.',
+    ],
+    screen: {
+      kind: 'letter',
+      lines: [
+        'Rustport Police Department · Witness Security',
+        'Your new name: Daniel Hart.',
+        'Your new city: withheld, even from you, until the train stops.',
+        'Bring nothing you can’t explain. — R. Calloway',
+      ],
+    },
+    herald: {
+      headline: 'STAR WITNESS SEALS LUMEN CASE',
+      deck: 'An insider’s testimony convicts six; the witness is “already somewhere else”, say police',
+      body: 'For three days the anonymous witness gave evidence from behind a screen. On the fourth, the jury took under an hour. Asked where the witness had gone, Detective Rhea Calloway smiled for the first time in living memory and said: “Away.”',
+    },
+    fates: {
+      calloway: [{ text: 'Calloway closed the biggest case of her career and turned down the promotion. She says the paperwork is worse upstairs.' }],
+      countess: [{ text: 'The Countess is serving six years in a very comfortable prison. She writes letters. They’re all addressed to “Daniel”.' }],
+      wife: [
+        { if: { var: 'suspicion', atLeast: 60 }, text: 'She didn’t come. She told the marshals she’d already been married to a stranger once.' },
+        { text: 'She came with you. She chose the new surname. She says she always wanted to be a Hart.' },
+      ],
+    },
+  },
+  {
+    id: 'king',
+    title: 'King of the City',
+    route: 'empire',
+    hint: 'Someone has to run Lumen when the Countess falls.',
+    text: 'With the Countess gone, Lumen needed someone to keep the lights on and the favours flowing. Now every party in town waits for you to arrive, and nobody’s phone has her number in it any more.',
+    thoughts: [
+      'The Countess’s old table at the Excelsior is mine now. The champagne tastes exactly the same.',
+      'The old cranes lean over the harbour like they always knew my plan.',
+      'Velma warned me: at the top, everybody calls you. Nobody calls you back.',
+    ],
+    screen: { kind: 'takeover', to: 'VELVET EMPIRE HOLDINGS' },
+    herald: {
+      headline: 'THE NEW POWER IN LUMEN',
+      deck: 'Who really runs the city’s nights now? Everyone knows. Nobody will say.',
+      body: 'Six months ago the answer was the Countess. Today her famous table at the Excelsior is booked under another name, the same doors open for the same people, and the same envelopes change hands, only now they go somewhere else. Lumen, as ever, is taking it in its stride.',
+    },
+    fates: {
+      countess: [{ text: 'The Countess left Lumen in a borrowed car. Someone saw her in Biarritz, at a small table, alone.' }],
+      nina: [{ text: 'Nina Sol keeps a file on you now. It’s the thickest one in her drawer, and it’s getting thicker.' }],
+    },
+  },
+  {
+    id: 'crown-and-cuffs',
+    title: 'Crown and Cuffs',
+    route: 'empire',
+    hint: 'The higher you climb, the more paper you leave behind.',
+    final: true,
+    text: 'You took the city, and for one glittering week it was yours. Then the evidence caught up: every ledger, every transfer, every favour, seized in a single morning.',
+    thoughts: ['A week. I ran this city for one whole week.', 'Turns out the crown comes with a very detailed paper trail.', 'They took the laptop first. They always take the laptop first.'],
+    screen: { kind: 'seized' },
+    herald: {
+      headline: 'KINGPIN FALLS ONE WEEK AFTER COUP',
+      deck: 'Investigators seize devices, ledgers and “a frankly alarming amount of cash”',
+      body: 'The man who took over the Countess’s empire held it for exactly seven days. Officers who carried the evidence out of four addresses described the bookkeeping as “meticulous”, and the prosecutor as “a gift”. A trial date has been set for the spring.',
+    },
+    fates: {
+      calloway: [{ text: 'Calloway got a commendation for the arrests. She hung it on her wall next to your mugshot, both slightly crooked.' }],
+    },
+  },
+  {
+    id: 'clean-hands',
+    title: 'Clean Hands',
+    route: 'double',
+    hint: 'Get out while she still believes you.',
+    final: true,
+    text: 'You sold the business to a buyer who asked no questions, paid every debt and came home for dinner. She never found out. You’ll spend the rest of your life making sure of it.',
+    thoughts: [
+      'The buyer didn’t ask questions. Good buyers never do.',
+      'I came for the weather. I stayed for the trouble. Now I’m going home.',
+      'Dinner’s at seven. I’m going to be on time for the rest of my life.',
+    ],
+    screen: { kind: 'reset' },
+    herald: {
+      headline: 'NEW OWNERS ON FRONT STREET',
+      deck: 'A quiet sale closes a chapter on the waterfront',
+      body: 'The well-known “wellness” business near the harbour has changed hands in a private sale. The new owners say they plan “a few changes, mostly to the lighting”. The previous owner was unavailable for comment, being, according to a neighbour, “at home, of all places”.',
+    },
+    fates: {
+      wife: [{ text: 'She thinks the promotion at {company} finally came through. You took her to Lisbon. She noticed nothing. Almost nothing.' }],
+    },
+  },
+  {
+    id: 'second-phone',
+    title: 'The Second Phone',
+    route: 'double',
+    hint: 'Getting out is easy. Getting out clean is something else.',
+    final: true,
+    text: 'You sold up and came home. Three weeks later, a phone you forgot to throw away buzzed in the drawer of your bedside table, and she was the one who opened it.',
+    thoughts: ['Sold. Signed. Done. I’m going home.', 'Rustport warned me: lose your way here, and you find yourself double.', 'I threw the work phone in the harbour. Didn’t I?'],
+    screen: { kind: 'ringing', from: 'wife', messages: ['Your other phone is buzzing in the drawer.', 'Who is Ruby?', 'I’m waiting.'] },
+    herald: {
+      headline: 'WATERFRONT BUSINESS CHANGES HANDS',
+      deck: 'Former owner “spending more time with his family”, sources say',
+      body: 'The sale of one of the harbour’s more discreet businesses went through on Friday without fuss. Friends of the former owner say he has taken up cooking, gardening and, in the words of one, “looking over his shoulder a great deal”.',
+    },
+    fates: {
+      wife: [{ text: 'She found the phone and read every message. She hasn’t said a word in three days. The silence is louder than any raid.' }],
+    },
+  },
+  {
+    id: 'partners',
+    title: 'Partners',
+    route: 'double',
+    hint: 'The truth, while she still trusts you.',
+    text: 'You told her everything at the kitchen table. She listened to all of it, poured two glasses and said: “Bring the ledger home. Your bookkeeping is a disgrace.”',
+    thoughts: [
+      'I let my heart shake, and I let it talk. The apartment, Velma, Ruby, Sorrel. Everything.',
+      'She asked three questions. All three were about the margins.',
+      'Turns out the best accountant in Rustport was asleep next to me the whole time.',
+    ],
+    screen: { kind: 'sent', to: 'HOME (shared with your wife)' },
+    herald: {
+      headline: 'NEW MANAGEMENT ON FRONT STREET',
+      deck: 'Staff report “a woman with a calculator and very high standards”',
+      body: 'Something has changed at the harbour’s most discreet address. The rota is on time, the books balance and the wages arrive early. One employee, who asked not to be named, said: “We don’t know who she is. We’re all a little in love with her.”',
+    },
+    fates: {
+      wife: [{ text: 'She runs the books now. Profits are up eighteen percent. She still calls it “your little hobby” in front of her mother.' }],
+    },
+  },
+  {
+    id: 'served',
+    title: 'Served',
+    route: 'double',
+    hint: 'Some confessions come too late.',
+    text: 'You told her everything. She had already guessed the half that mattered, and the other half was worse. The divorce papers arrived in your Vmail the next morning, politely formatted.',
+    thoughts: ['I let my heart talk. It was a year too late; she’d already found me double.', 'She didn’t shout. I wanted her to shout.', 'The papers came by email. Of course they did. She was always organised.'],
+    screen: {
+      kind: 'letter',
+      lines: [
+        'Petition for dissolution of marriage · Rustport Family Court',
+        'Grounds: irreconcilable differences, and roughly four hundred lies.',
+        'Please sign where marked.',
+        'Keep the lasagne dish.',
+      ],
+    },
+    herald: {
+      headline: 'A QUIET DIVORCE ON HARBOR HILL',
+      deck: 'Proceedings sealed; neighbours report “an awful lot of shredding”',
+      body: 'Family court records in the case are sealed, as is usual. What is less usual, say residents of Harbor Hill, is the removal van that arrived at six in the morning, and the woman who supervised it with a clipboard and, in one witness’s words, “the calm of a hired assassin”.',
+    },
+    fates: {
+      wife: [{ text: 'She kept the house, the car and the good knives. She sends a card at Christmas, signed with her maiden name.' }],
+    },
+  },
+  {
+    id: 'going-legit',
+    title: 'Going Legit',
+    route: 'legacy',
+    hint: 'Change the law, not the business.',
+    text: 'Councillor Purdy’s bill passed by one vote. Overnight the business became licensed, taxed, inspected and deeply boring — and the people who work for you got contracts, health cover and a union.',
+    thoughts: [
+      'The bill passed by one vote. Purdy’s. I paid for that vote, and I’d pay again.',
+      'Contracts. Health cover. A union rep who calls me “management”.',
+      'Velma would hate it. Velma would be so proud.',
+    ],
+    screen: { kind: 'sent', to: 'RUSTPORT TAX OFFICE' },
+    herald: {
+      headline: 'COUNCIL LEGALISES “COMPANIONSHIP SERVICES”',
+      deck: 'Purdy hails “a safer, fairer, taxable city”; critics question a suspiciously well-funded campaign',
+      body: 'After a stormy six-hour session the council passed the measure by a single vote. Councillor Dale Purdy called it “the proudest night of my career”. Within an hour, the first licence application had been filed, by a business that appeared to have had the paperwork ready for some time.',
+    },
+    fates: {
+      purdy: [{ text: 'Purdy became mayor on the back of the bill. He calls it his proudest achievement. He has never once said your name in public.' }],
+    },
+  },
+  {
+    id: 'passing-keys',
+    title: 'Passing the Keys',
+    route: 'legacy',
+    hint: 'Velma left it to you. Who will you leave it to?',
+    final: true,
+    text: 'You gave Ruby the keys, the little black book and a letter, the way Velma once did for you. Then you left on the last train with a lighter bag and a clearer conscience.',
+    thoughts: ['Velma gave it to me. I’m giving it to Ruby.', 'Every broken thing here learns to keep time. Ruby learned it first.', 'It’s a good business. Be good to it. Be good to them.'],
+    screen: {
+      kind: 'letter',
+      lines: [
+        'Ruby —',
+        'The keys are under the mat. The book is in the drawer. The debts are paid.',
+        'Be good to them, and they’ll be good to you.',
+        'It’s a good business. Don’t let anyone tell you otherwise.',
+      ],
+    },
+    herald: {
+      headline: 'A FAMILIAR FACE TAKES OVER ON FRONT STREET',
+      deck: 'Staff celebrate as a long-time employee becomes the new owner',
+      body: 'There was champagne on the waterfront on Thursday night as the harbour’s best-known discreet business changed hands — not to a buyer, but to one of its own. “Nothing’s going to change,” the new owner told the Herald. Then, after a pause: “Well. Some things.”',
+    },
+    fates: {
+      velma: [{ text: 'Velma read your letter to Ruby twice, then said: “Well. That’s how it’s done.”' }],
+    },
+  },
+  {
+    id: 'bankrupt',
+    title: 'Bankrupt',
+    route: 'fate',
+    hint: 'Three midnights in the red.',
+    via: 'bankrupt',
+    final: true,
+    text: 'You ended three midnights in the red and the creditors took everything. VelvetOS blue-screened, and so did you.',
+    thoughts: [],
+    screen: { kind: 'shutdown' },
+    herald: { headline: '', deck: '', body: '' },
+  },
+];
+
+/** A way out offered at the Crossroads (once it's earned). How it ends is decided at dusk the next day. */
+export interface Exit {
+  id: string;
+  route: Route;
+  /** What you choose, like a decision: “Sell up and go home”. */
+  label: string;
+  /** What it means, in a sentence or two. Placeholder: {company}. */
+  blurb: string;
+  /** Offered only when this holds. Omit: always offered. */
+  earned?: Cond;
+  /** How it ends when the day comes: the first whose `if` holds (the last should have none). */
+  endings: { ending: string; if?: Cond }[];
+  /** What choosing it sets off during your last day (calls, news, journal lines…). */
+  onChoose?: StoryEffect[];
+}
+
+/**
+ * The Crossroads: when the last chapter is done (its `next` rule says `crossroads`), every way
+ * out you've earned is offered and you pick one. Your story ends at dusk the next day (at least
+ * CROSSROADS_RULES.lastDayHours later) — until then, anything can still happen.
+ */
+export const CROSSROADS: Exit[] = [
+  {
+    id: 'tell-nina',
+    route: 'informant',
+    label: 'Give Nina everything',
+    blurb: 'The ledgers, the letters, the Countess’s guest list. Nina runs it on the front page.',
+    earned: { flag: 'sided-nina' },
+    endings: [{ ending: 'whistleblower' }],
+    onChoose: [{ kind: 'journal', text: 'You gave Nina everything. The story runs tomorrow.' }],
+  },
+  {
+    id: 'testify',
+    route: 'informant',
+    label: 'Testify for Calloway',
+    blurb: 'Take the stand against the Countess’s people, then a new name in a city you’ve never heard of.',
+    earned: { all: [{ called: 'calloway-deal', choice: 0 }, { trust: 'calloway', atLeast: 30 }] },
+    endings: [{ ending: 'new-name' }],
+    onChoose: [{ kind: 'journal', text: 'You agreed to testify. Calloway is arranging a new name.' }],
+  },
+  {
+    id: 'kneel',
+    route: 'empire',
+    label: 'Kneel to the Countess',
+    blurb: 'Her protection, her parties, her favours — and every Monday, a small favour back.',
+    earned: { flag: 'sided-countess' },
+    endings: [{ ending: 'favourite' }],
+    onChoose: [{ kind: 'journal', text: 'You accepted the Countess’s protection. Flowers arrived within the hour.' }],
+  },
+  {
+    id: 'take-city',
+    route: 'empire',
+    label: 'Take the city',
+    blurb: 'The Countess is finished. Someone has to run Lumen. Why not you?',
+    earned: { all: [{ flag: 'sided-nina' }, { venues: 6 }, { cash: 120000 }] },
+    // Too loud, too known to the police: the crown comes with cuffs.
+    endings: [{ if: { any: [{ heat: 70 }, { busts: 2 }] }, ending: 'crown-and-cuffs' }, { ending: 'king' }],
+    onChoose: [{ kind: 'journal', text: 'You moved on the Countess’s empire. Tomorrow night, Lumen finds out who runs it.' }],
+  },
+  {
+    id: 'sell-up',
+    route: 'double',
+    label: 'Sell up and go home',
+    blurb: 'Find a buyer, pay every debt and be home for dinner. For good.',
+    earned: { all: [{ cash: 100000 }, { not: { flag: 'sorrel-war' } }] },
+    // Whether you get away clean depends on what she already suspects.
+    endings: [{ if: { var: 'suspicion', below: 40 }, ending: 'clean-hands' }, { ending: 'second-phone' }],
+    onChoose: [{ kind: 'journal', text: 'You found a buyer who asks no questions. The sale closes tomorrow.' }],
+  },
+  {
+    id: 'confess',
+    route: 'double',
+    label: 'Tell her everything',
+    blurb: 'Sit her down at the kitchen table and tell her what {company} really is.',
+    earned: { met: 'wife' },
+    endings: [{ if: { var: 'suspicion', below: 40 }, ending: 'partners' }, { ending: 'served' }],
+    onChoose: [{ kind: 'journal', text: 'You decided to tell her everything. Tomorrow, at the kitchen table.' }],
+  },
+  {
+    id: 'go-legit',
+    route: 'legacy',
+    label: 'Go legit',
+    blurb: 'Councillor Purdy has a bill that would make it all legal. He needs your money; your staff need contracts.',
+    earned: { all: [{ trust: 'purdy', atLeast: 20 }, { morale: 70 }, { venues: 3 }] },
+    endings: [{ ending: 'going-legit' }],
+    onChoose: [{ kind: 'journal', text: 'You backed Purdy’s bill. The council votes tomorrow evening.' }],
+  },
+  {
+    id: 'pass-keys',
+    route: 'legacy',
+    label: 'Give Ruby the keys',
+    blurb: 'Velma gave it to you. You give it to the best you ever had — and write her a letter.',
+    earned: { all: [{ morale: 65 }, { served: 60 }] },
+    endings: [{ ending: 'passing-keys' }],
+    onChoose: [{ kind: 'journal', text: 'You decided to hand the business to Ruby. One last day.' }],
+  },
+  {
+    id: 'head-down',
+    route: 'fate',
+    label: 'Keep your head down',
+    blurb: 'Stay small, stay quiet, stay in business. Let the big players fight.',
+    endings: [{ ending: 'lone-wolf' }],
+  },
+  {
+    id: 'last-train',
+    route: 'fate',
+    label: 'Take the last train',
+    blurb: 'Wipe everything, leave the keys on the desk and go. No goodbyes.',
+    endings: [{ ending: 'walk-away' }],
+  },
+];
+
+/** Lines from the theme song, “Welcome to Rustport”, over the Crossroads (the bridge) and every ending's last night. */
+export const EPIGRAPHS = {
+  crossroads: 'Every broken thing here learns to keep time',
+  lastNight: 'Hold me tight to another borrowed night',
+};
+
+export const CROSSROADS_RULES = {
+  /** Your story ends at the first dusk (19:00) at least this many game hours after you choose. */
+  lastDayHours: 12,
+  duskHour: 19,
+};
+
+/**
+ * Endings that can come at any point in the story, whatever the chapter: checked every game hour
+ * and after every story decision, before the chapter's own rules. The first that holds ends it.
+ */
+export const FATE_RULES: { ending: string; if: Cond }[] = [
+  // Four raids or busts on your record, and the city at boiling point.
+  { ending: 'busted', if: { all: [{ busts: 4 }, { heat: 90 }] } },
+  // You went to meet Sorrel at the pier.
+  { ending: 'harbor', if: { called: 'sorrel-pier', choice: 0 } },
+  // You made a deal with a detective who never trusted you, and then the heat came.
+  { ending: 'fall-guy', if: { all: [{ called: 'calloway-deal', choice: 0 }, { trust: 'calloway', below: 30 }, { heat: 75 }] } },
+];
+
+/** Where people end up when an ending doesn't say. The first line whose `if` holds. */
+export const DEFAULT_FATES: Record<string, Fate[]> = {
+  velma: [{ text: 'Velma sends a postcard from a beach that isn’t on any map. It says only: “Stay for the weather.”' }],
+  sorrel: [
+    { if: { trust: 'sorrel', atLeast: 25 }, text: 'Sorrel retired to his tomato garden. He sends you a basket every autumn, and an invoice.' },
+    { text: 'Sorrel never forgot your name. He’s a patient man. That’s the worst part.' },
+  ],
+  calloway: [
+    { if: { trust: 'calloway', atLeast: 25 }, text: 'Calloway made lieutenant. She still drives past your door on the way home, just to check.' },
+    { text: 'Calloway keeps a file on you in her bottom drawer. It gets heavier every year.' },
+  ],
+  purdy: [{ text: 'Councillor Purdy ran for mayor on clean streets and safe nights. You helped pay for the posters.' }],
+  nina: [
+    { if: { trust: 'nina', atLeast: 25 }, text: 'Nina Sol got her big story in the end — just not yours. She sends a copy of everything she writes.' },
+    { text: 'Nina Sol is still digging. One day she’ll find the right shovel.' },
+  ],
+  countess: [
+    { if: { trust: 'countess', atLeast: 25 }, text: 'The Countess still sends invitations. You still don’t know her real name.' },
+    { text: 'The Countess crosses the room whenever you enter it. In Lumen, that counts as a declaration of war.' },
+  ],
+};
+
+/** Your wife's coda, in every ending: by how much she suspects (the `suspicion` story variable). */
+export const WIFE_CODA: Fate[] = [
+  { if: { var: 'suspicion', atLeast: 60 }, text: 'She knows there are two of you. She hasn’t decided which one she married, and that’s worse than any raid.' },
+  { if: { var: 'suspicion', atLeast: 25 }, text: 'She found a second phone charger in the car. She hasn’t asked about it. Yet.' },
+  { text: 'She still thinks you work at {company}. Some nights you almost believe it too.' },
+];

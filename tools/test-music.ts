@@ -44,7 +44,10 @@ const listen = (g: Game) => {
 };
 const same = (a: string[] | undefined, b: string[]) => JSON.stringify(a ?? []) === JSON.stringify(b);
 const ids = (...xs: string[]) => xs;
-const [first, second, third] = TRACKS.map((tr) => tr.id);
+/** The songs you have from the start; then the one Chapter 1 unlocks, and the one an ending unlocks. */
+const start = TRACKS.filter((tr) => !tr.unlock).map((tr) => tr.id);
+const second = 'legal';
+const third = 'king';
 
 console.log('Track list');
 // npm runs scripts from the project root.
@@ -58,7 +61,7 @@ check('chapters named in unlock rules exist', TRACKS.every((tr) => !tr.unlock ||
 console.log('New game');
 {
   const g = fresh(1);
-  check('starts with only the first track', same(g.state.tracks, ids(first)), JSON.stringify(g.state.tracks));
+  check('starts with only the starting tracks', same(g.state.tracks, ids(...start)), JSON.stringify(g.state.tracks));
 }
 
 console.log('Unlocking through the story');
@@ -66,20 +69,22 @@ console.log('Unlocking through the story');
   const g = fresh(2);
   const got = listen(g);
   tickPlot(g);
-  check('nothing new while Chapter 1 is under way', got.length === 0 && same(g.state.tracks, ids(first)));
+  check('nothing new while Chapter 1 is under way', got.length === 0 && same(g.state.tracks, ids(...start)));
   g.state.plot!.done.push('ch1');
   tickPlot(g);
-  check('finishing Chapter 1 unlocks the second track', same(g.state.tracks, ids(first, second)), JSON.stringify(g.state.tracks));
+  check('finishing Chapter 1 unlocks the second track', same(g.state.tracks, ids(...start, second)), JSON.stringify(g.state.tracks));
   check('…and announces it once', same(got, ids(second)), JSON.stringify(got));
   tickPlot(g);
   tickPlot(g);
   check('it isn’t announced again', got.length === 1);
   g.state.plot!.done.push('ch2');
+  g.state.plot!.ending = 'lone-wolf';
   tickPlot(g);
-  check('finishing Chapter 2 unlocks the third track', same(g.state.tracks, ids(first, second, third)) && same(got, ids(second, third)), JSON.stringify(got));
+  check('reaching an ending unlocks the third track', same(g.state.tracks, ids(...start, second, third)) && same(got, ids(second, third)), JSON.stringify(got));
   g.state.plot!.done = [];
+  g.state.plot!.ending = undefined;
   tickPlot(g);
-  check('unlocks are permanent', same(g.state.tracks, ids(first, second, third)));
+  check('unlocks are permanent', same(g.state.tracks, ids(...start, second, third)));
 }
 
 console.log('The hourly tick');
@@ -99,7 +104,7 @@ console.log('After an ending');
   p.done = CHAPTERS.map((c) => c.id);
   p.ending = 'lone-wolf';
   tickPlot(g);
-  check('tracks still unlock once the story is over', same(g.state.tracks, ids(first, second, third)) && got.length === 2, JSON.stringify(got));
+  check('tracks still unlock once the story is over', same(g.state.tracks, ids(...start, second, third)) && got.length === 2, JSON.stringify(got));
 }
 
 console.log('Old saves');
@@ -114,13 +119,13 @@ console.log('Old saves');
   const g = fresh(6);
   const got = listen(g);
   g.load(JSON.parse(JSON.stringify(seed.state)));
-  check('an old save catches up on load', same(g.state.tracks, ids(first, second, third)), JSON.stringify(g.state.tracks));
+  check('an old save catches up on load', same(g.state.tracks, ids(...start, second)), JSON.stringify(g.state.tracks));
   check('…without announcing anything', got.length === 0, JSON.stringify(got));
   const early = createNewState(7);
   delete (early as Partial<GameState>).tracks;
   early.plot = undefined;
   const g2 = new Game(early);
-  check('an old save from before the story gets the first track', same(g2.state.tracks, ids(first)), JSON.stringify(g2.state.tracks));
+  check('an old save from before the story gets the starting tracks', same(g2.state.tracks, ids(...start)), JSON.stringify(g2.state.tracks));
 }
 
 console.log('Save and load');
@@ -130,10 +135,10 @@ console.log('Save and load');
   tickPlot(g);
   const g2 = fresh(9);
   g2.load(JSON.parse(JSON.stringify(g.state)));
-  check('unlocked tracks survive a save', same(g2.state.tracks, ids(first, second)), JSON.stringify(g2.state.tracks));
+  check('unlocked tracks survive a save', same(g2.state.tracks, ids(...start, second)), JSON.stringify(g2.state.tracks));
   const fresh2 = fresh(10);
   fresh2.newGame();
-  check('a new game locks them again', same(fresh2.state.tracks, ids(first)), JSON.stringify(fresh2.state.tracks));
+  check('a new game locks them again', same(fresh2.state.tracks, ids(...start)), JSON.stringify(fresh2.state.tracks));
 }
 
 console.log(`\n${checks - failures}/${checks} checks passed`);

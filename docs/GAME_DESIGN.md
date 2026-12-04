@@ -215,7 +215,10 @@ are the decisions. Everything branches on the same **conditions** (`Cond`):
 | `met` | You've met that person: they're on the Relationships map |
 | `trust` (`atLeast` / `below`) | A character's trust is in range |
 | `replied` (+ `choice`), `received`, `paid`, `missed` | What happened to a story email |
+| `called` (+ `choice`) | A phone call happened (and what you said; −1 = nothing) |
 | `objective` | An objective is done |
+| `ended` | The story has reached an ending |
+| `morale` | Your companions' average morale is at least this |
 
 **Characters** have trust from −100 (enemy) to +100 (ally), shown in the Casebook; replies and
 payments change it, and replies can require it (`if: { trust: 'calloway', atLeast: 15 }` only
@@ -233,29 +236,83 @@ Story email fields:
 
 Effects: cash, reputation, heat, demand/police/price multipliers, flags, trust, a Casebook
 journal line, schedule another email, vandalise a venue, publish a Herald article, withdraw a
-payment request, start a wife beat (`text`), play one of your thoughts (`think`), meet someone
+payment request, start a wife beat (`text`), play one of your thoughts (`think`), phone you (`call`), meet someone
 (`meet` — they join the Relationships map), and the help favors give: a few days of `perk`
 (police tip-off, guards, a cheap lease), `reopen` police-closed venues, `endMods` (end a
 crackdown), `clients` (genuine clients get in touch at once). Effects with a `city` take a city id,
 `'here'` for the city you're in, or nothing for Rustport.
 
 **Presentation**: a new chapter opens with a full-screen title card (chapter number, title,
-blurb, objectives); objectives toast as they complete or fail; an ending gets its own card and
-email. The **Casebook** app (a notes workspace) has the chapter, an objective checklist and the
-story so far, everyone you've met with a trust meter, every decision, and the chapter/ending map.
+blurb, objectives); objectives toast as they complete or fail; an ending plays its closing sequence
+(below). The **Casebook** app (a notes workspace) has the chapter, an objective checklist and the
+story so far, everyone you've met with a trust meter, every decision, the chapter map, and the
+gallery of endings.
 
-**Demo story — "The Rousseau Inheritance"** (placeholder, written to exercise every feature):
+**Demo story — "The Rousseau Inheritance"** (placeholder, written to exercise every feature).
 
-1. *The Keys* — answer Velma's letter, serve your first client, deal with Sorrel's $1,500 demand
-   (pay or don't), optionally meet Detective Calloway (snub her or lawyer up and that objective fails).
-2. *Sharks in the Harbor* — run two venues, reach 40 reputation, settle Sorrel for good (partner
-   with him, pay him off, go to Calloway if she trusts you, or let it turn into a feud), optionally
-   give the Herald an interview; a councilman fishes for a bribe.
-3. *Lumen Calling* — expand to Lumen City, optionally attend the Countess's gala, then side with
+It follows the theme song, **“Welcome to Rustport”** (`src/music/`), as metaphor rather than plot:
+each chapter is a part of the song and opens on one of its lines (`epigraph`, shown on the chapter
+card and in the Casebook), and the writing — Velma's letters, thoughts, calls, endings — carries its
+images. Velma is the song's voice: she had your name painted on the dockside sign before you said
+yes, and signs off “Stay for the weather”.
+
+| The song | In the story |
+|---|---|
+| Verse 1 — your name painted on steel; the cranes that know your plan; the tide that takes your hand | Chapter 1, *Your Name on Steel*: arriving, the sign, Ruby, the first night |
+| Verse 2 — torn nets, who'll take the bait; the arrow that's flown; cheating death with a midnight laugh | Chapter 2, *Torn Nets*: Sorrel, Calloway and the Herald cast their nets; Calloway's arrow; surviving Sorrel's midnight at Pier Nine |
+| Pre-chorus 2 — fog that comes low, then burns off; if your heart shakes, let it talk | Chapter 3, *Fog Over Lumen*: the Countess's fog, Nina's story burning it off, the decision |
+| Bridge — every broken thing here learns to keep time | The Crossroads (and the staff who keep time when treated well) |
+| Pre-chorus 3 — death knocks twice, we let him wait; another borrowed night | Two warning thoughts (“the first knock”, “the second knock”) before Busted; Sorrel calls twice before the pier; every ending's last night |
+| Chorus — stay for the weather, stay for the trouble; lose your way here, you'll find me double | The double life: “two of me”, the second phone, the wife's codas |
+
+1. *Your Name on Steel* — answer Velma's letter, serve your first client, deal with Sorrel's $1,500
+   demand (pay or don't), optionally meet Detective Calloway (snub her or lawyer up and that
+   objective fails).
+2. *Torn Nets* — run two venues, reach 40 reputation, settle Sorrel for good (partner with him, pay
+   him off, go to Calloway if she trusts you, or let it turn into a feud), optionally give the Herald
+   an interview; a councilman fishes for a bribe.
+3. *Fog Over Lumen* — expand to Lumen City, optionally attend the Countess's gala, then side with
    Nina (the reporter) or the Countess, or stay out of it.
 
-Endings: **The Whistleblower** (Nina), **The Countess's Favourite**, **Lone Wolf**. After an
-ending the business keeps running as a sandbox.
+The last chapter ends at the **Crossroads** (below). After an ending the business keeps running
+as a sandbox — unless the ending is `final` (jail, the harbour, walking away…): then the game is over
+and saved that way, so only a new game is left.
+
+## Endings (`config/endings.ts`, `sim/plot.ts`, `ui/ending.ts`, `ui/crossroads.ts`)
+
+Seventeen demo endings in five families (**routes**): double life, empire, informant, legacy and
+noir fate. Decided 2026-12-03: gameplay opens the ways out and the player chooses among them;
+prison can be shown, death is only hinted at; the wife gets a coda in every ending.
+
+- **The Crossroads.** The last chapter's `next` rule is `{ crossroads: true }`. Every way out
+  (`CROSSROADS`) whose `earned` condition holds is offered — who you sided with, your cash and
+  venues, her suspicion, your staff's morale, trust. The player picks one (two clicks); it plays out
+  at the first dusk at least 12 game hours later, and the way out's ordered `endings` rules decide
+  how (sell up while she suspects nothing → *Clean Hands*; while she does → *The Second Phone*).
+- **Fates** (`FATE_RULES`) can end the story in any chapter, even on your last day: *Busted* (four
+  busts and heat 90+), *The Harbor* (you went to Sorrel's midnight meeting — a phone call), *Fall
+  Guy* (a deal with a detective who never trusted you, then the heat). Never on a silent load.
+- **Walk Away** is always open from Start › Power. **Bankrupt** is the blue screen, recorded in the
+  gallery.
+- **The closing sequence** (same for every ending): the desktop falls away and the camera drifts
+  over the city at dusk to *The King of Rustport* (the ending unlocks it) with the ending's title
+  and last thoughts; the laptop's own end (`screen`: shutdown with apps refusing to close, secure
+  wipe, files copied to someone, account taken over, police lock screen, jail intake form, a phone
+  ringing unanswered, factory reset, a typed letter); the Herald's front page with a halftone
+  photo of the city; where everyone you met ended up, laid out round you like the Relationships map
+  (`fates`, else `DEFAULT_FATES`; the wife's coda by suspicion, `WIFE_CODA`); and the gallery.
+- **Gallery.** Endings reached are kept on the computer (localStorage), across saves; locked ones
+  show a hint. The Casebook's Endings page has the same, with *Watch again*.
+
+## Phone calls (`config/calls.ts`, `sim/calls.ts`, `ui/calls.ts`)
+
+Someone in the story calls: it rings (Answer / Decline, unless `mustAnswer`; it rings out after
+14 s), their lines play as subtitles under their name, then 2–3 options appear with a 10-second
+timer (keys 1–3). Saying nothing is an answer (`silence`); declining or missing it is `missed`.
+The clock stands still during a call, and an ending reached mid-call waits for the call to end.
+A call starts once per save, on its `when` condition or a `call` effect; `{ called, choice }` reads
+the answer. Demo calls: your wife at dinner time, Sorrel's “understanding”, Calloway's courtesy
+call when heat is high, Sorrel's invitation to the pier, Calloway's deal in Chapter 3.
 
 Mail is split into Primary (story, staff), Updates (bank alerts, Hirewire digests) and
 Promotions (junk). Only Primary mail and bank alerts raise a toast.

@@ -1,0 +1,203 @@
+import type { Cond } from './plot';
+import type { StoryEffect } from './story';
+
+/**
+ * Phone calls. Someone rings; you answer (or let it ring out); what they say plays as subtitles
+ * under their name, and then you have a few seconds to choose what to say back — two or three
+ * options, and saying nothing is an answer too. The clock stands still while a call is on.
+ *
+ * A call starts (once per save):
+ *   • the first time its `when` condition holds (checked every game minute), or
+ *   • from a `call` story effect (`{ kind: 'call', key: 'some-id', delayHours?: 2 }`) — in an
+ *     email reply, a chapter's onStart, another call's answer… Calls without `when` only start
+ *     this way.
+ * Conditions read the answer with `{ called: 'id', choice?: n }` (choice is the option's index;
+ * −1 means you said nothing: you let it ring, declined, or the time ran out).
+ *
+ * Writing them:
+ *   • Short lines, one sentence each, like subtitles: two to four before you answer.
+ *   • Option labels are two to five words; `say` is the full line you speak.
+ *   • Placeholders: {city} (the city you're looking at), {company} (your cover job, config/home.ts).
+ *
+ * Like the rest of the story they carry the theme song's images (config/plot.ts): Sorrel's nets,
+ * Calloway's arrow and fog, and Sorrel calling twice — death knocks twice in Rustport.
+ *
+ * ⚠ DEMO CONTENT — calls that exercise the system. Write the real ones here.
+ */
+
+export interface CallChoice {
+  /** The button: two to five words. */
+  label: string;
+  /** What you say. */
+  say: string;
+  /** What they say back. */
+  reply?: string[];
+  effects?: StoryEffect[];
+  /** Only offered when this holds as the call comes in. */
+  if?: Cond;
+}
+
+export interface Call {
+  id: string;
+  /** Who's calling: a story character or contact (config/relationships.ts), or `wife`. */
+  from: string;
+  /** Starts the first time this holds. Omit for calls started by a `call` effect. */
+  when?: Cond;
+  /** What they say once you pick up. */
+  lines: string[];
+  choices: CallChoice[];
+  /** Seconds you have to answer, in real time (default CALL_RULES.answerSeconds). */
+  seconds?: number;
+  /** You said nothing (the time ran out): their last word, and what it does. */
+  silence?: { reply?: string[]; effects?: StoryEffect[] };
+  /** You declined or let it ring out. Default: as if you'd said nothing (`silence` effects, no reply). */
+  missed?: { effects?: StoryEffect[] };
+  /** It can't be declined (it still rings, but there's only “Answer”). */
+  mustAnswer?: boolean;
+}
+
+export const CALL_RULES = {
+  /** Seconds (real time) to pick what to say. */
+  answerSeconds: 10,
+  /** Seconds (real time) a call rings before it counts as missed. */
+  ringSeconds: 14,
+};
+
+const suspicion = (amount: number): StoryEffect => ({ kind: 'var', name: 'suspicion', amount });
+
+export const CALLS: Call[] = [
+  {
+    id: 'wife-dinner',
+    from: 'wife',
+    when: { all: [{ day: 3, hour: 19 }, { not: { day: 4 } }] },
+    lines: ['Hey, you. I made the lasagne. The one with the burnt corners you like.', 'Are you coming home, or is {company} keeping you again?'],
+    choices: [
+      { label: 'On my way', say: 'Leaving now. Save me a corner.', reply: ['You always say that. Drive safe.'], effects: [suspicion(-4)] },
+      { label: 'Working late', say: 'Big release at {company}. Don’t wait up.', reply: ['…Okay. That’s three times this week, you know.'], effects: [suspicion(6)] },
+    ],
+    silence: { reply: ['Hello? You there? …I’ll keep a plate warm.'], effects: [suspicion(3)] },
+    missed: { effects: [suspicion(4)] },
+  },
+  {
+    id: 'sorrel-understanding',
+    from: 'sorrel',
+    when: { all: [{ chapter: 'ch2' }, { hoursInChapter: 10 }, { not: { flag: 'sorrel-resolved' } }] },
+    mustAnswer: true,
+    lines: [
+      'Good evening. Aurelio Sorrel. No, don’t hang up. That would be rude, and I’m never rude.',
+      'I cast a wide net, and I mend the torn ones myself.',
+      'Velma and I had an understanding. I’d like to know whether you and I have one too.',
+    ],
+    choices: [
+      {
+        label: 'We understand each other',
+        say: 'We do. You’ll get what’s yours.',
+        reply: ['Splendid. My nephew will stop by. He’s very punctual.'],
+        effects: [{ kind: 'trust', who: 'sorrel', amount: 10 }, { kind: 'journal', text: 'Sorrel called. You told him he’d get what’s his.' }],
+      },
+      {
+        label: 'Find someone else to scare',
+        say: 'Velma’s gone. So is the arrangement.',
+        reply: ['Brave. I collect brave people. They’re the ones with the most to lose.'],
+        effects: [{ kind: 'trust', who: 'sorrel', amount: -15 }, { kind: 'journal', text: 'Sorrel called. You told him the arrangement died with Velma’s retirement.' }],
+      },
+    ],
+    silence: { reply: ['Silence. Velma used to do that too. I’ll take it as a maybe.'], effects: [{ kind: 'trust', who: 'sorrel', amount: -5 }] },
+  },
+  {
+    id: 'calloway-courtesy',
+    from: 'calloway',
+    when: { all: [{ met: 'calloway' }, { heat: 60 }] },
+    lines: [
+      'Calloway. Relax, this isn’t a raid. Raids don’t call ahead.',
+      'Your name keeps coming up in my squad room. The arrow’s already flown; I’m deciding who stands in its way.',
+    ],
+    choices: [
+      {
+        label: 'I’ll keep it quiet',
+        say: 'Message received. It’ll be a quiet week.',
+        reply: ['Make it a quiet month.'],
+        effects: [{ kind: 'trust', who: 'calloway', amount: 8 }],
+      },
+      {
+        label: 'Is that a threat?',
+        say: 'Is that a threat, Detective?',
+        reply: ['It’s a courtesy. The next one won’t be.'],
+        effects: [
+          { kind: 'trust', who: 'calloway', amount: -8 },
+          { kind: 'heat', amount: 5 },
+        ],
+      },
+      {
+        label: 'We could help each other',
+        say: 'Maybe we could help each other.',
+        reply: ['Careful. I’ll pretend I didn’t hear that. Mostly.'],
+        effects: [{ kind: 'trust', who: 'calloway', amount: 4 }, { kind: 'flag', flag: 'offered-calloway' }],
+        if: { trust: 'calloway', atLeast: 25 },
+      },
+    ],
+    silence: { reply: ['Still there? Fine. Consider yourself warned.'], effects: [{ kind: 'trust', who: 'calloway', amount: -3 }] },
+  },
+  {
+    id: 'sorrel-pier',
+    from: 'sorrel',
+    when: { all: [{ flag: 'sorrel-war' }, { trust: 'sorrel', below: -60 }] },
+    mustAnswer: true,
+    lines: [
+      'You’ve cost me a great deal of money. And, worse, a great deal of face.',
+      'This is the second time I’ve called you. There won’t be a third.',
+      'Pier Nine. Midnight. Come alone, and we’ll laugh about all of it.',
+    ],
+    choices: [
+      { label: 'I’ll be there', say: 'Midnight. I’ll be there.', reply: ['Wonderful. Wear something warm. It gets cold on the water.'] },
+      {
+        label: 'I’ll bring Calloway',
+        say: 'I’ll bring Detective Calloway. She loves a sea breeze.',
+        reply: ['…Then I suppose we’ll talk another time.'],
+        effects: [
+          { kind: 'trust', who: 'calloway', amount: 5 },
+          { kind: 'journal', text: 'Sorrel invited you to the pier at midnight. You said you’d bring Calloway. He hung up.' },
+        ],
+        if: { trust: 'calloway', atLeast: 25 },
+      },
+      {
+        label: 'Not a chance',
+        say: 'Not a chance, Aurelio.',
+        reply: ['Pity. Then we’ll do it the impolite way.'],
+        effects: [
+          { kind: 'vandalism', condition: 40 },
+          { kind: 'heat', amount: 8 },
+          { kind: 'journal', text: 'You turned down Sorrel’s “meeting” at the pier. Your windows paid for it.' },
+        ],
+      },
+    ],
+    silence: { reply: ['Silence is an answer too. Not a clever one.'], effects: [{ kind: 'vandalism', condition: 40 }] },
+  },
+  {
+    id: 'calloway-deal',
+    from: 'calloway',
+    when: { all: [{ chapter: 'ch3' }, { hoursInChapter: 12 }, { met: 'calloway' }] },
+    lines: [
+      'It’s Calloway. The fog over Lumen is lifting, and I want to see who’s still standing when it’s gone.',
+      'I’m building a case on the Countess, and I need someone on the inside.',
+      'Help me, and I keep your name out of it. You have my word.',
+    ],
+    choices: [
+      {
+        label: 'Deal',
+        say: 'Deal. What do you need?',
+        reply: ['Names, dates, money. I’ll be in touch. Don’t make me regret this.'],
+        effects: [{ kind: 'trust', who: 'calloway', amount: 5 }, { kind: 'journal', text: 'You agreed to help Calloway build a case against the Countess.' }],
+      },
+      {
+        label: 'I don’t inform',
+        say: 'I don’t inform, Detective. Not on anyone.',
+        reply: ['Everybody informs. Just not always to me.'],
+        effects: [{ kind: 'trust', who: 'calloway', amount: -5 }],
+      },
+    ],
+    silence: { reply: ['I’ll take that as a no. For now.'] },
+  },
+];
+
+export const CALL_BY_ID = new Map(CALLS.map((c) => [c.id, c]));

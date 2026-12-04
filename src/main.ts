@@ -7,9 +7,15 @@ import { rollStory } from './sim/news';
 import { initialLocale, setLocale } from './i18n/loader';
 import { t } from './i18n';
 import { TitleScreen } from './title/titleScreen';
+import { sound } from './audio/engine';
+import { music } from './ui/music';
+import { MUSIC } from './config/music';
+import { SoundMonitor } from './audio/monitor';
 
 // The language loads first so the very first frame is already translated.
 await setLocale(initialLocale(), false);
+// Development: Settings › Sound can list sound cues on screen as they fire.
+if (import.meta.env.DEV) new SoundMonitor();
 
 // The title screen first: the game is set up once the player has chosen, under the boot screen.
 const saved = loadGame();
@@ -43,7 +49,8 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-void title.finish();
+// Once the desktop is up and the startup sound has played, the background music fades in.
+void title.finish().then(() => setTimeout(() => music.startBackground(), MUSIC.backgroundDelay * 1000));
 
 // Handy for debugging from the browser console during development.
 if (import.meta.env.DEV) {
@@ -55,5 +62,6 @@ if (import.meta.env.DEV) {
     setLocale,
     t,
   };
-  Object.assign(window, { game, world, ui, debug });
+  // sound.play('phone.message') plays a cue (ids in config/sounds.ts).
+  Object.assign(window, { game, world, ui, debug, sound });
 }

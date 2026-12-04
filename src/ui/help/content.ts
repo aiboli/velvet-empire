@@ -164,6 +164,16 @@ export const HELP: Record<AppId, AppHelp> = {
     related: ['adpilot', 'people', 'calendar'],
     sections: [
       {
+        title: 'Calls',
+        topics: [
+          {
+            id: 'calls',
+            title: 'Phone calls',
+            text: `Now and then someone in your story calls. <b>Answer</b> (or Enter) to hear them out — their lines play as subtitles under their name — then pick what to say before the timer runs out: click an option or press <b>1</b>–<b>3</b>. Saying nothing is an answer too. Some calls you can <b>decline</b> (or Esc); a call that rings out counts as missed. Time stands still while a call is on.`,
+          },
+        ],
+      },
+      {
         title: 'Your inbox',
         topics: [
           {
@@ -495,9 +505,9 @@ export const HELP: Record<AppId, AppHelp> = {
         topics: [
           {
             id: 'nav',
-            title: 'Story, People, Decisions, Chapters',
+            title: 'Story, People, Decisions, Chapters, Endings',
             sel: '.nb-nav',
-            text: `<b>Story</b> — the current chapter, objectives and the story so far. <b>People</b> — characters and their trust in you. <b>Decisions</b> — every reply you sent. <b>Chapters</b> — the map of chapters and endings.`,
+            text: `<b>Story</b> — the current chapter, objectives and the story so far. <b>People</b> — characters and their trust in you. <b>Decisions</b> — every reply you sent. <b>Chapters</b> — the map of chapters. <b>Endings</b> — every ending, the ones you've reached and hints for the rest.`,
           },
           {
             id: 'props',
@@ -511,7 +521,30 @@ export const HELP: Record<AppId, AppHelp> = {
             title: 'Chapter summary',
             sel: '.nb-callout',
             where: 'Story page.',
-            text: `What this chapter is about. When the story ends, your ending is described here.`,
+            text: `What this chapter is about. At the Crossroads it offers your ways out; on your last day it says when it plays out; when the story ends, your ending is described here.`,
+          },
+        ],
+      },
+      {
+        title: 'How the story ends',
+        topics: [
+          {
+            id: 'crossroads',
+            title: 'The Crossroads',
+            where: 'When the last chapter is done.',
+            text: `When the last chapter is done, the story stops at the <b>Crossroads</b> and shows every way out of this life you've earned — selling up, telling your wife everything, taking the city, testifying, handing the business on… Ways out you haven't earned stay closed. Choose one (it takes two clicks) and it plays out at dusk the next day. How exactly it ends depends on how you played: selling up while your wife suspects nothing is not the same as selling up while she does. <b>Decide later</b> closes it; the Story page opens it again.`,
+          },
+          {
+            id: 'fates',
+            title: 'Endings that come for you',
+            text: `Some endings don't wait for the Crossroads. Too many raids with the city at boiling point, a midnight meeting at the pier, a deal with the wrong detective — they can end the story in any chapter, even on your last day. Some of them end the game for good: then only a new game is left. You can also walk away at any time from Start › Power.`,
+          },
+          {
+            id: 'endings',
+            title: 'Endings gallery',
+            sel: '.nb-chapters',
+            where: 'Endings page.',
+            text: `Every ending, grouped by the kind of life it closes: double life, empire, informant, legacy and noir fate. The ones you've reached on this computer stay here across saves, even after a new game; the rest show a hint. <b>Watch again</b> replays your ending.`,
           },
         ],
       },
@@ -1356,7 +1389,7 @@ export const HELP: Record<AppId, AppHelp> = {
 
   // ==================================================================== Encore
   music: {
-    intro: `Encore plays the game's soundtrack. You start with one song; the rest unlock as your story moves on.`,
+    intro: `Encore plays the game's soundtrack. You start with three versions of Welcome to Rustport; the rest unlock as your story moves on.`,
     related: ['casebook'],
     sections: [
       {
@@ -1373,7 +1406,19 @@ export const HELP: Record<AppId, AppHelp> = {
             title: 'Locked songs',
             sel: '.mu-row.locked, .mu-tip',
             where: 'Only while some songs are still locked.',
-            text: `Each locked song says which chapter unlocks it. Reach it and the song is yours for good in this save; a notification lets you play it straight away. The <b>Casebook</b> shows your current chapter and what's left to do in it.`,
+            text: `Each locked song says what unlocks it: a chapter, or reaching an ending. Reach it and the song is yours for good in this save; a notification lets you play it straight away. The <b>Casebook</b> shows your current chapter and what's left to do in it.`,
+          },
+          {
+            id: 'background',
+            title: 'Background music',
+            text: `When the game starts, the three Welcome to Rustport songs play by themselves, quietly and on a loop (the player bar says <b>Background music</b>). Pick any song to listen to it at full volume instead. To start in silence, turn off <b>Music when the game starts</b> in Settings › Sound.`,
+          },
+          {
+            id: 'versions',
+            title: 'Versions',
+            sel: '.mu-vers',
+            where: 'Songs with more than one recording, while they play.',
+            text: `Some songs come in more than one recording. While one plays, choose the recording under its title in the player bar; it carries on from the same point, and Encore remembers your choice.`,
           },
           {
             id: 'decor',
@@ -1517,7 +1562,7 @@ export const HELP: Record<AppId, AppHelp> = {
 
   // ================================================================== Settings
   settings: {
-    intro: `VelvetOS settings: the display language and the captions that show your thoughts.`,
+    intro: `VelvetOS settings: the display language, sound, and the captions that show your thoughts.`,
     sections: [
       {
         title: 'Language',
@@ -1540,6 +1585,36 @@ export const HELP: Record<AppId, AppHelp> = {
             id: 'names',
             title: 'Names',
             text: `People's names and client handles stay exactly as they are in every language.`,
+          },
+        ],
+      },
+      {
+        title: 'Sound',
+        topics: [
+          {
+            id: 'volume',
+            title: 'Volume',
+            sel: '.st-master',
+            where: 'Sound page (also in Quick settings).',
+            text: `The volume of everything VelvetOS plays, music included. The speaker button mutes it. The same slider is in <b>Quick settings</b>, and the speaker icon in the taskbar shows when the sound is off.`,
+          },
+          {
+            id: 'mixer',
+            title: 'Mixer',
+            sel: '.st-vol:not(.st-master)',
+            where: 'Sound page.',
+            text: `One slider for each kind of sound: <b>Interface</b> (clicks, windows and your actions), <b>Notifications</b> (messages, mail, news and the story’s big moments), <b>City</b> (what happens in the streets), <b>Ambience</b> (the city’s background) and <b>Music</b> (Encore’s own volume). Most play a sample while you drag them.`,
+          },
+          {
+            id: 'city-sound',
+            title: 'Sounds in the city',
+            text: `Things in the streets are heard from where they happen: louder when you zoom in, quieter far away or off screen, and on the left or right as you see them. High above the city, and on the paper map, you hear the wind instead.`,
+          },
+          {
+            id: 'background',
+            title: 'Mute in the background',
+            where: 'Sound page.',
+            text: `Silences the game while you’re in another tab or window. It’s off at first, so Encore can keep playing while you do something else. Like the language, sound settings are remembered on this computer, not in your save.`,
           },
         ],
       },

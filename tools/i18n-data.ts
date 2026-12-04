@@ -7,10 +7,12 @@
  * When you add a new kind of content, add it here so `npm run i18n -- extract` picks it up.
  */
 import { CHAPTERS, CHARACTERS, ENDINGS, STORY_TITLE } from '../src/config/plot';
+import { CROSSROADS, DEFAULT_FATES, EPIGRAPHS, ROUTES, WIFE_CODA, type Fate } from '../src/config/endings';
 import { PROMOS, STORY, type StoryEffect } from '../src/config/story';
 import { AUTHORS, CONVENTIONS, NEWS_TEMPLATES, ODD_NEWS, OPERATIONS } from '../src/config/news';
 import { BEATS, CHATTER } from '../src/config/home';
 import { THOUGHTS } from '../src/config/thoughts';
+import { CALLS } from '../src/config/calls';
 import { CONTACTS, TIES } from '../src/config/relationships';
 import { FAVORS, FAVOR_MAILS, PERKS } from '../src/config/favors';
 import { TRACKS } from '../src/config/music';
@@ -47,6 +49,9 @@ function effects(add: Add, list: StoryEffect[] | undefined, ref: string) {
   }
 }
 
+/** Lines quoted from the game's theme song. */
+const SONG = 'A line from the game’s theme song, “Welcome to Rustport” (sung in English), shown as an epigraph. Translate it so it still reads like a song lyric, or keep the English.';
+
 export function collectData(add: Add) {
   // ---- Story: emails, chapters, characters, endings
   add(STORY_TITLE, 'story', 'config/plot.ts STORY_TITLE', 'Title of the main story.');
@@ -70,6 +75,7 @@ export function collectData(add: Add) {
   for (const ch of CHAPTERS) {
     add(ch.title, 'story', `config/plot.ts ${ch.id}.title`, 'Chapter title.');
     add(ch.blurb, 'story', `config/plot.ts ${ch.id}.blurb`);
+    if (ch.epigraph) add(ch.epigraph, 'story', `config/plot.ts ${ch.id}.epigraph`, SONG);
     for (const o of ch.objectives) add(o.text, 'story', `config/plot.ts ${ch.id}.${o.id}`, 'Story objective (a to-do item).');
     effects(add, ch.onStart, `config/plot.ts ${ch.id}.onStart`);
   }
@@ -77,10 +83,34 @@ export function collectData(add: Add) {
     add(c.role, 'story', `config/plot.ts characters.${c.id}.role`, `Who ${c.name} is (their name stays untranslated).`);
     add(c.blurb, 'story', `config/plot.ts characters.${c.id}.blurb`);
   }
+  // ---- Endings (config/endings.ts) and their closing sequence
+  const FATE = 'Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}.';
+  const fates = (list: Fate[] | undefined, ref: string) => list?.forEach((f, i) => add(f.text, 'story', `${ref}[${i}]`, FATE));
+  for (const [k, line] of Object.entries(EPIGRAPHS)) add(line, 'story', `config/endings.ts EPIGRAPHS.${k}`, SONG);
+  for (const r of ROUTES) add(r.name, 'story', `config/endings.ts ROUTES.${r.id}`, 'A family of endings, a heading in the gallery of endings (e.g. “Empire”).');
   for (const e of ENDINGS) {
-    add(e.title, 'story', `config/plot.ts endings.${e.id}.title`, 'Ending title.');
-    add(e.text, 'story', `config/plot.ts endings.${e.id}.text`);
+    const ref = `config/endings.ts ${e.id}`;
+    add(e.title, 'story', `${ref}.title`, 'Ending title.');
+    add(e.text, 'story', `${ref}.text`);
+    add(e.hint, 'story', `${ref}.hint`, 'Hint for an ending the player hasn’t reached yet: vague, no spoilers.');
+    for (const [i, x] of e.thoughts.entries()) add(x, 'story', `${ref}.thoughts[${i}]`, 'Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}.');
+    add(e.herald.headline, 'news', `${ref}.herald.headline`, 'Front-page newspaper headline, in capitals.');
+    add(e.herald.deck, 'news', `${ref}.herald.deck`, 'Newspaper sub-headline.');
+    add(e.herald.body, 'news', `${ref}.herald.body`);
+    const sc = e.screen;
+    if (sc.kind === 'shutdown') sc.blockers?.forEach((b, i) => add(b, 'story', `${ref}.screen.blockers[${i}]`, 'An app or company name that refuses to let the computer shut down.'));
+    if (sc.kind === 'ringing') sc.messages.forEach((m, i) => add(m, 'story', `${ref}.screen.messages[${i}]`, 'A text message on a phone nobody answers anymore.'));
+    if (sc.kind === 'letter') sc.lines.forEach((m, i) => add(m, 'story', `${ref}.screen.lines[${i}]`, 'A line of a farewell letter, typed out on screen.'));
+    for (const [who, list] of Object.entries(e.fates ?? {})) fates(list, `${ref}.fates.${who}`);
   }
+  for (const [who, list] of Object.entries(DEFAULT_FATES)) fates(list, `config/endings.ts DEFAULT_FATES.${who}`);
+  for (const x of CROSSROADS) {
+    const ref = `config/endings.ts CROSSROADS.${x.id}`;
+    add(x.label, 'story', `${ref}.label`, 'A way out of the story the player can choose at the Crossroads, phrased as a decision (“Sell up and go home”).');
+    add(x.blurb, 'story', `${ref}.blurb`, 'What this way out means, under its label. Placeholder: {company}.');
+    effects(add, x.onChoose, `${ref}.onChoose`);
+  }
+  fates(WIFE_CODA, 'config/endings.ts WIFE_CODA');
 
   // ---- Soundtrack (Encore). Song titles are names and stay as they are.
   for (const tr of TRACKS) {
@@ -112,6 +142,22 @@ export function collectData(add: Add) {
   for (const th of THOUGHTS) {
     for (const [i, x] of th.lines.entries()) add(x, 'story', `config/thoughts.ts ${th.id}.lines[${i}]`, THINK);
     effects(add, th.onPlay, `config/thoughts.ts ${th.id}.onPlay`);
+  }
+
+  // ---- Phone calls (config/calls.ts): subtitles under the caller's name, then your answer
+  const CALLER = 'Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}.';
+  for (const c of CALLS) {
+    const ref = `config/calls.ts ${c.id}`;
+    for (const [i, x] of c.lines.entries()) add(x, 'story', `${ref}.lines[${i}]`, CALLER);
+    for (const [i, ch] of c.choices.entries()) {
+      add(ch.label, 'story', `${ref}.choices[${i}].label`, 'Button for what to say on the phone: two to five words. The player has a few seconds to choose.');
+      add(ch.say, 'story', `${ref}.choices[${i}].say`, 'Subtitle: what the main character says on the phone. One short spoken sentence.');
+      for (const [j, x] of (ch.reply ?? []).entries()) add(x, 'story', `${ref}.choices[${i}].reply[${j}]`, CALLER);
+      effects(add, ch.effects, `${ref}.choices[${i}].effects`);
+    }
+    for (const [j, x] of (c.silence?.reply ?? []).entries()) add(x, 'story', `${ref}.silence.reply[${j}]`, `${CALLER} The player said nothing.`);
+    effects(add, c.silence?.effects, `${ref}.silence.effects`);
+    effects(add, c.missed?.effects, `${ref}.missed.effects`);
   }
 
   // ---- Relationships map (config/relationships.ts). Names are never translated; labels like “Wife” are marked in place.

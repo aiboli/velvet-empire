@@ -1,11 +1,14 @@
 import { CITIES, START_CITY } from '../config/cities';
 import { TRACKS } from '../config/music';
 import { CHAPTERS, CHARACTERS, ENDINGS, type Cond } from '../config/plot';
+import { CROSSROADS, CROSSROADS_RULES, FATE_RULES, type Exit } from '../config/endings';
+import { saveGame } from './save';
 import type { StoryEffect } from '../config/story';
 import { msg, type Text } from '../i18n';
 import { clamp } from '../util/format';
 import { publishCustom } from './news';
 import { think } from './thoughts';
+import { scheduleCall } from './calls';
 import { meet } from './relations';
 import { effectCity, endModifiers, grantPerk, reopenVenues } from './favors';
 import { spawnReferrals } from './inquiries';
@@ -30,6 +33,8 @@ export function evalCond(game: Game, c: Cond): boolean {
   if ('flag' in c) return (s.flags ?? []).includes(c.flag);
   if ('goal' in c) return s.goalsDone.includes(c.goal);
   if ('chapterDone' in c) return !!p?.done.includes(c.chapterDone);
+  if ('ended' in c) return !!p?.ending;
+  if ('morale' in c) return s.companions.length > 0 && s.companions.reduce((sum, x) => sum + x.morale, 0) / s.companions.length >= c.morale;
   if ('chapter' in c) return !!p && !p.ending && p.chapter === c.chapter;
   if ('hoursInChapter' in c) return !!p && s.minute - p.chapterStart >= c.hoursInChapter * 60;
   if ('day' in c) return game.day > c.day || (game.day === c.day && game.hour >= (c.hour ?? 0));
@@ -62,6 +67,10 @@ export function evalCond(game: Game, c: Cond): boolean {
   if ('texted' in c) return !!s.home?.started.includes(c.texted);
   if ('answered' in c) {
     const a = s.home?.answers[c.answered];
+    return a !== undefined && (c.choice === undefined || a === c.choice);
+  }
+  if ('called' in c) {
+    const a = s.calls?.done[c.called];
     return a !== undefined && (c.choice === undefined || a === c.choice);
   }
   return false;
@@ -154,6 +163,9 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
       case 'think':
         think(game, e.key, e.delayHours ?? 0);
         break;
+      case 'call':
+        scheduleCall(game, e.key, e.delayHours ?? 0);
+        break;
       case 'meet':
         meet(game, e.who);
         break;
@@ -177,9 +189,10 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
 /** Creates the story state on a new game, or on an old save that predates the story. */
 export function ensurePlot(game: Game) {
   const s = game.state;
-  // Soundtrack unlocks: an old save that predates them catches up without fanfare.
+  // Soundtrack unlocks: a save catches up without fanfare on songs it already qualifies for (an
+  // old save from before the soundtrack, or songs added to the game since it was made).
   if (s.plot) {
-    if (!s.tracks) tickMusic(game, true);
+    tickMusic(game, true);
     return;
   }
   s.plot = {
@@ -209,14 +222,66 @@ function startChapter(game: Game, id: string, silent: boolean) {
   game.changed();
 }
 
-function reachEnding(game: Game, id: string, silent: boolean) {
-  const p = game.state.plot!;
+/**
+ * The story ends. A `final` ending (jail, the harbour, walking away) also ends the game: it's saved
+ * that way, so the title screen can't load back into it — only a new game.
+ */
+export function reachEnding(game: Game, id: string, silent = false) {
+  const p = game.state.plot;
+  if (!p || p.ending) return;
   const e = ENDINGS.find((x) => x.id === id);
   p.ending = id;
   journal(game, 'chapter', msg('Ending — {title}', { title: msg(e?.title ?? id) }));
-  if (e?.email) scheduleEmail(game, e.email, 0);
+  if (e?.email && !e.final) scheduleEmail(game, e.email, 0);
+  // The ending's song unlocks with it (config/music.ts), before the ending plays it.
+  tickMusic(game, silent);
+  if (e?.final) {
+    game.state.gameOver = true;
+    game.state.rngState = game.rng.state;
+    saveGame(game.state);
+  }
   if (!silent) game.emit({ type: 'ending', id });
   game.changed();
+}
+
+const EXIT_BY_ID = new Map(CROSSROADS.map((x) => [x.id, x]));
+
+/** The ways out your play has earned, in config order (only while you're at the Crossroads). */
+export function earnedExits(game: Game): Exit[] {
+  const p = game.state.plot;
+  if (!p || p.crossroads === undefined || p.exit || p.ending) return [];
+  return CROSSROADS.filter((x) => !x.earned || evalCond(game, x.earned));
+}
+
+/** How many ways out are still closed to you. */
+export const closedExits = (game: Game) => CROSSROADS.length - earnedExits(game).length;
+
+/** The first dusk at least `lastDayHours` from now: when a chosen way out plays out. */
+function nextDusk(minute: number): number {
+  const day = Math.floor(minute / 1440) * 1440;
+  let due = day + CROSSROADS_RULES.duskHour * 60;
+  while (due < minute + CROSSROADS_RULES.lastDayHours * 60) due += 1440;
+  return due;
+}
+
+/** You chose your way out at the Crossroads; it plays out at dusk tomorrow. False if it isn't open to you. */
+export function chooseExit(game: Game, id: string): boolean {
+  const p = game.state.plot;
+  const x = earnedExits(game).find((e) => e.id === id);
+  if (!p || !x) return false;
+  p.exit = { id, due: nextDusk(game.state.minute) };
+  journal(game, 'decision', msg('At the Crossroads: {choice}', { choice: msg(x.label) }));
+  if (x.onChoose) applyEffects(game, x.onChoose);
+  game.changed();
+  return true;
+}
+
+/** Start › Power › Walk away: wipe everything and take the last train (an ending you can take any time). */
+export function walkAway(game: Game): boolean {
+  const p = game.state.plot;
+  if (!p || p.ending || game.state.gameOver) return false;
+  reachEnding(game, 'walk-away');
+  return true;
 }
 
 /**
@@ -242,6 +307,24 @@ function tickMusic(game: Game, silent: boolean) {
 function advancePlot(game: Game, silent: boolean) {
   const p = game.state.plot;
   if (!p || p.ending) return;
+  // Fates that can strike in any chapter (config/endings.ts). Never on a silent catch-up (a save
+  // being loaded): the next hour brings it, with its ending sequence.
+  if (!silent) {
+    const fate = FATE_RULES.find((r) => evalCond(game, r.if));
+    if (fate) {
+      reachEnding(game, fate.ending);
+      return;
+    }
+  }
+  // Your last day: at dusk, the way out you chose plays out — the way you played decides how.
+  if (p.exit) {
+    if (!silent && game.state.minute >= p.exit.due) {
+      const rule = EXIT_BY_ID.get(p.exit.id)?.endings.find((r) => !r.if || evalCond(game, r.if));
+      if (rule) reachEnding(game, rule.ending);
+    }
+    return;
+  }
+  if (p.crossroads !== undefined) return;
   for (let guard = 0; guard < CHAPTERS.length + 1; guard++) {
     const ch = CHAPTER_BY_ID.get(p.chapter);
     if (!ch) return;
@@ -259,6 +342,13 @@ function advancePlot(game: Game, silent: boolean) {
     if (!ch.objectives.every((o) => o.optional || p.objectives[o.id])) return;
     p.done.push(ch.id);
     const rule = ch.next.find((r) => !r.if || evalCond(game, r.if));
+    if (rule?.crossroads) {
+      p.crossroads = game.state.minute;
+      journal(game, 'chapter', msg('The Crossroads'));
+      if (!silent) game.emit({ type: 'crossroads' });
+      game.changed();
+      return;
+    }
     if (rule?.ending) {
       reachEnding(game, rule.ending, silent);
       return;

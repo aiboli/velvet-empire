@@ -16,25 +16,28 @@ import { SENDERS, STORY, STORY_PAYEES, type StoryEffect, type StoryMail } from '
 import { BEATS, type HomeBeat } from '../../config/home';
 import { TRACKS, type Track } from '../../config/music';
 import { THOUGHTS, type Thought } from '../../config/thoughts';
+import { CALLS, type Call } from '../../config/calls';
+import { CROSSROADS, FATE_RULES } from '../../config/endings';
 import { CONTACTS, TIES } from '../../config/relationships';
 import { FAVORS, FAVOR_MAILS, FAVOR_RULES, type Favor } from '../../config/favors';
 import { CITIES, START_CITY } from '../../config/cities';
 import { GOALS } from '../../sim/events';
 import { fmtMoney } from '../../util/format';
 
-export type Lane = 'main' | 'side' | 'home' | 'thoughts' | 'favors' | 'music' | 'system';
+export type Lane = 'main' | 'side' | 'home' | 'thoughts' | 'calls' | 'favors' | 'music' | 'system';
 
 export const LANES: { id: Lane; name: string; hint: string }[] = [
   { id: 'main', name: 'Main story', hint: 'Chapters, endings and story emails' },
   { id: 'side', name: 'Side plots', hint: 'Story emails labelled “Side plot”' },
   { id: 'home', name: 'Home · wife', hint: 'Beats of the pinned chat with your wife' },
   { id: 'thoughts', name: 'Thoughts', hint: 'What you think to yourself, shown as subtitles' },
+  { id: 'calls', name: 'Calls', hint: 'Phone calls: their lines as subtitles, then a timed answer' },
   { id: 'favors', name: 'Favors', hint: 'What people on your Relationships map will do for you, and what it costs' },
   { id: 'music', name: 'Soundtrack', hint: 'Encore songs and what unlocks them' },
   { id: 'system', name: 'System mail', hint: 'Other scripted emails (bank…)' },
 ];
 
-export type NodeKind = 'chapter' | 'ending' | 'mail' | 'beat' | 'thought' | 'track' | 'favor';
+export type NodeKind = 'chapter' | 'ending' | 'mail' | 'beat' | 'thought' | 'call' | 'track' | 'favor';
 
 export interface StoryNode {
   id: string;
@@ -50,7 +53,7 @@ export interface StoryNode {
   chips: string[];
   /** Config file it's defined in. */
   file: string;
-  src: StoryMail | HomeBeat | Chapter | Ending | Thought | Track | Favor;
+  src: StoryMail | HomeBeat | Chapter | Ending | Thought | Call | Track | Favor;
   /** Lower-cased text for search. */
   hay: string;
 }
@@ -103,6 +106,7 @@ const short = (s: string, n = 46) => (s.length > n ? `${s.slice(0, n - 1)}…` :
 const MAIL_BY_KEY = new Map(STORY.map((m) => [m.key, m]));
 const BEAT_BY_ID = new Map(BEATS.map((b) => [b.id, b]));
 const THOUGHT_BY_ID = new Map(THOUGHTS.map((x) => [x.id, x]));
+const CALL_BY_ID = new Map(CALLS.map((x) => [x.id, x]));
 /** Everyone who can be on the Relationships map: story characters and other contacts. */
 const CONTACT_IDS = new Set([...CHARACTERS.map((c) => c.id), ...CONTACTS.map((c) => c.id)]);
 
@@ -111,6 +115,7 @@ export function describeLeaf(c: Cond): string {
   if ('flag' in c) return `flag ${c.flag}`;
   if ('goal' in c) return `goal “${GOALS.find((g) => g.id === c.goal)?.text ?? c.goal}”`;
   if ('chapterDone' in c) return `${chapterName(c.chapterDone)} done`;
+  if ('ended' in c) return 'the story has ended';
   if ('chapter' in c) return `during ${chapterName(c.chapter)}`;
   if ('hoursInChapter' in c) return `≥ ${c.hoursInChapter} h into the chapter`;
   if ('day' in c) return `Day ${c.day} · ${clock(c.hour)} or later`;
@@ -135,6 +140,12 @@ export function describeLeaf(c: Cond): string {
   if ('var' in c) return `${c.var} ${range(c.atLeast, c.below)}`;
   if ('met' in c) return `met ${c.met === 'wife' ? 'your wife' : who(c.met)}`;
   if ('texted' in c) return `wife beat “${c.texted}” started`;
+  if ('called' in c) {
+    if (c.choice === undefined) return `call “${c.called}” happened`;
+    if (c.choice === -1) return `said nothing on call “${c.called}”`;
+    const label = CALL_BY_ID.get(c.called)?.choices[c.choice]?.label;
+    return `answered call “${c.called}” with #${c.choice}${label ? ` “${label}”` : ''}`;
+  }
   if ('answered' in c) {
     if (c.choice === undefined) return `answered wife beat “${c.answered}”`;
     if (c.choice === -1) return `never answered wife beat “${c.answered}”`;
@@ -187,6 +198,8 @@ export function describeEffect(e: StoryEffect): string {
       return `💬 start wife beat “${e.key}”${e.delayHours ? ` after ${e.delayHours} h` : ' now'}`;
     case 'think':
       return `💭 think “${e.key}”${e.delayHours ? ` after ${e.delayHours} h` : ' now'}`;
+    case 'call':
+      return `📞 call “${e.key}”${e.delayHours ? ` after ${e.delayHours} h` : ' now'}`;
     case 'meet':
       return `🤝 meet ${e.who === 'wife' ? 'your wife' : who(e.who)} (Relationships map)`;
     case 'perk':
@@ -230,7 +243,7 @@ export function buildGraph(): StoryGraph {
   for (const ch of CHAPTERS) {
     add({ id: `chapter:${ch.id}`, kind: 'chapter', key: ch.id, lane: 'main', title: `Chapter ${chapterNo(ch.id)} · ${ch.title}`, sub: `${ch.objectives.length} objectives`, file: 'config/plot.ts', src: ch }, ch.blurb);
   }
-  for (const e of ENDINGS) add({ id: `ending:${e.id}`, kind: 'ending', key: e.id, lane: 'main', title: e.title, sub: 'Ending', file: 'config/plot.ts', src: e }, e.text);
+  for (const e of ENDINGS) add({ id: `ending:${e.id}`, kind: 'ending', key: e.id, lane: 'main', title: e.title, sub: 'Ending', file: 'config/endings.ts', src: e }, e.text);
   for (const m of STORY) {
     const from = SENDERS[m.from];
     if (!from) issues.push({ level: 'error', text: `Email “${m.key}” is from “${m.from}”, who isn’t in SENDERS.`, node: `mail:${m.key}` });
@@ -249,6 +262,12 @@ export function buildGraph(): StoryGraph {
     add(
       { id: `thought:${th.id}`, kind: 'thought', key: th.id, lane: 'thoughts', title: short(th.lines[0] ?? th.id, 40), sub: `Thought · ${th.id}`, when: th.when, file: 'config/thoughts.ts', src: th },
       th.lines.join(' '),
+    );
+  }
+  for (const c of CALLS) {
+    add(
+      { id: `call:${c.id}`, kind: 'call', key: c.id, lane: 'calls', title: short(c.lines[0] ?? c.id, 40), sub: `Call · ${c.from === 'wife' ? 'your wife' : who(c.from)}`, when: c.when, file: 'config/calls.ts', src: c },
+      `${c.lines.join(' ')} ${c.choices.map((ch) => `${ch.label} ${ch.say} ${(ch.reply ?? []).join(' ')}`).join(' ')}`,
     );
   }
   for (const f of FAVORS) {
@@ -281,6 +300,9 @@ export function buildGraph(): StoryGraph {
       } else if (e.kind === 'think') {
         if (THOUGHT_BY_ID.has(e.key)) edge(node, `thought:${e.key}`, 'sends', `${ctx}${e.delayHours ? ` · +${e.delayHours} h` : ''}`);
         else issues.push({ level: 'error', text: `${node} (${ctx}) plays thought “${e.key}”, which doesn’t exist.`, node });
+      } else if (e.kind === 'call') {
+        if (CALL_BY_ID.has(e.key)) edge(node, `call:${e.key}`, 'sends', `${ctx}${e.delayHours ? ` · +${e.delayHours} h` : ''}`);
+        else issues.push({ level: 'error', text: `${node} (${ctx}) starts call “${e.key}”, which doesn’t exist.`, node });
       } else if (e.kind === 'meet') {
         if (!CONTACT_IDS.has(e.who)) issues.push({ level: 'error', text: `${node} (${ctx}) meets “${e.who}”, who isn’t a character or contact.`, node });
       } else if (e.kind === 'flag') use('flag', e.flag).setters.push({ node, ctx });
@@ -309,6 +331,13 @@ export function buildGraph(): StoryGraph {
     effects(id, 'no reply', b.noReply?.effects);
   }
   for (const th of THOUGHTS) effects(`thought:${th.id}`, 'plays', th.onPlay);
+  for (const c of CALLS) {
+    const id = `call:${c.id}`;
+    c.choices.forEach((ch, i) => effects(id, `answer #${i} “${ch.label}”`, ch.effects));
+    effects(id, 'said nothing', c.silence?.effects);
+    effects(id, 'declined or missed', c.missed?.effects);
+    if (c.from !== 'wife' && !CONTACT_IDS.has(c.from)) issues.push({ level: 'error', text: `Call “${c.id}” is from “${c.from}”, who isn’t a character or contact.`, node: id });
+  }
   const FAVOR_MAIL_BY_KEY = new Map(FAVOR_MAILS.map((m) => [m.key, m]));
   const calledIn = new Set<string>([FAVOR_RULES.raidWarning]);
   for (const f of FAVORS) {
@@ -368,6 +397,9 @@ export function buildGraph(): StoryGraph {
       } else if ('chapter' in leaf) {
         sources.push(`chapter:${leaf.chapter}`);
         if (kind === 'requires') k = 'gate';
+      } else if ('ended' in leaf) {
+        sources.push(...ENDINGS.map((e) => `ending:${e.id}`));
+        if (kind === 'requires') k = 'gate';
       } else if ('chapterDone' in leaf) {
         // A chapter is done the moment the next chapter (or an ending) begins.
         const ch = CHAPTERS.find((x) => x.id === leaf.chapterDone);
@@ -379,6 +411,8 @@ export function buildGraph(): StoryGraph {
         sources.push(`mail:${key}`);
       } else if ('texted' in leaf || 'answered' in leaf) {
         sources.push(`beat:${'texted' in leaf ? leaf.texted : leaf.answered}`);
+      } else if ('called' in leaf) {
+        sources.push(`call:${leaf.called}`);
       } else if ('objective' in leaf) {
         const ch = CHAPTERS.find((x) => x.objectives.some((o) => o.id === leaf.objective));
         if (ch) sources.push(`chapter:${ch.id}`);
@@ -402,12 +436,36 @@ export function buildGraph(): StoryGraph {
     b.replies?.forEach((r, i) => reads([`beat:${b.id}`], `reply #${i} offered if`, r.if, 'offers'));
   }
   for (const th of THOUGHTS) reads([`thought:${th.id}`], 'trigger', th.when);
+  // Fates that can end the story in any chapter (config/endings.ts FATE_RULES).
+  for (const r of FATE_RULES) {
+    if (!byId.has(`ending:${r.ending}`)) issues.push({ level: 'error', text: `FATE_RULES ends the story with “${r.ending}”, which isn’t an ending.` });
+    else reads([`ending:${r.ending}`], 'fate (any chapter)', r.if);
+  }
+  for (const c of CALLS) {
+    reads([`call:${c.id}`], 'trigger', c.when);
+    c.choices.forEach((ch, i) => reads([`call:${c.id}`], `answer #${i} offered if`, ch.if, 'offers'));
+  }
   for (const f of FAVORS) reads([`favor:${f.id}`], 'offered while', f.when, 'offers');
   for (const tr of TRACKS) reads([`track:${tr.id}`], 'trigger', tr.unlock);
   for (const ch of CHAPTERS) {
-    const next = ch.next.map((r) => (r.chapter ? `chapter:${r.chapter}` : `ending:${r.ending}`));
-    for (const [i, r] of ch.next.entries()) {
-      const to = next[i];
+    const next = ch.next.flatMap((r) => (r.crossroads ? CROSSROADS.flatMap((x) => x.endings.map((e) => `ending:${e.ending}`)) : [r.chapter ? `chapter:${r.chapter}` : `ending:${r.ending}`]));
+    // The Crossroads: each way out you've earned, then how it ends on the day.
+    if (ch.next.some((x) => x.crossroads)) {
+      for (const x of CROSSROADS) {
+        for (const e of x.endings) {
+          const to = `ending:${e.ending}`;
+          if (!byId.has(to)) {
+            issues.push({ level: 'error', text: `Crossroads way out “${x.id}” ends in ${to}, which doesn’t exist.`, node: `chapter:${ch.id}` });
+            continue;
+          }
+          edge(`chapter:${ch.id}`, to, 'next', `Crossroads: ${x.label}${e.if ? ` · if ${leaves(e.if).map(describeLeaf).join(', ')}` : ''}`);
+          reads([to], `Crossroads “${x.label}” is offered if`, x.earned);
+          reads([to], `Crossroads “${x.label}” ends this way if`, e.if);
+        }
+      }
+    }
+    for (const r of ch.next.filter((x) => !x.crossroads)) {
+      const to = r.chapter ? `chapter:${r.chapter}` : `ending:${r.ending}`;
       if (!byId.has(to)) {
         issues.push({ level: 'error', text: `Chapter “${ch.id}” moves on to ${to}, which doesn’t exist.`, node: `chapter:${ch.id}` });
         continue;
@@ -447,12 +505,15 @@ export function buildGraph(): StoryGraph {
   }
   const sent = new Set(edges.filter((e) => e.kind === 'sends').map((e) => e.to));
   for (const n of nodes) {
-    if ((n.kind === 'mail' || n.kind === 'beat' || n.kind === 'thought') && !n.when && !sent.has(n.id)) {
-      const what = n.kind === 'mail' ? 'Email' : n.kind === 'beat' ? 'Wife beat' : 'Thought';
+    if ((n.kind === 'mail' || n.kind === 'beat' || n.kind === 'thought' || n.kind === 'call') && !n.when && !sent.has(n.id)) {
+      const what = n.kind === 'mail' ? 'Email' : n.kind === 'beat' ? 'Wife beat' : n.kind === 'call' ? 'Call' : 'Thought';
       issues.push({ level: 'warn', text: `${what} “${n.key}” has no trigger and nothing sends it — it never happens.`, node: n.id });
     }
   }
   const reached = new Set(edges.filter((e) => e.kind === 'next').map((e) => e.to));
+  // Endings that come from a fate rule, walking away or bankruptcy aren't reached by a chapter.
+  for (const r of FATE_RULES) reached.add(`ending:${r.ending}`);
+  for (const e of ENDINGS) if (e.via) reached.add(`ending:${e.id}`);
   for (const n of nodes) {
     if ((n.kind === 'chapter' && n.key !== CHAPTERS[0]?.id) || n.kind === 'ending') {
       if (!reached.has(n.id)) issues.push({ level: 'warn', text: `${n.title} is never reached: no chapter moves on to it.`, node: n.id });

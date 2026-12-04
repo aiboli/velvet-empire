@@ -93,7 +93,7 @@ export function renderMusic({ game, ui }: Ctx): string {
     <footer class="mu-bar">
       <div class="mu-now">${
         cur
-          ? `${trackArt(cur, 'md')}<span><b>${esc(cur.title)}</b><small>${esc(GAME_TITLE)}</small></span>`
+          ? `${trackArt(cur, 'md')}<span><b>${esc(cur.title)}</b><small>${esc(music.background ? t('Background music') : GAME_TITLE)}</small>${versionPicker(cur)}</span>`
           : `<span class="mu-idle">${esc(t('Pick a song to start listening'))}</span>`
       }</div>
       <div class="mu-ctl">
@@ -116,6 +116,20 @@ export function renderMusic({ game, ui }: Ctx): string {
   </div>`;
 }
 
+/** The chosen recording of a song with several. */
+function versionLabel(tr: Track): string {
+  const v = tr.versions?.find((x) => x.id === music.versions[tr.id]);
+  return v ? t(v.label) : t('Original');
+}
+
+/** Buttons to switch recordings, for the song in the player. */
+function versionPicker(tr: Track): string {
+  if (!tr.versions) return '';
+  const chosen = music.versions[tr.id] ?? '';
+  const b = (id: string, label: string) => `<button class="mu-ver${chosen === id ? ' on' : ''}"${act('music-ver', { id: tr.id, v: id })} aria-pressed="${chosen === id}">${esc(label)}</button>`;
+  return `<span class="mu-vers" role="group" aria-label="${esc(t('Version'))}">${b('', t('Original'))}${tr.versions.map((v) => b(v.id, t(v.label))).join('')}</span>`;
+}
+
 function row(tr: Track, i: number, unlocked: boolean, isNew: boolean): string {
   if (!unlocked) {
     return `<div class="mu-row locked">
@@ -133,7 +147,7 @@ function row(tr: Track, i: number, unlocked: boolean, isNew: boolean): string {
     missing ? t('The audio file is missing') : playing ? t('Pause') : t('Play “{title}”', { title: tr.title }),
   )}">
     <span class="mu-n">${num}</span>
-    <span class="mu-t">${trackArt(tr, 'sm')}<span><b>${esc(tr.title)}${isNew ? `<em class="mu-new">${t('New')}</em>` : ''}</b><small>${esc(missing ? t('The audio file is missing') : GAME_TITLE)}</small></span></span>
+    <span class="mu-t">${trackArt(tr, 'sm')}<span><b>${esc(tr.title)}${isNew ? `<em class="mu-new">${t('New')}</em>` : ''}</b><small>${esc(missing ? t('The audio file is missing') : tr.versions ? `${t('{n} versions', { n: tr.versions.length + 1 })} · ${versionLabel(tr)}` : GAME_TITLE)}</small></span></span>
     <span class="mu-d">${dur ? fmtClock(dur) : '–:––'}</span>
   </button>`;
 }

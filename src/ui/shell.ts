@@ -15,6 +15,7 @@ import { bankHasNews } from './apps/bank';
 import { relHasNews } from './apps/relations';
 import { trackArt, transport } from './apps/music';
 import { music } from './music';
+import { sound } from '../audio/engine';
 import { act, btn, confirmBtn, esc } from './html';
 import { I, appIcon } from './icons';
 import type { AppId, Ctx } from './state';
@@ -143,7 +144,7 @@ export function taskbarTray({ game, ui }: Ctx, unreadNotes: number, reading = fa
     )
     .join('');
   const heatCls = cs.heat >= BALANCE.raidHeatThreshold ? 'crit' : cs.heat >= 50 ? 'hi' : cs.heat >= 25 ? 'mid' : 'low';
-  const qs = [cs.layLow ? I.airplane : I.wifi, s.lawyer ? I.shield : '', cs.autoScreen ? I.headset : ''].join('');
+  const qs = [cs.layLow ? I.airplane : I.wifi, s.lawyer ? I.shield : '', cs.autoScreen ? I.headset : '', sound.volume ? I.volume : I.mute].join('');
   // A bubble above the speed buttons. Always rendered (hidden when idle) so the DOM keeps its shape between patches.
   const held = `<button class="tb-held"${act('back')} title="${esc(t('Time stands still while a conversation is open — click to close it'))}"${reading ? '' : ' hidden'}>${I.pause}<span>${t('Paused while you read')}</span></button>`;
   return `<div class="tb-speed${reading ? ' held' : ''}">${held}${speeds}</div>
@@ -215,7 +216,9 @@ export function startMenu({ game, ui }: Ctx, saveInfo: string): string {
       <button class="sm-pow${ui.powerOpen ? ' on' : ''}"${act('power')} title="${esc(t('Power'))}">${I.power}</button>
       ${
         ui.powerOpen
-          ? `<div class="sm-powmenu">${btn(`${I.pause}${t('Sleep (pause game)')}`, 'sleep')}${btn(`${I.note}${t('Save now')}`, 'save')}${btn(`${I.refresh}${t('Restart (new game)')}`, 'new-game-ask')}${btn(`${I.user}${t('Sign out (to the title screen)')}`, 'sign-out')}</div>`
+          ? `<div class="sm-powmenu">${btn(`${I.pause}${t('Sleep (pause game)')}`, 'sleep')}${btn(`${I.note}${t('Save now')}`, 'save')}${btn(`${I.refresh}${t('Restart (new game)')}`, 'new-game-ask')}${btn(`${I.user}${t('Sign out (to the title screen)')}`, 'sign-out')}${
+              game.state.plot && !game.state.plot.ending ? btn(`${I.door}${t('Walk away (end your story)')}`, 'walk-away-ask') : ''
+            }</div>`
           : ''
       }
     </div>
@@ -266,6 +269,7 @@ export function quickSettings({ game }: Ctx): string {
     <div class="qs-meters">
       <div class="qs-m"><span>${I.flame}</span><div><div class="qs-mh"><b>${t('Heat')}</b><span>${cs.unlocked ? `${Math.round(cs.heat)} · ${esc(heatLabel(cs.heat))}` : '—'}</span></div><div class="qs-bar heat"><i style="width:${cs.heat.toFixed(1)}%"></i><em style="left:${BALANCE.raidHeatThreshold}%" title="${esc(t('Raids possible above {n}', { n: BALANCE.raidHeatThreshold }))}"></em></div></div></div>
       <div class="qs-m"><span>${I.star}</span><div><div class="qs-mh"><b>${t('Reputation')}</b><span>${cs.unlocked ? `${Math.round(cs.rep)} · ${esc(repLabel(cs.rep))}` : '—'}</span></div><div class="qs-bar rep"><i style="width:${cs.rep.toFixed(1)}%"></i></div></div></div>
+      <div class="qs-m"><button class="qs-mute"${act('snd-mute')} title="${esc(sound.prefs.muted ? t('Unmute') : t('Mute'))}" aria-pressed="${sound.prefs.muted}">${sound.volume ? I.volume : I.mute}</button><div><div class="qs-mh"><b>${t('Volume')}</b><span>${Math.round(sound.volume * 100)}%</span></div><input class="qs-range" type="range" min="0" max="1" step="0.01" value="${sound.volume.toFixed(2)}" data-input="snd-vol" data-bus="master" aria-label="${esc(t('Volume'))}"/></div></div>
       <div class="qs-m"><span>${game.speed ? I.play : I.pause}</span><div><div class="qs-mh"><b>${t('Game speed')}</b><span>${game.speed ? `${game.speed}×` : t('Paused')}</span></div><input class="qs-range" type="range" min="0" max="${BALANCE.speeds.length - 1}" step="1" value="${game.speedIndex}" data-input="speed" aria-label="${esc(t('Game speed'))}"/></div></div>
     </div>
     <div class="qs-foot"><span class="qs-batt">${battery(runway === Infinity ? 1 : runway / 10)}<span>${esc(runwayText)}</span></span><span class="qs-sp"></span><span>${t('Tonight’s bill')} <b>${fmtMoney(bill)}</b></span></div>

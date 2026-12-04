@@ -16,9 +16,10 @@ import { applyChoice, checkGoals, rollDailyEvent } from './events';
 import { celebHired, ensureNews, tickNews } from './news';
 import { mailFromChoice, markChoiceMail, replyMail as replyToMail, systemMail, tickMail } from './mail';
 import { transfer as bankTransfer } from './bank';
-import { ensurePlot, tickPlot } from './plot';
+import { chooseExit, ensurePlot, tickPlot, walkAway } from './plot';
 import { answerHome, ensureHome, hourlyHome, tickHome } from './home';
 import { ensureThoughts, tickThoughts } from './thoughts';
+import { endCall, ensureCalls, tickCalls } from './calls';
 import { ensureRelations, tickRelations } from './relations';
 import { askFavor, ensureFavors, perkActive, tickFavors, usePermit, nameOf } from './favors';
 import { buildReport, markDay } from './report';
@@ -53,6 +54,10 @@ export type GameEvent =
   | { type: 'met'; id: string }
   /** You learned how two people are connected (config/relationships.ts TIES). */
   | { type: 'tie'; id: string }
+  /** Someone's phoning you (config/calls.ts); the call is in `state.calls.active` until it ends. */
+  | { type: 'call'; id: string }
+  /** The last chapter is done: choose your way out (config/endings.ts CROSSROADS). */
+  | { type: 'crossroads' }
   | { type: 'gameover'; reason: Text };
 
 /** Player actions return an error message (already translated — it is shown at once), or undefined on success. */
@@ -77,6 +82,7 @@ export class Game {
     ensurePlot(this);
     ensureHome(this);
     ensureThoughts(this);
+    ensureCalls(this);
     ensureRelations(this);
     ensureFavors(this);
     if (!this.state.dayMark) markDay(this);
@@ -93,6 +99,7 @@ export class Game {
     ensurePlot(this);
     ensureHome(this);
     ensureThoughts(this);
+    ensureCalls(this);
     ensureRelations(this);
     ensureFavors(this);
     if (!this.state.dayMark) markDay(this);
@@ -185,6 +192,7 @@ export class Game {
     // Last, so they can react to anything that happened this minute.
     tickRelations(this);
     tickThoughts(this);
+    tickCalls(this);
   }
 
   private tickEnergy() {
@@ -841,6 +849,21 @@ export class Game {
   /** Answer your wife's question with one of the offered replies (Home chat). */
   answerWife(index: number): ActionResult {
     return answerHome(this, index);
+  }
+
+  /** Start › Power › Walk away: the ending you can take any time. */
+  walkAway(): boolean {
+    return walkAway(this);
+  }
+
+  /** At the Crossroads: the way out you choose (it plays out at dusk tomorrow). */
+  chooseExit(id: string): ActionResult {
+    return chooseExit(this, id) ? undefined : t('That way out isn’t open to you.');
+  }
+
+  /** A phone call is over: the option you chose, −1 for saying nothing, −2 for declining or missing it. */
+  endCall(id: string, choice: number) {
+    endCall(this, id, choice);
   }
 
   /** Ask someone on your Relationships map for a favor (config/favors.ts). */
