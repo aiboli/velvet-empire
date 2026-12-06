@@ -99,8 +99,6 @@ export interface Surfaces {
   geo: Geo;
   /** Points on sidewalks for lamps and trees: position, facing the road. */
   kerbs: { p: Pt; out: Pt; block: number }[];
-  /** Ring paths round blocks near where you play (for pedestrians). */
-  walks: Poly[];
   /** Quay edges along the water (for cranes and bollards). */
   quayEdges: [Pt, Pt][];
 }
@@ -109,7 +107,6 @@ export interface Surfaces {
 export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfaces {
   const g = new Geo({ color: true });
   const kerbs: Surfaces['kerbs'] = [];
-  const walks: Poly[] = [];
   const quayEdges: [Pt, Pt][] = [];
   const isNear = (p: Pt) => inPoly(p, near);
 
@@ -247,7 +244,6 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
         const out = inPoly(add(mid, mul(n, 0.2)), b.poly) ? mul(n, -1) : n;
         for (let s = 2; s < L - 2; s += 3.5) kerbs.push({ p: add(add(p, mul(d, s)), mul(out, -0.55)), out, block: b.id });
       }
-      if (b.kind === 'city' && isNear(b.poly[0])) for (const w of offset([b.poly], -0.6)) walks.push(w);
     }
   }
 
@@ -285,7 +281,7 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
     }
   }
 
-  return { geo: g, kerbs, walks, quayEdges };
+  return { geo: g, kerbs, quayEdges };
 }
 
 /** Two gravel paths crossing a park. */

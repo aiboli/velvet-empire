@@ -11,6 +11,7 @@ import { BASE_Y, PARCEL_SIZE, viewHeightCap } from './layout';
 import { buildSurfaces, inArea } from './planSurfaces';
 import { box, cone, cyl, glows, makeLeaseSign, makeTape, merge, plain, vcMat, xf } from './props';
 import { Traffic } from './traffic';
+import { Fleet } from './fleet';
 
 /**
  * Builds a city in 3D from its plan (plan/build.ts): the ground and streets, every building on
@@ -49,6 +50,8 @@ export interface CityView {
   root: THREE.Group;
   lots: LotView[];
   traffic: Traffic;
+  /** Your drivers' cars. */
+  fleet: Fleet;
   water: { mesh: THREE.Mesh; base: Float32Array } | null;
 }
 
@@ -65,7 +68,6 @@ export function buildCity(def: CityDef): CityView {
   const root = new THREE.Group();
   root.name = def.id;
   const near = offset([plan.zone], 45)[0] ?? plan.zone;
-  const busy = offset([plan.zone], 30)[0] ?? plan.zone;
 
   // Ground, streets, blocks, river, railway bed.
   const surf = buildSurfaces(plan, th, near);
@@ -223,8 +225,9 @@ export function buildCity(def: CityDef): CityView {
   const lots = plan.lots.map((l) => makeLot(l));
   for (const lot of lots) root.add(lot.group);
 
-  const traffic = new Traffic(root, plan, rng, busy, surf.walks);
-  return { id: def.id, theme: th, plan, root, lots, traffic, water };
+  const traffic = new Traffic(root, plan, rng);
+  const fleet = new Fleet(root, plan, def.id);
+  return { id: def.id, theme: th, plan, root, lots, traffic, fleet, water };
 }
 
 const _place = new THREE.Matrix4();

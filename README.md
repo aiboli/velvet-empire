@@ -6,8 +6,8 @@ in-game platforms, and screen every client — most are genuine, but some are ti
 some are aggressive, and some are undercover police.
 
 Built with **TypeScript + Three.js + Vite**. There are no art assets: every building, car,
-person and venue is generated procedurally, so the whole game is code — apart from the
-soundtrack in `src/music/`.
+person and venue is generated procedurally, and so are the main sound effects, so the whole game is
+code — apart from the soundtrack in `src/music/`.
 
 The cities are drawn in the style of 1980s **city pop** illustration: white and pastel modernist
 hotels with deep balconies, blue glass reflecting pink clouds, streamline corners, striped awnings,
@@ -19,9 +19,10 @@ management screen is an "app" in a draggable, resizable window that looks like a
 
 The game opens on a **title screen**: a low-poly study at dusk, red neon striped through the blinds,
 smoke off a cigarette, a car's headlights now and then, and the camera drifting as if hand-held.
-Choose **New game** or **Load game** and the camera pushes into the laptop on the desk; its boot
-screen fills the view and becomes VelvetOS. **Sign out** in Start's power menu saves and comes back
-here. The room is code like everything else (`src/title/`).
+Choose **New game** or **Load game** and the camera pushes into the laptop on the desk, the room's
+sound drawn in with it; its boot screen fills the view and becomes VelvetOS with its startup chime.
+**Sign out** in Start's power menu saves and comes back here. A game that has reached a final ending
+can't be loaded again — only a new game. The room is code like everything else (`src/title/`).
 
 Each city is a real-looking town: a patchwork of districts, each with its own street grid, cut by
 rivers, a railway and boulevards. Scroll all the way out (or press `M`) and the streets give way
@@ -31,9 +32,9 @@ city plan (`src/config/plans/`), so they always match.
 
 | App | Looks like | What it does |
 |---|---|---|
-| Phone | iPhone Messages | Client inquiries as chats — read, ask for ID or a deposit, accept or decline. Your wife's chat is always pinned on top: she thinks you still work in tech |
+| Phone | iPhone Messages | Client inquiries as chats — read, ask for ID or a deposit, accept or decline. Your wife's chat is always pinned on top: she thinks you still work in tech. People in the story also phone you (see **Phone calls** below) |
 | Vmail | Gmail | The story arrives by email; you decide by choosing a reply. Staff requests arrive here too |
-| Casebook | A notes workspace | The main story: chapter, objectives, the people in it and how far they trust you, every decision |
+| Casebook | A notes workspace | The main story: chapter (with its line from the theme song), objectives, the people in it and how far they trust you, every decision; the Crossroads and your last day; and the gallery of every ending, with *Watch again* |
 | Relationships | A graph view | A map of everyone in your story: you in the middle, each person's line coloured by their trust in you and labelled with what they are to you, arrows for how they're connected to each other. People appear once you've dealt with them; click one for their profile and your history together. People who trust you do you **favors** — a police tip-off, a story killed, a loan, a lease pushed through — for trust, money or an IOU they'll call in later |
 | Liberty Crest Bank | Online banking | Balance, every transaction, payment requests and transfers. A red dot on its icon means new activity |
 | The Nightly Herald | A newspaper site | Random news that changes the game: police sweeps (announced ahead), celebrities, conventions, storms |
@@ -44,29 +45,48 @@ city plan (`src/config/plans/`), so they always match.
 | AdPilot | Ads manager | Advertising campaigns per platform |
 | Ledger.xlsx | Spreadsheet | Daily P&L with a working formula bar |
 | Event Viewer | Admin console | Everything that happened |
-| Encore | Music-streaming app | The game's soundtrack. *Welcome to Rustport* plays from the start; the other songs unlock as the story moves on. Keeps playing in the background; Quick settings has media controls |
-| Settings | Windows Settings | Language (English, 简体中文), and captions for your thoughts (on/off, size) under Accessibility — Start menu → gear icon |
+| Encore | Music-streaming app | The game's soundtrack. Three versions of *Welcome to Rustport* from the start, playing quietly in the background once you're in; *Perfectly Legal* and *The King of Rustport* (two recordings) unlock with the story. Keeps playing when closed; Quick settings has media controls |
+| Settings | Windows Settings | Language (English, 简体中文); Sound (master volume, a slider per channel, background music, mute in the background); captions for your thoughts (on/off, size; calls use the same size) under Accessibility — Start menu → gear icon |
+
+**The story follows the theme song.** The demo story, *The Rousseau Inheritance*, is built around
+*Welcome to Rustport*, the song you hear first, as metaphor rather than plot: each chapter is a part
+of the song and opens on one of its lines — *Your Name on Steel* (your name painted on the dockside
+sign), *Torn Nets* (everyone casting a net; who takes the bait), *Fog Over Lumen* (the Countess's fog
+burning off) — the Crossroads takes the bridge (“every broken thing here learns to keep time”) and
+every ending's last night the final pre-chorus. Velma, who left you the business, is the song's
+voice, and its images — the cranes, the tide, death knocking twice, finding yourself double — run
+through her letters, your thoughts, the calls and the endings. The mapping is in `config/plot.ts`
+and [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
 **Your thoughts** show as subtitles at the bottom of the screen: a line or two from the main
 character at the start of the game, when something happens and as the story moves on. They play in
 real time at any game speed and wait while a dialog is open. Each one plays once per save; they're
 written in `config/thoughts.ts` and can be started by a condition or by any story effect (`think`).
 
-**Phone calls** use the same subtitles: someone rings, their lines play under their name, and you
-have a few seconds to choose what to say (or say nothing). `config/calls.ts`.
+**Phone calls** use the same subtitles: someone rings (answer or decline; let it ring out and it's a
+missed call), their lines play under their name, and you have ten seconds to choose what to say — or
+say nothing, which is an answer too. The clock stands still during a call. `config/calls.ts`.
 
 **Endings.** The last chapter ends at **the Crossroads**: every way out of this life you've earned —
 sell up and go home, tell your wife everything, take the city, testify, go legit, hand the keys to
 Ruby, keep your head down, take the last train — and you choose one. It plays out at dusk the next
 day, and how you played decides exactly how. Some fates don't wait (too many raids, a midnight
 meeting at the pier, a deal with the wrong detective), and you can walk away any time from Start ›
-Power. Every ending plays the same closing sequence: the city at dusk to *The King of Rustport* and
-your last thoughts, the laptop's own end, the Herald's front page, where everyone ended up, and a
-gallery of all seventeen endings that remembers the ones you've reached. `config/endings.ts`.
+Power. Every ending plays the same closing sequence: the desktop falls away and the camera drifts over
+the city at dusk to *The King of Rustport* with your last thoughts; then the laptop's own end (it shuts
+down with apps refusing to close, wipes itself, gets seized, turns into a jail intake form…), the
+Herald's front page with a photo of the city, where everyone you met ended up — your wife's coda
+depends on how much she suspects — and a gallery of all seventeen endings in five routes (double life,
+empire, informant, legacy, noir fate) that remembers the ones you've reached on this computer.
+Some endings let you play on; the final ones (jail, the harbour, a new name…) end the game.
+`config/endings.ts`.
 
 **Drivers** are city-wide staff: when a companion's own room is taken (or their venue is closed), a
 driver takes them to a free room at another venue in the city so the booking still happens. Rides show
-up in the phone's booking sheet, the calendar and Synergy HCM's dispatch board.
+up in the phone's booking sheet, the calendar and Synergy HCM's dispatch board — and on the streets:
+every driver has a car (a black saloon with a pink roof light) parked at one of your venues, and it
+drives each ride there and back by road, in step with the clock. Your cars are the only traffic on
+the streets for now; the train still runs.
 
 **Encore** plays the soundtrack. Three versions of *Welcome to Rustport* are there from the start and
 play by themselves, quietly and on a loop, once the desktop appears (Settings › Sound can switch that
@@ -74,7 +94,7 @@ off). The other songs unlock with the story: *Perfectly Legal* in Chapter 2, and
 Rustport*, in two recordings to choose between, when the story reaches an ending. A notification lets
 you play a new song straight away, and locked songs say what unlocks them.
 
-![Encore on the VelvetOS desktop: “Welcome to Rustport” playing, “Perfectly Legal” just unlocked and tagged New, and the last song still locked until Chapter 3](docs/screenshots/encore.jpg)
+![Encore on the VelvetOS desktop: “Welcome to Rustport (Piano Ver.)” playing as background music, the three versions of Welcome to Rustport, “Perfectly Legal” just unlocked and tagged New, and The King of Rustport still locked until the story reaches an ending](docs/screenshots/encore.jpg)
 
 The music keeps going when Encore is closed; Quick settings shows what's playing, with controls.
 
@@ -97,10 +117,11 @@ The game is **localized** (English and Simplified Chinese; names are never trans
 [docs/LOCALIZATION.md](docs/LOCALIZATION.md) for the system and the rules for writing new text.
 
 The taskbar holds Start, Task view (each city is a "desktop"), the apps, game speed, cash,
-heat/reputation (quick settings: lay low, auto-screen, lawyer) and the notification center.
-Widgets (bottom-left) is the city overview. Game over is a blue screen. Every morning at 06:00
+heat/reputation (quick settings: lay low, auto-screen, lawyer, volume) and the notification center.
+Widgets (bottom-left) is the city overview. Bankruptcy is a blue screen. Every morning at 06:00
 a closing report pops up as a sticky note with rolling numbers; the clock waits for **Next day**.
-The clock also stops while you read a client's conversation.
+The clock also stops while you read a client's conversation, during a phone call, and while the
+Crossroads waits for your choice.
 
 Every app has **Help**, opened from its own control (Gmail's “?”, Excel's Help tab, the HR suite's
 help icon, an iOS “?” on the phone…) or with `F1`. The pane explains each part of the app and the
@@ -128,8 +149,9 @@ npm run story-map          # dev tool: the story map (see below)
 ### Story map (dev tool)
 
 A page for developers that draws every scripted storyline and what triggers each beat: the main
-story (chapters, endings, story emails), side plots, the wife's chat, your thoughts, soundtrack
-unlocks and system mail, one swim lane each. Columns run cause → effect, so everything a beat needs is to its left, and
+story (chapters, the Crossroads, endings and the fates that can end it early, story emails), side
+plots, the wife's chat, your thoughts, phone calls, favors, soundtrack unlocks and system mail, one
+swim lane each. Columns run cause → effect, so everything a beat needs is to its left, and
 the arrows say why one beat leads to another (a chapter moving on, an effect sending an email, a
 trigger reading a flag or a reply, a chapter gate, a chapter objective). Click a beat to see its
 trigger, replies and effects and to light up everything upstream and downstream of it. Other tabs
@@ -176,13 +198,18 @@ as a glTF binary for use in other tools. Not part of `npm run build`.
 | `1`–`4` | Speed 1× / 2× / 4× / 8× |
 | `I` | Show / hide the phone |
 | `F1` | Help for the app in front |
-| `Esc` | Back / close a flyout or the help pane |
+| `Esc` | Back / close a flyout, the help pane or the Crossroads (decide later) |
 | `Enter` | Press a dialog's main button (e.g. **Next day ›**) |
+| Phone call: `Enter` / `Esc`, then `1`–`3` | Answer / decline, then choose what to say (number keys don't change the speed during a call) |
+| The Crossroads | Click a way out twice to choose it |
+| Ending sequence: `Esc` / `Enter` or `Space` | Skip ahead / next page |
 
 The game autosaves to `localStorage` every morning at 06:00 and when the tab is hidden.
-Window positions persist separately in `localStorage`. In dev builds, `game`, `world`, `ui` and
-`debug.rollStory(id?)` (publish a news story; ids in `config/news.ts`) and `debug.storyMap()` (save
-and open the story map) are exposed on `window`.
+Window positions, sound and music settings, and the endings you've reached persist separately in
+`localStorage` (they survive a new game). In dev builds, `game`, `world`, `ui`, `sound`
+(`sound.play('phone.message')` plays a cue; ids in `config/sounds.ts`), `debug.rollStory(id?)`
+(publish a news story; ids in `config/news.ts`) and `debug.storyMap()` (save and open the story map)
+are exposed on `window`.
 
 ## Project layout
 
@@ -197,7 +224,8 @@ src/
     screening.ts   Client-screening odds (verification, deposits, receptionist accuracy)
     text.ts        Names and client message templates (the screening "tells")
     news.ts        The Nightly Herald: story templates, their effects and how often they drop
-    plot.ts        Main story structure: chapters, objectives, branches, characters, conditions (demo story)
+    plot.ts        Main story structure: chapters (with their lines from the theme song), objectives,
+                   branches, characters, conditions (demo story)
     endings.ts     Endings: the Crossroads' ways out, fates, and each ending's closing sequence (demo story)
     calls.ts       Phone calls: who calls, when, what they say and what you can answer (demo content)
     story.ts       Story emails: triggers, reply decisions, payment requests (demo story)
@@ -205,7 +233,7 @@ src/
     thoughts.ts    Your thoughts: subtitle lines and what starts each one (demo content)
     relationships.ts  The Relationships map: who's on it, what they are to you, how they're connected (demo content)
     favors.ts      Favors people on the map do for you: costs, effects, their answers, debts they call in (demo content)
-    music.ts       The soundtrack: songs, their files and what unlocks each one
+    music.ts       The soundtrack: songs, their files, what unlocks each one, background music and versions
     sounds.ts      Every sound effect cue: its mixer channel, loudness, repeat limits and a brief for the sound
   sim/           Simulation — plain TypeScript, no DOM, JSON-serialisable state
     game.ts        Game class: minute-by-minute loop, daily cycle, player actions
@@ -234,13 +262,14 @@ src/
                  railway and avenues into streets, blocks, building plots, lots and a road graph
   sfx/           Sound effect files, named after their cue in config/sounds.ts
   render/        Three.js low-poly world: the city built from its plan (cityBuilder.ts, ground and
-                 streets in planSurfaces.ts), traffic.ts (cars, walkers, trains), day/night, sky
+                 streets in planSurfaces.ts), your drivers' cars (fleet.ts) driving routes on the
+                 road graph (routes.ts), the train (traffic.ts), day/night, sky
     kit/           The city-pop building kit: geometry writer, painted glass/sign textures,
                    shared materials, building archetypes + venue models (buildings.ts), trees
   ui/            VelvetOS: window manager (wm.ts), shell (taskbar, Start, flyouts), the closing
                  report and story cards (cards.ts), one module per app in ui/apps/, styles in ui/css/
     help/          In-game help: content.ts (topics per app, numbers read from config) and the pane
-    music.ts       The audio player behind Encore (one <audio> element for the whole page)
+    music.ts       The audio player behind Encore (one <audio> element for the whole page), background music
     subtitles.ts   The subtitle player: shows your thoughts line by line, timed to be read
     calls.ts       A phone call on screen: ringing, the caller's lines, the timed choice
     ending.ts      The closing sequence every ending shares; endingLog.ts keeps the gallery
@@ -260,7 +289,7 @@ tools/city-plan.html  Entry page of the city plan viewer (dev server only)
 tools/i18n.ts      Localization tool: extract, check, export / import for translators
 docs/GAME_DESIGN.md  Current rules, where each lives, and open design questions
 docs/LOCALIZATION.md How localization works and the rules for player-facing text
-docs/BACKLOG.md      Brainstormed mechanics, endings and follow-ups not built yet
+docs/BACKLOG.md      Brainstormed mechanics and follow-ups, what's done, and decisions made
 docs/ASSETS_TODO.md  Assets still to make (the sound effects), with specs and a checklist
 docs/screenshots/    Images used in this README
 ```

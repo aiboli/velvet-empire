@@ -228,6 +228,7 @@
   "Gave a fictional superhero as their reference.": "把一个虚构的超级英雄填成了推荐人。",
   "Giggling with friends outside. Asks how much for 'the whole building'.": "和朋友在门外嘻嘻哈哈，问包下“整栋楼”要多少钱。",
   "Gives a preferred time of {time} and waits for an answer.": "表示想约{time}，随后等待答复。",
+  "Good evening. The Countess suggested I call on you: {dur} at {time}, and I was told {budget} would be appropriate. Discretion, naturally.": "晚上好。 The Countess 建议我联系您：{time}，安排{dur}，她说 {budget} 应该合适。当然，要低调。",
   "Got banned from two other places. They were overreacting lol. {time}.": "我被另外两家店拉黑了。是他们小题大做哈哈。{time}。",
   "Got hostile when asked for references.": "被问及服务商推荐记录时，态度变得敌对。",
   "Got your details through {platform}. Is {time} available?": "通过{platform}找到你们的联系方式。{time}有空吗？",

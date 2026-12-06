@@ -153,6 +153,14 @@ shows who drives where before you confirm.
   venue that closes turns around.
 - **Leaving drivers**: a drive in progress is finished; later drives pass to a free driver in
   the city, otherwise they go by taxi (3× the cost, late 15% of the time).
+- **On the streets** (`render/fleet.ts`, `render/routes.ts`): each driver's car is parked at a
+  venue's kerb (facing along the street, clear of the junctions). A ride's two drives follow the
+  shortest way by road in the right-hand lane, taking exactly the ride's minutes; a car that leaves
+  or arrives on the far side turns round in the street. Between drives the car makes its own way:
+  home to the companion's venue after a drop-off when there's time, and out again in time for the
+  pick-up or its next ride. These trips are only seen, not simulated (no cost, no lateness). There's
+  no other traffic and there are no traffic lights yet; the drive *time* still comes from the lots
+  (backlog C5).
 - Rides appear as hatched blocks in the calendar, on Synergy HCM's fleet & dispatch board, in the
   closing report and as "Rides & taxis" in the books. Invariants (no room over capacity, no
   companion in two places, no driver in two cars) are checked by a stress test over thousands of

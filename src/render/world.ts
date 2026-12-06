@@ -429,7 +429,7 @@ export class World {
   }
 
   private updateActors(dt: number) {
-    this.view.traffic.update(dt, this.time);
+    this.view.traffic.update(dt);
 
     for (const w of this.walkers) {
       if (w.seg >= w.path.length - 1) {
@@ -540,6 +540,8 @@ export class World {
     }
 
     this.updateActors(dt);
+    // Your drivers' cars, in step with the game clock.
+    this.view.fleet.update(game);
     this.payouts.update(dt, night);
 
     if (this.focusTarget) {

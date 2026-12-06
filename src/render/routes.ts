@@ -1,0 +1,316 @@
+import { add, closestOnSeg, dist, dot, mul, norm, right, sub } from '../plan/geom';
+import type { CityPlan, PlanEdge, Pt } from '../plan/types';
+
+/**
+ * Drives between lots along the city's roads (the plan's road graph): the shortest way by road,
+ * in the right-hand lane, curving through junctions. No traffic lights or other traffic yet.
+ */
+
+/** A drive: a smooth polyline from one lot's kerb to another's, measured along its length. */
+export interface Route {
+  pts: Pt[];
+  /** Distance along the route at each point. */
+  cum: number[];
+  len: number;
+}
+
+/** Where a lot meets the road: its street, and how far along it. */
+interface Kerb {
+  edge: PlanEdge;
+  /** Distance from the edge's node `a`. */
+  s: number;
+  /** A car parks here (in the lane, a little short of the lot's drive), facing `dir` — the lot on its right. */
+  spot: Pt;
+  dir: Pt;
+  /** How far the lane is from the centre line here. */
+  off: number;
+}
+
+/** Lane offset from the centre line, as a share of the road's width (as in the plan's lot approaches). */
+const LANE = 0.24;
+/** A parked car stands this far short of the lot's drive (the police car pulls up on the drive itself). */
+const PARK_BACK = 5;
+/** From a junction mouth to the far side of its zebra crossing (planSurfaces), and half a car's length. */
+const CROSSING = 3.5;
+const CAR_HALF = 2;
+/** A car turning round in the street first runs on this far. */
+const RUN_ON = 2.5;
+/** Points on a U-turn's half circle. */
+const TURN_STEPS = 10;
+
+export class RoadRouter {
+  private kerbs = new Map<number, Kerb | null>();
+  private cache = new Map<string, Route | null>();
+
+  constructor(private plan: CityPlan) {}
+
+  /** Where a car parks in front of a lot, and which way it faces: every drive starts and ends here. */
+  parking(lot: number): { at: Pt; dir: Pt } | null {
+    const k = this.kerb(lot);
+    return k ? { at: k.spot, dir: k.dir } : null;
+  }
+
+  /** The drive from one lot to another (cached), or null if the roads don't connect them. */
+  route(from: number, to: number): Route | null {
+    const key = `${from}>${to}`;
+    if (!this.cache.has(key)) this.cache.set(key, this.build(from, to));
+    return this.cache.get(key)!;
+  }
+
+  private kerb(index: number): Kerb | null {
+    if (this.kerbs.has(index)) return this.kerbs.get(index)!;
+    const lot = this.plan.lots[index];
+    let best: Kerb | null = null;
+    let bd = Infinity;
+    if (lot) {
+      const { nodes, edges } = this.plan;
+      for (const e of edges) {
+        const A = nodes[e.a].p;
+        const B = nodes[e.b].p;
+        const c = closestOnSeg(lot.lane, A, B);
+        if (c.d < bd) {
+          bd = c.d;
+          // Facing along the street with the lot on the right (the way the plan parks the police car).
+          const along = norm(sub(B, A));
+          const dir = dot(right(along), sub(lot.door, c.p)) >= 0 ? along : mul(along, -1);
+          const off = Math.max(0.8, dot(sub(lot.lane, c.p), right(dir)));
+          // A little short of the drive, but clear of the junctions (their crossings) at either end.
+          const s = c.t * e.len;
+          const lo = this.clearance(e.a, e.id);
+          const hi = e.len - this.clearance(e.b, e.id);
+          const want = s - PARK_BACK * dot(dir, along);
+          const at = lo <= hi ? Math.min(hi, Math.max(lo, want)) : (lo + hi) / 2;
+          best = { edge: e, s, spot: add(lot.lane, mul(along, at - s)), dir, off };
+        }
+      }
+    }
+    this.kerbs.set(index, best);
+    return best;
+  }
+
+  /** How far from a junction a car can stand without blocking it: past the crossing streets and their zebra crossings. */
+  private clearance(node: number, except: number): number {
+    const { nodes, edges } = this.plan;
+    const ids = nodes[node].edges;
+    if (ids.length < 2) return CAR_HALF;
+    let w = 0;
+    for (const id of ids) if (id !== except) w = Math.max(w, edges[id].width);
+    return w / 2 + CROSSING + CAR_HALF;
+  }
+
+  private build(from: number, to: number): Route | null {
+    const A = this.kerb(from);
+    const B = this.kerb(to);
+    if (!A || !B) return null;
+    const centre = this.centreLine(A, B);
+    if (!centre) return null;
+    return measure(this.lanePath(centre, A, B));
+  }
+
+  /** The shortest way by road between two kerbs (Dijkstra over the junctions): centre-line points and the road under each stretch. */
+  private centreLine(A: Kerb, B: Kerb): { pts: Pt[]; widths: number[] } | null {
+    const { nodes, edges } = this.plan;
+    const pAt = (k: Kerb) => {
+      const a = nodes[k.edge.a].p;
+      const b = nodes[k.edge.b].p;
+      const t = k.edge.len > 0 ? k.s / k.edge.len : 0;
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    };
+    const qA = pAt(A);
+    const qB = pAt(B);
+    // Same street: straight along it.
+    let direct = A.edge.id === B.edge.id ? Math.abs(A.s - B.s) : Infinity;
+
+    const n = nodes.length;
+    const distTo = new Float64Array(n).fill(Infinity);
+    const prev = new Int32Array(n).fill(-1);
+    const prevEdge = new Int32Array(n).fill(-1);
+    const heap = new MinHeap();
+    const seed = (node: number, d: number) => {
+      if (d < distTo[node]) {
+        distTo[node] = d;
+        prev[node] = -2; // reached straight from the start kerb
+        prevEdge[node] = A.edge.id;
+        heap.push(node, d);
+      }
+    };
+    seed(A.edge.a, A.s);
+    seed(A.edge.b, A.edge.len - A.s);
+    const goal = (node: number) => (node === B.edge.a ? B.s : node === B.edge.b ? B.edge.len - B.s : Infinity);
+    let bestEnd = -1;
+    let bestCost = direct;
+    while (heap.size) {
+      const [u, d] = heap.pop();
+      if (d > distTo[u]) continue;
+      if (d >= bestCost) break;
+      const g = d + goal(u);
+      if (g < bestCost) {
+        bestCost = g;
+        bestEnd = u;
+      }
+      for (const id of nodes[u].edges) {
+        const e = edges[id];
+        const v = e.a === u ? e.b : e.a;
+        const nd = d + e.len;
+        if (nd < distTo[v]) {
+          distTo[v] = nd;
+          prev[v] = u;
+          prevEdge[v] = id;
+          heap.push(v, nd);
+        }
+      }
+    }
+    if (bestEnd < 0) {
+      if (direct === Infinity) return null;
+      return { pts: [qA, qB], widths: [A.edge.width] };
+    }
+    const chain: number[] = [];
+    const roads: number[] = [];
+    for (let u = bestEnd; u >= 0; u = prev[u]) {
+      chain.push(u);
+      roads.push(prevEdge[u]);
+      if (prev[u] === -2) break;
+    }
+    chain.reverse();
+    roads.reverse();
+    const pts = [qA, ...chain.map((id) => nodes[id].p), qB];
+    const widths = [...roads.map((id) => edges[id].width), B.edge.width];
+    return { pts, widths };
+  }
+
+  /**
+   * Offsets a centre line into the right-hand lane and rounds the corners. A car leaves its parking
+   * spot facing the way it's parked; when its way lies behind it, it turns round in the street first,
+   * and it turns round again at the far end when it arrives on the other side from the lot — so it
+   * always pulls up facing the way it parks, with no jumps.
+   */
+  private lanePath(c: { pts: Pt[]; widths: number[] }, A: Kerb, B: Kerb): Pt[] {
+    const pts = dedupe(c.pts);
+    if (pts.length < 2) return [A.spot, B.spot];
+    const seg = (i: number) => norm(sub(pts[i + 1], pts[i]));
+    const off = (i: number) => mul(right(seg(i)), (c.widths[Math.min(i, c.widths.length - 1)] ?? 6) * LANE);
+    const out: Pt[] = [A.spot];
+    // Pulling out: a U-turn first when the way out is behind the car.
+    const first = seg(0);
+    if (dot(first, A.dir) < 0) out.push(...uTurn(add(A.spot, mul(A.dir, RUN_ON)), A.dir, A.off));
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d1 = seg(i - 1);
+      const d2 = seg(i);
+      const o1 = off(i - 1);
+      const o2 = off(i);
+      const r = Math.min(4.5, dist(pts[i - 1], pts[i]) / 2, dist(pts[i], pts[i + 1]) / 2);
+      const p0 = add(sub(pts[i], mul(d1, r)), o1);
+      const p2 = add(add(pts[i], mul(d2, r)), o2);
+      const ctrl = add(pts[i], mul(add(o1, o2), 0.5));
+      // A quadratic curve through the junction (a straight line when the road runs straight on).
+      const steps = dot(d1, d2) > 0.995 ? 1 : 6;
+      for (let k = 0; k <= steps; k++) {
+        const u = k / steps;
+        out.push(add(add(mul(p0, (1 - u) * (1 - u)), mul(ctrl, 2 * (1 - u) * u)), mul(p2, u * u)));
+      }
+    }
+    // Pulling in: arriving on the far side, it runs past the spot and turns round to come back to it.
+    const last = seg(pts.length - 2);
+    if (dot(last, B.dir) < 0) {
+      const end = sub(B.spot, mul(B.dir, RUN_ON));
+      out.push(...uTurn(add(end, mul(right(B.dir), -2 * B.off)), last, B.off));
+    }
+    out.push(B.spot);
+    return dedupe(out);
+  }
+}
+
+/**
+ * A U-turn to the left across the road: from `p`, heading `h` in the right-hand lane `o` from the
+ * centre line, round a half circle to the other lane, heading back.
+ */
+function uTurn(p: Pt, h: Pt, o: number): Pt[] {
+  const r = right(h);
+  const c = sub(p, mul(r, o));
+  const out: Pt[] = [];
+  for (let k = 0; k <= TURN_STEPS; k++) {
+    const a = (k / TURN_STEPS) * Math.PI;
+    out.push(add(c, add(mul(r, o * Math.cos(a)), mul(h, o * Math.sin(a)))));
+  }
+  return out;
+}
+
+function dedupe(pts: Pt[]): Pt[] {
+  const out: Pt[] = [];
+  for (const p of pts) if (!out.length || dist(out[out.length - 1], p) > 0.05) out.push(p);
+  return out;
+}
+
+function measure(pts: Pt[]): Route {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  return { pts, cum, len: cum[cum.length - 1] };
+}
+
+/** Where the route is `s` along it. */
+function pointAt(r: Route, s: number): Pt {
+  const d = Math.max(0, Math.min(r.len, s));
+  let i = 1;
+  while (i < r.cum.length - 1 && r.cum[i] < d) i++;
+  const a = r.pts[i - 1];
+  const b = r.pts[i];
+  const t = (d - r.cum[i - 1]) / (r.cum[i] - r.cum[i - 1] || 1);
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}
+
+/** How far ahead and behind the car looks to steer: its heading turns smoothly through the bends. */
+const STEER = 1.4;
+
+/** A point `s` along a route, and the direction of travel there. */
+export function along(r: Route, s: number): { p: Pt; dir: Pt } {
+  const p = pointAt(r, s);
+  const ahead = pointAt(r, Math.min(r.len, s + STEER));
+  const behind = pointAt(r, Math.max(0, s - STEER));
+  const d = sub(ahead, behind);
+  return { p, dir: Math.hypot(d.x, d.y) > 1e-4 ? norm(d) : norm(sub(r.pts[Math.min(1, r.pts.length - 1)], r.pts[0])) };
+}
+
+/** A small binary heap of (node, cost). */
+class MinHeap {
+  private ids: number[] = [];
+  private keys: number[] = [];
+  get size() {
+    return this.ids.length;
+  }
+  push(id: number, key: number) {
+    this.ids.push(id);
+    this.keys.push(key);
+    let i = this.ids.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.keys[p] <= this.keys[i]) break;
+      this.swap(i, p);
+      i = p;
+    }
+  }
+  pop(): [number, number] {
+    const top: [number, number] = [this.ids[0], this.keys[0]];
+    const id = this.ids.pop()!;
+    const key = this.keys.pop()!;
+    if (this.ids.length) {
+      this.ids[0] = id;
+      this.keys[0] = key;
+      let i = 0;
+      for (;;) {
+        const l = i * 2 + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < this.ids.length && this.keys[l] < this.keys[m]) m = l;
+        if (r < this.ids.length && this.keys[r] < this.keys[m]) m = r;
+        if (m === i) break;
+        this.swap(i, m);
+        i = m;
+      }
+    }
+    return top;
+  }
+  private swap(a: number, b: number) {
+    [this.ids[a], this.ids[b]] = [this.ids[b], this.ids[a]];
+    [this.keys[a], this.keys[b]] = [this.keys[b], this.keys[a]];
+  }
+}
