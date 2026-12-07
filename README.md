@@ -204,6 +204,13 @@ as a glTF binary for use in other tools. Not part of `npm run build`.
 | The Crossroads | Click a way out twice to choose it |
 | Ending sequence: `Esc` / `Enter` or `Space` | Skip ahead / next page |
 
+**On a phone** (an iPhone in Safari, say) VelvetOS lays itself out for the screen (`ui/mobile.ts`,
+`ui/css/mobile.css`): every app fills the screen, the taskbar becomes two rows (tray on top, apps
+below; one row on its side), and a tap on a taskbar app opens it, a second tap goes back to the city.
+One finger pans the city, two fingers pinch-zoom and turn it, and pinching out past the furthest zoom
+opens the City plan (pinch the paper in to go back down). Added to the home screen it runs full
+screen. `?mobile=1` / `?mobile=0` in the address forces the phone layout on or off.
+
 The game autosaves to `localStorage` every morning at 06:00 and when the tab is hidden.
 Window positions, sound and music settings, and the endings you've reached persist separately in
 `localStorage` (they survive a new game). In dev builds, `game`, `world`, `ui`, `sound`

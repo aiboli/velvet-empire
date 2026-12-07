@@ -11,6 +11,10 @@ import { sound } from './audio/engine';
 import { music } from './ui/music';
 import { MUSIC } from './config/music';
 import { SoundMonitor } from './audio/monitor';
+import { initMobile } from './ui/mobile';
+
+// A phone gets VelvetOS laid out for its screen (see ui/mobile.ts); set before anything is drawn.
+initMobile();
 
 // The language loads first so the very first frame is already translated.
 await setLocale(initialLocale(), false);

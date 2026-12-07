@@ -18,6 +18,7 @@ import { kitNight } from './kit/materials';
 import { SkyDome } from './sky';
 import { glows, makePerson, makePoliceCar, makeVenueModel } from './props';
 import { sound, type Loop, type Vec3 } from '../audio/engine';
+import { isMobile } from '../ui/mobile';
 
 /** City sounds are at full loudness this close to the camera, and fade with distance beyond it. */
 const HEAR_NEAR = 45;
@@ -128,6 +129,9 @@ export class World {
   private time = 0;
   private down: { x: number; y: number } | null = null;
   private pastZoom = 0;
+  /** Fingers on the screen (a phone): a pinch out at the furthest zoom opens the City plan. */
+  private touches = new Map<number, { x: number; y: number }>();
+  private pinchD = 0;
   /** The ending's camera: drifting round the city on its own. */
   private cine: { t: number; center: THREE.Vector3; angle: number; from: THREE.Vector3 } | null = null;
   /** A camera move (into the sky towards the map, or down from it). */
@@ -137,7 +141,9 @@ export class World {
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    // A phone's screen is small and its GPU runs on a battery: fewer pixels and a smaller shadow map.
+    const phone = isMobile();
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone ? 1.5 : 1.75));
     this.renderer.setSize(w, h, false);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -151,7 +157,7 @@ export class World {
     this.scene.fog = new THREE.Fog(0x101018, 170, 430);
 
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048);
     const sc = this.sun.shadow.camera;
     sc.left = sc.bottom = -95;
     sc.right = sc.top = 95;
@@ -193,9 +199,34 @@ export class World {
     this.scene.add(this.payouts.root);
     sound.setSpatializer((p) => this.hear(p));
 
-    canvas.addEventListener('pointerdown', (e) => (this.down = { x: e.clientX, y: e.clientY }));
-    canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
-    canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        // A second finger is a pinch, never a tap on a lot.
+        if (this.touches.size > 1) {
+          this.down = null;
+          this.pinchD = this.fingerGap();
+          return;
+        }
+      }
+      this.down = { x: e.clientX, y: e.clientY };
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      this.touches.delete(e.pointerId);
+      this.onPointerUp(e);
+    });
+    canvas.addEventListener('pointercancel', (e) => {
+      this.touches.delete(e.pointerId);
+      this.down = null;
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' && this.touches.has(e.pointerId)) {
+        this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.touches.size === 2) this.onPinch();
+        return;
+      }
+      this.onPointerMove(e);
+    });
     canvas.addEventListener(
       'wheel',
       (e) => {
@@ -652,6 +683,26 @@ export class World {
       false,
     );
     return hits.length ? (hits[0].object.userData.lot as number) : null;
+  }
+
+  private fingerGap(): number {
+    const [a, b] = [...this.touches.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  }
+
+  /** Pinching out further at the furthest zoom goes up to the City plan, like the wheel does. */
+  private onPinch() {
+    const d = this.fingerGap();
+    const closing = this.pinchD - d;
+    this.pinchD = d;
+    if (this.flight || this.paused) return;
+    if (closing > 0 && this.controls.getDistance() >= this.controls.maxDistance - 1.5) {
+      this.pastZoom += closing * 2.5;
+      if (this.pastZoom > 260) {
+        this.pastZoom = 0;
+        this.onZoomOutPast?.();
+      }
+    } else if (closing < 0) this.pastZoom = 0;
   }
 
   private onPointerMove(e: PointerEvent) {

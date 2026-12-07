@@ -89,6 +89,9 @@ export class CityMap {
   private drag: { x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
   private liveKey = '';
   private zoomIn = 0;
+  /** Fingers on the paper (a phone): two of them pinch to zoom. */
+  private touches = new Map<number, { x: number; y: number }>();
+  private pinch: { d: number } | null = null;
 
   constructor(
     parent: HTMLElement,
@@ -339,39 +342,72 @@ export class CityMap {
     return { x: this.cx + (e.clientX - r.left - r.width / 2) / this.s, y: this.cy + (e.clientY - r.top - r.height / 2) / this.s };
   }
 
+  /**
+   * Zooms by `k` around `at` (a point on the map). Zooming in past the paper goes back down to
+   * the streets (only over where you play); `push` is how hard, in wheel units.
+   */
+  private zoomBy(at: Pt, k: number, push: number) {
+    const next = Math.max(this.minS, Math.min(this.maxS, this.s * k));
+    if (k > 1 && this.s >= this.maxS - 1e-3) {
+      this.zoomIn += push;
+      if (this.zoomIn > 220) {
+        this.zoomIn = 0;
+        this.touches.clear();
+        this.pinch = null;
+        this.drag = null;
+        this.hooks.exit(at);
+      }
+      return;
+    }
+    this.zoomIn = 0;
+    this.cx = at.x - (at.x - this.cx) * (this.s / next);
+    this.cy = at.y - (at.y - this.cy) * (this.s / next);
+    this.s = next;
+    this.layout();
+  }
+
   private bind() {
     this.svg.addEventListener(
       'wheel',
       (e) => {
         if (!this.shown) return;
         e.preventDefault();
-        const at = this.toWorld(e);
-        const k = Math.exp(-e.deltaY * 0.0016);
-        const next = Math.max(this.minS, Math.min(this.maxS, this.s * k));
-        // Zooming in past the paper goes back down to the streets (only over where you play).
-        if (k > 1 && this.s >= this.maxS - 1e-3) {
-          this.zoomIn += e.deltaY < 0 ? Math.abs(e.deltaY) : 0;
-          if (this.zoomIn > 220) {
-            this.zoomIn = 0;
-            this.hooks.exit(at);
-          }
-          return;
-        }
-        this.zoomIn = 0;
-        this.cx = at.x - (at.x - this.cx) * (this.s / next);
-        this.cy = at.y - (at.y - this.cy) * (this.s / next);
-        this.s = next;
-        this.layout();
+        this.zoomBy(this.toWorld(e), Math.exp(-e.deltaY * 0.0016), e.deltaY < 0 ? Math.abs(e.deltaY) : 0);
       },
       { passive: false },
     );
+    const mid = () => {
+      const [a, b] = [...this.touches.values()];
+      return { clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
+    };
     this.svg.addEventListener('pointerdown', (e) => {
       if (!this.shown || e.button !== 0) return;
-      this.drag = { x: e.clientX, y: e.clientY, cx: this.cx, cy: this.cy, moved: false };
       this.svg.setPointerCapture(e.pointerId);
+      if (e.pointerType === 'touch') {
+        this.hideCard();
+        this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.touches.size === 2) {
+          // A second finger turns the drag into a pinch.
+          this.drag = null;
+          this.pinch = { d: mid().d };
+          this.zoomIn = 0;
+          return;
+        }
+        if (this.touches.size > 2) return;
+      }
+      this.drag = { x: e.clientX, y: e.clientY, cx: this.cx, cy: this.cy, moved: false };
     });
     this.svg.addEventListener('pointermove', (e) => {
       if (!this.shown) return;
+      if (e.pointerType === 'touch' && this.touches.has(e.pointerId)) {
+        this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.pinch && this.touches.size === 2) {
+          const m = mid();
+          if (m.d > 0 && this.pinch.d > 0) this.zoomBy(this.toWorld(m), m.d / this.pinch.d, Math.max(0, m.d - this.pinch.d));
+          this.pinch.d = m.d;
+          return;
+        }
+      }
       const d = this.drag;
       if (d) {
         if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) d.moved = true;
@@ -383,15 +419,27 @@ export class CityMap {
           return;
         }
       }
-      this.pointAt(e);
+      if (e.pointerType !== 'touch') this.pointAt(e);
     });
-    this.svg.addEventListener('pointerup', (e) => {
+    const lift = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        const was = this.touches.size;
+        this.touches.delete(e.pointerId);
+        if (was >= 2) {
+          // Lifting one finger of a pinch ends it; the other doesn't start a drag or a tap.
+          this.pinch = null;
+          this.drag = null;
+          return;
+        }
+      }
       const d = this.drag;
       this.drag = null;
-      if (!d || d.moved) return;
+      if (!d || d.moved || e.type === 'pointercancel') return;
       this.click(e);
-    });
-    this.svg.addEventListener('pointerleave', () => this.hideCard());
+    };
+    this.svg.addEventListener('pointerup', lift);
+    this.svg.addEventListener('pointercancel', lift);
+    this.svg.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && this.hideCard());
     window.addEventListener('resize', () => this.shown && (this.fitLimits(), this.layout()));
   }
 
@@ -432,6 +480,8 @@ export class CityMap {
     const h = this.hit(e);
     if (h.lot !== undefined) this.hooks.openLot(h.lot);
     else if (h.person) this.hooks.openPerson(h.person);
+    // A finger can't hover: a tap on a district shows its card instead.
+    else if (e.pointerType === 'touch') this.pointAt(e);
   }
 
   private cardHtml(id: string, h: { lot?: number; person?: string }): string {

@@ -2,6 +2,7 @@ import { I } from './icons';
 import { sound } from '../audio/engine';
 import { t } from '../i18n';
 import type { AppId } from './state';
+import { isMobile, onMobileChange } from './mobile';
 
 export const TASKBAR_H = 48;
 const STORE_KEY = 'velvet-empire.desktop';
@@ -101,17 +102,22 @@ export class WindowManager {
     layer.appendChild(this.preview);
     this.hadLayout = this.restore();
     this.bind();
-    window.addEventListener('resize', () => {
+    const refitAll = () => {
       for (const w of this.wins.values()) {
         if (!w.el) continue;
         this.refit(w);
         this.apply(w);
       }
-    });
+    };
+    window.addEventListener('resize', refitAll);
+    onMobileChange(refitAll);
   }
 
+  /** The room windows have: the window layer, which stops at the taskbar (two rows on a phone). */
   get desk(): Desk {
-    return { w: window.innerWidth, h: window.innerHeight - TASKBAR_H };
+    const w = this.layer.clientWidth;
+    const h = this.layer.clientHeight;
+    return w && h ? { w, h } : { w: window.innerWidth, h: window.innerHeight - TASKBAR_H };
   }
 
   // ----------------------------------------------------------------- queries
@@ -254,7 +260,8 @@ export class WindowManager {
   private apply(w: Win) {
     const el = w.el;
     if (!el) return;
-    const r = w.max ? { x: 0, y: 0, ...this.desk } : w.rect;
+    // On a phone every window fills the screen, whatever size it has on a desktop.
+    const r = w.max || isMobile() ? { x: 0, y: 0, ...this.desk } : w.rect;
     el.style.left = `${Math.round(r.x)}px`;
     el.style.top = `${Math.round(r.y)}px`;
     el.style.width = `${Math.round(r.w)}px`;
@@ -408,10 +415,12 @@ export class WindowManager {
     const id = el.dataset.win as AppId;
     if (this.activeId() !== id) this.focus(id);
     const rz = t.closest<HTMLElement>('[data-rz]');
-    if (rz) {
+    if (rz && !isMobile()) {
       this.startResize(e, id, rz.dataset.rz!);
       return;
     }
+    // A phone has no room to move windows about: they stay full screen.
+    if (isMobile()) return;
     if (!t.closest('[data-drag]') || t.closest('[data-nodrag], button, input, select, textarea, a, [data-act], [data-wact]')) return;
     // Double-click on a title bar toggles maximise. Detected here because the drag's
     // pointer capture retargets the browser's own dblclick event to the window.
@@ -430,7 +439,7 @@ export class WindowManager {
   visibleRect(id: AppId): Rect | null {
     const w = this.wins.get(id)!;
     if (!w.open || w.min) return null;
-    return w.max ? { x: 0, y: 0, ...this.desk } : { ...w.rect };
+    return w.max || isMobile() ? { x: 0, y: 0, ...this.desk } : { ...w.rect };
   }
 
   private showPreview(snap: Snap) {

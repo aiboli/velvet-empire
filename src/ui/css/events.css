@@ -282,3 +282,14 @@
     grid-template-columns: 90px 1fr;
   }
 }
+/* A phone's width: the tree goes on top, as a short scrolling strip. */
+@container (max-width: 480px) {
+  .ev-main {
+    flex-direction: column;
+  }
+  .ev-tree {
+    width: auto;
+    max-height: 92px;
+    overflow-y: auto;
+  }
+}

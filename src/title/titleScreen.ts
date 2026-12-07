@@ -26,6 +26,8 @@ export type TitleChoice = 'new' | 'load';
 
 /** Where the camera rests, looking at the desk. */
 const REST = { pos: new THREE.Vector3(1.12, 1.72, 3.35), look: new THREE.Vector3(1.38, 0.92, 0.3), fov: 46 };
+/** On a screen held upright (a phone): how far the view widens, and how far it turns to the laptop. */
+const PORTRAIT = { aspect: 0.8, maxFov: 66, shift: 0.32 };
 const DIVE_FOV = 34;
 const DIVE_SECONDS = 2.8;
 const BLOOM = 0.42;
@@ -399,13 +401,29 @@ export class TitleScreen {
       REST.pos.z + amp * Math.sin(t * 0.13 + 0.7) * 0.05,
     );
     this.look.set(
-      REST.look.x + amp * (Math.sin(t * 0.23 + 2) * 0.012 + m.sx * 0.02),
+      REST.look.x + this.portraitShift() + amp * (Math.sin(t * 0.23 + 2) * 0.012 + m.sx * 0.02),
       REST.look.y + amp * Math.sin(t * 0.19 + 1) * 0.008,
       REST.look.z,
     );
     cam.up.set(0, 1, 0);
     cam.lookAt(this.look);
     cam.rotateZ(amp * Math.sin(t * 0.21 + 0.4) * 0.004);
+  }
+
+  /** Held upright (a phone), the camera turns a little towards the laptop, which would be off the edge. */
+  private portraitShift(): number {
+    return this.camera.aspect < 1 ? PORTRAIT.shift * Math.min(1, (1 - this.camera.aspect) / 0.5) : 0;
+  }
+
+  /**
+   * The field of view: wider on a screen held upright, so the desk and the laptop still fit
+   * across it (the same width of room as a screen about 3:4 would show, up to a limit).
+   */
+  private restFov(): number {
+    const a = this.camera.aspect;
+    if (a >= PORTRAIT.aspect) return REST.fov;
+    const half = Math.tan(THREE.MathUtils.degToRad(REST.fov / 2)) * (PORTRAIT.aspect / a);
+    return Math.min(PORTRAIT.maxFov, THREE.MathUtils.radToDeg(2 * Math.atan(half)));
   }
 
   private pixelScale(): number {
@@ -419,6 +437,7 @@ export class TitleScreen {
     this.renderer.setSize(w, h, false);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
+    if (!this.dive) this.camera.fov = this.restFov();
     this.camera.updateProjectionMatrix();
     this.room.setPixelScale(this.pixelScale());
   }

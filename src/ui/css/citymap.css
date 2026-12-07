@@ -71,6 +71,8 @@
   width: 100%;
   height: 100%;
   cursor: grab;
+  /* Fingers pan and pinch the paper, not the page. */
+  touch-action: none;
   transform: scale(1.035);
   transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
 }

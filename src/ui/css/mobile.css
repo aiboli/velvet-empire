@@ -1,0 +1,254 @@
+/* ---------------------------------------------------------------------------
+ * Mobile mode (ui/mobile.ts): VelvetOS on a phone's screen.
+ * Every window fills the screen; the taskbar is two rows held upright (the tray on top, the apps
+ * scrolling below) and one row on its side; the safe areas around the notch and the home bar
+ * are kept clear. App-specific layouts for a narrow screen follow at the end.
+ * ------------------------------------------------------------------------- */
+html.m-ui {
+  --tb-h: calc(100px + env(safe-area-inset-bottom));
+  --safe-t: env(safe-area-inset-top);
+  --safe-l: env(safe-area-inset-left);
+  --safe-r: env(safe-area-inset-right);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+html.m-ui.m-land {
+  --tb-h: calc(50px + env(safe-area-inset-bottom));
+}
+html.m-ui body {
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+/* Layers keep clear of the notch and the rounded corners. */
+.m-ui .windows,
+.m-ui .flyouts,
+.m-ui .help-layer {
+  top: var(--safe-t);
+  left: var(--safe-l);
+  right: var(--safe-r);
+}
+/* The apps are all on the taskbar and in Start: the desktop icons would only cover the city. */
+.m-ui .desktop {
+  display: none;
+}
+
+/* ------------------------------------------------------------ windows */
+.m-ui .win {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+.m-ui .win .rz,
+.m-ui .win [data-wact='max'],
+.m-ui .snap-preview {
+  display: none;
+}
+.m-ui .win.minimizing {
+  transform: translateY(30%) scale(0.9);
+}
+.m-ui .win-titlebar {
+  height: 40px;
+}
+.m-ui .win-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.m-ui .win-cap {
+  width: 48px;
+}
+.m-ui .win-cap .ic {
+  width: 12px;
+  height: 12px;
+}
+/* Every scrolling list scrolls with a finger, and stops at its ends instead of moving the page. */
+.m-ui .win-body * {
+  -webkit-overflow-scrolling: touch;
+}
+.m-ui .win-body {
+  overscroll-behavior: contain;
+}
+
+/* The Phone is the phone in your hand: no frame around it. */
+.m-ui .app-phone {
+  filter: none;
+}
+.m-ui .iph {
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff;
+  cursor: default;
+}
+.m-ui .iph-side,
+.m-ui .iph-island,
+.m-ui .iph-home,
+.m-ui .iph-sys {
+  display: none;
+}
+.m-ui .iph-screen {
+  border-radius: 0;
+}
+.m-ui .iph-status {
+  height: 40px;
+  padding: 0 60px 0 16px;
+  cursor: default;
+}
+/* Hide is always showing, in the status bar's corner (Messages has its own help button). */
+.m-ui .iph-tool.help {
+  display: none;
+}
+.m-ui .iph-tools {
+  top: 6px;
+  right: 10px;
+  z-index: 9;
+  display: flex;
+  gap: 8px;
+  opacity: 1;
+}
+.m-ui .iph-tool {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: #eeeef0;
+  color: #007aff;
+  box-shadow: none;
+}
+.m-ui .iph-tool .ic {
+  width: 12px;
+  height: 12px;
+}
+
+/* ------------------------------------------------------------ taskbar */
+.m-ui .taskbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 48px 52px;
+  align-items: center;
+  padding: 0 calc(4px + var(--safe-r)) env(safe-area-inset-bottom) calc(4px + var(--safe-l));
+}
+/* Upright: the tray along the top row, Widgets + map and the apps along the bottom one. */
+.m-ui .tb-right {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 2px;
+}
+.m-ui .tb-left {
+  grid-row: 2;
+  grid-column: 1;
+  flex: none;
+  gap: 2px;
+}
+.m-ui .tb-center {
+  grid-row: 2;
+  grid-column: 2;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.m-ui .tb-center::-webkit-scrollbar {
+  display: none;
+}
+.m-ui .tb-center > * {
+  flex: none;
+}
+.m-ui .tb-btn {
+  width: 46px;
+  height: 46px;
+}
+.m-ui .tb-btn .ai {
+  --s: 28px !important;
+  width: 28px;
+  height: 28px;
+}
+.m-ui .tb-wx {
+  padding: 0 8px;
+  height: 46px;
+}
+.m-ui .tb-wx-t {
+  display: none;
+}
+.m-ui .tb-map {
+  width: 42px;
+  height: 46px;
+}
+.m-ui .tb-speed {
+  margin: 0;
+}
+.m-ui .tb-speed button {
+  min-width: 28px;
+  height: 34px;
+  padding: 0 3px;
+}
+.m-ui .tb-tray {
+  height: 42px;
+  padding: 0 6px;
+  gap: 6px;
+}
+.m-ui .tb-qs-i {
+  display: none;
+}
+.m-ui .tb-clock {
+  height: 42px;
+  gap: 4px;
+  padding: 0 4px;
+}
+/* On its side there's one row: the tray stays put at the right, the apps scroll between. */
+.m-ui.m-land .taskbar {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: 50px;
+}
+.m-ui.m-land .tb-left {
+  grid-row: 1;
+  grid-column: 1;
+}
+.m-ui.m-land .tb-center {
+  grid-row: 1;
+  grid-column: 2;
+}
+.m-ui.m-land .tb-right {
+  grid-row: 1;
+  grid-column: 3;
+}
+.m-ui.m-land .tb-btn {
+  width: 44px;
+  height: 44px;
+}
+
+/* ------------------------------------------------------------ flyouts */
+.m-ui .fly-start,
+.m-ui .fly-widgets,
+.m-ui .fly-notes,
+.m-ui .fly-quick {
+  left: 6px;
+  right: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+.m-ui .fly-quick {
+  top: auto;
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+}
+.m-ui .fly-notes {
+  gap: 8px;
+}
+.m-ui .toasts {
+  left: calc(8px + var(--safe-l));
+  right: calc(8px + var(--safe-r));
+  width: auto;
+  bottom: calc(var(--tb-h) + 8px);
+}
+.m-ui.m-land .toasts {
+  left: auto;
+  width: min(380px, calc(100% - 16px));
+}

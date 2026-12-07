@@ -48,6 +48,8 @@ export class MusicPlayer {
   /** Fade-in multiplier, 0–1. */
   private fade = 1;
   private fadeTimer = 0;
+  /** The track a browser refused to start without a tap (iOS Safari): the next tap starts it. */
+  private refused: string | null = null;
 
   constructor() {
     this.restore();
@@ -104,6 +106,7 @@ export class MusicPlayer {
   }
 
   pause() {
+    this.refused = null;
     this.audio.pause();
   }
 
@@ -118,6 +121,7 @@ export class MusicPlayer {
 
   /** Unloads the player. */
   stop() {
+    this.refused = null;
     this.audio.pause();
     this.audio.removeAttribute('src');
     this.audio.load();
@@ -295,8 +299,28 @@ export class MusicPlayer {
     }
     this.audio.loop = this.repeat === 'one' && !this.background;
     // Browsers only allow sound after the player has clicked something; the title screen asks for a click first.
-    this.audio.play().catch(() => this.onChange());
+    // A phone may still refuse a start that isn't in a tap itself (the background music, on a timer).
+    this.refused = null;
+    this.audio.play().catch((e: DOMException) => {
+      if (e?.name === 'NotAllowedError') this.retryOnTap(id);
+      this.onChange();
+    });
     this.onChange();
+  }
+
+  /** Starts the refused track on the player's next tap or key, unless something else happened first. */
+  private retryOnTap(id: string) {
+    const armed = this.refused !== null;
+    this.refused = id;
+    if (armed) return;
+    const events = ['pointerup', 'touchend', 'keydown'];
+    const go = () => {
+      for (const ev of events) window.removeEventListener(ev, go, true);
+      const want = this.refused;
+      this.refused = null;
+      if (want && want === this.current && this.audio.paused) void this.audio.play().catch(() => {});
+    };
+    for (const ev of events) window.addEventListener(ev, go, true);
   }
 
   private applyVolume() {

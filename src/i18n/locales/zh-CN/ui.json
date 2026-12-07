@@ -98,6 +98,7 @@
   "<b>Campaigns can’t deliver.</b> Keep a venue open with at least one companion in {city}.": "<b>广告无法投放。</b>请在{city}保持至少一处场所营业，并配备至少一位陪伴师。",
   "<b>Delivery paused.</b> Reduced operations (lay low) is on in {city}, so no campaigns run and no inquiries arrive.": "<b>投放已暂停。</b>{city}已开启缩减运营（暂避风头），因此所有广告暂停，也不会收到咨询。",
   "<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom": "<kbd>F1</kbd> 查看当前应用帮助 · <kbd>Space</kbd> 暂停 · <kbd>1</kbd>–<kbd>4</kbd> 调整速度 · <kbd>I</kbd> 打开手机 · 拖动标题栏移动窗口 · 双击桌面图标打开应用 · 拖动城市画面平移，按住右键拖动旋转，滚轮缩放",
+  "Tap an app on the taskbar to open it, and again to go back to the city · drag the city with one finger to pan, two fingers to pinch-zoom and turn · pinch out all the way for the City plan": "点任务栏上的应用即可打开，再点一次回到城市 · 单指拖动城市平移，双指捏合缩放、拖动旋转 · 一直捏合缩小可打开城市地图",
   "★ CELEBRITY": "★ 名人",
   "0 files remaining": "剩余0个文件",
   "1 laptop · 2 phones · 1 key ring · {cash} in cash": "1台笔记本电脑 · 2部手机 · 1串钥匙 · {cash}现金",

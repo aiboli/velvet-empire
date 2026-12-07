@@ -3,7 +3,7 @@
     "source": "“{title}” is in your library now. Click to play it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1483"
+      "src/ui/ui.ts:1489"
     ],
     "args": [
       "title"
@@ -176,8 +176,8 @@
     "source": "{busy}/{rooms} rooms busy",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:511",
-      "src/ui/ui.ts:1982"
+      "src/ui/cityMap.ts:561",
+      "src/ui/ui.ts:1988"
     ],
     "args": [
       "busy",
@@ -211,7 +211,7 @@
     "source": "{client} with {name} · {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:832"
+      "src/ui/ui.ts:838"
     ],
     "args": [
       "client",
@@ -305,7 +305,7 @@
       "src/ui/apps/relations.ts:221",
       "src/ui/apps/relations.ts:292",
       "src/ui/apps/relations.ts:460",
-      "src/ui/ui.ts:1466"
+      "src/ui/ui.ts:1472"
     ],
     "args": [
       "from",
@@ -328,7 +328,7 @@
     "source": "{game} runs on this desktop. You manage a discreet companionship business — start small in {city} and build an empire across four cities.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2182"
+      "src/ui/ui.ts:2188"
     ],
     "args": [
       "city",
@@ -458,7 +458,7 @@
     "source": "{n, plural, one {# new message} other {# new messages}}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1387"
+      "src/ui/ui.ts:1393"
     ],
     "args": [
       "n"
@@ -631,7 +631,7 @@
     "source": "{n} km",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:333"
+      "src/ui/cityMap.ts:336"
     ],
     "args": [
       "n"
@@ -641,7 +641,7 @@
     "source": "{n} lots",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:449"
+      "src/ui/cityMap.ts:499"
     ],
     "args": [
       "n"
@@ -651,7 +651,7 @@
     "source": "{n} m",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:333"
+      "src/ui/cityMap.ts:336"
     ],
     "args": [
       "n"
@@ -1122,7 +1122,7 @@
     "source": "<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2199"
+      "src/ui/ui.ts:2208"
     ],
     "args": []
   },
@@ -1156,7 +1156,7 @@
     "source": "1 lot",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:449"
+      "src/ui/cityMap.ts:499"
     ],
     "args": []
   },
@@ -1174,7 +1174,7 @@
     "source": "100% complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2226"
+      "src/ui/ui.ts:2236"
     ],
     "args": []
   },
@@ -1257,7 +1257,7 @@
     "source": "A map of everyone in your story: who trusts you, who you owe, and how they’re connected to each other. People appear once you’ve dealt with them.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2187"
+      "src/ui/ui.ts:2193"
     ],
     "args": []
   },
@@ -1398,7 +1398,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:50",
-      "src/ui/ui.ts:2035"
+      "src/ui/ui.ts:2041"
     ],
     "args": []
   },
@@ -1496,7 +1496,7 @@
     "source": "Advertise. Cheap boards bring volume — and trouble.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2194"
+      "src/ui/ui.ts:2200"
     ],
     "args": []
   },
@@ -1922,7 +1922,7 @@
     "source": "Autosave · Day {day}, {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1196"
+      "src/ui/ui.ts:1202"
     ],
     "args": [
       "day",
@@ -2102,7 +2102,7 @@
     "source": "Begin",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2158"
+      "src/ui/ui.ts:2164"
     ],
     "args": []
   },
@@ -2161,7 +2161,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:60",
-      "src/ui/ui.ts:831"
+      "src/ui/ui.ts:837"
     ],
     "args": []
   },
@@ -2197,7 +2197,7 @@
     "source": "Breaking · {section}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1499"
+      "src/ui/ui.ts:1505"
     ],
     "args": [
       "section"
@@ -2215,7 +2215,7 @@
     "source": "Browser storage is unavailable.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1110"
+      "src/ui/ui.ts:1116"
     ],
     "args": []
   },
@@ -2308,8 +2308,8 @@
       "src/ui/help/pane.ts:40",
       "src/ui/shell.ts:59",
       "src/ui/shell.ts:60",
-      "src/ui/ui.ts:830",
-      "src/ui/ui.ts:2190"
+      "src/ui/ui.ts:836",
+      "src/ui/ui.ts:2196"
     ],
     "args": []
   },
@@ -2375,7 +2375,7 @@
       "src/ui/apps/phone.ts:403",
       "src/ui/ending.ts:258",
       "src/ui/help/pane.ts:121",
-      "src/ui/ui.ts:1133"
+      "src/ui/ui.ts:1139"
     ],
     "args": []
   },
@@ -2543,7 +2543,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/casebook.ts:67",
-      "src/ui/ui.ts:2152"
+      "src/ui/ui.ts:2158"
     ],
     "args": []
   },
@@ -2674,7 +2674,7 @@
     "source": "CITY GUIDE · DAY {day} EDITION · PRICE 5¢",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:531"
+      "src/ui/cityMap.ts:581"
     ],
     "args": [
       "day"
@@ -2778,7 +2778,7 @@
     "source": "Click to open {name}’s profile",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:456"
+      "src/ui/cityMap.ts:506"
     ],
     "args": [
       "name"
@@ -2788,7 +2788,7 @@
     "source": "Click to open in Properties",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:454"
+      "src/ui/cityMap.ts:504"
     ],
     "args": []
   },
@@ -2796,7 +2796,7 @@
     "source": "Click to see the lease",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:454"
+      "src/ui/cityMap.ts:504"
     ],
     "args": []
   },
@@ -2863,7 +2863,7 @@
     "source": "Clients text you. Most are genuine — some are time-wasters, aggressive, or undercover cops. Read the profile, ask for ID or a deposit, then accept or decline. The clock stops while you read a conversation.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2184"
+      "src/ui/ui.ts:2190"
     ],
     "args": []
   },
@@ -2880,8 +2880,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/calendar.ts:204",
-      "src/ui/wm.ts:217",
-      "src/ui/wm.ts:242"
+      "src/ui/wm.ts:223",
+      "src/ui/wm.ts:248"
     ],
     "args": []
   },
@@ -2889,7 +2889,7 @@
     "source": "CLOSED",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:513"
+      "src/ui/cityMap.ts:563"
     ],
     "args": []
   },
@@ -2908,8 +2908,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/properties.ts:100",
-      "src/ui/cityMap.ts:511",
-      "src/ui/ui.ts:1982"
+      "src/ui/cityMap.ts:561",
+      "src/ui/ui.ts:1988"
     ],
     "args": []
   },
@@ -3226,7 +3226,7 @@
     "source": "Couldn’t save",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1109"
+      "src/ui/ui.ts:1115"
     ],
     "args": []
   },
@@ -3421,7 +3421,7 @@
     "source": "Day {day} closing report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2129"
+      "src/ui/ui.ts:2135"
     ],
     "args": [
       "day"
@@ -3461,7 +3461,7 @@
     "source": "Days in business: {days} · Clients served: {served} · House income: {income} · Police busts: {busts}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2231"
+      "src/ui/ui.ts:2241"
     ],
     "args": [
       "busts",
@@ -3540,7 +3540,7 @@
     "source": "Declined inquiries are destroyed immediately — no paper trail, nothing to restore.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1188"
+      "src/ui/ui.ts:1194"
     ],
     "args": []
   },
@@ -3699,7 +3699,7 @@
     "source": "didn’t hear back in time and moved on.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1677"
+      "src/ui/ui.ts:1683"
     ],
     "args": []
   },
@@ -3740,7 +3740,7 @@
     "source": "Dismiss",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2036"
+      "src/ui/ui.ts:2042"
     ],
     "args": []
   },
@@ -3870,7 +3870,7 @@
     "source": "Each city is its own desktop. Expand to bigger cities with bigger risks.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2196"
+      "src/ui/ui.ts:2202"
     ],
     "args": []
   },
@@ -4142,7 +4142,7 @@
     "source": "Every booking in a column per companion. See who is busy, who is off, and what is coming up.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2190"
+      "src/ui/ui.ts:2196"
     ],
     "args": []
   },
@@ -4443,9 +4443,9 @@
     "source": "For lease",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:449",
-      "src/ui/cityMap.ts:514",
-      "src/ui/ui.ts:1978"
+      "src/ui/cityMap.ts:499",
+      "src/ui/cityMap.ts:564",
+      "src/ui/ui.ts:1984"
     ],
     "args": []
   },
@@ -4695,7 +4695,7 @@
     "source": "Game saved",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1109"
+      "src/ui/ui.ts:1115"
     ],
     "args": []
   },
@@ -4737,7 +4737,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:206",
-      "src/ui/ui.ts:2117"
+      "src/ui/ui.ts:2123"
     ],
     "args": []
   },
@@ -5770,7 +5770,7 @@
     "source": "Laying low: every venue dark tonight",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:529"
+      "src/ui/cityMap.ts:579"
     ],
     "args": []
   },
@@ -5810,7 +5810,7 @@
     "source": "Lease venues on vacant lots — or click a lot in the city. More rooms means more clients at once.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2191"
+      "src/ui/ui.ts:2197"
     ],
     "args": []
   },
@@ -5941,7 +5941,7 @@
     "source": "Local news drops through the day. Police operations are announced ahead, celebrities turn up, storms keep clients home — plan around it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2189"
+      "src/ui/ui.ts:2195"
     ],
     "args": []
   },
@@ -6000,7 +6000,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/common.ts:87",
-      "src/ui/ui.ts:1978"
+      "src/ui/ui.ts:1984"
     ],
     "args": [
       "n"
@@ -6095,7 +6095,7 @@
     "source": "MAP OF {city}.",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:143"
+      "src/ui/cityMap.ts:146"
     ],
     "args": [
       "city"
@@ -6123,8 +6123,8 @@
     "source": "Maximize",
     "domain": "ui",
     "refs": [
-      "src/ui/wm.ts:241",
-      "src/ui/wm.ts:265"
+      "src/ui/wm.ts:247",
+      "src/ui/wm.ts:272"
     ],
     "args": []
   },
@@ -6186,8 +6186,8 @@
       "src/ui/apps/phone.ts:31",
       "src/ui/apps/phone.ts:98",
       "src/ui/shell.ts:64",
-      "src/ui/ui.ts:1394",
-      "src/ui/ui.ts:1418"
+      "src/ui/ui.ts:1400",
+      "src/ui/ui.ts:1424"
     ],
     "args": []
   },
@@ -6253,8 +6253,8 @@
     "source": "Minimize",
     "domain": "ui",
     "refs": [
-      "src/ui/wm.ts:216",
-      "src/ui/wm.ts:240"
+      "src/ui/wm.ts:222",
+      "src/ui/wm.ts:246"
     ],
     "args": []
   },
@@ -6262,7 +6262,7 @@
     "source": "Missed call",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1435"
+      "src/ui/ui.ts:1441"
     ],
     "args": []
   },
@@ -6618,7 +6618,7 @@
     "source": "New connection",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1465"
+      "src/ui/ui.ts:1471"
     ],
     "args": []
   },
@@ -6626,7 +6626,7 @@
     "source": "New contact: {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1447"
+      "src/ui/ui.ts:1453"
     ],
     "args": [
       "name"
@@ -6695,7 +6695,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:122",
-      "src/ui/ui.ts:1482"
+      "src/ui/ui.ts:1488"
     ],
     "args": []
   },
@@ -6737,7 +6737,7 @@
     "source": "Next day ›",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2136"
+      "src/ui/ui.ts:2142"
     ],
     "args": []
   },
@@ -6962,7 +6962,7 @@
     "source": "No save found",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1122"
+      "src/ui/ui.ts:1128"
     ],
     "args": []
   },
@@ -6970,7 +6970,7 @@
     "source": "No save yet",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1196"
+      "src/ui/ui.ts:1202"
     ],
     "args": []
   },
@@ -7029,7 +7029,7 @@
     "source": "No venue here has a free slot.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:748"
+      "src/ui/ui.ts:754"
     ],
     "args": []
   },
@@ -7037,7 +7037,7 @@
     "source": "No venue here has room for more staff.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:758"
+      "src/ui/ui.ts:764"
     ],
     "args": []
   },
@@ -7086,7 +7086,7 @@
     "source": "Nobody yet",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:450"
+      "src/ui/cityMap.ts:500"
     ],
     "args": []
   },
@@ -7218,7 +7218,7 @@
     "source": "Nothing yet",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:448"
+      "src/ui/cityMap.ts:498"
     ],
     "args": []
   },
@@ -7314,7 +7314,7 @@
     "source": "Objective complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1355"
+      "src/ui/ui.ts:1361"
     ],
     "args": []
   },
@@ -7322,7 +7322,7 @@
     "source": "Objective failed",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1355"
+      "src/ui/ui.ts:1361"
     ],
     "args": []
   },
@@ -7383,7 +7383,7 @@
     "source": "OK",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2080"
+      "src/ui/ui.ts:2086"
     ],
     "args": []
   },
@@ -7437,7 +7437,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/music.ts:88",
-      "src/ui/ui.ts:2157"
+      "src/ui/ui.ts:2163"
     ],
     "args": []
   },
@@ -7461,7 +7461,7 @@
     "source": "OPEN FROM 8 P.M. UNTIL DAWN",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:102"
+      "src/ui/cityMap.ts:105"
     ],
     "args": []
   },
@@ -7485,7 +7485,7 @@
     "source": "Open ledger",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2135"
+      "src/ui/ui.ts:2141"
     ],
     "args": []
   },
@@ -7612,7 +7612,7 @@
     "source": "Outside your patch",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:446"
+      "src/ui/cityMap.ts:496"
     ],
     "args": []
   },
@@ -7761,7 +7761,7 @@
     "source": "Pay, morale, time off, staff and legal. Keep people rested, paid and safe or they quit.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2193"
+      "src/ui/ui.ts:2199"
     ],
     "args": []
   },
@@ -7880,7 +7880,7 @@
     "source": "People you know",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:450"
+      "src/ui/cityMap.ts:500"
     ],
     "args": []
   },
@@ -7940,7 +7940,7 @@
       "src/ui/apps/index.ts:55",
       "src/ui/apps/index.ts:57",
       "src/ui/help/pane.ts:35",
-      "src/ui/ui.ts:1435"
+      "src/ui/ui.ts:1441"
     ],
     "args": []
   },
@@ -7948,7 +7948,7 @@
     "source": "Phone · Messages",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2184"
+      "src/ui/ui.ts:2190"
     ],
     "args": []
   },
@@ -8261,7 +8261,7 @@
     "source": "Raid expected — {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:525"
+      "src/ui/cityMap.ts:575"
     ],
     "args": [
       "name"
@@ -8362,7 +8362,7 @@
     "source": "Recruit companions and support staff: receptionists read clients, security protects, cleaners maintain.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2192"
+      "src/ui/ui.ts:2198"
     ],
     "args": []
   },
@@ -8440,9 +8440,9 @@
       "src/ui/apps/index.ts:91",
       "src/ui/apps/index.ts:93",
       "src/ui/help/pane.ts:38",
-      "src/ui/ui.ts:1446",
-      "src/ui/ui.ts:1464",
-      "src/ui/ui.ts:2187"
+      "src/ui/ui.ts:1452",
+      "src/ui/ui.ts:1470",
+      "src/ui/ui.ts:2193"
     ],
     "args": []
   },
@@ -8553,7 +8553,7 @@
     "source": "Reply sent",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:941"
+      "src/ui/ui.ts:947"
     ],
     "args": []
   },
@@ -8623,8 +8623,8 @@
     "source": "Restart",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1132",
-      "src/ui/ui.ts:2235"
+      "src/ui/ui.ts:1138",
+      "src/ui/ui.ts:2245"
     ],
     "args": []
   },
@@ -8640,7 +8640,7 @@
     "source": "Restart and start a new game?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1128"
+      "src/ui/ui.ts:1134"
     ],
     "args": []
   },
@@ -8648,7 +8648,7 @@
     "source": "Restore down",
     "domain": "ui",
     "refs": [
-      "src/ui/wm.ts:265"
+      "src/ui/wm.ts:272"
     ],
     "args": []
   },
@@ -8731,7 +8731,7 @@
     "source": "ROOMS TO LET · DISCREET · ENQUIRE AFTER DARK",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:102"
+      "src/ui/cityMap.ts:105"
     ],
     "args": []
   },
@@ -8864,7 +8864,7 @@
     "source": "Saved at {time}, Day {day}.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1110"
+      "src/ui/ui.ts:1116"
     ],
     "args": [
       "day",
@@ -9105,7 +9105,7 @@
     "source": "SHIPPING NOTICES · TIDES · CLASSIFIEDS",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:102"
+      "src/ui/cityMap.ts:105"
     ],
     "args": []
   },
@@ -9140,7 +9140,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:169",
-      "src/ui/ui.ts:1187"
+      "src/ui/ui.ts:1193"
     ],
     "args": []
   },
@@ -9447,7 +9447,7 @@
     "source": "Stay",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1151"
+      "src/ui/ui.ts:1157"
     ],
     "args": []
   },
@@ -9471,7 +9471,7 @@
     "source": "Stop code: {code}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2232"
+      "src/ui/ui.ts:2242"
     ],
     "args": [
       "code"
@@ -9684,6 +9684,14 @@
     ],
     "args": []
   },
+  "Tap an app on the taskbar to open it, and again to go back to the city · drag the city with one finger to pan, two fingers to pinch-zoom and turn · pinch out all the way for the City plan": {
+    "source": "Tap an app on the taskbar to open it, and again to go back to the city · drag the city with one finger to pan, two fingers to pinch-zoom and turn · pinch out all the way for the City plan",
+    "domain": "ui",
+    "refs": [
+      "src/ui/ui.ts:2207"
+    ],
+    "args": []
+  },
   "Task Category": {
     "source": "Task Category",
     "domain": "ui",
@@ -9704,7 +9712,7 @@
     "source": "Task view",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2196"
+      "src/ui/ui.ts:2202"
     ],
     "args": []
   },
@@ -9805,7 +9813,7 @@
     "source": "That didn’t work",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:587"
+      "src/ui/ui.ts:593"
     ],
     "args": []
   },
@@ -9912,7 +9920,7 @@
     "source": "THE NIGHTLY HERALD",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:114"
+      "src/ui/cityMap.ts:117"
     ],
     "args": []
   },
@@ -9936,7 +9944,7 @@
     "source": "The shredder is empty.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1188"
+      "src/ui/ui.ts:1194"
     ],
     "args": []
   },
@@ -9944,7 +9952,7 @@
     "source": "The story arrives by email. Some messages ask you to decide — reply to choose. Staff requests land here too.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2185"
+      "src/ui/ui.ts:2191"
     ],
     "args": []
   },
@@ -10171,7 +10179,7 @@
     "source": "To {name}: “{reply}”",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:941"
+      "src/ui/ui.ts:947"
     ],
     "args": [
       "name",
@@ -10253,7 +10261,7 @@
     "source": "Tomorrow at dusk, it’s over. One way or another.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1001"
+      "src/ui/ui.ts:1007"
     ],
     "args": []
   },
@@ -10597,7 +10605,7 @@
     "source": "VelvetOS Security · Threat report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2089"
+      "src/ui/ui.ts:2095"
     ],
     "args": []
   },
@@ -10723,7 +10731,7 @@
     "source": "Walk away",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1150"
+      "src/ui/ui.ts:1156"
     ],
     "args": []
   },
@@ -10739,7 +10747,7 @@
     "source": "Walk away?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1146"
+      "src/ui/ui.ts:1152"
     ],
     "args": []
   },
@@ -10783,7 +10791,7 @@
     "source": "Watch the heat in the system tray — when it climbs, <b>lay low</b> from Quick settings. Every morning at 06:00 your <b>closing report</b> pops up; the next day starts when you’re ready.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2198"
+      "src/ui/ui.ts:2204"
     ],
     "args": []
   },
@@ -10840,7 +10848,7 @@
     "source": "Welcome",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2114"
+      "src/ui/ui.ts:2120"
     ],
     "args": []
   },
@@ -10856,7 +10864,7 @@
     "source": "Welcome to VelvetOS",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2182"
+      "src/ui/ui.ts:2188"
     ],
     "args": []
   },
@@ -10999,7 +11007,7 @@
     "source": "Wipe everything, leave the keys on the desk and take the last train out with {cash}. Your story ends here, and this game with it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1147"
+      "src/ui/ui.ts:1153"
     ],
     "args": [
       "cash"
@@ -11297,7 +11305,7 @@
     "source": "Your balance and every transaction. Send money to your team and to people in the story. A red dot means new activity.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2188"
+      "src/ui/ui.ts:2194"
     ],
     "args": []
   },
@@ -11313,7 +11321,7 @@
     "source": "Your books. End three midnights in a row in the red and you’re bankrupt.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2195"
+      "src/ui/ui.ts:2201"
     ],
     "args": []
   },
@@ -11329,7 +11337,7 @@
     "source": "Your current empire and its save will be lost.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1129"
+      "src/ui/ui.ts:1135"
     ],
     "args": []
   },
@@ -11353,7 +11361,7 @@
     "source": "Your empire ran into a problem and needs to restart. We’re just collecting some error info, and then you can start over.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2225"
+      "src/ui/ui.ts:2235"
     ],
     "args": []
   },
@@ -11446,7 +11454,7 @@
     "source": "Your story notebook: the current chapter and its objectives, the people in your story and how far they trust you, and every decision you’ve made.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2186"
+      "src/ui/ui.ts:2192"
     ],
     "args": []
   },
@@ -11463,7 +11471,7 @@
     "source": "Yours",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:448"
+      "src/ui/cityMap.ts:498"
     ],
     "args": []
   },

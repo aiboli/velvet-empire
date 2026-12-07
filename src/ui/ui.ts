@@ -46,6 +46,7 @@ import { CityMap } from './cityMap';
 import { StreetLabels } from './streetLabels';
 import { getPlan } from '../plan/build';
 import type { Pt } from '../plan/types';
+import { isMobile } from './mobile';
 
 interface DialogButton {
   label: string;
@@ -382,6 +383,11 @@ export class UI {
         return;
       }
       const dicon = t.closest<HTMLElement>('[data-dicon]');
+      // A tap opens a desktop icon on a phone: double-tapping is for zooming there.
+      if (dicon && isMobile()) {
+        this.openDesktopItem(dicon.dataset.dicon!);
+        return;
+      }
       if (dicon) {
         if (this.st.desktopSel !== dicon.dataset.dicon) sound.play('ui.select');
         this.st.desktopSel = dicon.dataset.dicon!;
@@ -2196,7 +2202,11 @@ export class UI {
         ${item(`<span class="wel-ico">${I.taskview}</span>`, t('Task view'), t('Each city is its own desktop. Expand to bigger cities with bigger risks.'))}
       </div>
       <p class="wel-keys">${I.flame} ${t('Watch the heat in the system tray — when it climbs, <b>lay low</b> from Quick settings. Every morning at 06:00 your <b>closing report</b> pops up; the next day starts when you’re ready.')}<br>
-        ${t('<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom')}</p>
+        ${
+          isMobile()
+            ? t('Tap an app on the taskbar to open it, and again to go back to the city · drag the city with one finger to pan, two fingers to pinch-zoom and turn · pinch out all the way for the City plan')
+            : t('<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom')
+        }</p>
       <div class="dlg-f">${buttons}</div>
     </div>`;
   }
