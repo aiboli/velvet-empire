@@ -1,6 +1,7 @@
 import { CALLS, CALL_BY_ID, type Call } from '../config/calls';
 import { CITIES } from '../config/cities';
 import { WIFE } from '../config/home';
+import { KID } from '../config/family';
 import { msg, type Params } from '../i18n';
 import { applyEffects, evalCond, tickPlot } from './plot';
 import type { Game } from './game';
@@ -21,7 +22,7 @@ export function ensureCalls(game: Game) {
 }
 
 /** Values for the placeholders in call lines. */
-export const callVars = (game: Game): Params => ({ city: msg(CITIES[game.state.currentCityId]?.name ?? ''), company: WIFE.company });
+export const callVars = (game: Game): Params => ({ city: msg(CITIES[game.state.currentCityId]?.name ?? ''), company: WIFE.company, kid: KID.name });
 
 function ring(game: Game, c: Call) {
   const cs = game.state.calls!;

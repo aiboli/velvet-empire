@@ -1,4 +1,5 @@
 import { WIFE } from './home';
+import { KID } from './family';
 import type { Cond } from './plot';
 
 /**
@@ -103,8 +104,20 @@ export const CONTACTS: Contact[] = [
     bonds: [{ label: 'Married' }],
   },
   {
+    // Your son (config/family.ts). You "meet" him the first time she mentions him.
+    id: 'kid',
+    name: KID.name,
+    emoji: '🧸',
+    role: 'Your son, two years old',
+    hue: 36,
+    blurb: 'Goes to Little Anchors Daycare on weekdays, when the money’s there. Waves at every crane from his car seat.',
+    met: { texted: 'payday-first' },
+    angle: 214,
+    bonds: [{ label: 'Home from daycare', when: { family: 'kidHome' } }, { label: 'Son' }],
+  },
+  {
     id: 'purdy',
-    angle: 236,
+    angle: 248,
     bonds: [
       { label: 'You exposed him', when: { flag: 'exposed-purdy' } },
       { label: 'You fund his campaign', when: { flag: 'paid-purdy' } },
@@ -130,6 +143,7 @@ export const CONTACTS: Contact[] = [
 ];
 
 export const TIES: Tie[] = [
+  { id: 'wife-kid', from: 'wife', to: 'kid', label: 'Mother of', tone: 'friendly' },
   { id: 'velma-sorrel', from: 'velma', to: 'sorrel', label: 'Owed money to', tone: 'neutral' },
   { id: 'velma-calloway', from: 'velma', to: 'calloway', label: 'Had an understanding with', tone: 'friendly' },
   {

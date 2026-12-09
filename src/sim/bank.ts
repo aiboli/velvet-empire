@@ -3,25 +3,35 @@ import { CITIES } from '../config/cities';
 import { STAFF_ROLES } from '../config/staff';
 import { N_, msg, t } from '../i18n';
 import { fmtMoney } from '../util/format';
+import { FAMILY } from '../config/family';
+import { WIFE } from '../config/home';
 import { paymentReceived } from './mail';
+import { BILLER_IDS, owedHome, sendHome } from './family';
 import type { Game } from './game';
 
 /** Account details shown in the bank app (flavour). `name` is English source text — show it with t(). */
 export const ACCOUNT = { name: N_('Business Advantage Checking'), number: '••••4821', bank: 'Liberty Crest Bank' };
 
+/** The joint account you share with your wife (config/family.ts). */
+export const JOINT = 'h:joint';
+
 export interface PayeeView {
-  /** "c:<companion id>", "s:<staff id>" or "p:<story payee key>". */
+  /** "c:<companion id>", "s:<staff id>", "p:<story payee key>" or JOINT. */
   id: string;
   name: string;
-  kind: 'companion' | 'staff' | 'contact';
+  /** household: the joint account and the household bills. */
+  kind: 'companion' | 'staff' | 'contact' | 'household';
   /** Already translated (payee lists are built at render time). */
   detail: string;
 }
 
-/** Everyone you can send money to: your team, plus contacts introduced by the story. */
+/** Everyone you can send money to: home, your team, and contacts introduced by the story. */
 export function payeeList(game: Game): PayeeView[] {
   const s = game.state;
+  const payees = s.payees ?? [];
   return [
+    ...(s.family ? [{ id: JOINT, name: t('Joint checking'), kind: 'household' as const, detail: t('{bank} {acct} · shared with {wife}', { ...FAMILY.joint, wife: t(WIFE.contact) }) }] : []),
+    ...payees.filter((p) => BILLER_IDS.has(p.id)).map((p) => ({ id: `p:${p.id}`, name: p.name, kind: 'household' as const, detail: `${t(p.bank)} ${p.acct}` })),
     ...s.companions.map((c) => ({ id: `c:${c.id}`, name: c.name, kind: 'companion' as const, detail: t('Companion · {city}', { city: t(CITIES[c.cityId].name) }) })),
     ...s.staff.map((x) => ({
       id: `s:${x.id}`,
@@ -29,7 +39,7 @@ export function payeeList(game: Game): PayeeView[] {
       kind: 'staff' as const,
       detail: t('{role} · {city}', { role: t(STAFF_ROLES[x.role].name), city: t(CITIES[x.cityId].name) }),
     })),
-    ...(s.payees ?? []).map((p) => ({ id: `p:${p.id}`, name: p.name, kind: 'contact' as const, detail: `${p.bank} ${p.acct}` })),
+    ...payees.filter((p) => !BILLER_IDS.has(p.id)).map((p) => ({ id: `p:${p.id}`, name: p.name, kind: 'contact' as const, detail: `${p.bank} ${p.acct}` })),
   ];
 }
 
@@ -42,9 +52,16 @@ export function transferHint(game: Game, payeeId: string, amount: number): strin
     const boost = Math.round(Math.min(25, (Math.max(0, amount) / BALANCE.bonusCost) * BALANCE.bonusMorale));
     return t('Counts as a bonus for {name}: morale +{boost}.', { name: c.name, boost });
   }
+  if (payeeId === JOINT) {
+    const owed = owedHome(game);
+    return owed
+      ? t('She’s waiting for {amount}. Much more than she asked for, and she’ll wonder where it came from.', { amount: fmtMoney(owed) })
+      : t('She isn’t waiting for money right now. Anything you send, she’ll notice.');
+  }
   if (kind === 'p') {
     const open = (game.state.mail ?? []).filter((m) => m.payment?.payee === raw && m.payment.status === 'open');
     const owed = open.reduce((a, m) => a + m.payment!.amount - m.payment!.paid, 0);
+    if (BILLER_IDS.has(raw)) return owed ? t('You owe {amount} (see the bill in Vmail).', { amount: fmtMoney(owed) }) : t('Nothing due on this account right now.');
     return owed ? t('You owe this contact {amount} (see Vmail).', { amount: fmtMoney(owed) }) : t('No open payment requests from this contact.');
   }
   return kind === 's' ? t('A thank-you tip. Staff appreciate it, but it has no other effect.') : '';
@@ -71,11 +88,19 @@ export function transfer(game: Game, payeeId: string, amount: number, memo: stri
     if (!x) return t('That person is no longer on your team.');
     game.book('Transfers', -amt, note ? msg('Transfer to {name} · {note}', { name: x.name, note }) : msg('Transfer to {name}', { name: x.name }));
     game.log('info', msg('💸 You sent {amount} to {name}.', { amount: sent, name: x.name }), x.cityId);
+  } else if (payeeId === JOINT) {
+    if (!s.family) return t('Unknown payee.');
+    sendHome(game, amt, note);
   } else if (kind === 'p') {
     const p = (s.payees ?? []).find((x) => x.id === raw);
     if (!p) return t('Unknown payee.');
-    game.book('Transfers', -amt, note ? msg('Wire to {name} · {note}', { name: p.name, note }) : msg('Wire to {name}', { name: p.name }));
-    game.log('info', msg('💸 You wired {amount} to {name}.', { amount: sent, name: p.name }));
+    if (BILLER_IDS.has(p.id)) {
+      game.book('Household', -amt, note ? msg('Bill pay · {name} · {note}', { name: p.name, note }) : msg('Bill pay · {name}', { name: p.name }));
+      game.log('info', msg('🧾 You paid {amount} to {name}.', { amount: sent, name: p.name }));
+    } else {
+      game.book('Transfers', -amt, note ? msg('Wire to {name} · {note}', { name: p.name, note }) : msg('Wire to {name}', { name: p.name }));
+      game.log('info', msg('💸 You wired {amount} to {name}.', { amount: sent, name: p.name }));
+    }
     paymentReceived(game, p.id, amt);
   } else {
     return t('Choose who to pay.');

@@ -2,8 +2,10 @@ import { BALANCE } from '../../config/game';
 import { CITY_ORDER } from '../../config/cities';
 import { AD_PLATFORMS } from '../../config/platforms';
 import { STORY_PAYEES } from '../../config/story';
+import { EXTRAS, FAMILY, KID } from '../../config/family';
 import { t, tc, tx } from '../../i18n';
-import { ACCOUNT, payeeList, transferHint } from '../../sim/bank';
+import { ACCOUNT, JOINT, payeeList, transferHint } from '../../sim/bank';
+import { openAsks } from '../../sim/family';
 import type { Game } from '../../sim/game';
 import { ledgerLabel } from '../../sim/report';
 import { dayOf, fmtTime } from '../../util/format';
@@ -127,6 +129,17 @@ function accountsPage(game: Game, ui: UIState): string {
 function requestsCard(game: Game): string {
   const s = game.state;
   const open = (s.mail ?? []).filter((m) => m.payment?.status === 'open');
+  // What your wife is waiting for in the joint account (she asks in Messages).
+  const home = openAsks(game)
+    .map((a) => {
+      const left = a.amount - a.paid;
+      const what = t(a.kind === 'week' ? FAMILY.weekLabel : (EXTRAS.find((x) => x.id === a.kind)?.label ?? a.kind), { kid: KID.name });
+      return `<div class="bk-req">
+        <div><b>${esc(t('Joint checking'))}</b><span>${esc(t('{amount} · by {when}', { amount: cents(left), when: whenLong(a.due, s.minute) }))}</span><small>${esc(what)}</small></div>
+        ${btn(esc(t('Send')), 'bank-pay', { payee: JOINT, amount: left, memo: what.slice(0, 40) }, { cls: 'bk-btn small primary' })}
+      </div>`;
+    })
+    .join('');
   const items = open
     .map((m) => {
       const p = m.payment!;
@@ -138,7 +151,7 @@ function requestsCard(game: Game): string {
       </div>`;
     })
     .join('');
-  return `<section class="bk-card"><h3>${t('Payment requests')}</h3>${items || `<p class="bk-muted">${t('No open requests. Requests arrive by email.')}</p>`}</section>`;
+  return `<section class="bk-card"><h3>${t('Payment requests')}</h3>${home + items || `<p class="bk-muted">${t('No open requests. Bills and requests arrive by email.')}</p>`}</section>`;
 }
 
 function alertsCard(game: Game, runway: number): string {
@@ -196,7 +209,7 @@ function transferPage(game: Game, ui: UIState): string {
   } else {
     main = `<div class="bk-form">
       <label><span>${t('From')}</span><div class="bk-from">${from}<b>${cents(s.cash)}</b></div></label>
-      <label><span>${t('To')}</span><select data-change="bank-payee"><option value=""${sel ? '' : ' selected'}>${esc(t('Choose a payee…'))}</option>${group(t('Contacts'), ['contact'])}${group(t('Your team'), [
+      <label><span>${t('To')}</span><select data-change="bank-payee"><option value=""${sel ? '' : ' selected'}>${esc(t('Choose a payee…'))}</option>${group(t('Household'), ['household'])}${group(t('Contacts'), ['contact'])}${group(t('Your team'), [
         'companion',
         'staff',
       ])}</select></label>
@@ -209,11 +222,13 @@ function transferPage(game: Game, ui: UIState): string {
   }
   const row = (p: { id: string; name: string; detail: string }) =>
     `<div class="bk-payee"><span class="bk-pav">${esc(p.name.slice(0, 1))}</span><div><b>${esc(p.name)}</b><small>${esc(p.detail)}</small></div>${btn(esc(t('Pay')), 'bank-pay', { payee: p.id }, { cls: 'bk-btn small' })}</div>`;
+  const household = payees.filter((p) => p.kind === 'household');
   const contacts = payees.filter((p) => p.kind === 'contact');
-  const team = payees.filter((p) => p.kind !== 'contact');
+  const team = payees.filter((p) => p.kind === 'companion' || p.kind === 'staff');
   return `<div class="bk-cols">
     <main class="bk-col"><section class="bk-card bk-xfer"><h3>${t('Send money')}</h3>${steps}${main}</section></main>
     <aside class="bk-col"><section class="bk-card bk-payees"><h3>${t('Payees')}</h3>
+      ${household.length ? `<div class="bk-pg">${t('Household')}</div>${household.map(row).join('')}` : ''}
       <div class="bk-pg">${t('Contacts')}</div>${contacts.map(row).join('') || `<p class="bk-muted">${t('Contacts are added when someone emails you payment details.')}</p>`}
       <div class="bk-pg">${t('Your team')}</div>${team.map(row).join('') || `<p class="bk-muted">${t('Nobody on payroll yet.')}</p>`}
     </section></aside>

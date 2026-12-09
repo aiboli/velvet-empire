@@ -32,11 +32,11 @@ city plan (`src/config/plans/`), so they always match.
 
 | App | Looks like | What it does |
 |---|---|---|
-| Phone | iPhone Messages | Client inquiries as chats — read, ask for ID or a deposit, accept or decline. Your wife's chat is always pinned on top: she thinks you still work in tech. People in the story also phone you (see **Phone calls** below) |
-| Vmail | Gmail | The story arrives by email; you decide by choosing a reply. Staff requests arrive here too |
+| Phone | iPhone Messages | Client inquiries as chats — read, ask for ID or a deposit, accept or decline. Your wife's chat is always pinned on top: she thinks you still work in tech, and every Friday she asks for the household money (see **Home** below). People in the story also phone you (see **Phone calls** below) |
+| Vmail | Gmail | The story arrives by email; you decide by choosing a reply. Staff requests and the household bills arrive here too |
 | Casebook | A notes workspace | The main story: chapter (with its line from the theme song), objectives, the people in it and how far they trust you, every decision; the Crossroads and your last day; and the gallery of every ending, with *Watch again* |
 | Relationships | A graph view | A map of everyone in your story: you in the middle, each person's line coloured by their trust in you and labelled with what they are to you, arrows for how they're connected to each other. People appear once you've dealt with them; click one for their profile and your history together. People who trust you do you **favors** — a police tip-off, a story killed, a loan, a lease pushed through — for trust, money or an IOU they'll call in later |
-| Liberty Crest Bank | Online banking | Balance, every transaction, payment requests and transfers. A red dot on its icon means new activity |
+| Liberty Crest Bank | Online banking | Balance, every transaction, payment requests (your wife's asks and the bills included) and transfers — to your team, story contacts, and the household. A red dot on its icon means new activity |
 | The Nightly Herald | A newspaper site | Random news that changes the game: police sweeps (announced ahead), celebrities, conventions, storms |
 | Calendar | Google / Outlook Calendar | Bookings in a column per companion (a "day" runs 08:00–08:00) |
 | Keyring | Property listings | Venues you lease, and vacant lots with floor plans |
@@ -67,16 +67,27 @@ written in `config/thoughts.ts` and can be started by a condition or by any stor
 missed call), their lines play under their name, and you have ten seconds to choose what to say — or
 say nothing, which is an answer too. The clock stands still during a call. `config/calls.ts`.
 
+**Home.** The money can't all go into the business. You lost your tech job three months before the
+game starts and your wife doesn't know; she's often ill, and your two-year-old son goes to daycare.
+Every Friday she asks in the chat for the week's household money in the joint account, and now and
+then for something extra (a refill, the pediatrician, a specialist). The mortgage, her health
+insurance (still from the old job — addressed to a “former employee”), the car loan and the power
+bill arrive monthly by Vmail. Send too little and home falls apart: notices and fees, the insurance
+lapses and the pharmacy turns her away, the car is taken, the power goes off, and three unanswered
+letters from the bank cost you the house — an ending of its own. Send too much and she starts asking
+where it comes from. How she's doing is never shown as a number: you hear it in her texts, your
+thoughts, and the endings. `config/family.ts`.
+
 **Endings.** The last chapter ends at **the Crossroads**: every way out of this life you've earned —
 sell up and go home, tell your wife everything, take the city, testify, go legit, hand the keys to
 Ruby, keep your head down, take the last train — and you choose one. It plays out at dusk the next
 day, and how you played decides exactly how. Some fates don't wait (too many raids, a midnight
-meeting at the pier, a deal with the wrong detective), and you can walk away any time from Start ›
+meeting at the pier, a deal with the wrong detective, the bank taking the house), and you can walk away any time from Start ›
 Power. Every ending plays the same closing sequence: the desktop falls away and the camera drifts over
 the city at dusk to *The King of Rustport* with your last thoughts; then the laptop's own end (it shuts
 down with apps refusing to close, wipes itself, gets seized, turns into a jail intake form…), the
 Herald's front page with a photo of the city, where everyone you met ended up — your wife's coda
-depends on how much she suspects — and a gallery of all seventeen endings in five routes (double life,
+depends on how much she suspects — and a gallery of all eighteen endings in five routes (double life,
 empire, informant, legacy, noir fate) that remembers the ones you've reached on this computer.
 Some endings let you play on; the final ones (jail, the harbour, a new name…) end the game.
 `config/endings.ts`.
@@ -237,6 +248,7 @@ src/
     calls.ts       Phone calls: who calls, when, what they say and what you can answer (demo content)
     story.ts       Story emails: triggers, reply decisions, payment requests (demo story)
     home.ts        The Home sub-plot: your wife's texts, story beats and small talk (demo content)
+    family.ts      The family's money: her weekly ask, extras, the household bills and their notices, her health (draft content)
     thoughts.ts    Your thoughts: subtitle lines and what starts each one (demo content)
     relationships.ts  The Relationships map: who's on it, what they are to you, how they're connected (demo content)
     favors.ts      Favors people on the map do for you: costs, effects, their answers, debts they call in (demo content)
@@ -254,6 +266,7 @@ src/
     mail.ts        Vmail: delivering story emails, replies, deadlines, payment requests, staff requests
     plot.ts        Story progress: conditions, effects, objectives, chapter changes, endings, trust, journal
     home.ts        The wife chat: typing, questions and deadlines, story beats, small talk
+    family.ts      The family's money: paydays, what she's waiting for, bill notices and cut-offs, her health
     thoughts.ts    Your thoughts: when each plays (once per save), delayed ones, old-save catch-up
     calls.ts       Phone calls: when they ring (one at a time), the answer and what it does
     relations.ts   Who you've met and which connections have come to light (and when)

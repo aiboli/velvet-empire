@@ -10,7 +10,8 @@ import { CHAPTERS, CHARACTERS, ENDINGS, STORY_TITLE } from '../src/config/plot';
 import { CROSSROADS, DEFAULT_FATES, EPIGRAPHS, ROUTES, WIFE_CODA, type Fate } from '../src/config/endings';
 import { PROMOS, STORY, type StoryEffect } from '../src/config/story';
 import { AUTHORS, CONVENTIONS, NEWS_TEMPLATES, ODD_NEWS, OPERATIONS } from '../src/config/news';
-import { BEATS, CHATTER } from '../src/config/home';
+import { BEATS, CHATTER, type HomeBeat } from '../src/config/home';
+import { BILLERS, EXTRAS, FAMILY, FAMILY_BEATS, FAMILY_MAIL, HEALTH_CHATTER } from '../src/config/family';
 import { THOUGHTS } from '../src/config/thoughts';
 import { CALLS } from '../src/config/calls';
 import { CONTACTS, TIES } from '../src/config/relationships';
@@ -118,13 +119,17 @@ export function collectData(add: Add) {
   }
 
   // ---- Home: the chat with your wife (config/home.ts)
-  const HER = 'Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}).';
-  const ME = 'Your text message to your wife. You’re keeping up the cover story that you still work in tech.';
-  for (const b of BEATS) {
-    const ref = `config/home.ts ${b.id}`;
+  const HER0 = 'Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}).';
+  const ME0 = 'Your text message to your wife. You’re keeping up the cover story that you still work in tech.';
+  const MONEY = ' Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name).';
+  const beats: [HomeBeat, string, string][] = [...BEATS.map((b): [HomeBeat, string, string] => [b, 'config/home.ts', '']), ...FAMILY_BEATS.map((b): [HomeBeat, string, string] => [b, 'config/family.ts', MONEY])];
+  for (const [b, file, extra] of beats) {
+    const ref = `${file} ${b.id}`;
+    const HER = `${HER0}${extra}`;
+    const ME = `${ME0}${extra}`;
     for (const [i, x] of b.texts.entries()) add(x, 'story', `${ref}.texts[${i}]`, HER);
     for (const [i, r] of (b.replies ?? []).entries()) {
-      add(r.label, 'story', `${ref}.replies[${i}].label`, 'Keyboard suggestion for your answer: two or three words.');
+      add(r.label, 'story', `${ref}.replies[${i}].label`, `Keyboard suggestion for your answer: two or three words.${extra}`);
       add(r.text, 'story', `${ref}.replies[${i}].text`, ME);
       for (const [j, x] of (r.answer ?? []).entries()) add(x, 'story', `${ref}.replies[${i}].answer[${j}]`, HER);
       effects(add, r.effects, `${ref}.replies[${i}].effects`);
@@ -134,8 +139,21 @@ export function collectData(add: Add) {
     effects(add, b.onArrive, `${ref}.onArrive`);
   }
   for (const [i, lines] of CHATTER.entries()) {
-    for (const [j, x] of lines.entries()) add(x, 'story', `config/home.ts CHATTER[${i}][${j}]`, `${HER} Small talk.`);
+    for (const [j, x] of lines.entries()) add(x, 'story', `config/home.ts CHATTER[${i}][${j}]`, `${HER0} Small talk. Placeholder: {kid} (your two-year-old son’s name).`);
   }
+  for (const [i, c] of HEALTH_CHATTER.entries()) {
+    for (const [j, x] of c.texts.entries()) add(x, 'story', `config/family.ts HEALTH_CHATTER[${i}][${j}]`, `${HER0} Small talk; she’s often ill, and this shows how she’s doing. Placeholder: {kid} (your son).`);
+  }
+
+  // ---- The family's money (config/family.ts): household bills by email, what she asks for
+  for (const m of FAMILY_MAIL) {
+    const ref = `config/family.ts ${m.key}`;
+    add(m.subject, 'story', `${ref}.subject`, 'Email subject line of a household bill or a notice about one.');
+    add(m.body, 'story', `${ref}.body`, 'A household bill (or a notice about a missed payment), by email: plain and official. Keep the line breaks. Placeholders: {amount}, {fee} (dollar amounts), {dueDay}, {visitDay} (day numbers).');
+  }
+  add(FAMILY.weekLabel, 'story', 'config/family.ts FAMILY.weekLabel', 'What your wife’s weekly money request is for, in the bank’s list of payment requests.');
+  for (const x of EXTRAS) add(x.label, 'story', `config/family.ts EXTRAS.${x.id}.label`, 'Something extra your wife needs money for, a few words, in the bank’s list of payment requests. Placeholder: {kid} (your son’s name).');
+  for (const [id, b] of Object.entries(BILLERS)) add(b.bank, 'story', `config/family.ts BILLERS.${id}.bank`, 'Kind of account at a household biller (shown before the account number, e.g. “Loan ••••3307”). One or two words.');
 
   // ---- Thoughts: the main character's inner voice, shown as subtitles (config/thoughts.ts)
   const THINK = 'Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}.';

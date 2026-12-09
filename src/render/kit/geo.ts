@@ -26,12 +26,42 @@ export class Geo {
   readonly nor: number[] = [];
   readonly col: number[] | null;
   readonly uv: number[] | null;
+  /** Light tags (noir kit, render/noir/light.ts): what kind of light each vertex belongs to and when it's on. */
+  readonly lit: number[] | null;
+  /** Surface kinds (noir kit, render/noir/surface.ts): what the material is, for its texture. */
+  readonly sur: number[] | null;
+  private tag: readonly [number, number, number, number] = [0, 0, 0, 0];
+  private kind = 0;
   private m: THREE.Matrix4 | null = null;
   private nm = new THREE.Matrix3();
 
-  constructor(opts: { color?: boolean; uv?: boolean } = {}) {
+  constructor(opts: { color?: boolean; uv?: boolean; light?: boolean; surface?: boolean } = {}) {
     this.col = opts.color ? [] : null;
     this.uv = opts.uv ? [] : null;
+    this.lit = opts.light ? [] : null;
+    this.sur = opts.surface ? [] : null;
+  }
+
+  /** The surface kind written with everything after this call (only on writers made with `surface`). */
+  surf(kind: number): this {
+    this.kind = kind;
+    return this;
+  }
+
+  /** The surface kind being written now. */
+  get surface() {
+    return this.kind;
+  }
+
+  /** The light tag written with everything after this call (only on writers made with `light`). */
+  light(tag: readonly [number, number, number, number]): this {
+    this.tag = tag;
+    return this;
+  }
+
+  /** The transform set with `at()`, if any. */
+  get matrix(): THREE.Matrix4 | null {
+    return this.m;
   }
 
   get empty() {
@@ -52,6 +82,8 @@ export class Geo {
     this.nor.push(n.x, n.y, n.z);
     this.col?.push(_c.r, _c.g, _c.b);
     this.uv?.push(u, v);
+    this.lit?.push(this.tag[0], this.tag[1], this.tag[2], this.tag[3]);
+    this.sur?.push(this.kind);
   }
 
   /** Triangle a→b→c, counter-clockwise seen from its front. */
@@ -135,6 +167,8 @@ export class Geo {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     if (this.col) g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     if (this.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    if (this.lit) g.setAttribute('aLight', new THREE.Float32BufferAttribute(this.lit, 4));
+    if (this.sur) g.setAttribute('aSurf', new THREE.Float32BufferAttribute(this.sur, 1));
     g.computeBoundingSphere();
     return g;
   }

@@ -67,6 +67,18 @@ const suspicion = (amount: number): StoryEffect => ({ kind: 'var', name: 'suspic
 
 export const CALLS: Call[] = [
   {
+    // Her first bad day that ends at the hospital (started by sim/family.ts — config/family.ts FIRST_FLARE_CALL).
+    id: 'wife-er',
+    from: 'wife',
+    mustAnswer: true,
+    lines: ['Hey. Don’t panic.', 'I’m at St. Brigid’s. It was a bad one. They’re running tests.', 'Mom has {kid}. Can you come?'],
+    choices: [
+      { label: 'On my way', say: 'I’m on my way. Hold on.', reply: ['Ok. Drive safe.', 'I love you.'], effects: [suspicion(-3), { kind: 'var', name: 'health', amount: 2 }] },
+      { label: 'Can’t get away', say: 'I can’t get away right now. I’m so sorry.', reply: ['…Right. Work.', 'It’s fine. I’m fine.'], effects: [suspicion(4)] },
+    ],
+    silence: { reply: ['Hello? The signal in here is awful.', 'Just come if you can.'], effects: [suspicion(2)] },
+  },
+  {
     id: 'wife-dinner',
     from: 'wife',
     when: { all: [{ day: 3, hour: 19 }, { not: { day: 4 } }] },

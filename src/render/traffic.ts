@@ -4,6 +4,8 @@ import type { CityPlan, Poly, Pt } from '../plan/types';
 import type { Rng } from '../sim/rng';
 import { box, glows, merge, vcMat, xf } from './props';
 import { sound, type Loop } from '../audio/engine';
+import { noirMaterials } from './noir/light';
+import { noirCarriage } from './noir/street';
 
 /**
  * What moves on its own in the city: a train on the railway now and then. (Random cars and
@@ -31,8 +33,8 @@ export class Traffic {
   /** The train's rumble while it's running (follows the lead car). */
   private rumble: Loop | null = null;
 
-  constructor(root: THREE.Group, plan: CityPlan, rng: Rng) {
-    if (plan.rail) this.train = makeTrain(root, plan.rail.line, rng);
+  constructor(root: THREE.Group, plan: CityPlan, rng: Rng, noir = false) {
+    if (plan.rail) this.train = makeTrain(root, plan.rail.line, rng, noir);
   }
 
   /** Stops the train's sound (it has gone, or the city is no longer on screen). */
@@ -70,10 +72,11 @@ export class Traffic {
   }
 }
 
-/** A cream and blue four-car train with a lit headlamp. */
-function makeTrain(root: THREE.Group, line: Poly, rng: Rng): Train {
+/** A cream and blue four-car train with a lit headlamp (maroon and cream, windows lit, in noir). */
+function makeTrain(root: THREE.Group, line: Poly, rng: Rng, noir: boolean): Train {
   const group = new THREE.Group();
-  const body = merge([
+  const carriage = noir ? noirCarriage() : null;
+  const body = carriage?.body ?? merge([
     box(8, 2.2, 2.6, 0xf4efe2, xf(0, 1.55, 0)),
     box(8.02, 0.5, 2.62, 0x2f6fde, xf(0, 1.0, 0)),
     box(7.4, 0.7, 2.64, 0x223047, xf(0, 2.05, 0)),
@@ -82,8 +85,9 @@ function makeTrain(root: THREE.Group, line: Poly, rng: Rng): Train {
   ]);
   const cars: THREE.Object3D[] = [];
   for (let i = 0; i < 4; i++) {
-    const m = new THREE.Mesh(body, vcMat);
+    const m = new THREE.Mesh(body, carriage ? noirMaterials().solid : vcMat);
     m.castShadow = true;
+    if (carriage) m.add(new THREE.Mesh(carriage.windows, glows.get(0xffd890, 0.05, 1.5)));
     if (i === 0) {
       const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.35, 0.8), glows.get(0xfff1c8, 0.6, 2.4));
       lamp.position.set(4.02, 1.2, 0);

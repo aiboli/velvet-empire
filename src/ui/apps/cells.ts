@@ -25,7 +25,7 @@ interface Grid {
 const COLS = 'ABCDEFGHIJKLMNOP';
 const EMPTY: Cell = { t: '' };
 /** Ledger categories (sim keys) in the order the P&L lists them; others follow. */
-const LEDGER_ROWS = ['Bookings', 'Deposits kept', 'Story', 'Favors', 'Rent', 'Wages', 'Advertising', 'Legal', 'Fines', 'Hiring', 'Bonuses', 'Venues', 'Expansion', 'Rides', 'Transfers'];
+const LEDGER_ROWS = ['Bookings', 'Deposits kept', 'Story', 'Favors', 'Rent', 'Wages', 'Advertising', 'Legal', 'Fines', 'Hiring', 'Bonuses', 'Venues', 'Expansion', 'Rides', 'Transfers', 'Household'];
 
 const fmtN = (n: number) => Math.abs(Math.round(n)).toLocaleString('en-US');
 const money = (n: number) =>

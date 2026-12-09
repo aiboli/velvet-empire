@@ -1,5 +1,6 @@
 import { CITIES } from '../config/cities';
 import { WIFE } from '../config/home';
+import { KID } from '../config/family';
 import { THOUGHTS } from '../config/thoughts';
 import { msg, type Params, type Text } from '../i18n';
 import { applyEffects, evalCond } from './plot';
@@ -28,7 +29,7 @@ export function ensureThoughts(game: Game) {
 }
 
 /** Values for the placeholders in thought lines. */
-const vars = (game: Game): Params => ({ city: msg(CITIES[game.state.currentCityId]?.name ?? ''), company: WIFE.company });
+const vars = (game: Game): Params => ({ city: msg(CITIES[game.state.currentCityId]?.name ?? ''), company: WIFE.company, kid: KID.name });
 
 /** Plays a thought now, unless it already has. Returns whether it played. */
 export function playThought(game: Game, key: string): boolean {

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Game } from '../sim/game';
 import type { Booking } from '../sim/types';
 import { legsOf } from '../sim/schedule';
+import { makeNoirCompanyCar } from './noir/street';
 import { box, glows, makeCar, merge, xf } from './props';
 import { headingOf } from './traffic';
 import { RoadRouter, along, type Route } from './routes';
@@ -79,6 +80,8 @@ export class Fleet {
     private root: THREE.Group,
     plan: CityPlan,
     private cityId: string,
+    /** Rustport's noir kit: black 1950s sedans. */
+    private noir = false,
   ) {
     this.router = new RoadRouter(plan);
   }
@@ -113,7 +116,7 @@ export class Fleet {
     drivers.forEach((d, k) => {
       let car = this.cars.get(d.id);
       if (!car) {
-        car = { obj: makeCompanyCar() };
+        car = { obj: this.noir ? makeNoirCompanyCar() : makeCompanyCar() };
         this.root.add(car.obj);
         this.cars.set(d.id, car);
       }

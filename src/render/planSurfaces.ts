@@ -11,9 +11,10 @@ import { BASE_Y } from './layout';
  * Everything goes into one vertex-coloured triangle soup (one draw call).
  */
 
-const STONE = 0xcfc5b4;
-const QUAY = 0xd9d2c6;
-const GRAVEL = 0x9d958a;
+const POP_STONE = 0xcfc5b4;
+const POP_QUAY = 0xd9d2c6;
+const POP_GRAVEL = 0x9d958a;
+const POP_RAILING = 0xf4f1ea;
 const SAND = 0xf3e2c0;
 
 /** A flat triangle facing up. */
@@ -106,6 +107,11 @@ export interface Surfaces {
 /** Writes the city's ground surfaces. `near` limits detail (markings, crossings) to around the zone. */
 export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfaces {
   const g = new Geo({ color: true });
+  // Stone, quays, gravel and railings take the city's colours where it has its own (noir Rustport).
+  const STONE = th.stone ?? POP_STONE;
+  const QUAY = th.quay ?? POP_QUAY;
+  const GRAVEL = th.gravel ?? POP_GRAVEL;
+  const RAILING = th.railing ?? POP_RAILING;
   const kerbs: Surfaces['kerbs'] = [];
   const quayEdges: [Pt, Pt][] = [];
   const isNear = (p: Pt) => inPoly(p, near);
@@ -152,7 +158,7 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
         wallEdge(g, p, q, -1.4, 0.3, STONE, out);
         // A parapet on the sides that face the water, not the road.
         if (!inArea(add(mid, mul(out, 0.6)), plan.roadArea))
-          bar(g, add(p, mul(out, -0.2)), add(q, mul(out, -0.2)), 0.35, 0.3, 1.15, 0xf4f1ea);
+          bar(g, add(p, mul(out, -0.2)), add(q, mul(out, -0.2)), 0.35, 0.3, 1.15, RAILING);
       }
     }
   }
@@ -263,7 +269,7 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
         const n = right(norm(sub(q, p)));
         const inward = inPoly(add(mid, mul(n, 0.2)), w) ? n : mul(n, -1);
         wallEdge(g, p, q, -1.6, BASE_Y, STONE, inward);
-        if (dist(p, q) > 0.5 && plan.land.some((l) => inPoly(mid, l))) bar(g, add(p, mul(inward, -0.25)), add(q, mul(inward, -0.25)), 0.12, BASE_Y, BASE_Y + 0.95, 0xf4f1ea);
+        if (dist(p, q) > 0.5 && plan.land.some((l) => inPoly(mid, l))) bar(g, add(p, mul(inward, -0.25)), add(q, mul(inward, -0.25)), 0.12, BASE_Y, BASE_Y + 0.95, RAILING);
       }
     }
   }

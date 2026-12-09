@@ -1,5 +1,5 @@
 export type WaterKind = 'none' | 'harbor' | 'beach';
-export type TreeKind = 'round' | 'palm' | 'cypress';
+export type TreeKind = 'round' | 'palm' | 'cypress' | 'plane' | 'bare';
 export type CityExtra = 'cranes' | 'neon' | 'umbrellas' | 'park';
 /** Building archetypes of the city-pop kit (src/render/kit/buildings.ts). */
 export type BuildingStyle = 'slab' | 'streamline' | 'tower' | 'walkup' | 'villa' | 'warehouse';
@@ -17,6 +17,11 @@ export interface SkyTone {
  */
 export interface CityTheme {
   seed: number;
+  /**
+   * Which building kit draws the city: 'pop' (render/kit, the 1980s city-pop look) or 'noir'
+   * (render/noir: brick, iron, sodium light and neon at night). Default 'pop'.
+   */
+  kit?: 'pop' | 'noir';
   ground: number;
   road: number;
   /** Lane markings and crossings. */
@@ -46,6 +51,22 @@ export interface CityTheme {
   extras: CityExtra[];
   lamp: number;
   sky: { day: SkyTone; dusk: SkyTone; night: SkyTone };
+  /** Stone walls (sea walls, river walls, bridges). Default pale stone. */
+  stone?: number;
+  /** Quay paving. */
+  quay?: number;
+  /** Railway ballast. */
+  gravel?: number;
+  /** Railings along the river and on bridges. */
+  railing?: number;
+  /** Shipping containers on the quays. */
+  containers?: number[];
+  /** Harbour cranes. */
+  crane?: number;
+  /** The sea and the river. */
+  waterColor?: number;
+  /** The gravel pad of an empty venue lot. */
+  lotPad?: number;
 }
 
 export interface CityDef {
@@ -93,31 +114,41 @@ export const CITIES: Record<string, CityDef> = {
     talentBonus: 0,
     theme: {
       seed: 1101,
-      ground: 0xd8cbb8,
-      road: 0x6c7388,
-      roadLine: 0xf2efe6,
-      sidewalk: 0xe8d6c6,
-      park: 0x7fbf6a,
-      walls: [0xf4efe8, 0xf4efe8, 0xf2b8a2, 0xa8d8cf, 0xf6d7a7, 0xc9d6e8, 0xe9c9c0],
-      trims: [0x2f6fde, 0xe8574e, 0x1b9e8f, 0xf2a93b],
-      roofs: [0xd96f4a, 0xc95f3f],
-      accents: [0xff9a3c, 0x46c3b6],
+      // Noir: soot-dark brick, wet asphalt, sodium lamps and neon (render/noir).
+      kit: 'noir',
+      ground: 0x3a3d36,
+      road: 0x2a2c35,
+      roadLine: 0xa8a289,
+      sidewalk: 0x5c5c66,
+      park: 0x34463a,
+      walls: [0x7a3b2e, 0x5e3a2c, 0x8a7a5a, 0x5a3d30],
+      trims: [0x8f8a80, 0x3a4a44, 0x5a3a30, 0x2e3540],
+      roofs: [0x24242c],
+      accents: [0xff2a2a, 0xff9a3c, 0x29e6ff, 0x3dff8a, 0x46c3b6],
       styles: { warehouse: 3, walkup: 4, slab: 2, streamline: 1 },
       heights: [3, 11],
       tallChance: 0.04,
       tallHeights: [14, 18],
       pitched: 0,
-      trees: ['palm', 'palm', 'round'],
+      trees: ['plane', 'plane', 'bare'],
       treeDensity: 0.3,
-      foliage: [0x2f7a45, 0x4f9a52],
+      foliage: [0x2c3727, 0x43503a],
       water: 'harbor',
       extras: ['cranes'],
-      lamp: 0xffb060,
+      lamp: 0xffa040,
       sky: {
-        day: { top: 0x3466d1, horizon: 0xbcd3ee, cloud: 0xffffff },
-        dusk: { top: 0x4152b4, horizon: 0xffa47e, cloud: 0xffcbb4 },
-        night: { top: 0x0b1030, horizon: 0x2d2a55, cloud: 0x3a3a6a },
+        day: { top: 0x5f7fa8, horizon: 0xb4bac2, cloud: 0xe2e2e4 },
+        dusk: { top: 0x2b2f6a, horizon: 0xd8755a, cloud: 0xd99a8a },
+        night: { top: 0x0b0e26, horizon: 0x2a2450, cloud: 0x2e2a48 },
       },
+      stone: 0x55524e,
+      quay: 0x4a4a50,
+      gravel: 0x4a4540,
+      railing: 0x1c1c22,
+      containers: [0x7a3a2a, 0x2f4a3a, 0x2a3550, 0x5a5e66, 0x8a6a2a, 0x4a2a2a],
+      crane: 0x8a3a2a,
+      waterColor: 0x1d2b3d,
+      lotPad: 0x3e3d42,
     },
   },
   lumen: {

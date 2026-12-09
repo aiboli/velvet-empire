@@ -11,6 +11,8 @@ import { autoAssignCompanion, canCheck } from '../src/sim/inquiries';
 import { BALANCE } from '../src/config/game';
 import { VENUE_TYPES } from '../src/config/venues';
 import { enText } from '../src/i18n';
+import { openAsks, owedHome } from '../src/sim/family';
+import { JOINT } from '../src/sim/bank';
 import type { ClientType } from '../src/sim/types';
 
 const DAYS = Number(process.argv[2] ?? 30);
@@ -23,8 +25,11 @@ const accepted: Record<ClientType, number> = { real: 0, troll: 0, cop: 0, danger
 const declined: Record<ClientType, number> = { real: 0, troll: 0, cop: 0, danger: 0 };
 // Count rides (fuel/taxi charges), late arrivals and police-closure reroutes as they happen.
 const drive = { rides: 0, taxis: 0, late: 0, rerouted: 0 };
+// Money spent on the family (the joint account and the household bills, config/family.ts).
+let household = 0;
 const book = game.book.bind(game);
 game.book = (category, amount, memo) => {
+  if (category === 'Household') household -= amount;
   if (category === 'Rides') {
     drive.rides++;
     if (enText(memo).startsWith('Taxi')) drive.taxis++;
@@ -107,24 +112,37 @@ function manage() {
     if (c.morale < 35 && s().cash > 3000) game.giveBonus(c.id);
   }
   for (const ch of s().choices.slice()) game.resolveChoice(ch.id, 0);
-  // Answer the wife with the first suggestion (the Home chat).
-  if (s().home?.ask?.until !== undefined) game.answerWife(0);
+  // Answer the wife (the Home chat): the first suggestion — but when she asks for money (config/family.ts),
+  // send it all only with a cushion left, else half, else stall (option 2) and top up before her deadline.
+  const ask = s().home?.ask;
+  if (ask?.until !== undefined) {
+    const want = ask.fam !== undefined ? owedHome(game, ask.fam) : 0;
+    const pick = !want || s().cash > want + 1500 ? 0 : s().cash > want / 2 + 1500 ? 1 : 2;
+    if (game.answerWife(pick) !== undefined) game.answerWife(ask.replies.length - 1);
+  }
+  for (const a of openAsks(game)) {
+    const left = a.amount - a.paid;
+    if (a.due - s().minute < 12 * 60 && s().cash > left + 800) game.transfer(JOINT, left, 'bot');
+  }
   // The demo story's final chapter needs Lumen City; expand when there's money to spare.
   if (s().plot?.chapter === 'ch3' && !s().cities.lumen.unlocked && s().cash > 25000) game.unlockCity('lumen');
   // Read the mail like a cooperative player: take the first reply, pay what's asked when affordable.
   for (const m of s().mail ?? []) {
     if (m.replies && m.replied === undefined) game.replyMail(m.id, 0);
     const p = m.payment;
-    if (p?.status === 'open' && s().cash > p.amount - p.paid + 2000) game.transfer(`p:${p.payee}`, p.amount - p.paid, 'bot');
+    // With a cushion — or, on the last day, whatever leaves a little over.
+    const cushion = p && p.due - s().minute < 24 * 60 ? 500 : 2000;
+    if (p?.status === 'open' && s().cash > p.amount - p.paid + cushion) game.transfer(`p:${p.payee}`, p.amount - p.paid, 'bot');
   }
 }
 
 const rows: string[] = [];
 const pad = (v: string | number, n: number) => String(v).padStart(n);
 rows.push(
-  ['day', 'cash', 'served', 'rides', 'busts', 'incid', 'rep', 'heat', 'team', 'venues', 'inqs'].map((h, i) => pad(h, i ? 8 : 4)).join(''),
+  ['day', 'cash', 'home', 'served', 'rides', 'busts', 'incid', 'rep', 'heat', 'team', 'venues', 'inqs', 'health'].map((h, i) => pad(h, i ? 8 : 4)).join(''),
 );
 let lastServed = 0;
+let lastHome = 0;
 let lastRides = 0;
 for (let d = 1; d <= DAYS && !s().gameOver; d++) {
   for (let m = 0; m < 1440 && !s().gameOver; m++) {
@@ -137,6 +155,7 @@ for (let d = 1; d <= DAYS && !s().gameOver; d++) {
     [
       pad(game.day - 1, 4),
       pad(Math.round(s().cash), 8),
+      pad(Math.round(household - lastHome), 8),
       pad(s().stats.served - lastServed, 8),
       pad(drive.rides - lastRides, 8),
       pad(s().stats.busts, 8),
@@ -146,8 +165,10 @@ for (let d = 1; d <= DAYS && !s().gameOver; d++) {
       pad(`${s().companions.length}+${s().staff.length}`, 8),
       pad(s().venues.length, 8),
       pad(s().stats.inquiries, 8),
+      pad(Math.round(s().vars?.health ?? 0), 8),
     ].join(''),
   );
+  lastHome = household;
   lastServed = s().stats.served;
   lastRides = drive.rides;
 }
@@ -159,6 +180,15 @@ console.log('Declined by hidden type:', declined);
 console.log('Rides:', drive.rides, `(taxis ${drive.taxis}, late ${drive.late}, police-closure reroutes ${drive.rerouted})`);
 const h = s().home;
 console.log('Home chat:', h ? `${h.thread.filter((m) => m.from === 'her').length} texts from her, ${h.thread.filter((m) => m.from === 'me').length} answers; beats ${h.started.join(', ') || '—'}; suspicion ${s().vars?.suspicion ?? 0}` : '—');
+const f = s().family;
+const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+const billStates = f ? Object.entries(f.bills).map(([k, b]) => `${k} ${b.state}${b.owed ? ` (owes ${usd(b.owed)})` : ''}`) : [];
+console.log(
+  'Family:',
+  f
+    ? `${usd(household)} on the household (${usd(f.sent)} to joint, ${usd(f.surplus + f.extra)} beyond what she asked); ${f.paydays} paydays, ${f.overs} over, short run ${f.shortRun}, kid home ${f.kidHome}; ${f.flares} hospital days; bills: ${billStates.join(', ')}`
+    : '—',
+);
 console.log('Goals done:', s().goalsDone.join(', ') || '—');
 console.log('Story:', s().plot ? `chapter ${s().plot!.chapter}${s().plot!.ending ? `, ending: ${s().plot!.ending}` : ''}; flags: ${(s().flags ?? []).join(', ')}` : '—');
 console.log('\nLast log lines:');

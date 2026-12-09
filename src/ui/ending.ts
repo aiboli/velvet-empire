@@ -1,6 +1,7 @@
 import { DEFAULT_FATES, ENDINGS, EPIGRAPHS, ROUTES, WIFE_CODA, type Ending, type EndingScreen, type Fate } from '../config/endings';
 import { epigraph } from './cards';
 import { WIFE } from '../config/home';
+import { KID } from '../config/family';
 import { sound } from '../audio/engine';
 import { t, type Params } from '../i18n';
 import type { World } from '../render/world';
@@ -242,7 +243,7 @@ export class EndingSequence {
   }
 
   private vars(): Params {
-    return { company: WIFE.company, cash: fmtMoney(this.game.state.cash), day: this.game.day };
+    return { company: WIFE.company, kid: KID.name, cash: fmtMoney(this.game.state.cash), day: this.game.day };
   }
 
   // ------------------------------------------------------------ pages

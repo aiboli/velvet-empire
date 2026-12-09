@@ -12,6 +12,11 @@ import { buildSurfaces, inArea } from './planSurfaces';
 import { box, cone, cyl, glows, makeLeaseSign, makeTape, merge, plain, vcMat, xf } from './props';
 import { Traffic } from './traffic';
 import { Fleet } from './fleet';
+import { planNoir, writeNoirBuilding } from './noir/buildings';
+import { bakePools, buildCones, noirMaterials, type PoolMaps } from './noir/light';
+import { NoirParts } from './noir/parts';
+import { writeLamp } from './noir/street';
+import { noirLot } from './noir/venues';
 
 /**
  * Builds a city in 3D from its plan (plan/build.ts): the ground and streets, every building on
@@ -40,6 +45,8 @@ export interface LotView {
   light: THREE.PointLight;
   model: THREE.Group | null;
   modelType: string | null;
+  /** What the model shows: its type (and, in noir, its name). */
+  modelKey: string | null;
   height: number;
 }
 
@@ -53,6 +60,8 @@ export interface CityView {
   /** Your drivers' cars. */
   fleet: Fleet;
   water: { mesh: THREE.Mesh; base: Float32Array } | null;
+  /** Noir kit: the baked pools of street light and neon (render/noir/light.ts). */
+  pools: PoolMaps | null;
 }
 
 const PASTEL_CONTAINERS = [0xff8fa3, 0x7fc8f8, 0xffd166, 0x8fd3b6, 0xc3a6ff, 0xffb385];
@@ -70,12 +79,16 @@ export function buildCity(def: CityDef): CityView {
   const near = offset([plan.zone], 45)[0] ?? plan.zone;
 
   // Ground, streets, blocks, river, railway bed.
+  const noir = th.kit === 'noir';
+  const solidMat = noir ? noirMaterials().solid : vcMat;
   const surf = buildSurfaces(plan, th, near);
-  const ground = new THREE.Mesh(surf.geo.build(), vcMat);
+  const ground = new THREE.Mesh(surf.geo.build(), noir ? noirMaterials().ground : vcMat);
   ground.receiveShadow = true;
   root.add(ground);
 
   const kit = new Parts();
+  // The noir kit writes buildings, lamps and their lights into one set of parts.
+  const np = noir ? new NoirParts() : null;
   const parts: THREE.BufferGeometry[] = [];
   const treeSpots: TreeSpot[] = [];
   const tree = (p: Pt, s: number, kind = rng.pick(th.trees)) => treeSpots.push({ x: p.x, z: p.y, s, kind });
@@ -110,9 +123,16 @@ export function buildCity(def: CityDef): CityView {
     const spec = planBuilding(rng, dt, w, d, Math.max(FLOOR, h), Math.max(FLOOR + 0.5, cap), p.lite);
     // Keep the facade on the street line when the building is shallower than its plot.
     const c = add(p.c, mul(p.f, (p.d - d) / 2));
-    kit.at(_place.makeTranslation(c.x, BASE_Y, c.y).multiply(_turn.makeRotationY(facing(p.f))));
-    writeBuilding(kit, rng, spec);
-    kit.at(null);
+    const m = _place.makeTranslation(c.x, BASE_Y, c.y).multiply(_turn.makeRotationY(facing(p.f)));
+    if (np) {
+      np.at(m);
+      writeNoirBuilding(np, rng, planNoir(rng, spec.style, p.district, w, d, Math.max(FLOOR, h), Math.max(FLOOR + 0.5, cap), p.lite));
+      np.at(null);
+    } else {
+      kit.at(m);
+      writeBuilding(kit, rng, spec);
+      kit.at(null);
+    }
   }
 
   // Street trees and lamps along the kerbs (lamps only near where you play).
@@ -140,7 +160,7 @@ export function buildCity(def: CityDef): CityView {
       }
       if (b.area > 500) {
         const c = { x: (bb.x0 + bb.x1) / 2, y: (bb.y0 + bb.y1) / 2 };
-        if (inPoly(c, b.poly)) fountain(parts, c, BASE_Y);
+        if (inPoly(c, b.poly)) fountain(parts, c, BASE_Y, th);
       }
     } else if (b.kind === 'plaza' && b.area > 60) {
       const bb = bbox(b.poly);
@@ -149,8 +169,8 @@ export function buildCity(def: CityDef): CityView {
     }
   }
   for (const isl of plan.islands) {
-    parts.push(cyl(isl.r, isl.r + 0.1, 0.3, 28, 0xe8e2d4, xf(isl.c.x, 0.15, isl.c.y)), cyl(isl.r - 0.5, isl.r - 0.5, 0.32, 28, th.park, xf(isl.c.x, 0.17, isl.c.y)));
-    if (isl.r > 4) fountain(parts, isl.c, 0.3);
+    parts.push(cyl(isl.r, isl.r + 0.1, 0.3, 28, th.stone ?? 0xe8e2d4, xf(isl.c.x, 0.15, isl.c.y)), cyl(isl.r - 0.5, isl.r - 0.5, 0.32, 28, th.park, xf(isl.c.x, 0.17, isl.c.y)));
+    if (isl.r > 4) fountain(parts, isl.c, 0.3, th);
     else tree(isl.c, 1.2);
   }
 
@@ -186,18 +206,30 @@ export function buildCity(def: CityDef): CityView {
   }
 
   // The harbour, the beach, the station.
-  if (th.water === 'harbor') harbour(parts, plan, surf.quayEdges, rng);
+  if (th.water === 'harbor') harbour(parts, plan, surf.quayEdges, rng, th);
   if (th.water === 'beach') beach(parts, plan, rng, tree);
-  station(parts, plan);
+  station(parts, plan, noir);
   railway(parts, plan);
 
   if (parts.length) {
-    const statics = new THREE.Mesh(merge(parts), vcMat);
+    const statics = new THREE.Mesh(merge(parts), solidMat);
     statics.castShadow = statics.receiveShadow = true;
     root.add(statics);
   }
   for (const mesh of kit.meshes()) root.add(mesh);
-  addLamps(root, th, lampSpots);
+  let pools: PoolMaps | null = null;
+  if (np) {
+    // Sodium lamps; then every light that throws light around is baked into the pools and cones.
+    for (const s of lampSpots) {
+      np.at(xf(s.x, BASE_Y, s.z, s.ry));
+      writeLamp(np, rng.next());
+    }
+    np.at(null);
+    for (const mesh of np.meshes()) root.add(mesh);
+    pools = bakeCityPools(np);
+    const cones = buildCones(np.emitters, BASE_Y);
+    if (cones) root.add(cones);
+  } else addLamps(root, th, lampSpots);
   addTrees(root, th, treeSpots, rng);
 
   // The sea out to the horizon.
@@ -209,25 +241,26 @@ export function buildCity(def: CityDef): CityView {
       water = makeWater(root, new THREE.Vector3(coast.x1 + 150, -0.5, (coast.y0 + coast.y1) / 2), 300, 700, 0x2c7fd6, rng);
       openSea(root, Math.max(sb.x0, coast.x0) - 5, 1500, -1500, 1500, 0x2c7fd6);
     } else {
-      water = makeWater(root, new THREE.Vector3((coast.x0 + coast.x1) / 2, -0.8, coast.y1 + 150), 700, 290, 0x2a63c4, rng);
-      openSea(root, -1500, 1500, Math.max(sb.y0, coast.y0) - 5, 1500, 0x2a63c4);
+      const sea = th.waterColor ?? 0x2a63c4;
+      water = makeWater(root, new THREE.Vector3((coast.x0 + coast.x1) / 2, -0.8, coast.y1 + 150), 700, 290, sea, rng, noir);
+      openSea(root, -1500, 1500, Math.max(sb.y0, coast.y0) - 5, 1500, sea, noir);
     }
   }
   if (plan.river) {
     const geo = new THREE.ShapeGeometry(plan.river.water.map((w) => new THREE.Shape(w.map((p) => new THREE.Vector2(p.x, -p.y)))));
     geo.rotateX(-Math.PI / 2);
-    const river = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2f6fc9, roughness: 0.3, metalness: 0.1 }));
+    const river = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: th.waterColor ?? 0x2f6fc9, roughness: 0.3, metalness: 0.1 }));
     river.position.y = -0.7;
     river.receiveShadow = true;
     root.add(river);
   }
 
-  const lots = plan.lots.map((l) => makeLot(l));
+  const lots = plan.lots.map((l) => makeLot(l, th));
   for (const lot of lots) root.add(lot.group);
 
-  const traffic = new Traffic(root, plan, rng);
-  const fleet = new Fleet(root, plan, def.id);
-  return { id: def.id, theme: th, plan, root, lots, traffic, fleet, water };
+  const traffic = new Traffic(root, plan, rng, noir);
+  const fleet = new Fleet(root, plan, def.id, noir);
+  return { id: def.id, theme: th, plan, root, lots, traffic, fleet, water, pools };
 }
 
 const _place = new THREE.Matrix4();
@@ -235,13 +268,33 @@ const _turn = new THREE.Matrix4();
 
 // ------------------------------------------------------------------ props
 
-function fountain(parts: THREE.BufferGeometry[], c: Pt, y: number) {
-  parts.push(cyl(1.7, 1.8, 0.5, 12, 0xffffff, xf(c.x, y + 0.25, c.y)), cyl(1.35, 1.35, 0.52, 12, 0x5fd0e6, xf(c.x, y + 0.27, c.y)));
-  parts.push(cyl(0.18, 0.25, 1.4, 8, 0xffffff, xf(c.x, y + 0.7, c.y)), cyl(0.6, 0.15, 0.25, 8, 0xffffff, xf(c.x, y + 1.45, c.y)));
+function fountain(parts: THREE.BufferGeometry[], c: Pt, y: number, th: CityTheme) {
+  const stone = th.stone ?? 0xffffff;
+  parts.push(cyl(1.7, 1.8, 0.5, 12, stone, xf(c.x, y + 0.25, c.y)), cyl(1.35, 1.35, 0.52, 12, th.waterColor ?? 0x5fd0e6, xf(c.x, y + 0.27, c.y)));
+  parts.push(cyl(0.18, 0.25, 1.4, 8, stone, xf(c.x, y + 0.7, c.y)), cyl(0.6, 0.15, 0.25, 8, stone, xf(c.x, y + 1.45, c.y)));
+}
+
+/** Bakes the pools of light of every emitter in the noir parts, over the area they cover. */
+function bakeCityPools(np: NoirParts): PoolMaps | null {
+  const lit = np.emitters.filter((e) => e.pool > 0);
+  if (!lit.length) return null;
+  let x0 = Infinity;
+  let z0 = Infinity;
+  let x1 = -Infinity;
+  let z1 = -Infinity;
+  for (const e of lit) {
+    x0 = Math.min(x0, e.x - e.pool);
+    z0 = Math.min(z0, e.z - e.pool);
+    x1 = Math.max(x1, e.x + e.pool);
+    z1 = Math.max(z1, e.z + e.pool);
+  }
+  const res = Math.max(0.5, Math.max(x1 - x0, z1 - z0) / 2048);
+  return bakePools(lit, x0 - 2, z0 - 2, x1 + 2, z1 + 2, res);
 }
 
 /** Containers on the quays, cranes over the water, a ferry and yachts offshore. */
-function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][], rng: Rng) {
+function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][], rng: Rng, th: CityTheme) {
+  const noir = th.kit === 'noir';
   for (const b of plan.blocks) {
     if (b.kind !== 'quay') continue;
     const inner = offset([b.poly], -3);
@@ -253,7 +306,7 @@ function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][
       const p = { x: rng.range(bb.x0, bb.x1), y: rng.range(bb.y0, bb.y1) };
       if (!inner.some((q) => inPoly(p, q)) || plan.landmarks.some((l) => dist(l.at, p) < 9)) continue;
       const stack = rng.int(1, 3);
-      const c = rng.pick(PASTEL_CONTAINERS);
+      const c = rng.pick(th.containers ?? PASTEL_CONTAINERS);
       for (let s = 0; s < stack; s++) parts.push(box(6, 2.5, 2.4, c, xf(p.x, BASE_Y + 1.25 + s * 2.5, p.y, ry)));
       i++;
     }
@@ -268,16 +321,16 @@ function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][
     const mid = mul(add(r.a, r.b), 0.5);
     if (!plan.sea.some((s) => inPoly(add(mid, mul(out, 3)), s))) out = mul(out, -1);
     for (let s = 14; s < r.l - 10 && cranes < 3; s += 36) {
-      crane(parts, add(add(r.a, mul(d, s)), mul(out, -5)), facingOf(out));
+      crane(parts, add(add(r.a, mul(d, s)), mul(out, -5)), facingOf(out), th);
       cranes++;
     }
     if (cranes) {
       // A ferry and yachts moored off the main quay.
       const base = add(mid, mul(out, 20));
-      ferry(parts, base, Math.atan2(-d.y, d.x));
+      ferry(parts, base, Math.atan2(-d.y, d.x), noir);
       for (let i = -2; i <= 2; i++) {
         const p = add(add(mid, mul(d, i * 21 + rng.range(-4, 4))), mul(out, 9 + rng.range(-1, 1.5)));
-        yacht(parts, p, Math.atan2(-d.y, d.x), rng);
+        yacht(parts, p, Math.atan2(-d.y, d.x), rng, noir);
       }
       break;
     }
@@ -300,8 +353,9 @@ function longestEdge(poly: Poly): Pt {
 }
 
 /** A harbour crane at p, its jib pointing along local +z (rotated by ry). */
-function crane(parts: THREE.BufferGeometry[], p: Pt, ry: number) {
-  const col = 0xff6f61;
+function crane(parts: THREE.BufferGeometry[], p: Pt, ry: number, th: CityTheme) {
+  const col = th.crane ?? 0xff6f61;
+  const noir = th.kit === 'noir';
   const m = (x: number, y: number, z: number) => {
     const v = new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
     return { x: p.x + v.x, y, z: p.y + v.z };
@@ -318,35 +372,39 @@ function crane(parts: THREE.BufferGeometry[], p: Pt, ry: number) {
   const top = m(0, 16.6, 0);
   parts.push(box(7.4, 1.4, 5, col, xf(top.x, top.y, top.z, ry)));
   const jib = m(0, 17.8, 8);
-  parts.push(box(2, 1.2, 30, 0xffffff, xf(jib.x, jib.y, jib.z, ry)));
+  parts.push(box(2, 1.2, 30, noir ? new THREE.Color(col).multiplyScalar(0.8).getHex() : 0xffffff, xf(jib.x, jib.y, jib.z, ry)));
   const cab = m(0, 18.2, -4);
-  parts.push(box(2.4, 2, 2.4, 0x2f6fde, xf(cab.x, cab.y, cab.z, ry)));
+  parts.push(box(2.4, 2, 2.4, noir ? 0x2a2e34 : 0x2f6fde, xf(cab.x, cab.y, cab.z, ry)));
 }
 
-function ferry(parts: THREE.BufferGeometry[], p: Pt, ry: number) {
+function ferry(parts: THREE.BufferGeometry[], p: Pt, ry: number, noir: boolean) {
+  // Noir: a black hull with a red boot-top, cream upperworks, a black funnel.
+  const [hull, band, boot, upper, stripe, funnel] = noir ? [0x23262c, 0xc8c0b0, 0x7a2a20, 0xd8d0c0, 0x2a2e34, 0x16161a] : [0xf7f7f7, 0x2f6fde, 0xd64545, 0xffffff, 0x2b4f9e, 0xff6f61];
   const at = (x: number, y: number, z = 0) => {
     const v = new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
     return xf(p.x + v.x, y, p.y + v.z, ry);
   };
   parts.push(
-    box(40, 4, 9, 0xf7f7f7, at(10, 0.6)),
-    box(40.2, 0.6, 9.2, 0x2f6fde, at(10, 2.0)),
-    box(40.2, 0.8, 9.2, 0xd64545, at(10, -1.0)),
-    box(14, 3, 7, 0xffffff, at(-2, 4.1)),
-    box(14.1, 0.9, 7.1, 0x2b4f9e, at(-2, 4.3)),
-    box(6, 2.4, 5, 0xffffff, at(-4, 6.8)),
-    cyl(0.9, 1.0, 2.6, 10, 0xff6f61, at(6, 6.7)),
+    box(40, 4, 9, hull, at(10, 0.6)),
+    box(40.2, 0.6, 9.2, band, at(10, 2.0)),
+    box(40.2, 0.8, 9.2, boot, at(10, -1.0)),
+    box(14, 3, 7, upper, at(-2, 4.1)),
+    box(14.1, 0.9, 7.1, stripe, at(-2, 4.3)),
+    box(6, 2.4, 5, upper, at(-4, 6.8)),
+    cyl(0.9, 1.0, 2.6, 10, funnel, at(6, 6.7)),
   );
 }
 
-function yacht(parts: THREE.BufferGeometry[], p: Pt, ry: number, rng: Rng) {
+function yacht(parts: THREE.BufferGeometry[], p: Pt, ry: number, rng: Rng, noir: boolean) {
+  const hull = noir ? rng.pick([0x2a2e34, 0x3a2a24, 0x2f3a34]) : 0xffffff;
+  const cabin = noir ? 0xc8c0b0 : 0xf4f4f4;
   const at = (x: number, y: number) => {
     const v = new THREE.Vector3(x, y, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
     return xf(p.x + v.x, y, p.y + v.z, ry);
   };
-  parts.push(box(6, 1.1, 2.2, 0xffffff, at(0, 0)), box(6.05, 0.25, 2.25, rng.pick([0x2f6fde, 0x18a999, 0xff6f91]), at(0, 0.35)));
-  parts.push(box(2.6, 0.9, 1.6, 0xf4f4f4, at(-0.4, 1.0)), box(2.62, 0.35, 1.62, 0x2b4f9e, at(-0.4, 1.15)));
-  if (rng.chance(0.6)) parts.push(cyl(0.06, 0.06, 7, 4, 0xffffff, at(0.6, 4.0)));
+  parts.push(box(6, 1.1, 2.2, hull, at(0, 0)), box(6.05, 0.25, 2.25, rng.pick(noir ? [0x7a2a20, 0xc8b890, 0x2a3550] : [0x2f6fde, 0x18a999, 0xff6f91]), at(0, 0.35)));
+  parts.push(box(2.6, 0.9, 1.6, cabin, at(-0.4, 1.0)), box(2.62, 0.35, 1.62, noir ? 0x26262c : 0x2b4f9e, at(-0.4, 1.15)));
+  if (rng.chance(0.6)) parts.push(cyl(0.06, 0.06, 7, 4, noir ? 0x8a8478 : 0xffffff, at(0.6, 4.0)));
 }
 
 /** Sand, umbrellas and palms on beach areas, and a promenade railing. */
@@ -371,9 +429,11 @@ function beach(parts: THREE.BufferGeometry[], plan: CityPlan, rng: Rng, tree: (p
 }
 
 /** The station: a platform with a canopy beside the tracks and a hall with a clock tower. */
-function station(parts: THREE.BufferGeometry[], plan: CityPlan) {
+function station(parts: THREE.BufferGeometry[], plan: CityPlan, noir: boolean) {
   const st = plan.rail?.station;
   if (!st) return;
+  // Noir: a brick hall with a slate roof, an iron canopy.
+  const [platform, post, canopy, hall, trim, roof] = noir ? [0x6a6a6e, 0x2a2e34, 0x2e3238, 0x6e3428, 0x8f8a80, 0x2e3440] : [0xe8e0d0, 0xf4f1ea, 0x2f6fde, 0xf6efe2, 0x2f6fde, 0x2b4f9e];
   const side = Math.sign((plan.start.x - st.at.x) * -st.dir.y + (plan.start.y - st.at.y) * st.dir.x) || 1;
   const n = mul(right(st.dir), side);
   const ry = Math.atan2(-st.dir.y, st.dir.x);
@@ -381,12 +441,12 @@ function station(parts: THREE.BufferGeometry[], plan: CityPlan) {
     const p = add(add(st.at, mul(st.dir, along)), mul(n, across));
     return xf(p.x, y, p.y, ry);
   };
-  parts.push(box(34, 0.9, 3.2, 0xe8e0d0, at(0, 4.9, 0.45)));
-  for (let s = -15; s <= 15; s += 5) parts.push(box(0.25, 3, 0.25, 0xf4f1ea, at(s, 5.6, 2.4)));
-  parts.push(box(34, 0.25, 3.8, 0x2f6fde, at(0, 5.3, 3.95)));
-  parts.push(box(20, 6, 7, 0xf6efe2, at(0, 11, BASE_Y + 3)), box(20.2, 0.6, 7.2, 0x2f6fde, at(0, 11, BASE_Y + 5.4)));
-  parts.push(box(3.4, 11, 3.4, 0xf6efe2, at(-7, 11, BASE_Y + 5.5)), box(3.8, 0.8, 3.8, 0x2f6fde, at(-7, 11, BASE_Y + 11.2)));
-  parts.push(cone(2.6, 2.4, 4, 0x2b4f9e, at(-7, 11, BASE_Y + 12.8)));
+  parts.push(box(34, 0.9, 3.2, platform, at(0, 4.9, 0.45)));
+  for (let s = -15; s <= 15; s += 5) parts.push(box(0.25, 3, 0.25, post, at(s, 5.6, 2.4)));
+  parts.push(box(34, 0.25, 3.8, canopy, at(0, 5.3, 3.95)));
+  parts.push(box(20, 6, 7, hall, at(0, 11, BASE_Y + 3)), box(20.2, 0.6, 7.2, trim, at(0, 11, BASE_Y + 5.4)));
+  parts.push(box(3.4, 11, 3.4, hall, at(-7, 11, BASE_Y + 5.5)), box(3.8, 0.8, 3.8, trim, at(-7, 11, BASE_Y + 11.2)));
+  parts.push(cone(2.6, 2.4, 4, roof, at(-7, 11, BASE_Y + 12.8)));
   const clock = add(add(st.at, mul(st.dir, -7)), mul(n, 12.75));
   parts.push(cyl(1.1, 1.1, 0.12, 16, 0xffffff, xf(clock.x, BASE_Y + 9, clock.y, ry + Math.PI / 2, Math.PI / 2)));
 }
@@ -446,18 +506,25 @@ function railway(parts: THREE.BufferGeometry[], plan: CityPlan) {
 
 // ------------------------------------------------------------------ lots
 
-function makeLot(l: PlanLot): LotView {
+function makeLot(l: PlanLot, th: CityTheme): LotView {
   const group = new THREE.Group();
   const rot = facing(l.f);
   group.position.set(l.c.x, BASE_Y, l.c.y);
   group.rotation.y = rot;
 
-  const pad = new THREE.Mesh(box(PARCEL_SIZE, 0.08, PARCEL_SIZE, 0xe2d6ca, xf(0, 0.04, 0)), vcMat);
-  pad.receiveShadow = true;
-  group.add(pad);
-
-  const sign = makeLeaseSign();
-  sign.position.set(1.3, 0, 2.2);
+  let sign: THREE.Group;
+  if (th.kit === 'noir') {
+    // A cracked pad; to let, a chain-link fence, rubble and a lease board.
+    const lot = noirLot(th.seed * 31 + l.index * 7919, th.lotPad ?? 0x3e3d42);
+    for (const m of lot.pad) group.add(m);
+    sign = lot.sign;
+  } else {
+    const pad = new THREE.Mesh(box(PARCEL_SIZE, 0.08, PARCEL_SIZE, 0xe2d6ca, xf(0, 0.04, 0)), vcMat);
+    pad.receiveShadow = true;
+    group.add(pad);
+    sign = makeLeaseSign();
+    sign.position.set(1.3, 0, 2.2);
+  }
   group.add(sign);
 
   const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), glows.get(0xff3d7f, 1.0, 2));
@@ -505,6 +572,7 @@ function makeLot(l: PlanLot): LotView {
     light,
     model: null,
     modelType: null,
+    modelKey: null,
     height: 3.5,
   };
 }
@@ -549,13 +617,14 @@ function addTrees(root: THREE.Group, th: CityTheme, spots: TreeSpot[], rng: Rng)
   }
 }
 
-function makeWater(root: THREE.Group, center: THREE.Vector3, w: number, d: number, color: number, rng: Rng) {
+function makeWater(root: THREE.Group, center: THREE.Vector3, w: number, d: number, color: number, rng: Rng, fog = false) {
   const geo = new THREE.PlaneGeometry(w, d, 70, 30);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) pos.setY(i, rng.range(-0.25, 0.25));
   // No fog on the sea: it stays a deep blue band right up to the horizon, as in city-pop art.
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.1, flatShading: true, fog: false }));
+  // (The noir harbour's water does take the fog: it vanishes into the murk.)
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: fog ? 0.22 : 0.35, metalness: fog ? 0.25 : 0.1, flatShading: true, fog }));
   mesh.position.copy(center);
   mesh.receiveShadow = true;
   root.add(mesh);
@@ -563,10 +632,10 @@ function makeWater(root: THREE.Group, center: THREE.Vector3, w: number, d: numbe
 }
 
 /** Flat open sea under and beyond the animated water, out to the horizon. */
-function openSea(root: THREE.Group, x0: number, x1: number, z0: number, z1: number, color: number) {
+function openSea(root: THREE.Group, x0: number, x1: number, z0: number, z1: number, color: number, fog = false) {
   const sea = new THREE.Mesh(
     new THREE.PlaneGeometry(x1 - x0, z1 - z0),
-    new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(0.92), roughness: 0.4, metalness: 0.1, fog: false }),
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(0.92), roughness: 0.4, metalness: 0.1, fog }),
   );
   sea.rotation.x = -Math.PI / 2;
   sea.position.set((x0 + x1) / 2, -0.9, (z0 + z1) / 2);

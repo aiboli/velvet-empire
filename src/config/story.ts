@@ -1,5 +1,6 @@
 import type { MailTab, ModifierKind, NewsCategory, PerkKind, Tier } from '../sim/types';
 import type { Cond } from './plot';
+import { BILLERS, FAMILY_SENDERS } from './family';
 
 /**
  * Story emails — the beats of the main story (see config/plot.ts for chapters, objectives,
@@ -35,13 +36,15 @@ export const SENDERS: Record<string, Sender> = {
   purdy: { name: 'Councilman Dale Purdy', address: 'd.purdy@rustport.gov.vos', hue: 45 },
   countess: { name: 'The Countess', address: 'invitations@salon-lumiere.vos', hue: 280 },
   bank: { name: 'Liberty Crest Bank', address: 'alerts@libertycrest.vos', hue: 220 },
-  hirewire: { name: 'Hirewire', address: 'jobs-noreply@hirewire.vos', hue: 210 },
+  hirewire: { name: 'Hirewire', address: 'jobs-noreply@hirewire.vos', hue: 210 },  // The household bills (config/family.ts).
+  ...FAMILY_SENDERS,
 };
 
 /** Story contacts you can wire money to from the bank app. */
 export const STORY_PAYEES: Record<string, { name: string; bank: string; acct: string }> = {
   sorrel: { name: 'Sorrel & Sons', bank: 'Harbor Mutual', acct: '••••7731' },
-  purdy: { name: 'Purdy Campaign Fund', bank: 'Civic Federal', acct: '••••2090' },
+  purdy: { name: 'Purdy Campaign Fund', bank: 'Civic Federal', acct: '••••2090' },  // The household bills (config/family.ts): listed under Household in the bank.
+  ...BILLERS,
 };
 
 /**
@@ -82,7 +85,12 @@ export type StoryEffect =
   /** Ends temporary effects of this kind that work against you in the city (e.g. a police crackdown). */
   | { kind: 'endMods'; mod: ModifierKind; city?: string }
   /** Genuine clients of this tier contact you at once. `text` is their message (client-message placeholders). */
-  | { kind: 'clients'; count: number; tier: Tier; city?: string; text: string };
+  | { kind: 'clients'; count: number; tier: Tier; city?: string; text: string }
+  /**
+   * Money to the joint account (config/family.ts): this share (default all) of what your wife is
+   * waiting for. In her chat, the money she's asking about in that message.
+   */
+  | { kind: 'sendHome'; share?: number };
 
 export interface StoryReply {
   /** Button label (Gmail-style smart reply). */

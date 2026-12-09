@@ -383,6 +383,8 @@ export interface HomeAsk {
   hours: number;
   /** Set when the question lands. */
   until?: number;
+  /** The money she's asking about (a FamilyAsk id), when it's a family beat. */
+  fam?: number;
 }
 
 export interface HomeState {
@@ -404,6 +406,62 @@ export interface HomeState {
   lastTalk: number;
   /** Recently used small talk (indexes), so lines don't repeat too soon. */
   recent: number[];
+}
+
+/** Money your wife is waiting for in the joint account (config/family.ts). */
+export interface FamilyAsk {
+  id: number;
+  /** `week` — the household money every Friday — or an extra's id (EXTRAS). */
+  kind: string;
+  amount: number;
+  paid: number;
+  /** Game minute she stops waiting: what came in by then is what counts. */
+  due: number;
+}
+
+/** Where a household bill stands (config/family.ts BILLS). */
+export interface BillState {
+  /** ok · late (notices going out) · cut (insurance lapsed, car taken, power off) · closed (gone for good). */
+  state: 'ok' | 'late' | 'cut' | 'closed';
+  /** Notices sent since the payment was missed. */
+  step: number;
+  /** Behind by this much: missed payments and fees. */
+  owed: number;
+  /** The open notice or offer this bill is waiting on (a mail id). */
+  mail?: number;
+  /** Next monthly statement (game minute); absent for one-off bills. */
+  next?: number;
+}
+
+/** The family's money: what she asks for, the household bills, and how she's doing. */
+export interface FamilyState {
+  asks: FamilyAsk[];
+  /** Next payday (game minute). */
+  payday: number;
+  /** Paydays so far. */
+  paydays: number;
+  /** Sent home since the last weekly check beyond what she asked for. */
+  extra: number;
+  /** Sent home beyond what she asked for, all game. */
+  surplus: number;
+  /** Everything sent to the joint account. */
+  sent: number;
+  /** Weeks she got noticeably more than she asked for. */
+  overs: number;
+  /** Short weeks in a row. */
+  shortRun: number;
+  /** Your son is home from daycare because the money isn't there. */
+  kidHome: boolean;
+  bills: Record<string, BillState>;
+  /** Bills to send later (a hospital bill comes a few days after the visit). */
+  later: { at: number; bill: string; amount: number }[];
+  /** Family beats waiting for her to bring them up, oldest first. */
+  say: { key: string; params?: Record<string, number>; ask?: number }[];
+  /** When each extra last came up (game minute). */
+  extras: Record<string, number>;
+  /** Bad days that ended at the hospital, and the last one (game minute). */
+  flares: number;
+  lastFlare: number;
 }
 
 /** Who you've met and what you've learned about them (config/relationships.ts). Minutes are game minutes. */
@@ -527,6 +585,8 @@ export interface GameState {
   vars?: Record<string, number>;
   /** The Home sub-plot: the pinned chat with your wife. Absent in old saves. */
   home?: HomeState;
+  /** The family's money: her weekly asks, the household bills (config/family.ts). Absent in old saves. */
+  family?: FamilyState;
   /** Soundtrack tracks unlocked so far, in unlock order (config/music.ts). Absent in old saves. */
   tracks?: string[];
   /** Your thoughts (subtitles, config/thoughts.ts): which have played and which are due later. Absent in old saves. */

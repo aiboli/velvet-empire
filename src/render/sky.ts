@@ -22,6 +22,10 @@ uniform vec3 uSun;
 uniform vec3 uSunDir;
 uniform float uSunSize;
 uniform float uDrift;
+uniform float uStars;
+uniform float uOvercast;
+uniform vec3 uGlow;
+uniform vec3 uMurk;
 varying vec3 vDir;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -62,6 +66,19 @@ void main() {
   } else {
     col = uHorizon;
   }
+
+  // Stars (noir nights): small points that twinkle, none low over the horizon.
+  if (h > 0.0 && uStars > 0.0) {
+    vec2 sp = d.xz / (h + 1.0) * 260.0;
+    float r = hash(floor(sp));
+    float star = step(0.9965, r) * smoothstep(0.38, 0.0, length(fract(sp) - 0.5)) * smoothstep(0.06, 0.4, h);
+    float tw = 0.6 + 0.4 * sin(uDrift * 900.0 + r * 80.0);
+    col += vec3(0.85, 0.88, 1.0) * star * tw * uStars * (1.0 - disc);
+  }
+  // The city's own light on the haze low over the roofs.
+  col += uGlow * pow(1.0 - clamp(h, 0.0, 1.0), 6.0);
+  // Fog: a flat murk hides the sky.
+  col = mix(col, uMurk, uOvercast);
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -80,6 +97,10 @@ export class SkyDome {
     uSunDir: { value: new THREE.Vector3(0, 0.1, -1).normalize() },
     uSunSize: { value: 0.05 },
     uDrift: { value: 0 },
+    uStars: { value: 0 },
+    uOvercast: { value: 0 },
+    uGlow: { value: new THREE.Color(0, 0, 0) },
+    uMurk: { value: new THREE.Color(0, 0, 0) },
   };
 
   constructor() {
@@ -95,6 +116,17 @@ export class SkyDome {
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(800, 48, 24), mat);
     this.mesh.renderOrder = -1000;
     this.mesh.frustumCulled = false;
+  }
+
+  /**
+   * Noir skies: how many stars show (0..1), how much fog hides the sky (0..1) and its colour
+   * (the fog's), the city's glow on the haze.
+   */
+  atmosphere(stars: number, overcast: number, glow: THREE.Color, murk?: THREE.Color) {
+    this.u.uStars.value = stars;
+    this.u.uOvercast.value = overcast;
+    this.u.uGlow.value.copy(glow);
+    if (murk) this.u.uMurk.value.copy(murk);
   }
 
   /**

@@ -77,7 +77,14 @@ export type Cond =
   /** Your companions' morale, on average, is at least this (0–100; false with no companions). */
   | { morale: number }
   /** A phone call (config/calls.ts) happened — optionally with a specific answer (its option's index; −1 = you said nothing). */
-  | { called: string; choice?: number };
+  | { called: string; choice?: number }
+  /**
+   * How things stand at home (config/family.ts): behind on a bill · the health insurance has lapsed ·
+   * your son is home from daycare · the car was taken · the power is off · the bank took the house.
+   */
+  | { family: FamilyCheck };
+
+export type FamilyCheck = 'behind' | 'uninsured' | 'kidHome' | 'carGone' | 'powerOff' | 'foreclosed';
 
 export interface Character {
   id: string;

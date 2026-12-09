@@ -62,6 +62,8 @@ sometimes sound suspicious ("what does $X include exactly?").
   × city price multiplier. Overnight (8h) is discounted to 60% per hour.
 - Each companion keeps their **cut** (30–80%, default ~50%); the house keeps the rest.
 - Costs: venue rent, staff wages, ads and the lawyer (all × city rent multiplier).
+- Home costs money too: $1,100 a week for the household and four monthly bills (see “The family's
+  money” below) — about a quarter of a growing business's profit in the first month.
 - Lose: end 3 midnights in a row with negative cash → bankrupt.
 - Goals (`sim/events.ts`): a 10-step checklist ending at $1M total house income.
 
@@ -375,6 +377,61 @@ awake (07:00–23:00) about home and her day, and she believes you still work at
   phone's badge. They never appear in the Event Viewer — it's your private phone.
 - Checked by `npm run test:home`.
 
+## The family's money (`config/family.ts`, `sim/family.ts`)
+
+Why the money can't all go into the business. You lost the job at Nimbus Labs three months before
+Day 1 and she doesn't know: every week you move money from the docks into the joint account and call
+it a paycheck. She's often ill (never named) and your son Theo (2, a placeholder name) goes to
+Little Anchors Daycare; home is 14 Gull Lane on Harbor Hill. Money sent home keeps the family
+going, and it can also give you away: send too little and home falls apart; send too much and she
+asks where it's coming from.
+
+- **The week.** Every Friday at 10:00 (the first one on Day 1 in the evening, $550 — her mother paid
+  for the groceries) she asks in the chat for the household money: $1,100 in the joint account.
+  Her suggestions: **Send $1,100** (it moves from the business account at once — not if the
+  account can't cover it), **Half ($550)**, or **Payroll's late** (suspicion +2). Or send it any
+  time from Liberty Crest (Pay & Transfer › Household › Joint checking); her open asks also show
+  in the bank's payment requests. If the money is already there when she'd ask, she just thanks
+  you. Three days later what's there counts: below 85% is a short week (her health −3, “Joint came
+  up short”); two short weeks in a row and she takes Theo out of daycare (daily strain on her
+  until a full week brings him back). More than $600 beyond everything she asked that week and she
+  notices: “way more than usual”, then every other week “Nimbus has never paid like this”, and at
+  $8,000 beyond in all she asks straight out where the money comes from — after that she stops
+  asking, and suspicion keeps climbing quietly (“She's stopped asking. That's worse.”). A week
+  with more than enough helps her (+3).
+- **Extras.** Some Wednesdays at noon (60%) something comes up: her refill ($90, or $640
+  uninsured), Theo's ear infection, new shoes, the water heater ($1,150, once), her sister's
+  wedding gift, the specialist (when she's not doing well), and in chapter 3 a trial at Lumen
+  General ($12,000 / $26,000 uninsured — her health and its ceiling rise a lot). Four days to
+  pay; unpaid, she goes without.
+- **Bills, by Vmail** (label **Bills**). A 28-day month: mortgage $2,100 (Harbor Hill Savings &
+  Loan, due day 12), health insurance $1,150 (the Nimbus Labs continuation plan — addressed to a
+  “former employee”, the secret in plain sight, due day 18), car loan $450 (Rustport Auto Credit,
+  day 23), power $350 (Rustport Power & Light, day 27). The statement arrives three days before,
+  at 09:00; pay it like any payment request (the billers are payees under **Household**). A
+  missed payment brings notices, each due a week later, with fees; ignore those and:
+  the insurance **lapses** (the pharmacy turns her away — the cover story cracks; reinstating
+  costs a second premium, offered again every month), the car is **repossessed** (redeem it
+  within 10 days or it's sold), the power is **cut off** (reconnection fee). The mortgage has no
+  way back: statement, past-due notice, Notice of Default (also posted to the house — she opens
+  it), then foreclosure: the ending **The House on Harbor Hill** (a fate rule, any chapter).
+- **Her health** (hidden story variable `health`, 0–100, starts at 62, ceiling 80 — 92 after the
+  trial). Every morning +1.5, minus what's missing at home: Theo home −2, no power −2, no car −1,
+  no insurance −2, your suspicion ≥ 50 −1. Below 45 a bad day can end at St. Brigid's (half the
+  mornings, at most every 5 days): the first time she phones you from the hospital, later she
+  texts; a hospital bill follows two days later ($1,800, or $6,500 uninsured), and unpaid it goes
+  to collections (a debt collector calls the house). It shows only in her texts (some small talk
+  depends on it), your thoughts and the ending codas — she never dies; at worst, it's hinted.
+- **In the story:** condition `{ family: 'behind' | 'uninsured' | 'kidHome' | 'carGone' |
+  'powerOff' | 'foreclosed' }`, effect `{ kind: 'sendHome', share? }`. Selling up at the
+  Crossroads only ends clean if she suspects little *and* you're not behind on the bills. Theo is
+  on the Relationships map (from her first payday text), with a fate in every ending; her coda
+  also reflects her health.
+- Ledger: everything sent home or paid to a biller is booked as **Household**.
+- Balance (`npm run simulate`, 20 seeds, 30 days, a sensible scripted player): with the family,
+  bankruptcies stay at the base game's rate (2 of 20) and day-30 cash drops from about $24k to
+  $18k. At $1,400 a week, a quarter of runs went bankrupt.
+
 ## Relationships — the map of your story's people (`config/relationships.ts`, `sim/relations.ts`, `ui/apps/relations.ts`)
 
 A graph view of everyone the story is about (never companions, staff or clients): you in the
@@ -467,7 +524,9 @@ The business day runs 06:00 → 06:00, read from the bank's transaction log.
 Every money movement is recorded as a transaction (date, description, category, amount,
 balance after); the spreadsheet keeps its daily P&L. A red dot on the bank's icon marks
 activity you haven't looked at. Transfers: to a companion (counts as a bonus: morale up to
-+25), to staff (a tip, no effect), or to story contacts (settles their payment requests). No
++25), to staff (a tip, no effect), to story contacts (settles their payment requests), or to
+**Household** — the joint account (fills what your wife is waiting for) and the household's
+billers (pays their bills). Payment requests list her open asks and every open bill. No
 overdraft on transfers.
 
 ## Open questions — rules to decide together

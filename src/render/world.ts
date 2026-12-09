@@ -17,6 +17,11 @@ import { PayoutFx } from './payout';
 import { kitNight } from './kit/materials';
 import { SkyDome } from './sky';
 import { glows, makePerson, makePoliceCar, makeVenueModel } from './props';
+import { setNoirFog, setPlainFog } from './noir/fog';
+import { clock, usePools } from './noir/light';
+import { makeNoirPoliceCar } from './noir/street';
+import { makeNoirVenue } from './noir/venues';
+import { fogAt } from './noir/weather';
 import { sound, type Loop, type Vec3 } from '../audio/engine';
 import { isMobile } from '../ui/mobile';
 
@@ -51,6 +56,12 @@ const smooth = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Boards a noir venue up while the police have it shut. */
+function setBoards(lot: LotView, shut: boolean) {
+  const boards = lot.model?.userData.boards as THREE.Object3D | undefined;
+  if (boards) boards.visible = shut;
+}
+
 /** 0 at night, 1 in full daylight. */
 export function daylight(h: number): number {
   if (h < 5.2 || h >= 20.4) return 0;
@@ -78,6 +89,16 @@ const DAY_GROUND = new THREE.Color(0xf2c4cf);
 const NIGHT_SKY = new THREE.Color(0x5a58b8);
 const NIGHT_GROUND = new THREE.Color(0x2c2050);
 const GOLD = new THREE.Color(0xffc23a);
+// Noir light (Rustport): cold, dim nights where the lamps and neon do the work; a greyer day.
+const NOIR_DAY_SKY = new THREE.Color(0xb4c2d4);
+const NOIR_DAY_GROUND = new THREE.Color(0x8a8070);
+const NOIR_NIGHT_SKY = new THREE.Color(0x2a3456);
+const NOIR_NIGHT_GROUND = new THREE.Color(0x1c1816);
+/** Fog by day (pale grey), and at night (lit orange-grey from below by the sodium lamps). */
+const FOG_DAY = new THREE.Color(0xaeb2b4);
+const FOG_NIGHT = new THREE.Color(0x5e4e48);
+/** The glow of the city on the haze over the roofs at night. */
+const CITY_GLOW = new THREE.Color(0x3a2410);
 /** Where the decorative sun hangs (x, z): over the beach, over the harbour, or ahead of the camera. */
 const SUN_SEA_EAST = [1, 0.25] as const;
 const SUN_SEA_SOUTH = [0.25, 1] as const;
@@ -108,6 +129,13 @@ export class World {
   private hemi = new THREE.HemisphereLight(0xbfd7ff, 0x3a3048, 1);
   private views = new Map<string, CityView>();
   private police = makePoliceCar();
+  /** The black-and-white noir police car, made when a noir city is first shown. */
+  private policeCars: { pop: ReturnType<typeof makePoliceCar>; noir: ReturnType<typeof makePoliceCar> | null } = { pop: this.police, noir: null };
+  /** How thick the fog is now (0..1), easing towards the weather's. */
+  private fog = 0;
+  /** Fog forced from the console (dev), or null for the weather's. */
+  fogOverride: number | null = null;
+  private glowTmp = new THREE.Color();
   private policeLights: [THREE.PointLight, THREE.PointLight];
   private policeRun: PoliceRun | null = null;
   /** The police car's siren, while it's on the scene. */
@@ -262,6 +290,20 @@ export class World {
     }
     this.view = v;
     this.scene.add(v.root);
+    // The noir kit's pools of light, its fog, its police car.
+    const noir = v.theme.kit === 'noir';
+    usePools(v.pools);
+    if (!noir) setPlainFog(this.scene.fog as THREE.Fog);
+    this.fog = -1;
+    const police = noir ? (this.policeCars.noir ??= makeNoirPoliceCar()) : this.policeCars.pop;
+    if (police !== this.police) {
+      this.scene.remove(this.police.group);
+      police.group.add(...this.policeLights);
+      police.group.position.copy(this.police.group.position);
+      police.group.rotation.copy(this.police.group.rotation);
+      this.police = police;
+      this.scene.add(police.group);
+    }
     for (const w of this.walkers) w.obj.removeFromParent();
     this.walkers = [];
     this.endPolice();
@@ -281,7 +323,10 @@ export class World {
     for (const lot of this.view.lots) {
       const v = game.venueAt(this.view.id, lot.index);
       const typeId = v?.typeId ?? null;
-      if (lot.modelType !== typeId) {
+      // A noir venue shows its name in neon, so a new name means a new model.
+      const noir = this.view.theme.kit === 'noir';
+      const key = typeId && noir ? `${typeId}|${v!.name}` : typeId;
+      if (lot.modelKey !== key) {
         if (lot.model) {
           lot.group.remove(lot.model);
           lot.model.traverse((o) => {
@@ -290,9 +335,10 @@ export class World {
         }
         lot.model = null;
         lot.modelType = typeId;
+        lot.modelKey = key;
         lot.height = 3.5;
         if (typeId) {
-          const m = makeVenueModel(typeId, VENUE_TYPES[typeId].neon);
+          const m = noir ? makeNoirVenue(typeId, v!.name, VENUE_TYPES[typeId].neon) : makeVenueModel(typeId, VENUE_TYPES[typeId].neon);
           lot.group.add(m.group);
           lot.model = m.group;
           lot.height = m.height;
@@ -302,6 +348,7 @@ export class World {
       lot.sign.visible = !v;
       lot.marker.visible = !v;
       lot.tape.visible = !!v && v.closedUntil > s.minute;
+      setBoards(lot, lot.tape.visible);
     }
   }
 
@@ -522,9 +569,24 @@ export class World {
     const night = 1 - day;
     this.nightness = night;
 
+    const noir = this.view.theme.kit === 'noir';
     this.sampleSky(h, this.view.theme.sky);
-    (this.scene.background as THREE.Color).copy(this.skyHorizon);
-    (this.scene.fog as THREE.Fog).color.copy(this.skyHorizon);
+    const fog = this.scene.fog as THREE.Fog;
+    fog.color.copy(this.skyHorizon);
+    if (noir) {
+      // The weather's fog, eased so it rolls in and lifts rather than snapping.
+      const want = this.fogOverride ?? fogAt(this.view.id, game.minuteFloat);
+      this.fog = this.fog < 0 ? want : this.fog + (want - this.fog) * (1 - Math.exp(-dt * 1.2));
+      setNoirFog(fog, this.fog);
+      fog.color.lerp(this.tmpColor.copy(FOG_NIGHT).lerp(FOG_DAY, day), Math.min(1, this.fog * 1.1));
+      this.sky.atmosphere(night * (1 - this.fog), this.fog * 0.85, this.glowTmp.copy(CITY_GLOW).multiplyScalar(night * (0.6 + 0.8 * this.fog)), fog.color);
+    } else this.sky.atmosphere(0, 0, this.glowTmp.setRGB(0, 0, 0));
+    (this.scene.background as THREE.Color).copy(fog.color);
+    // Every noir light (windows, lamps, neon) reads this one clock.
+    clock.uHour.value = h;
+    clock.uNight.value = night;
+    clock.uTime.value = this.time;
+    clock.uFog.value = noir ? this.fog : 0;
     // The sun sets into the sea where there is one.
     const sea = this.view.theme.water;
     this.sky.update(this.camera, this.skyTop, this.skyHorizon, this.skyCloud, h, dt, sea === 'beach' ? SUN_SEA_EAST : sea === 'harbor' ? SUN_SEA_SOUTH : SUN_DEFAULT);
@@ -541,12 +603,27 @@ export class World {
       this.sun.color.setHex(0x8796ff);
       this.sun.intensity = 0.8;
     }
-    this.hemi.intensity = 0.95 + 0.6 * day;
-    this.hemi.color.copy(NIGHT_SKY).lerp(DAY_SKY, day);
-    this.hemi.groundColor.copy(NIGHT_GROUND).lerp(DAY_GROUND, day);
+    if (noir) {
+      // Fog takes the shadows away and lifts the fill; nights are dark and cold.
+      this.sun.intensity *= 1 - 0.78 * this.fog;
+      if (day <= 0.01) {
+        this.sun.color.setHex(0x8a9ac8);
+        this.sun.intensity = 0.32 * (1 - 0.8 * this.fog);
+      }
+      this.hemi.intensity = 0.5 + 0.85 * day + 0.35 * this.fog * day;
+      this.hemi.color.copy(NOIR_NIGHT_SKY).lerp(NOIR_DAY_SKY, day);
+      this.hemi.groundColor.copy(NOIR_NIGHT_GROUND).lerp(NOIR_DAY_GROUND, day);
+      this.bloom.strength = 0.05 + 0.45 * night + 0.2 * this.fog * night;
+      this.bloom.radius = 0.35 + 0.35 * this.fog;
+    } else {
+      this.hemi.intensity = 0.95 + 0.6 * day;
+      this.hemi.color.copy(NIGHT_SKY).lerp(DAY_SKY, day);
+      this.hemi.groundColor.copy(NIGHT_GROUND).lerp(DAY_GROUND, day);
+      this.bloom.strength = 0.04 + 0.46 * night;
+      this.bloom.radius = 0.35;
+    }
     glows.apply(night);
     kitNight(night);
-    this.bloom.strength = 0.04 + 0.46 * night;
 
     const layLow = s.cities[this.view.id]?.layLow ?? false;
     for (const lot of this.view.lots) {
@@ -557,6 +634,7 @@ export class World {
       lot.marker.position.y = 3.2 + Math.sin(this.time * 2 + lot.index) * 0.25;
       lot.ring.visible = this.hoverLot === lot.index || this.selectedLot === lot.index;
       lot.tape.visible = !!v && v.closedUntil > s.minute;
+      setBoards(lot, lot.tape.visible);
     }
 
     const water = this.view.water;

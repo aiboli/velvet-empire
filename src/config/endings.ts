@@ -24,7 +24,7 @@ import type { StoryEffect } from './story';
  * answer it: the name on the steel, cheating death with a midnight laugh, death knocking twice,
  * finding yourself double, the broken things that learn to keep time.
  *
- * Text placeholders: {company} (your cover job), {cash}, {day}.
+ * Text placeholders: {company} (your cover job), {kid} (your son), {cash}, {day}.
  *
  * ⚠ DEMO STORY — written to exercise the system; replace with the real endings.
  */
@@ -471,6 +471,41 @@ export const ENDINGS: Ending[] = [
     },
   },
   {
+    // The bank takes the house (config/family.ts: the third mortgage letter went unpaid).
+    id: 'harbor-hill',
+    title: 'The House on Harbor Hill',
+    route: 'fate',
+    hint: 'Some letters go to the house, not the office.',
+    final: true,
+    text: 'You kept the business afloat and let the house go under. The bank took 14 Gull Lane; she took your son to her mother’s and left a letter on the kitchen table.',
+    thoughts: [
+      'Three letters from the bank. I read every one of them. I just never answered.',
+      'I built something down by the docks, and lost a house on a hill.',
+      'The key still fits the lock. It just doesn’t open anything anymore.',
+    ],
+    screen: {
+      kind: 'letter',
+      lines: [
+        'I found the letters. All of them. Even the ones from Nimbus — “Dear former employee.”',
+        'Months. You let me thank you every Friday for months.',
+        '{kid} and I are at Mom’s. The bank changes the locks on Monday.',
+        'Whatever you were doing instead, I hope it was worth a house.',
+      ],
+    },
+    herald: {
+      headline: 'FORECLOSURES CLIMB ON HARBOR HILL',
+      deck: 'Savings & loan takes back its fourth family home this quarter as Rustport’s boom passes the hill by',
+      body: 'Harbor Hill Savings & Loan confirmed it had begun foreclosure on a property on Gull Lane, the latest in a run of repossessions on the hill. Neighbours described the family as “quiet, polite, always waving”. A removal van was seen outside on Saturday morning. The bank said it “regrets every one of these cases” and pointed to its homeowner support line, which was busy.',
+    },
+    fates: {
+      wife: [
+        { if: { var: 'health', below: 40 }, text: 'She lives with her mother now, in the back bedroom, with the curtains drawn on the bad days. She hasn’t filed. She hasn’t called, either.' },
+        { text: 'She found a job at the pharmacy on Kettle Street, and a two-room flat above it. She still has your number. She doesn’t use it.' },
+      ],
+      kid: [{ text: '{kid} asks about the house on the hill sometimes, and about the cranes. He doesn’t ask about you as much as he used to.' }],
+    },
+  },
+  {
     id: 'bankrupt',
     title: 'Bankrupt',
     route: 'fate',
@@ -550,7 +585,8 @@ export const CROSSROADS: Exit[] = [
     blurb: 'Find a buyer, pay every debt and be home for dinner. For good.',
     earned: { all: [{ cash: 100000 }, { not: { flag: 'sorrel-war' } }] },
     // Whether you get away clean depends on what she already suspects.
-    endings: [{ if: { var: 'suspicion', below: 40 }, ending: 'clean-hands' }, { ending: 'second-phone' }],
+    // …and on whether home is still standing: behind on the bills, the money trail shows.
+    endings: [{ if: { all: [{ var: 'suspicion', below: 40 }, { not: { family: 'behind' } }] }, ending: 'clean-hands' }, { ending: 'second-phone' }],
     onChoose: [{ kind: 'journal', text: 'You found a buyer who asks no questions. The sale closes tomorrow.' }],
   },
   {
@@ -619,6 +655,8 @@ export const FATE_RULES: { ending: string; if: Cond }[] = [
   { ending: 'harbor', if: { called: 'sorrel-pier', choice: 0 } },
   // You made a deal with a detective who never trusted you, and then the heat came.
   { ending: 'fall-guy', if: { all: [{ called: 'calloway-deal', choice: 0 }, { trust: 'calloway', below: 30 }, { heat: 75 }] } },
+  // You let the mortgage go: the bank takes the house (config/family.ts).
+  { ending: 'harbor-hill', if: { family: 'foreclosed' } },
 ];
 
 /** Where people end up when an ending doesn't say. The first line whose `if` holds. */
@@ -641,11 +679,19 @@ export const DEFAULT_FATES: Record<string, Fate[]> = {
     { if: { trust: 'countess', atLeast: 25 }, text: 'The Countess still sends invitations. You still don’t know her real name.' },
     { text: 'The Countess crosses the room whenever you enter it. In Lumen, that counts as a declaration of war.' },
   ],
+  kid: [
+    { if: { var: 'health', below: 40 }, text: '{kid} spends a lot of afternoons at his grandmother’s now. He has learned to be very quiet in hospital corridors.' },
+    { if: { family: 'behind' }, text: '{kid} turned three in a house with a lot of envelopes on the kitchen table. He likes to open them. Nobody stops him anymore.' },
+    { text: '{kid} turned three in the spring. He wants to drive a crane down at the docks, like the ones he waves to from the car.' },
+  ],
 };
 
 /** Your wife's coda, in every ending: by how much she suspects (the `suspicion` story variable). */
 export const WIFE_CODA: Fate[] = [
   { if: { var: 'suspicion', atLeast: 60 }, text: 'She knows there are two of you. She hasn’t decided which one she married, and that’s worse than any raid.' },
+  // How she's doing (config/family.ts `health`) — hidden all game, plain at the end.
+  { if: { var: 'health', below: 35 }, text: 'Her bad days come closer together now. She keeps a bag packed by the door for St. Brigid’s, and she doesn’t talk about it.' },
   { if: { var: 'suspicion', atLeast: 25 }, text: 'She found a second phone charger in the car. She hasn’t asked about it. Yet.' },
+  { if: { var: 'health', atLeast: 75 }, text: 'She hasn’t had a bad day in weeks. She says it’s the new doctor. She still thinks you work at {company}.' },
   { text: 'She still thinks you work at {company}. Some nights you almost believe it too.' },
 ];

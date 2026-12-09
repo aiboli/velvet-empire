@@ -18,6 +18,7 @@ import { mailFromChoice, markChoiceMail, replyMail as replyToMail, systemMail, t
 import { transfer as bankTransfer } from './bank';
 import { chooseExit, ensurePlot, tickPlot, walkAway } from './plot';
 import { answerHome, ensureHome, hourlyHome, tickHome } from './home';
+import { ensureFamily, tickFamily } from './family';
 import { ensureThoughts, tickThoughts } from './thoughts';
 import { endCall, ensureCalls, tickCalls } from './calls';
 import { ensureRelations, tickRelations } from './relations';
@@ -81,6 +82,7 @@ export class Game {
     ensureNews(this);
     ensurePlot(this);
     ensureHome(this);
+    ensureFamily(this);
     ensureThoughts(this);
     ensureCalls(this);
     ensureRelations(this);
@@ -98,6 +100,7 @@ export class Game {
     ensureNews(this);
     ensurePlot(this);
     ensureHome(this);
+    ensureFamily(this);
     ensureThoughts(this);
     ensureCalls(this);
     ensureRelations(this);
@@ -219,6 +222,7 @@ export class Game {
     tickPlot(this);
     tickMail(this);
     tickFavors(this);
+    tickFamily(this);
     hourlyHome(this);
   }
 

@@ -1,9 +1,11 @@
 import { CITIES, START_CITY } from '../config/cities';
 import { BEATS, CHATTER, WIFE, type HomeBeat } from '../config/home';
+import { FAMILY_BEATS, HEALTH_CHATTER, KID } from '../config/family';
 import { msg, t, type Params } from '../i18n';
-import { clamp } from '../util/format';
+import { clamp, fmtMoney } from '../util/format';
 import { applyEffects, evalCond } from './plot';
 import { WIFE_CONTACT, meet } from './relations';
+import { nextFamilyBeat, owedHome, sendHome } from './family';
 import type { Game } from './game';
 import type { HomeAsk, HomeState, HomeText } from './types';
 
@@ -15,7 +17,8 @@ import type { HomeAsk, HomeState, HomeText } from './types';
  * happens. One conversation at a time: nothing new starts while she's typing or waiting.
  */
 
-const BEAT_BY_ID = new Map(BEATS.map((b) => [b.id, b]));
+/** Story beats, and the family's (config/family.ts — started by sim/family.ts, and they can repeat). */
+const BEAT_BY_ID = new Map([...BEATS, ...FAMILY_BEATS].map((b) => [b.id, b]));
 
 /** Creates the chat on a new game, or on a save from before it existed. */
 export function ensureHome(game: Game) {
@@ -23,7 +26,7 @@ export function ensureHome(game: Game) {
 }
 
 /** Values for the placeholders in her texts and your replies. */
-const vars = (): Params => ({ company: WIFE.company, city: msg(CITIES[START_CITY].name) });
+const vars = (): Params => ({ company: WIFE.company, city: msg(CITIES[START_CITY].name), kid: KID.name });
 
 export const isAwake = (game: Game) => game.hour >= WIFE.awakeFrom && game.hour < WIFE.awakeTo;
 
@@ -38,9 +41,8 @@ function trim(h: HomeState) {
 }
 
 /** Queues her messages after whatever she's still typing. The last one carries `ask`. */
-function say(game: Game, texts: string[], ask?: HomeAsk, pause = 0) {
+function say(game: Game, texts: string[], ask?: HomeAsk, pause = 0, p: Params = vars()) {
   const h = game.state.home!;
-  const p = vars();
   let at = Math.max(game.state.minute, h.outbox.at(-1)?.at ?? 0) + pause;
   texts.forEach((src, i) => {
     at += typingTime(src);
@@ -51,17 +53,22 @@ function say(game: Game, texts: string[], ask?: HomeAsk, pause = 0) {
   game.changed();
 }
 
-function startBeat(game: Game, b: HomeBeat) {
+/**
+ * She starts a beat. Family beats bring amounts (`params`, in dollars) and the money they're
+ * about (`fam`, a FamilyAsk id) — what “Send” in her chat pays.
+ */
+function startBeat(game: Game, b: HomeBeat, opt: { params?: Record<string, number>; fam?: number } = {}) {
   const h = game.state.home!;
-  h.started.push(b.id);
+  if (!h.started.includes(b.id)) h.started.push(b.id);
   h.lastTalk = game.state.minute;
   // Replies with an `if` are only offered when their condition holds right now.
-  const p = vars();
+  const p: Params = { ...vars(), ...Object.fromEntries(Object.entries(opt.params ?? {}).map(([k, v]) => [k, fmtMoney(v)])) };
   const replies = (b.replies ?? [])
     .map((r, i) => ({ r, i }))
     .filter(({ r }) => !r.if || evalCond(game, r.if))
-    .map(({ r, i }) => ({ label: msg(r.label), text: msg(r.text, p), t: i }));
-  say(game, b.texts, replies.length ? { beat: b.id, replies, hours: b.replyHours ?? WIFE.replyHours } : undefined);
+    .map(({ r, i }) => ({ label: msg(r.label, p), text: msg(r.text, p), t: i }));
+  const ask = replies.length ? { beat: b.id, replies, hours: b.replyHours ?? WIFE.replyHours, ...(opt.fam !== undefined ? { fam: opt.fam } : {}) } : undefined;
+  say(game, b.texts, ask, 0, p);
   if (b.onArrive) applyEffects(game, b.onArrive);
 }
 
@@ -105,14 +112,23 @@ export function hourlyHome(game: Game) {
       return;
     }
   }
+  // Then whatever's going on with the family's money (sim/family.ts).
+  const fam = nextFamilyBeat(game);
+  const fb = fam && BEAT_BY_ID.get(fam.key);
+  if (fam && fb) {
+    startBeat(game, fb, { params: fam.params, fam: fam.ask });
+    return;
+  }
+  if (fam && import.meta.env?.DEV) console.warn(`Home chat: no beat “${fam.key}” in config/family.ts`);
   if (!CHATTER.length || now - h.lastTalk < WIFE.quietMinutes || !game.rng.chance(WIFE.chatterPerHour)) return;
-  const all = CHATTER.map((_, i) => i);
+  // Small talk: CHATTER, plus the lines for how she's doing right now (indexes after CHATTER's).
+  const all = [...CHATTER.map((_, i) => i), ...HEALTH_CHATTER.flatMap((c, i) => (evalCond(game, c.if) ? [CHATTER.length + i] : []))];
   const fresh = all.filter((i) => !h.recent.includes(i));
   const i = game.rng.pick(fresh.length ? fresh : all);
   const keep = Math.min(8, CHATTER.length - 1);
   h.recent = keep > 0 ? [...h.recent, i].slice(-keep) : [];
   h.lastTalk = now;
-  say(game, CHATTER[i]);
+  say(game, i < CHATTER.length ? CHATTER[i] : HEALTH_CHATTER[i - CHATTER.length].texts);
 }
 
 /** You answer her question with one of the offered replies. Returns a (translated) error, or undefined. */
@@ -122,6 +138,11 @@ export function answerHome(game: Game, index: number): string | undefined {
   if (!h || !ask || ask.until === undefined) return t('She isn’t waiting for an answer.');
   const r = ask.replies[index];
   if (!r) return t('Unknown reply.');
+  const def = BEAT_BY_ID.get(ask.beat)?.replies?.[r.t];
+  // Money to the joint account: the business account has to cover it.
+  const send = def?.effects?.find((e) => e.kind === 'sendHome');
+  const amount = send?.kind === 'sendHome' ? Math.round(owedHome(game, ask.fam) * (send.share ?? 1)) : 0;
+  if (amount > game.state.cash) return t('The business account can’t cover that: you have {amount}.', { amount: fmtMoney(Math.max(0, game.state.cash)) });
   const now = game.state.minute;
   h.ask = undefined;
   const m: HomeText = { id: game.nextId(), minute: now, from: 'me', text: r.text };
@@ -130,10 +151,10 @@ export function answerHome(game: Game, index: number): string | undefined {
   h.answers[ask.beat] = r.t;
   h.lastTalk = now;
   trim(h);
-  const def = BEAT_BY_ID.get(ask.beat)?.replies?.[r.t];
+  if (amount > 0) sendHome(game, amount);
   // She reads it, then types her answer.
   if (def?.answer?.length) say(game, def.answer, undefined, 1);
-  if (def?.effects) applyEffects(game, def.effects);
+  if (def?.effects) applyEffects(game, def.effects.filter((e) => e.kind !== 'sendHome'));
   game.changed();
   return undefined;
 }

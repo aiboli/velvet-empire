@@ -12,6 +12,7 @@ import { scheduleCall } from './calls';
 import { meet } from './relations';
 import { effectCity, endModifiers, grantPerk, reopenVenues } from './favors';
 import { spawnReferrals } from './inquiries';
+import { familyCond, owedHome, sendHome } from './family';
 import type { Game } from './game';
 import type { GameState, JournalEntry, MailMessage } from './types';
 
@@ -73,6 +74,7 @@ export function evalCond(game: Game, c: Cond): boolean {
     const a = s.calls?.done[c.called];
     return a !== undefined && (c.choice === undefined || a === c.choice);
   }
+  if ('family' in c) return familyCond(game, c.family);
   return false;
 }
 
@@ -181,6 +183,12 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
       case 'clients':
         spawnReferrals(game, city, e.count, e.tier, e.text);
         break;
+      case 'sendHome': {
+        // As much of it as the account allows (her chat checks the balance before you answer).
+        const amount = Math.min(Math.round(owedHome(game) * (e.share ?? 1)), Math.max(0, Math.floor(s.cash)));
+        sendHome(game, amount);
+        break;
+      }
     }
   }
   game.changed();

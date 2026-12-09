@@ -8,6 +8,7 @@
  * old saves and save/load. Exits with code 1 when a check fails.
  */
 import { BEATS, CHATTER, WIFE } from '../src/config/home';
+import { FAMILY_BEATS, HEALTH_CHATTER, KID } from '../src/config/family';
 import { enText } from '../src/i18n';
 import { Game } from '../src/sim/game';
 import { homeUnread, markHomeSeen } from '../src/sim/home';
@@ -158,12 +159,16 @@ console.log('\nWaking hours and small talk');
   check('conversations happened', talks >= 20, `${talks}`);
   check('she only starts conversations while awake (07:00–23:00)', !lateStart);
   const texts = her(g).map((m) => enText(m.text));
-  const fill = (x: string) => x.replace('{company}', WIFE.company).replace('{city}', 'Rustport');
-  const chatter = CHATTER.flat().map(fill);
-  const beatTexts = BEATS.flatMap((b) => [...b.texts, ...(b.replies ?? []).flatMap((r) => r.answer ?? []), ...(b.noReply?.answer ?? [])]).map(fill);
+  const fill = (x: string) => x.replace('{company}', WIFE.company).replace('{city}', 'Rustport').replaceAll('{kid}', KID.name);
+  const chatter = [...CHATTER.flat(), ...HEALTH_CHATTER.flatMap((c) => c.texts)].map(fill);
+  // Family beats (config/family.ts) carry dollar amounts.
+  const lines = [...BEATS, ...FAMILY_BEATS].flatMap((b) => [...b.texts, ...(b.replies ?? []).flatMap((r) => r.answer ?? []), ...(b.noReply?.answer ?? [])]).map(fill);
+  const escRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const beatTexts = lines.map((x) => new RegExp(`^${escRe(x).replace(/\\\{(amount|half)\\\}/g, '\\$[\\d,]+')}$`));
+  const fromBeat = (x: string) => beatTexts.some((re) => re.test(x));
   const small = texts.filter((x) => chatter.includes(x)).length;
   check('small talk happens (20 days)', small >= 10, `${small}`);
-  check('everything she says comes from the config', texts.every((x) => chatter.includes(x) || beatTexts.includes(x)), texts.find((x) => !chatter.includes(x) && !beatTexts.includes(x)));
+  check('everything she says comes from the config', texts.every((x) => chatter.includes(x) || fromBeat(x)), texts.find((x) => !chatter.includes(x) && !fromBeat(x)));
   check('the thread stays capped', h.thread.length <= WIFE.keep);
   check('recent small talk is tracked without repeats', h.recent.length <= Math.min(8, CHATTER.length - 1) && new Set(h.recent).size === h.recent.length, JSON.stringify(h.recent));
 }

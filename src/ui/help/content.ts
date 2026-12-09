@@ -5,6 +5,7 @@ import { PLATFORMS } from '../../config/platforms';
 import { SCREENING } from '../../config/screening';
 import { DRIVING, STAFF_ROLES } from '../../config/staff';
 import { WIFE } from '../../config/home';
+import { FAMILY } from '../../config/family';
 import { VENUE_TYPES } from '../../config/venues';
 import { fmtMoney, pct } from '../../util/format';
 import { msg, type Params } from '../../i18n';
@@ -154,6 +155,7 @@ export const HELP_PARAMS: Params = {
   wifeFrom: String(WIFE.awakeFrom).padStart(2, '0'),
   wifeTo: WIFE.awakeTo,
   wifeReply: WIFE.replyHours,
+  paycheck: fmtMoney(FAMILY.paycheck),
   coverCompany: WIFE.company,
 };
 
@@ -207,6 +209,13 @@ export const HELP: Record<AppId, AppHelp> = {
             sel: '.pin.wife, .wf-thread, .wf-compose',
             where: 'Pinned first at the top of Messages, always.',
             text: `Your wife's chat is always pinned first. She texts while she's awake ({wifeFrom}:00–{wifeTo}:00) about home and her day — and she thinks you still work at {coverCompany}. When she asks you something, possible answers appear above the keyboard; tap one to send it. What you say, and whether you answer at all, shapes her side of the story: wait too long (usually {wifeReply} hours) and she notices. As with clients, the clock stops while you read her messages, unless she's typing.`,
+          },
+          {
+            id: 'wife-money',
+            title: 'Money for home',
+            sel: '.wf-compose',
+            where: 'In her chat, on Fridays and whenever something comes up.',
+            text: `Every Friday she asks for the week's household money ({paycheck}) in the joint account — daycare, groceries, her prescriptions — and now and then for something extra. Answer <b>Send</b> and it moves from the business account at once, or send it later from Liberty Crest (Pay & Transfer › Household › Joint checking). What's there when she stops waiting is what counts. Too little and home suffers — twice in a row and your son comes home from daycare. Much more than she asked, and she starts to wonder where it's coming from. She's often unwell: what's missing at home makes it worse, and you'll only hear about it from her.`,
           },
           {
             id: 'regulars',
@@ -415,7 +424,7 @@ export const HELP: Record<AppId, AppHelp> = {
             id: 'row',
             title: 'An email',
             sel: '.gm-row',
-            text: `Bold means unread. Coloured chips are labels: Story and Side plot are the plot, Staff are requests from your people.`,
+            text: `Bold means unread. Coloured chips are labels: Story and Side plot are the plot, Bills are the household's, Staff are requests from your people.`,
           },
           {
             id: 'flags',
@@ -1293,7 +1302,7 @@ export const HELP: Record<AppId, AppHelp> = {
             title: 'Payment requests',
             sel: '.bk-req',
             where: 'Accounts tab, when someone in the story asks for money.',
-            text: `Money people in the story have asked you for by email, with deadlines. <b>Pay</b> fills in the transfer.`,
+            text: `Money you've been asked for, with deadlines: what your wife is waiting for in the joint account (she asks in Messages), and the bills and requests that came by email. <b>Pay</b> or <b>Send</b> fills in the transfer.`,
           },
           {
             id: 'alerts',
@@ -1326,12 +1335,12 @@ export const HELP: Record<AppId, AppHelp> = {
             title: 'Payees',
             sel: '.bk-payees',
             where: 'Pay & Transfer tab.',
-            text: `<b>Contacts</b> are people from the story (added when they email you payment details). <b>Your team</b> is everyone on your payroll.`,
+            text: `<b>Household</b> is the joint account you share with your wife, and the household's billers (added when their first bill arrives). <b>Contacts</b> are people from the story (added when they email you payment details). <b>Your team</b> is everyone on your payroll.`,
           },
           {
             id: 'effects',
             title: 'What a transfer does',
-            text: `<ul><li><b>To a companion</b> — counts as a bonus and lifts their morale (up to +25).</li><li><b>To staff</b> — a tip. Nice, but it changes nothing.</li><li><b>To a story contact</b> — settles their payment requests, oldest first. Paying a request in full answers its email.</li></ul>`,
+            text: `<ul><li><b>To a companion</b> — counts as a bonus and lifts their morale (up to +25).</li><li><b>To staff</b> — a tip. Nice, but it changes nothing.</li><li><b>To a story contact</b> — settles their payment requests, oldest first. Paying a request in full answers its email.</li><li><b>To joint checking</b> — money for home: it fills what your wife is waiting for, oldest first. Anything beyond that, she notices.</li><li><b>To a household biller</b> — pays their bill. Miss one and notices follow, with fees; ignore those and the household loses something (the insurance, the car, the power) until you pay to put it right. The mortgage has no way back.</li></ul>`,
           },
           {
             id: 'security',

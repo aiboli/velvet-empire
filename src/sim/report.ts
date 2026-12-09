@@ -20,6 +20,7 @@ export const LEDGER_LABEL: Record<string, string> = {
   Venues: N_('Venues'),
   Expansion: N_('Expansion'),
   Transfers: N_('Transfers'),
+  Household: N_('Household'),
   Rides: N_('Rides & taxis'),
 };
 

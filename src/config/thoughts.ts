@@ -57,6 +57,42 @@ export const THOUGHTS: Thought[] = [
     when: { all: [{ texted: 'hello' }, { day: 1, hour: 16 }, { not: { day: 2 } }] },
     lines: ['She still thinks I have a desk by the window at {company}.', 'I haven’t been there in three months.'],
   },
+  // ---- the family's money (config/family.ts)
+  {
+    id: 'fake-paycheck',
+    when: { texted: 'payday-first' },
+    lines: ['Payday. Nobody has paid me on a Friday in three months.', 'Every week I move money from the docks into joint checking and call it a salary.'],
+  },
+  {
+    id: 'former-employee',
+    when: { received: 'bill-insurance' },
+    lines: ['Nimbus still writes to me. “Dear former employee.”', 'Every month I pay to keep her covered, and she thinks it comes out of my paycheck.'],
+  },
+  {
+    id: 'theo-home',
+    when: { family: 'kidHome' },
+    lines: ['{kid} is home all day now, and some mornings she can barely stand.', 'Little Anchors costs less than one slow night at the docks. I keep forgetting that.'],
+  },
+  {
+    id: 'house-letter',
+    when: { texted: 'house-letter' },
+    lines: ['A letter at the house. That’s how it starts: not with a raid, with an envelope.'],
+  },
+  {
+    id: 'stopped-asking',
+    when: { all: [{ texted: 'how-afford' }, { var: 'suspicion', atLeast: 50 }] },
+    lines: ['She’s stopped asking where the money comes from.', 'That’s worse.'],
+  },
+  {
+    id: 'tired',
+    when: { var: 'health', below: 40 },
+    lines: ['She sounds tired in every text now. Not sleepy. Tired.', 'Every dollar I keep at the docks is a dollar that isn’t getting home.'],
+  },
+  {
+    id: 'trial',
+    when: { texted: 'extra-trial' },
+    lines: ['A trial at Lumen General. Fewer bad days, for a price nobody at {company} could pay.', 'I know exactly where to find that kind of money. That’s the problem.'],
+  },
   {
     id: 'first-night',
     when: { all: [{ day: 1, hour: 21 }, { not: { day: 2 } }] },

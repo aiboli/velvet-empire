@@ -22,7 +22,8 @@ import type { StoryEffect } from './story';
  * The demo keeps a `suspicion` variable (how much she suspects your cover story) for the real plot
  * to build on; nothing shows it on screen yet.
  *
- * Text placeholders: {company} (the job she thinks you have), {city} (the city you live in).
+ * Text placeholders: {company} (the job she thinks you have), {city} (the city you live in), {kid} (your
+ * son, config/family.ts). Money, bills and how she's doing are in config/family.ts.
  * Write texts like real texts: short, one thought per bubble.
  *
  * ⚠ DEMO CONTENT — placeholder beats that exercise the system. Write the real sub-plot here.
@@ -176,7 +177,9 @@ export const CHATTER: string[][] = [
   ['Netflix tonight? We’re one episode from the end and I refuse to finish it without you.'],
   ['I fixed the wobbly table. You’re welcome 🛠️'],
   ['It’s raining. I stole your hoodie. It’s mine now.'],
-  ['Gym done 💪', 'I deserve pizza.'],
+  ['Physio done 💪', 'I deserve pizza.'],
+  ['{kid} learned the word “no”. He uses it for everything. Including yes.'],
+  ['Little Anchors sent home a painting. It’s either you or a giraffe.'],
   ['The car is making a clicking sound. I’m choosing to ignore it.'],
   ['Do we need a bigger fridge or am I just hungry'],
   ['Reminder: my parents, Sunday, 1pm. Wear the blue shirt.'],

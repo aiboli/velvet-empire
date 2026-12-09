@@ -14,6 +14,7 @@
 import { CHARACTERS, CHAPTERS, ENDINGS, type Chapter, type Cond, type Ending } from '../../config/plot';
 import { SENDERS, STORY, STORY_PAYEES, type StoryEffect, type StoryMail } from '../../config/story';
 import { BEATS, type HomeBeat } from '../../config/home';
+import { FAMILY_BEATS, FAMILY_MAIL, FIRST_FLARE_CALL } from '../../config/family';
 import { TRACKS, type Track } from '../../config/music';
 import { THOUGHTS, type Thought } from '../../config/thoughts';
 import { CALLS, type Call } from '../../config/calls';
@@ -104,7 +105,9 @@ const range = (atLeast?: number, below?: number) =>
 const short = (s: string, n = 46) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 const MAIL_BY_KEY = new Map(STORY.map((m) => [m.key, m]));
-const BEAT_BY_ID = new Map(BEATS.map((b) => [b.id, b]));
+const BEAT_BY_ID = new Map([...BEATS, ...FAMILY_BEATS].map((b) => [b.id, b]));
+/** Started by the family's money system (sim/family.ts), not by a trigger or an effect. */
+const FAMILY_STARTED = new Set([...FAMILY_BEATS.map((b) => `beat:${b.id}`), ...FAMILY_MAIL.map((m) => `mail:${m.key}`), `call:${FIRST_FLARE_CALL}`]);
 const THOUGHT_BY_ID = new Map(THOUGHTS.map((x) => [x.id, x]));
 const CALL_BY_ID = new Map(CALLS.map((x) => [x.id, x]));
 /** Everyone who can be on the Relationships map: story characters and other contacts. */
@@ -140,6 +143,7 @@ export function describeLeaf(c: Cond): string {
   if ('var' in c) return `${c.var} ${range(c.atLeast, c.below)}`;
   if ('met' in c) return `met ${c.met === 'wife' ? 'your wife' : who(c.met)}`;
   if ('texted' in c) return `wife beat “${c.texted}” started`;
+  if ('family' in c) return `at home: ${c.family}`;
   if ('called' in c) {
     if (c.choice === undefined) return `call “${c.called}” happened`;
     if (c.choice === -1) return `said nothing on call “${c.called}”`;
@@ -166,7 +170,7 @@ export function leaves(c: Cond, out: Cond[] = []): Cond[] {
 
 /** Conditions on the world rather than on another node. */
 const isStateLeaf = (c: Cond) =>
-  ['day', 'cash', 'served', 'venues', 'unlocked', 'rep', 'heat', 'trust', 'goal', 'busts', 'hired', 'hoursInChapter', 'met'].some((k) => k in c);
+  ['day', 'cash', 'served', 'venues', 'unlocked', 'rep', 'heat', 'trust', 'goal', 'busts', 'hired', 'hoursInChapter', 'met', 'family'].some((k) => k in c);
 
 export function describeEffect(e: StoryEffect): string {
   switch (e.kind) {
@@ -210,6 +214,8 @@ export function describeEffect(e: StoryEffect): string {
       return `✂️ end ${e.mod} effects that hurt you in ${cityName(e.city ?? START_CITY)}`;
     case 'clients':
       return `💎 ${e.count} genuine tier-${e.tier} clients in ${cityName(e.city ?? START_CITY)}`;
+    case 'sendHome':
+      return `🏠 send ${e.share !== undefined && e.share !== 1 ? `${Math.round(e.share * 100)}% of ` : ''}what she’s waiting for to the joint account`;
   }
 }
 
@@ -252,11 +258,26 @@ export function buildGraph(): StoryGraph {
       `${m.body} ${(m.replies ?? []).map((r) => `${r.label} ${r.text}`).join(' ')}`,
     );
   }
-  for (const b of BEATS) {
+  for (const b of [...BEATS, ...FAMILY_BEATS]) {
+    const family = FAMILY_STARTED.has(`beat:${b.id}`);
     add(
-      { id: `beat:${b.id}`, kind: 'beat', key: b.id, lane: 'home', title: short(b.texts[0] ?? b.id, 40), sub: `Wife · ${b.id}`, when: b.when, file: 'config/home.ts', src: b },
+      {
+        id: `beat:${b.id}`,
+        kind: 'beat',
+        key: b.id,
+        lane: 'home',
+        title: short(b.texts[0] ?? b.id, 40),
+        sub: `Wife · ${b.id}${family ? ' · family money' : ''}`,
+        when: b.when,
+        file: family ? 'config/family.ts' : 'config/home.ts',
+        src: b,
+      },
       `${b.texts.join(' ')} ${(b.replies ?? []).map((r) => `${r.label} ${r.text}`).join(' ')}`,
     );
+  }
+  // Household bills (config/family.ts): sent by the family system, so they have no trigger.
+  for (const m of FAMILY_MAIL) {
+    add({ id: `mail:${m.key}`, kind: 'mail', key: m.key, lane: 'system', title: m.subject, sub: `${SENDERS[m.from]?.name ?? m.from} · household bill`, file: 'config/family.ts', src: m }, m.body);
   }
   for (const th of THOUGHTS) {
     add(
@@ -324,7 +345,7 @@ export function buildGraph(): StoryGraph {
       if (!STORY_PAYEES[m.payment.payee]) issues.push({ level: 'error', text: `Email “${m.key}” asks for payment to “${m.payment.payee}”, who isn’t in STORY_PAYEES.`, node: id });
     }
   }
-  for (const b of BEATS) {
+  for (const b of [...BEATS, ...FAMILY_BEATS]) {
     const id = `beat:${b.id}`;
     effects(id, 'starts', b.onArrive);
     b.replies?.forEach((r, i) => effects(id, `reply #${i} “${r.label}”`, r.effects));
@@ -431,7 +452,7 @@ export function buildGraph(): StoryGraph {
     reads([`mail:${m.key}`], 'trigger', m.when);
     m.replies?.forEach((r, i) => reads([`mail:${m.key}`], `reply #${i} offered if`, r.if, 'offers'));
   }
-  for (const b of BEATS) {
+  for (const b of [...BEATS, ...FAMILY_BEATS]) {
     reads([`beat:${b.id}`], 'trigger', b.when);
     b.replies?.forEach((r, i) => reads([`beat:${b.id}`], `reply #${i} offered if`, r.if, 'offers'));
   }
@@ -505,7 +526,7 @@ export function buildGraph(): StoryGraph {
   }
   const sent = new Set(edges.filter((e) => e.kind === 'sends').map((e) => e.to));
   for (const n of nodes) {
-    if ((n.kind === 'mail' || n.kind === 'beat' || n.kind === 'thought' || n.kind === 'call') && !n.when && !sent.has(n.id)) {
+    if ((n.kind === 'mail' || n.kind === 'beat' || n.kind === 'thought' || n.kind === 'call') && !n.when && !sent.has(n.id) && !FAMILY_STARTED.has(n.id)) {
       const what = n.kind === 'mail' ? 'Email' : n.kind === 'beat' ? 'Wife beat' : n.kind === 'call' ? 'Call' : 'Thought';
       issues.push({ level: 'warn', text: `${what} “${n.key}” has no trigger and nothing sends it — it never happens.`, node: n.id });
     }
