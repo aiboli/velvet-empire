@@ -4,6 +4,7 @@ import { Rng } from '../../sim/rng';
 import type { V3 } from '../kit/geo';
 import { tags } from './light';
 import { Face, NoirParts, beam, para } from './parts';
+import { SURF } from './surface';
 import { BLADES, INTERIOR, PAINTED, SHOPS, neonHours, type ShopDef } from './shops';
 import { DOOR, WIN, bladeUV, boardUV, doorUV, factoryUV, homeUV, neonIndex, neonUV, paintedUV, shopUV } from './textures';
 
@@ -87,6 +88,8 @@ export interface NoirSpec {
   shops: number;
   /** Brownstone: a stoop and an areaway instead of a shop. */
   stoop: boolean;
+  /** What the walls are made of (a surface kind: brick, ashlar or clapboard). */
+  skin: number;
 }
 
 const darken = (c: number, k: number) => new THREE.Color(c).multiplyScalar(k).getHex();
@@ -128,6 +131,7 @@ export function planNoir(rng: Rng, style: BuildingStyle, district: string, w: nu
     busy: look.busy * rng.range(0.85, 1.15),
     shops: look.shops,
     stoop: brownstone && rng.chance(0.7),
+    skin: brownstone ? SURF.stone : family === 'clap' ? SURF.clap : SURF.brick,
   };
 }
 
@@ -241,16 +245,19 @@ export function roofEdge(c: Ctx, x0: number, z0: number, x1: number, z1: number,
   const g = c.p.solid;
   const t = 0.22;
   const y1 = top + h;
+  g.surf(c.skin);
   g.box(x0, top, z0, x1, y1, z0 + t, c.wall);
   g.box(x0, top, z1 - t, x1, y1, z1, c.wall);
   g.box(x0, top, z0 + t, x0 + t, y1, z1 - t, c.wall);
   g.box(x1 - t, top, z0 + t, x1, y1, z1 - t, c.wall);
+  g.surf(SURF.stone);
   const cap = c.trim;
   g.box(x0 - 0.04, y1, z0 - 0.04, x1 + 0.04, y1 + 0.08, z0 + t + 0.04, cap);
   g.box(x0 - 0.04, y1, z1 - t - 0.04, x1 + 0.04, y1 + 0.08, z1 + 0.04, cap);
   g.box(x0 - 0.04, y1, z0 + t, x0 + t + 0.04, y1 + 0.08, z1 - t, cap);
   g.box(x1 - t - 0.04, y1, z0 + t, x1 + 0.04, y1 + 0.08, z1 - t, cap);
-  g.box(x0 + t, top, z0 + t, x1 - t, top + 0.04, z1 - t, TAR);
+  g.surf(SURF.tar).box(x0 + t, top, z0 + t, x1 - t, top + 0.04, z1 - t, TAR);
+  g.surf(SURF.plain);
 }
 
 /** A wooden water tank on a steel stand, with hoops, a conical roof and a ladder. */
@@ -273,7 +280,8 @@ export function waterTower(c: Ctx, x: number, y: number, z: number, scale = 1) {
   g.box(x - 1.0 * scale, y + leg, z - 1.0 * scale, x + 1.0 * scale, y + leg + 0.12, z + 1.0 * scale, STEEL);
   const y0 = y + leg + 0.12;
   const h = 2.3 * scale;
-  g.prism(x, z, y0, y0 + h, r, 10, WOOD, 0, Math.PI * 2, false);
+  g.surf(SURF.wood).prism(x, z, y0, y0 + h, r, 10, WOOD, 0, Math.PI * 2, false);
+  g.surf(SURF.plain);
   for (const k of [0.15, 0.5, 0.85]) g.prism(x, z, y0 + h * k - 0.04, y0 + h * k + 0.04, r + 0.03, 10, 0x2a2420, 0, Math.PI * 2, false);
   g.cone(x, z, y0 + h, 0.9 * scale, r + 0.12, 10, 0x3a2e26);
   g.box(x - 0.03, y0 + h + 0.8 * scale, z - 0.03, x + 0.03, y0 + h + 1.05 * scale, z + 0.03, STEEL);
@@ -293,7 +301,8 @@ export function roofClutter(c: Ctx, x0: number, z0: number, x1: number, z1: numb
   // Stair bulkhead in a back corner, its door facing the street.
   if (room > 2.6 && w > 3.2 && d > 3.6 && rng.chance(0.75)) {
     const bx = rng.chance(0.5) ? x0 + 0.3 : x1 - 2.0;
-    g.box(bx, y, z0 + 0.4, bx + 1.7, y + 2.3, z0 + 2.4, c.wall);
+    g.surf(c.skin).box(bx, y, z0 + 0.4, bx + 1.7, y + 2.3, z0 + 2.4, c.wall);
+    g.surf(SURF.plain);
     g.box(bx - 0.06, y + 2.3, z0 + 0.34, bx + 1.76, y + 2.42, z0 + 2.46, c.trim);
     c.p.pane('+z', bx + 0.4, bx + 1.25, y, y + 2.0, z0 + 2.415, doorUV(DOOR.steel), tags.none);
   }
@@ -303,7 +312,8 @@ export function roofClutter(c: Ctx, x0: number, z0: number, x1: number, z1: numb
     const cx = rng.chance(0.5) ? x0 + 0.25 : x1 - 0.75;
     const cz = z0 + 0.6 + (d - 1.6) * ((i + 0.5) / nc);
     const ch = Math.min(room, rng.range(1.1, 1.9));
-    g.box(cx, y, cz, cx + 0.5, y + ch, cz + 0.6, darken(c.wall, 0.9));
+    g.surf(SURF.brick).box(cx, y, cz, cx + 0.5, y + ch, cz + 0.6, darken(c.wall, 0.9));
+    g.surf(SURF.plain);
     g.box(cx - 0.05, y + ch, cz - 0.05, cx + 0.55, y + ch + 0.1, cz + 0.65, c.trim);
     g.prism(cx + 0.25, cz + 0.3, y + ch + 0.1, y + ch + 0.35, 0.1, 6, 0x5a3a2a);
   }
@@ -475,7 +485,8 @@ function tenement(c: Ctx): number {
   const x1 = w / 2;
   const z0 = -d / 2;
   const z1 = d / 2;
-  g.box(x0, 0, z0, x1, H, z1, c.wall);
+  g.surf(c.skin).box(x0, 0, z0, x1, H, z1, c.wall);
+  g.surf(SURF.plain);
   const front = new Face('+z', z1);
   const back = new Face('-z', z0);
   const nb = Math.max(2, Math.round(w / 1.75));
@@ -574,8 +585,9 @@ function entrance(c: Ctx, f: Face, x0: number, x1: number, nb: number, bw: numbe
     for (let k = 0; k < steps; k++) {
       const h = lift * ((k + 1) / steps);
       const out = 2.0 - (2.0 * k) / steps;
-      f.box(g, dc - 0.85, dc + 0.85, 0, h, 0, out, 0x6a5040);
+      f.box(g.surf(SURF.stone), dc - 0.85, dc + 0.85, 0, h, 0, out, 0x6a5040);
     }
+    g.surf(SURF.plain);
     for (const s of [dc - 0.85, dc + 0.85]) beam(g, f.at(s, 0.95, 2.0), f.at(s, lift + 0.9, 0.1), 0.05, IRON);
     // Areaway railing along the front, the basement window below.
     for (const [a, b] of [
@@ -592,7 +604,8 @@ function entrance(c: Ctx, f: Face, x0: number, x1: number, nb: number, bw: numbe
     if (i === door) continue;
     homeWindow(c, f, x0 + bw * (i + 0.5), c.stoop ? 0.4 : 0, ww, 1.6, c.stoop ? 0.9 : 1.0);
   }
-  if (!c.stoop) f.box(g, x0, x1, 0, 0.45, 0, 0.05, darken(c.wall, 0.72));
+  if (!c.stoop) f.box(g.surf(SURF.stone), x0, x1, 0, 0.45, 0, 0.05, darken(c.wall, 0.72));
+  g.surf(SURF.plain);
 }
 
 /**
@@ -608,7 +621,7 @@ function loft(c: Ctx): number {
   const x1 = w / 2;
   const z0 = -d / 2;
   const z1 = d / 2;
-  g.box(x0, 0, z0, x1, H, z1, c.wall);
+  g.surf(c.skin).box(x0, 0, z0, x1, H, z1, c.wall);
   const front = new Face('+z', z1);
   const back = new Face('-z', z0);
   const nb = Math.max(2, Math.round(w / 2.6));
@@ -618,8 +631,9 @@ function loft(c: Ctx): number {
   for (const f of [front, back]) {
     for (let i = 0; i <= nb; i++) {
       const s = x0 + bw * i;
-      f.box(g, Math.max(x0, s - 0.2), Math.min(x1, s + 0.2), 0, H, 0, 0.16, pil);
+      f.box(g.surf(c.skin), Math.max(x0, s - 0.2), Math.min(x1, s + 0.2), 0, H, 0, 0.16, pil);
     }
+    g.surf(SURF.plain);
     for (let fl = 0; fl < n; fl++) {
       const y = fl * LOFT_STOREY;
       for (let i = 0; i < nb; i++) {
@@ -636,7 +650,8 @@ function loft(c: Ctx): number {
   // Loading doors on the dock.
   const dockOut = 1.6;
   const dockH = 1.1;
-  f2(front, g, x0 + 0.2, x1 - 0.2, 0, dockH, 0, dockOut, CONCRETE);
+  f2(front, g.surf(SURF.concrete), x0 + 0.2, x1 - 0.2, 0, dockH, 0, dockOut, CONCRETE);
+  g.surf(SURF.plain);
   for (let i = 0; i < nb; i += 2) {
     const s0 = x0 + bw * i + 0.35;
     const s1 = x0 + bw * (i + 1) - 0.35;
@@ -666,8 +681,9 @@ function loft(c: Ctx): number {
     if (room > 9 && rng.chance(0.25)) {
       const cx = x1 - 1.2;
       const cz = z0 + 1.2;
-      g.prism(cx, cz, H, H + 9, 0.7, 10, darken(c.wall, 0.9));
+      g.surf(SURF.brick).prism(cx, cz, H, H + 9, 0.7, 10, darken(c.wall, 0.9));
       g.prism(cx, cz, H + 8.6, H + 9.2, 0.85, 10, darken(c.wall, 0.7));
+      g.surf(SURF.plain);
       p.lit(cx - 0.08, H + 9.2, cz - 0.08, cx + 0.08, H + 9.4, cz + 0.08, 0xff2a2a, tags.beacon(rng.next(), 2.2));
       top = Math.max(top, H + 9.4);
     }
@@ -695,7 +711,7 @@ function shed(c: Ctx): number {
   const x1 = w / 2;
   const z0 = -d / 2;
   const z1 = d / 2;
-  g.box(x0, 0, z0, x1, He, z1, col);
+  g.surf(SURF.corrugated).box(x0, 0, z0, x1, He, z1, col);
   // Gable ends.
   for (const z of [z1, z0]) {
     const f = z > 0;
@@ -710,6 +726,7 @@ function shed(c: Ctx): number {
   para(g, [x0 - 0.25, He - 0.02, z0 - 0.25], [w / 2 + 0.25, rise + 0.02, 0], [0, 0.08, 0], [0, 0, d + 0.5], roof);
   para(g, [0, He + rise, z0 - 0.25], [w / 2 + 0.25, -rise - 0.02, 0], [0, 0.08, 0], [0, 0, d + 0.5], roof);
   if (c.fine) g.box(-0.3, He + rise, z0 + 0.5, 0.3, He + rise + 0.35, z1 - 0.5, roof);
+  g.surf(SURF.plain);
   const front = new Face('+z', z1);
   // Ribs on the walls.
   if (c.fine) {
@@ -749,7 +766,8 @@ function liteBlock(c: Ctx): number {
   const x1 = w / 2;
   const z0 = -d / 2;
   const z1 = d / 2;
-  g.box(x0, 0, z0, x1, H, z1, c.type === 'shed' ? darken(rng.pick(SHED_COLORS), 0.9) : c.wall);
+  g.surf(c.type === 'shed' ? SURF.corrugated : c.skin).box(x0, 0, z0, x1, H, z1, c.type === 'shed' ? darken(rng.pick(SHED_COLORS), 0.9) : c.wall);
+  g.surf(SURF.plain);
   const faces = [new Face('+z', z1), new Face('-z', z0), new Face('+x', x1), new Face('-x', x0)];
   const storey = loftish ? LOFT_STOREY : STOREY;
   const first = c.type === 'shed' ? 1 : loftish ? 0 : 1;
@@ -776,11 +794,13 @@ function liteBlock(c: Ctx): number {
   }
   if (c.type !== 'shed') {
     const t = 0.2;
+    g.surf(c.skin);
     g.box(x0, H, z0, x1, H + 0.6, z0 + t, c.wall);
     g.box(x0, H, z1 - t, x1, H + 0.6, z1, c.wall);
     g.box(x0, H, z0, x0 + t, H + 0.6, z1, c.wall);
     g.box(x1 - t, H, z0, x1, H + 0.6, z1, c.wall);
-    g.box(x0 + t, H, z0 + t, x1 - t, H + 0.03, z1 - t, TAR);
+    g.surf(SURF.tar).box(x0 + t, H, z0 + t, x1 - t, H + 0.03, z1 - t, TAR);
+    g.surf(SURF.plain);
     if (rng.chance(0.25) && w > 4 && d > 4 && H + 5 < c.maxH) {
       const tx = x0 + w * rng.range(0.3, 0.7);
       const tz = z0 + d * 0.5;
@@ -791,7 +811,8 @@ function liteBlock(c: Ctx): number {
         [0.6, 0.6],
       ])
         g.box(tx + dx - 0.06, H, tz + dz - 0.06, tx + dx + 0.06, H + 1.9, tz + dz + 0.06, STEEL);
-      g.prism(tx, tz, H + 1.9, H + 4, 0.95, 8, WOOD, 0, Math.PI * 2, false);
+      g.surf(SURF.wood).prism(tx, tz, H + 1.9, H + 4, 0.95, 8, WOOD, 0, Math.PI * 2, false);
+      g.surf(SURF.plain);
       g.cone(tx, tz, H + 4, 0.8, 1.05, 8, 0x3a2e26);
       return H + 4.8;
     }

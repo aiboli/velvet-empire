@@ -57,9 +57,10 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-  // A few levels per channel, dithered.
+  // A few levels per channel, with a light ordered dither: enough to break the bands, not so
+  // much that it buries the surfaces' own texture.
   float b = bayer(gl_FragCoord.xy / ${'${SCALE}'});
-  gl_FragColor.rgb = floor(gl_FragColor.rgb * uLevels + b) / uLevels;
+  gl_FragColor.rgb = floor(gl_FragColor.rgb * uLevels + 0.5 + (b - 0.5) * 0.5) / uLevels;
 }`;
 
 export class PixelPreview {
@@ -86,7 +87,7 @@ export class PixelPreview {
         uTexel: { value: new THREE.Vector2() },
         uNear: { value: 0.5 },
         uFar: { value: 1000 },
-        uLevels: { value: 7 },
+        uLevels: { value: 11 },
       },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: composite.replace('${SCALE}', scale.toFixed(1)),

@@ -23,6 +23,8 @@ import { NoirParts } from '../../render/noir/parts';
 import { makeNoirCar, makeNoirCompanyCar, makeNoirPoliceCar, writeLamp } from '../../render/noir/street';
 import { makeNoirVenue, noirLot } from '../../render/noir/venues';
 import { PixelPreview } from './pixel';
+import { SURF } from '../../render/noir/surface';
+import { safeBloom } from '../../render/safeShading';
 
 /**
  * City kit showroom (dev only): every building archetype, the venue models and the trees, in
@@ -84,6 +86,7 @@ const camArg = hash.get('cam')?.split(',').map(Number);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.4, 0.35, 0.92);
+safeBloom(bloom);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const pixel = new PixelPreview(renderer, 3);
@@ -241,16 +244,17 @@ function buildNoir(th: CityTheme) {
   });
 
   // The ground: sidewalks and a road in front of each row, so the pools of light have somewhere to fall.
-  const g = new Geo({ color: true });
+  const g = new Geo({ color: true, surface: true });
   const x0 = -12;
   const x1 = 6 * COL + 8;
-  g.quad([x0, 0, ROW * NOIR_ROWS.length], [x1, 0, ROW * NOIR_ROWS.length], [x1, 0, -12], [x0, 0, -12], th.sidewalk);
+  g.surf(SURF.paving).quad([x0, 0, ROW * NOIR_ROWS.length], [x1, 0, ROW * NOIR_ROWS.length], [x1, 0, -12], [x0, 0, -12], th.sidewalk);
   for (let row = 0; row < NOIR_ROWS.length; row++) {
     const z0 = row * ROW + 5.9;
     const z1 = z0 + 7.2;
-    g.quad([x0, 0.01, z1], [x1, 0.01, z1], [x1, 0.01, z0], [x0, 0.01, z0], th.road);
+    g.surf(SURF.asphalt).quad([x0, 0.01, z1], [x1, 0.01, z1], [x1, 0.01, z0], [x0, 0.01, z0], th.road);
+    g.surf(SURF.paint);
     for (let x = x0 + 1; x < x1 - 2; x += 4) g.quad([x, 0.02, z0 + 3.68], [x + 1.8, 0.02, z0 + 3.68], [x + 1.8, 0.02, z0 + 3.52], [x, 0.02, z0 + 3.52], th.roadLine);
-    g.box(x0, 0, z0 - 0.18, x1, 0.12, z0, th.stone ?? 0x55524e);
+    g.surf(SURF.kerb).box(x0, 0, z0 - 0.18, x1, 0.12, z0, th.stone ?? 0x55524e);
   }
   const groundMesh = new THREE.Mesh(g.build(), noirMaterials().ground);
   groundMesh.receiveShadow = true;
