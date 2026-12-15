@@ -1,5 +1,5 @@
 import { add, closestOnSeg, dist, dot, inAny, lerp, mul, norm, right, sub } from '../plan/geom';
-import { getStreetCrossings } from '../plan/streets';
+import { buildFootpaths } from '../plan/footpaths';
 import type { CityPlan, PlanEdge, Pt } from '../plan/types';
 
 /**
@@ -45,7 +45,7 @@ export class RoadRouter {
   private stopClearance = new Map<number, number>();
 
   constructor(private plan: CityPlan) {
-    if (plan.id === 'rustport') for (const crossing of getStreetCrossings(plan)) {
+    if (plan.id === 'rustport') for (const crossing of buildFootpaths(plan).crossings) {
       const node = plan.nodes[crossing.node];
       this.stopClearance.set(crossing.edge * 2 + Number(plan.edges[crossing.edge].b === node.id),
         dot(sub(crossing.stop, node.p), crossing.outward) + CAR_HALF);
@@ -342,7 +342,7 @@ function measure(pts: Pt[]): Route {
 }
 
 /** Where the route is `s` along it. */
-function pointAt(r: Route, s: number): Pt {
+export function pointAt(r: Route, s: number): Pt {
   if (r.pts.length === 1) return r.pts[0];
   const d = Math.max(0, Math.min(r.len, s));
   let i = 1;

@@ -175,7 +175,7 @@ function homeRoom(g: Ctx, x: number, y: number, w: number, h: number, room: numb
 }
 
 function paintHomes(day: Ctx, lit: Ctx, rng: Rng) {
-  for (let i = 0; i <= DOOR.black; i++) {
+  for (let i = 0; i < A / HOME_W; i++) {
     const x = i * HOME_W;
     const frame = i < 8 ? '#1b211e' : '#cbc2a8';
     const room = i % 8;
@@ -190,10 +190,10 @@ function paintHomes(day: Ctx, lit: Ctx, rng: Rng) {
       [f, rail - 2],
       [rail + 3, HOME_H - f],
     ];
-    for (const [y0, y1] of panes) {
-      glassDay(day, gx, y0, gw, y1 - y0, rng);
-      homeRoom(lit, gx, y0, gw, y1 - y0, room, new Rng(i * 31 + 7));
-    }
+    // One room behind both panes so a lamp or a silhouette appears only once.
+    for (const [y0, y1] of panes) glassDay(day, gx, y0, gw, y1 - y0, rng);
+    homeRoom(lit, gx, f, gw, HOME_H - f * 2, room, new Rng(i * 31 + 7));
+    rect(lit, gx, rail - 2, gw, 5, '#000');
     // By day, a hint of what's inside: curtains, blinds.
     day.globalAlpha = 0.35;
     if (room === 1 || room === 3) {
@@ -409,7 +409,7 @@ function paintFactory(day: Ctx, lit: Ctx, rng: Rng) {
 /** Doors (and shutters, boards) in 64×128 cells. */
 function paintDoors(day: Ctx, lit: Ctx, rng: Rng) {
   const y = 512;
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i <= DOOR.black; i++) {
     const x = i * 64;
     rect(lit, x, y, 64, 128, '#000');
     const panel = (c: string, dark: string) => {

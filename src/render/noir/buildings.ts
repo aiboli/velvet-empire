@@ -6,7 +6,7 @@ import { tags } from './light';
 import { Face, NoirParts, beam, para } from './parts';
 import { SURF } from './surface';
 import { BLADES, INTERIOR, PAINTED, SHOPS, neonHours, type ShopDef } from './shops';
-import { DOOR, WIN, bladeUV, boardUV, doorUV, factoryUV, homeUV, neonIndex, neonUV, paintedUV, shopUV } from './textures';
+import { DOOR, WIN, bladeUV, boardUV, doorUV, factoryUV, homeUV, muralUV, neonIndex, neonUV, officeUV, paintedUV, shopUV } from './textures';
 
 /**
  * The noir building kit (Rustport): soot-dark brick tenements with cast-iron shopfronts, zig-zag
@@ -72,6 +72,7 @@ export type NoirArchetype = 'tenement' | 'loft' | 'shed';
 
 export interface NoirSpec {
   type: NoirArchetype;
+  commercial?: 'hotel' | 'tower' | 'arcade';
   /** Storeys, ground floor included. */
   floors: number;
   w: number;
@@ -117,8 +118,12 @@ export function planNoir(rng: Rng, style: BuildingStyle, district: string, w: nu
   }
   if (type === 'loft') while (floors > 1 && floors * LOFT_STOREY + 1 > maxH) floors--;
   const brownstone = family === 'brownstone';
+  const commercial = !lite && type === 'tenement' && floors >= 2 && w >= 4.5
+    ? style === 'tower' ? 'tower' : style === 'slab' ? 'hotel' : style === 'streamline' ? 'arcade' : undefined
+    : undefined;
   return {
     type,
+    commercial,
     floors,
     w,
     d,
@@ -130,7 +135,7 @@ export function planNoir(rng: Rng, style: BuildingStyle, district: string, w: nu
     frame: family === 'clap' || rng.chance(0.3) ? 1 : 0,
     busy: look.busy * rng.range(0.85, 1.15),
     shops: look.shops,
-    stoop: brownstone && rng.chance(0.7),
+    stoop: brownstone && rng.chance(0.7) && !commercial,
     skin: brownstone ? SURF.stone : family === 'clap' ? SURF.clap : SURF.brick,
   };
 }
@@ -150,6 +155,7 @@ export function writeNoirBuilding(p: NoirParts, rng: Rng, spec: NoirSpec): numbe
   if (spec.lite) return liteBlock(c);
   if (spec.type === 'loft') return loft(c);
   if (spec.type === 'shed') return shed(c);
+  if (spec.commercial) return commercialBlock(c);
   return tenement(c);
 }
 
@@ -546,6 +552,8 @@ function tenement(c: Ctx): number {
     for (let f = 1; f < n; f++) {
       for (let i = 0; i < ns; i++) homeWindow({ ...c, fine: false }, side, z0 + (d / ns) * (i + 0.5), G + (f - 1) * STOREY, 0.85);
     }
+  } else if (n >= 2 && rng.chance(0.42)) {
+    tradeMural(c, H);
   }
 
   roofEdge(c, x0, z0, x1, z1, H, 0.7);
@@ -670,6 +678,7 @@ function loft(c: Ctx): number {
     f2(front, g, x1 - 0.45, x1 - 0.33, 0, H, 0.16, 0.28, 0x2a2a2e);
   }
   // The painted name.
+  if (rng.chance(0.78)) tradeMural(c, H);
   if (w >= 7) p.board(front.side, x0 + 0.5, x1 - 0.5, H - 1.35, H - 0.35, front.plane + 0.17, paintedUV(rng.int(0, PAINTED.length - 1)), tags.none);
   cornice(c, front, x0, x1, H, c.trim, false);
   roofEdge(c, x0, z0, x1, z1, H, 0.6);
@@ -818,4 +827,89 @@ function liteBlock(c: Ctx): number {
     }
   }
   return H + 0.6;
+}
+
+/** Faded freight, ice and textile ads on otherwise blind party walls. */
+function tradeMural(c: Ctx, top: number) {
+  const w = Math.min(c.d - 0.64, (top - 1.3) * 0.86, 6.4);
+  if (w < 2.4) return;
+  const side = c.rng.chance(0.5) ? 1 : -1;
+  const which = c.district === 'mill' ? 2 : c.district === 'docks' ? 0 : c.rng.int(0, 2);
+  c.p.board(side === 1 ? '+x' : '-x', -w / 2, w / 2, top - 0.68 - w * 1.15, top - 0.68, side * (c.w / 2 + 0.035), muralUV(which), tags.none);
+}
+
+/** Three commercial silhouettes. Fluted piers tie the office bays together vertically,
+ * the hotel carries a suspended blade, and the low arcades have wraparound speed lines. */
+function commercialBlock(c: Ctx) {
+  const { w, d, p, floors, rng, commercial } = c;
+  const hotel = commercial === 'hotel';
+  const tower = commercial === 'tower';
+  const x = w / 2, z = d / 2, h = tenementHeight(floors);
+  const g = p.solid;
+  const front = new Face('+z', z);
+  const limestone = rng.pick([0xada189, 0x9c927f, 0x877f71]);
+  const metal = rng.pick([0x395751, 0x374342, 0x4a3933]);
+  const bronze = 0xad8655;
+  const seed = rng.next();
+  const light = tags.neon(seed, 18.25 + seed * 0.5, hotel ? 6 : 2);
+  const enamel = hotel ? 0xff5933 : tower ? 0xffc471 : 0x61cdc4;
+  g.surf(SURF.stone).box(-x, 0, -z, x, GROUND, z, limestone);
+  g.surf(hotel ? SURF.brick : SURF.stone).box(-x, GROUND, -z, x, h, z, hotel ? c.wall : darken(limestone, 0.73));
+  g.surf(SURF.plain);
+  const shop = hotel ? SHOPS.find(s => s.id === 'hotel')! : rng.pick(SHOPS.filter(s => ['diner', 'bar', 'cafe', 'pharmacy', 'billiards'].includes(s.id)));
+  shopfront(c, front, -x, x, GROUND, shop);
+  const faces = [front, new Face('-z', -z), new Face('-x', -x), new Face('+x', x)];
+  for (const f of faces) {
+    const span = f.side.endsWith('z') ? w : d;
+    const bays = Math.max(2, Math.floor(span / 1.66));
+    const width = span / bays;
+    const end = span / 2;
+    f.box(g, -end, end, GROUND - 0.08, GROUND + 0.27, 0, 0.16, metal);
+    f.box(g, -end, end, h - 0.16, h + 0.08, 0, 0.16, limestone);
+    if (commercial === 'arcade') {
+      for (const y of [GROUND + 0.08, h - 0.21]) {
+        f.box(g, -end, end, y, y + 0.055, 0.16, 0.2, bronze);
+        const a = f.at(-end, y + 0.08, 0.16), b = f.at(end, y + 0.13, 0.2);
+        p.lit(...a, ...b, enamel, light);
+      }
+    }
+    for (let k = 0; k < bays; k++) {
+      const mid = (k + 0.5) * width - end;
+      const hw = width * 0.31;
+      if (tower || f === front) {
+        const top = h + (tower ? 0.7 : 0.2);
+        const pier = mid - width / 2 + 0.12;
+        f.box(g, pier - 0.105, pier + 0.105, GROUND + 0.28, top, 0, 0.14, limestone);
+        if (tower) f.box(g, pier - 0.038, pier + 0.038, h - 1.6, top, 0.14, 0.18, bronze);
+      }
+      for (let i = 1; i < floors; i++) {
+        const y = GROUND + (i - 1) * STOREY;
+        const uv = hotel ? homeUV(WIN.home(0, rng.int(0, 7))) : officeUV(rng.int(0, 3));
+        const tag = tags.window(rng.next(), hotel ? 1.08 : 0.68);
+        p.pane(f.side, mid - hw, mid + hw, y + 0.56, y + 2.62, f.plane + f.sign * 0.025, uv, tag);
+        f.box(g, mid - hw - 0.05, mid + hw + 0.05, y + 0.4, y + 0.56, 0, 0.12, metal);
+      }
+    }
+  }
+  if (hotel) {
+    bladeSign(c, front, x - 0.26, 3.83, Math.min(10, h - 0.2), seed > 0.6 ? 1 : 0, seed, [18.25, 6]);
+    if (floors > 2) fireEscape(c, faces[1], -x + 0.3, Math.min(x - 0.3, -x + 3.5), Array.from({ length: floors - 1 }, (_, i) => GROUND + i * STOREY));
+  }
+  roofEdge(c, -x, -z, x, z, h, 0.52);
+  if (!tower || h + 3.6 > c.maxH) {
+    roofClutter(c, -x + 0.25, -z + 0.25, x - 0.25, z - 0.25, h + 0.04, c.maxH - h - 0.2, false);
+    return h + 0.72;
+  }
+  // Stepped setbacks with copper roof and corner fins, kept under the visibility cap.
+  for (let tier = 0; tier < 3; tier++) {
+    const a = x * (0.78 - tier * 0.2), b = z * (0.78 - tier * 0.2);
+    const y = h + tier * 1.15;
+    g.surf(SURF.stone).box(-a, y, -b, a, y + 1.12, b, limestone);
+    g.surf(SURF.plain).box(-a - 0.06, y + 1.08, -b - 0.06, a + 0.06, y + 1.17, b + 0.06, metal);
+    for (const side of [-1, 1]) {
+      const edge = side * (b + 0.02);
+      p.lit(-a + 0.1, y + 0.67, edge - 0.025, a - 0.1, y + 0.83, edge + 0.025, enamel, light);
+    }
+  }
+  return h + 3.47;
 }

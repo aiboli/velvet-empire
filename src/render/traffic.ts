@@ -6,10 +6,10 @@ import { box, glows, merge, vcMat, xf } from './props';
 import { sound, type Loop } from '../audio/engine';
 import { noirMaterials } from './noir/light';
 import { noirCarriage } from './noir/street';
+import { StreetLife } from './noir/streetLife';
 
 /**
- * What moves on its own in the city: a train on the railway now and then. (Random cars and
- * pedestrians are gone: the cars on the streets are your drivers' — render/fleet.ts.)
+ * Ambient city motion. Player bookings and their drivers live in render/fleet.ts.
  */
 
 /** Rotation about y that points a model's +x along a map direction. */
@@ -29,11 +29,13 @@ interface Train {
 const CAR_GAP = 8.6;
 
 export class Traffic {
+  private readonly streetLife?: StreetLife;
   private train: Train | null = null;
   /** The train's rumble while it's running (follows the lead car). */
   private rumble: Loop | null = null;
 
   constructor(root: THREE.Group, plan: CityPlan, rng: Rng, noir = false) {
+    if (plan.id === 'rustport') this.streetLife = new StreetLife(root, plan);
     if (plan.rail) this.train = makeTrain(root, plan.rail.line, rng, noir);
   }
 
@@ -44,6 +46,7 @@ export class Traffic {
   }
 
   update(dt: number) {
+    this.streetLife?.update(Math.min(dt, 0.15));
     const tr = this.train;
     if (!tr) return;
     if (tr.wait > 0) {

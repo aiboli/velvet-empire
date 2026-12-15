@@ -5,7 +5,7 @@ import { legsOf } from '../sim/schedule';
 import { makeNoirCompanyCar } from './noir/street';
 import { box, glows, makeCar, merge, xf } from './props';
 import { headingOf } from './traffic';
-import { RoadRouter, along, type Route } from './routes';
+import { RoadRouter, along, roadHeight, type Route } from './routes';
 import type { CityPlan, Pt } from '../plan/types';
 
 /**
@@ -20,7 +20,7 @@ import type { CityPlan, Pt } from '../plan/types';
  *     drive, and it sets off for a drive that starts somewhere else in time to be there for it.
  *     A trip it has started it finishes, so new bookings never move a car that's standing still.
  *
- * No traffic lights or other traffic yet: cars just follow the roads (render/routes.ts).
+ * Booked rides stay on simulation time, independent of decorative street traffic.
  */
 
 /** Company car: a black saloon with a small pink roof light. */
@@ -78,12 +78,12 @@ export class Fleet {
 
   constructor(
     private root: THREE.Group,
-    plan: CityPlan,
+    private readonly cityPlan: CityPlan,
     private cityId: string,
     /** Rustport's noir kit: black 1950s sedans. */
     private noir = false,
   ) {
-    this.router = new RoadRouter(plan);
+    this.router = new RoadRouter(cityPlan);
   }
 
   /** Every frame: where each of the city's drivers' cars is right now. */
@@ -219,7 +219,7 @@ export class Fleet {
     const at = along(route, u * route.len);
     const dir = x.u1 >= x.u0 ? at.dir : { x: -at.dir.x, y: -at.dir.y };
     car.obj.visible = true;
-    car.obj.position.set(at.p.x, 0.04, at.p.y);
+    car.obj.position.set(at.p.x, roadHeight(this.cityPlan, at.p), at.p.y);
     car.obj.rotation.y = headingOf(dir);
   }
 
@@ -232,7 +232,7 @@ export class Fleet {
     const back = n * PARK_GAP;
     const p: Pt = { x: spot.at.x - spot.dir.x * back, y: spot.at.y - spot.dir.y * back };
     car.obj.visible = true;
-    car.obj.position.set(p.x, 0.04, p.y);
+    car.obj.position.set(p.x, roadHeight(this.cityPlan, p), p.y);
     car.obj.rotation.y = headingOf(spot.dir);
   }
 }

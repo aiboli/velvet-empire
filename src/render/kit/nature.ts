@@ -76,7 +76,7 @@ function palm(g: Geo, leaf: [number, number]) {
 }
 
 function blob(g: Geo, cx: number, cy: number, cz: number, r: number, color: number) {
-  const ico = new THREE.IcosahedronGeometry(r, 0).toNonIndexed();
+  const ico = new THREE.IcosahedronGeometry(r, 0);
   const pos = ico.getAttribute('position');
   for (let i = 0; i < pos.count; i += 3) {
     const v = (k: number): V3 => [cx + pos.getX(i + k), cy + pos.getY(i + k) * 0.85, cz + pos.getZ(i + k)];

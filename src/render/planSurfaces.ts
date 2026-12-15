@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import type { CityTheme } from '../config/cities';
-import { add, difference, dist, inPoly, intersection, mul, norm, offset, right, shapes, sub, type Shape } from '../plan/geom';
+import { add, difference, dist, inPoly, intersection, lerp, mul, norm, offset, right, segInside, segOutside, shapes, sub, type Shape } from '../plan/geom';
 import type { CityPlan, PlanBlock, Poly, Pt } from '../plan/types';
 import { Geo } from './kit/geo';
 import { BASE_Y } from './layout';
 import { SURF } from './noir/surface';
+import { buildFootpaths } from '../plan/footpaths';
+import { CROSSWALK_HALF_DEPTH, getMedianSpans, junctionMouth } from '../plan/streets';
 
 /**
  * The flat parts of a city, written straight from its plan: ground, roads and their markings,
@@ -148,7 +150,27 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
   // Roads, then the bits over the river become bridges.
   const water = plan.river?.water ?? [];
   fillShapes(g.surf(SURF.asphalt), shapes(plan.roadArea), 0.02, th.road);
+  const bridgePaths: Poly[] = [];
   if (water.length) {
+    if (plan.id === 'rustport') {
+      for (const { line, side } of buildFootpaths(plan).bridges) {
+        for (let i = 1; i < line.length; i++) {
+          const a = line[i - 1], b = line[i];
+          const out = mul(right(norm(sub(b, a))), side);
+          // Stone footway with an iron parapet on the river side. The bank rail
+          // below is cut at the approaches, so it never blocks a pedestrian.
+          bar(g.surf(SURF.paving), a, b, 1.8, -0.65, 0.36, th.sidewalk);
+          const off = (p: Pt, t: number) => add(p, mul(out, t));
+          bridgePaths.push([off(a, -1), off(b, -1), off(b, 1), off(a, 1)]);
+          const length = dist(a, b), n = Math.ceil(length / 1.45);
+          for (const y of [0.46, 0.94, 1.32]) bar(g.surf(SURF.plain), off(a, 0.76), off(b, 0.76), 0.09, y, y + 0.08, RAILING);
+          for (let j = 0; j <= n; j++) {
+            const p = off(lerp(a, b, j / n), 0.76);
+            g.prism(p.x, p.y, 0.36, 1.46, 0.1, 6, RAILING);
+          }
+        }
+      }
+    }
     for (const deck of intersection(plan.roadArea, water)) {
       fillPolys(g.surf(SURF.asphalt), [deck], 0.3, th.road);
       g.surf(SURF.stone);
@@ -161,13 +183,104 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
         const out = inPoly(add(mid, mul(n, 0.2)), deck) ? mul(n, -1) : n;
         wallEdge(g, p, q, -1.4, 0.3, STONE, out);
         // A parapet on the sides that face the water, not the road.
-        if (!inArea(add(mid, mul(out, 0.6)), plan.roadArea))
+        if (!bridgePaths.length && !inArea(add(mid, mul(out, 0.6)), plan.roadArea))
           bar(g.surf(SURF.plain), add(p, mul(out, -0.2)), add(q, mul(out, -0.2)), 0.35, 0.3, 1.15, RAILING);
       }
     }
   }
 
-  // Lane markings and zebra crossings.
+  if (th.kit === 'noir') paintRustport(g, plan, th, isNear);
+  else paintPop(g, plan, th, isNear);
+
+  // Blocks: kerbed slabs with paving where buildings stand; parks, quays, plazas and beaches.
+  const paving = darken(th.sidewalk, 0.93);
+  const kerb = darken(th.sidewalk, 0.86);
+  for (const b of plan.blocks) {
+    const top = b.kind === 'beach' ? 0.06 : BASE_Y;
+    walls(g.surf(b.kind === 'quay' ? SURF.stone : SURF.kerb), b.poly, 0, top, b.kind === 'quay' ? STONE : kerb);
+    g.surf(SURF.paving);
+    if (b.kind === 'city') {
+      fillPolys(g, [b.poly], top, th.sidewalk);
+      fillPolys(g, b.inner, top + 0.012, paving);
+    } else if (b.kind === 'park') {
+      fillPolys(g, [b.poly], top, th.sidewalk);
+      const lawn = offset([b.poly], -1.4);
+      fillPolys(g.surf(SURF.grass), lawn, top + 0.02, th.park);
+      parkPaths(g.surf(SURF.gravel), b, lawn, top + 0.03, paving);
+    } else if (b.kind === 'quay') {
+      fillPolys(g.surf(SURF.setts), [b.poly], top, QUAY);
+      for (let i = 0; i < b.poly.length; i++) {
+        const p = b.poly[i];
+        const q = b.poly[(i + 1) % b.poly.length];
+        const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+        const n = right(norm(sub(q, p)));
+        const out = inPoly(add(mid, mul(n, 0.2)), b.poly) ? mul(n, -1) : n;
+        const beyond = add(mid, mul(out, 2));
+        if (plan.sea.some((s) => inPoly(beyond, s)) || water.some((w) => inPoly(beyond, w))) quayEdges.push([p, q]);
+      }
+    } else if (b.kind === 'beach') fillPolys(g.surf(SURF.gravel), [b.poly], top, SAND);
+    else fillPolys(g.surf(SURF.setts), [b.poly], top, paving);
+
+    if (b.kind === 'city' || b.kind === 'park' || b.kind === 'plaza') {
+      for (let i = 0; i < b.poly.length; i++) {
+        const p = b.poly[i];
+        const q = b.poly[(i + 1) % b.poly.length];
+        const L = dist(p, q);
+        if (L < 3) continue;
+        const d = norm(sub(q, p));
+        const n = right(d);
+        const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+        const out = inPoly(add(mid, mul(n, 0.2)), b.poly) ? mul(n, -1) : n;
+        if (th.kit === 'noir' && isNear(mid) && inArea(add(mid, mul(out, 0.35)), plan.roadArea))
+          gutter(g, p, q, out, (i + b.id) % 3 === 0);
+        for (let s = 2; s < L - 2; s += 3.5) kerbs.push({ p: add(add(p, mul(d, s)), mul(out, -0.55)), out, block: b.id });
+      }
+    }
+  }
+
+  // The river: water below, stone walls, a quay walk with railings on both banks.
+  if (plan.river) {
+    const walk = difference(difference(plan.river.banks, water), plan.roadArea);
+    for (const w of walk) {
+      fillPolys(g.surf(SURF.paving), [w], BASE_Y, th.sidewalk);
+      walls(g.surf(SURF.kerb), w, 0, BASE_Y, kerb);
+    }
+    for (const w of water) {
+      for (let i = 0; i < w.length; i++) {
+        const p = w[i];
+        const q = w[(i + 1) % w.length];
+        const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+        if (inArea(mid, plan.roadArea)) continue;
+        const n = right(norm(sub(q, p)));
+        const inward = inPoly(add(mid, mul(n, 0.2)), w) ? n : mul(n, -1);
+        wallEdge(g.surf(SURF.stone), p, q, -1.6, BASE_Y, STONE, inward);
+        if (dist(p, q) > 0.5 && plan.land.some((l) => inPoly(mid, l))) {
+          const a = add(p, mul(inward, -0.25)), b = add(q, mul(inward, -0.25));
+          const spans = bridgePaths.length ? segOutside(a, b, [...bridgePaths, ...plan.roadArea]) : [[0, 1]];
+          for (const [lo, hi] of spans) bar(g.surf(SURF.plain), lerp(a, b, lo), lerp(a, b, hi), 0.12, BASE_Y, BASE_Y + 0.95, RAILING);
+        }
+      }
+    }
+  }
+
+  // The railway bed (rails, sleepers and the bridge deck are props).
+  if (plan.rail) {
+    const bed = difference(intersection(plan.rail.bed, plan.land), [...plan.roadArea, ...water]);
+    for (const b of bed) {
+      fillPolys(g.surf(SURF.gravel), [b], 0.12, GRAVEL);
+      walls(g, b, 0, 0.12, darken(GRAVEL, 0.85));
+    }
+    for (const deck of intersection(plan.rail.bed, water)) {
+      fillPolys(g.surf(SURF.gravel), [deck], 0.32, darken(GRAVEL, 0.8));
+      walls(g.surf(SURF.stone), deck, -1.4, 0.32, STONE);
+    }
+  }
+
+  return { geo: g, kerbs, quayEdges };
+}
+
+function paintPop(g: Geo, plan: CityPlan, th: CityTheme, isNear: (p: Pt) => boolean) {
+  const STONE = th.stone ?? POP_STONE;
   const line = th.roadLine;
   const reach = (nodeId: number, except: number) => {
     const n = plan.nodes[nodeId];
@@ -213,86 +326,6 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
       }
     }
   }
-
-  // Blocks: kerbed slabs with paving where buildings stand; parks, quays, plazas and beaches.
-  const paving = darken(th.sidewalk, 0.93);
-  const kerb = darken(th.sidewalk, 0.86);
-  for (const b of plan.blocks) {
-    const top = b.kind === 'beach' ? 0.06 : BASE_Y;
-    walls(g.surf(b.kind === 'quay' ? SURF.stone : SURF.kerb), b.poly, 0, top, b.kind === 'quay' ? STONE : kerb);
-    g.surf(SURF.paving);
-    if (b.kind === 'city') {
-      fillPolys(g, [b.poly], top, th.sidewalk);
-      fillPolys(g, b.inner, top + 0.012, paving);
-    } else if (b.kind === 'park') {
-      fillPolys(g, [b.poly], top, th.sidewalk);
-      const lawn = offset([b.poly], -1.4);
-      fillPolys(g.surf(SURF.grass), lawn, top + 0.02, th.park);
-      parkPaths(g.surf(SURF.gravel), b, lawn, top + 0.03, paving);
-    } else if (b.kind === 'quay') {
-      fillPolys(g.surf(SURF.setts), [b.poly], top, QUAY);
-      for (let i = 0; i < b.poly.length; i++) {
-        const p = b.poly[i];
-        const q = b.poly[(i + 1) % b.poly.length];
-        const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
-        const n = right(norm(sub(q, p)));
-        const out = inPoly(add(mid, mul(n, 0.2)), b.poly) ? mul(n, -1) : n;
-        const beyond = add(mid, mul(out, 2));
-        if (plan.sea.some((s) => inPoly(beyond, s)) || water.some((w) => inPoly(beyond, w))) quayEdges.push([p, q]);
-      }
-    } else if (b.kind === 'beach') fillPolys(g.surf(SURF.gravel), [b.poly], top, SAND);
-    else fillPolys(g.surf(SURF.setts), [b.poly], top, paving);
-
-    if (b.kind === 'city' || b.kind === 'park' || b.kind === 'plaza') {
-      for (let i = 0; i < b.poly.length; i++) {
-        const p = b.poly[i];
-        const q = b.poly[(i + 1) % b.poly.length];
-        const L = dist(p, q);
-        if (L < 3) continue;
-        const d = norm(sub(q, p));
-        const n = right(d);
-        const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
-        const out = inPoly(add(mid, mul(n, 0.2)), b.poly) ? mul(n, -1) : n;
-        for (let s = 2; s < L - 2; s += 3.5) kerbs.push({ p: add(add(p, mul(d, s)), mul(out, -0.55)), out, block: b.id });
-      }
-    }
-  }
-
-  // The river: water below, stone walls, a quay walk with railings on both banks.
-  if (plan.river) {
-    const walk = difference(difference(plan.river.banks, water), plan.roadArea);
-    for (const w of walk) {
-      fillPolys(g.surf(SURF.paving), [w], BASE_Y, th.sidewalk);
-      walls(g.surf(SURF.kerb), w, 0, BASE_Y, kerb);
-    }
-    for (const w of water) {
-      for (let i = 0; i < w.length; i++) {
-        const p = w[i];
-        const q = w[(i + 1) % w.length];
-        const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
-        if (inArea(mid, plan.roadArea)) continue;
-        const n = right(norm(sub(q, p)));
-        const inward = inPoly(add(mid, mul(n, 0.2)), w) ? n : mul(n, -1);
-        wallEdge(g.surf(SURF.stone), p, q, -1.6, BASE_Y, STONE, inward);
-        if (dist(p, q) > 0.5 && plan.land.some((l) => inPoly(mid, l))) bar(g.surf(SURF.plain), add(p, mul(inward, -0.25)), add(q, mul(inward, -0.25)), 0.12, BASE_Y, BASE_Y + 0.95, RAILING);
-      }
-    }
-  }
-
-  // The railway bed (rails, sleepers and the bridge deck are props).
-  if (plan.rail) {
-    const bed = difference(intersection(plan.rail.bed, plan.land), [...plan.roadArea, ...water]);
-    for (const b of bed) {
-      fillPolys(g.surf(SURF.gravel), [b], 0.12, GRAVEL);
-      walls(g, b, 0, 0.12, darken(GRAVEL, 0.85));
-    }
-    for (const deck of intersection(plan.rail.bed, water)) {
-      fillPolys(g.surf(SURF.gravel), [deck], 0.32, darken(GRAVEL, 0.8));
-      walls(g.surf(SURF.stone), deck, -1.4, 0.32, STONE);
-    }
-  }
-
-  return { geo: g, kerbs, quayEdges };
 }
 
 /** Two gravel paths crossing a park. */
@@ -312,5 +345,82 @@ function parkPaths(g: Geo, b: PlanBlock, lawn: Poly[], y: number, color: number)
       [add(a, mul(right(u), 1)), add(e, mul(right(u), 1)), add(e, mul(right(u), -1)), add(a, mul(right(u), -1))],
     ]))
       fillPolys(g, [piece], y, color);
+  }
+}
+
+/** Markings are measured from the pavement mouths, including skew and very short junctions. */
+function paintRustport(g: Geo, plan: CityPlan, th: CityTheme, isNear: (p: Pt) => boolean) {
+  const white = 0xc7be9e;
+  const ends = new Map<number, number>();
+  const paint = g.surf(SURF.paint);
+  // Broken inner ring around each rotary. The outer edge stays open to incoming streets.
+  for (const { c, r } of plan.islands) {
+    const at = (theta: number) => ({ x: c.x + (r + 0.64) * Math.cos(theta), y: c.y + (r + 0.64) * Math.sin(theta) });
+    const n = Math.ceil(Math.PI * (r + 0.64));
+    for (let i = 0; i < n; i++) {
+      const angle = 2 * Math.PI / n;
+      strip(paint, at(i * angle), at((i + 0.72) * angle), 0.16, 0.047, th.roadLine);
+    }
+  }
+  for (const c of buildFootpaths(plan).crossings) {
+    if (!isNear(c.center)) continue;
+    const e = plan.edges[c.edge];
+    const count = Math.max(4, Math.floor((e.width - 0.35) / 0.84));
+    const step = (e.width - 0.52) / count;
+    const depth = mul(c.outward, CROSSWALK_HALF_DEPTH);
+    for (let i = 0; i < count; i++) {
+      const p = add(c.center, mul(c.across, (i + 0.5 - count / 2) * step));
+      strip(paint, sub(p, depth), add(p, depth), step * 0.54, 0.051, white);
+    }
+    const half = mul(c.across, e.width / 4 - 0.33);
+    const inner = plan.roads[e.road].boulevard ? sub(half, mul(c.across, 1.22)) : half;
+    strip(paint, sub(c.stop, half), add(c.stop, inner), 0.32, 0.052, white);
+    ends.set(e.id * 2 + Number(e.b === c.node), dist(c.center, plan.nodes[c.node].p) + CROSSWALK_HALF_DEPTH + 0.45);
+  }
+  for (const e of plan.edges) {
+    const a = plan.nodes[e.a].p, b = plan.nodes[e.b].p;
+    const d = norm(sub(b, a)), r = right(d);
+    const at = (s: number, side = 0) => add(add(a, mul(d, s)), mul(r, side));
+    const lo = ends.get(e.id * 2) ?? junctionMouth(plan, e.a, e) + 0.5;
+    const hi = e.len - (ends.get(e.id * 2 + 1) ?? junctionMouth(plan, e.b, e) + 0.5);
+    for (const water of plan.river?.water ?? []) {
+      for (const [u, v] of segInside(a, b, water)) {
+        for (const side of [-0.14, 0.14]) strip(g.surf(SURF.paint), at(u * e.len, side), at(v * e.len, side), 0.12, 0.325, 0xc79950);
+      }
+    }
+    if (plan.roads[e.road].boulevard) {
+      for (const [l, h] of getMedianSpans(plan, e)) {
+        bar(g.surf(SURF.kerb), at(l), at(h), 2.35, 0, 0.2, th.stone!);
+        strip(g.surf(SURF.grass), at(l + 0.15), at(h - 0.15), 1.96, 0.21, th.park);
+        for (const side of [-1, 1]) strip(g.surf(SURF.paint), at(l, 1.45 * side), at(h, 1.45 * side), 0.14, 0.05, th.roadLine);
+      }
+      continue;
+    }
+    if (hi - lo < 1.4) continue;
+    g.surf(SURF.paint);
+    if (e.width >= 8) {
+      for (const side of [-0.14, 0.14]) strip(g, at(lo, side), at(hi, side), 0.12, 0.045, 0xc79950);
+    } else {
+      const count = Math.ceil((hi - lo) / 4);
+      const step = (hi - lo) / count;
+      for (let i = 0; i < count; i++) strip(g, at(lo + (i + 0.2) * step), at(lo + (i + 0.72) * step), 0.14, 0.046, th.roadLine);
+    }
+  }
+}
+
+/** A stone gutter, its wet seam, and cast-iron drain grates along the curb. */
+function gutter(g: Geo, p: Pt, q: Pt, out: Pt, drain: boolean) {
+  const d = norm(sub(q, p));
+  const at = (s: number, t: number) => add(add(p, mul(d, s)), mul(out, t));
+  const length = dist(p, q);
+  strip(g.surf(SURF.kerb), at(0.1, 0.17), at(length - 0.1, 0.17), 0.34, 0.033, 0x484545);
+  strip(g.surf(SURF.plain), at(0.1, 0.065), at(length - 0.1, 0.065), 0.095, 0.04, 0x191f24);
+  if (drain && length > 7) {
+    const s = length * 0.42;
+    strip(g, at(s, 0.24), at(s + 0.84, 0.24), 0.42, 0.045, 0x13171c);
+    for (let i = 0; i < 7; i++) {
+      const x = s + i * 0.13 + 0.03;
+      strip(g, at(x, 0.06), at(x, 0.42), 0.052, 0.049, 0x616361);
+    }
   }
 }

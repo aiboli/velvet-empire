@@ -38,6 +38,7 @@ export const SURF = {
 export const SURFACE_GLSL = /* glsl */ `
 // The surface's relief, set by nDetail: the lighting normal is tilted by its slope (see light.ts).
 float nBumpH = 0.0;
+float nWet = 0.0;
 float sHash(vec2 p) {
   p = mod(p, 289.0);
   return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -170,7 +171,12 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     float k = sKeep(uv * 8.0);
     float g = sHash(floor(uv * 8.0));
     m *= 1.0 + (g - 0.5) * 0.2 * k + step(0.965, g) * 0.3 * k;
-    m *= 0.82 + 0.36 * sFbm(uv * 0.11);
+    float damp = sFbm(uv * 0.22);
+    // Low spots gather irregular slicks, broken at the edges by the aggregate.
+    float ripple = sNoise(uv * vec2(1.4, 3.5));
+    nWet = smoothstep(0.49, 0.65, damp + 0.15 * (ripple - 0.5) + 0.1 * (g - 0.5) * k);
+    nWet *= 0.75 + 0.25 * ripple;
+    m *= (0.78 + 0.44 * damp) * (1.0 - 0.34 * nWet);
     vec2 pf = fract(uv / vec2(5.2, 3.1));
     float ph = sHash(floor(uv / vec2(5.2, 3.1)) + 7.0);
     float inside = step(0.1, pf.x) * step(pf.x, 0.9) * step(0.16, pf.y) * step(pf.y, 0.84) * step(0.78, ph);
@@ -187,7 +193,8 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     m *= mix(1.0, mix(0.5, 0.72, bars * sKeep(mp * 4.0)), lid);
     float rim = sLine(r - 0.46, 0.035) * has;
     m *= 1.0 - 0.4 * rim;
-    nBumpH = inside * 0.4 - crack * 0.6 + rim * 0.5;
+    nWet *= 1.0 - lid;
+    nBumpH = inside * 0.4 - crack * 0.6 + rim * 0.5 + (g - 0.5) * k * 0.18;
   } else if (kind == 8) {
     // Paving slabs: joints, slab-to-slab tint, a cracked or stained one now and then, gum.
     vec2 c = uv / 1.4;
@@ -199,7 +206,9 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     float k = sKeep(c);
     m *= mix(0.97, mix(0.7, slab, b.x), k);
     m *= 1.0 - 0.35 * step(0.992, sHash(floor(uv * 5.0) + 3.0)) * sKeep(uv * 5.0);
-    m *= 0.9 + 0.2 * sFbm(uv * 0.25);
+    float stain = sFbm(uv * 0.25);
+    m *= 0.81 + 0.34 * stain;
+    nWet = 0.26 * smoothstep(0.48, 0.72, stain);
     // Slabs sit a hair proud of each other.
     nBumpH = (b.x * (0.8 + 0.4 * sHash(b.yz + 52.0)) - crack * 0.5) * k;
   } else if (kind == 9) {
@@ -214,6 +223,7 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     wall = 0.5;
   } else if (kind == 10) {
     // Setts: cobbles in rows, wide dark joints, each stone domed.
+    nWet = 0.34;
     vec2 c = uv / vec2(0.34, 0.25);
     vec3 b = sBond(c, 0.47, vec2(0.08, 0.1));
     float h = sHash(b.yz + 23.0);

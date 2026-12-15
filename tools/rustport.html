@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>锈港街景 · Velvet Empire</title>
+    <style>
+      body{margin:0;color:#eddaba;background:#101922;font:14px system-ui,sans-serif}
+      canvas{display:block;width:100vw;height:100dvh}
+      nav{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:max-content;max-width:92vw;padding:9px 12px;background:#0e1921f2;border:1px solid #b49969;box-shadow:0 8px 32px #0008}
+      strong{font:600 15px Georgia;letter-spacing:3px;margin:0 8px}
+      button,select{color:inherit;background:#172630;border:1px solid #675f50;padding:6px 10px;font:inherit;cursor:pointer}
+      button:hover,select:hover,button[aria-pressed=true]{background:#f1ce8f;color:#162530}
+      output{position:absolute;top:14px;left:14px;background:#0e1921ec;padding:8px 12px}
+      output:empty{display:none}
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <output>正在绘制锈港…</output>
+    <nav aria-label="锈港街景预览">
+      <strong>RUSTPORT</strong>
+      <select id="view" aria-label="街景">
+        <option>报社街口</option><option>创始人环岛</option><option>港区桥头</option><option>全城</option>
+        <option disabled>地块近景</option>
+      </select>
+      <select id="hour" aria-label="时间">
+        <option value="22">夜晚</option><option value="19.1">黄昏</option><option value="14">午后</option>
+      </select>
+      <button id="walk" aria-pressed="false">步行路网</button>
+      <select id="lot" aria-label="目的地"></select>
+      <button id="drive" aria-pressed="false">警车路线</button>
+      <button id="dispatch">模拟出警</button>
+    </nav>
+    <script type="module" src="/src/dev/rustport.ts"></script>
+  </body>
+</html>

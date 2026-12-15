@@ -1,0 +1,150 @@
+import * as THREE from 'three';
+import { add, dist, inPoly, mul } from '../../plan/geom';
+import { buildFootpaths } from '../../plan/footpaths';
+import type { CityPlan, Poly, Pt } from '../../plan/types';
+import { Rng } from '../../sim/rng';
+import { BASE_Y } from '../layout';
+import { Geo, type UV4 } from '../kit/geo';
+import type { Surfaces } from '../planSurfaces';
+import type { NoirParts } from './parts';
+
+const IRON = 0x2b3635;
+const BRASS = 0xb2945d;
+
+/** Street blades use the actual names in the plan. All lettering shares one small atlas. */
+function streetAtlas(plan: CityPlan) {
+  const names = [...new Set(plan.roads.flatMap(r => r.name ? [r.name] : []))];
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 144 + Math.ceil(names.length / 2) * 56;
+  const g = canvas.getContext('2d')!;
+  const cell = (x: number, y: number, w: number, h: number): UV4 =>
+    [x / canvas.width, 1 - (y + h) / canvas.height, (x + w) / canvas.width, 1 - y / canvas.height];
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#983725';
+  g.strokeStyle = '#efdfc4';
+  g.lineWidth = 5;
+  g.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i + 0.5) * Math.PI / 4;
+    g.lineTo(68 + Math.cos(a) * 64, 68 + Math.sin(a) * 64);
+  }
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.fillStyle = '#fff1d7';
+  g.font = 'bold 39px Arial';
+  g.fillText('STOP', 68, 69, 106);
+  g.fillStyle = '#e5d8b5';
+  g.fillRect(150, 4, 224, 128);
+  g.fillStyle = '#35291f';
+  g.font = 'bold 28px Georgia';
+  g.fillText('The Nightly Herald', 262, 26, 213);
+  g.fillRect(156, 42, 212, 3);
+  g.fillRect(163, 55, 91, 66);
+  g.font = 'bold 26px Georgia';
+  g.fillText('5¢', 310, 70);
+  for (let i = 0; i < 5; i++) g.fillRect(264, 89 + i * 7, 96, 3);
+  const blades = new Map<string, UV4>();
+  names.forEach((name, i) => {
+    const x = i % 2 * 256, y = 144 + Math.floor(i / 2) * 56;
+    g.fillStyle = '#173d38';
+    g.fillRect(x, y, 256, 54);
+    g.strokeStyle = '#b6b798';
+    g.lineWidth = 2;
+    g.strokeRect(x + 4, y + 4, 248, 46);
+    g.fillStyle = '#f4e6bc';
+    g.font = 'bold 29px Georgia';
+    g.fillText(name.toUpperCase(), x + 128, y + 28, 232);
+    blades.set(name, cell(x + 1, y + 1, 254, 52));
+  });
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return { map, blades, stop: cell(0, 0, 136, 136), news: cell(151, 5, 222, 126) };
+}
+
+/** Furniture occupies the curb ribbon. Reserve crossings, driveways and street corners first,
+ * then return only the remaining space to the street-tree and lamp planner. */
+export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan, kerbs: Surfaces['kerbs'], near: Poly) {
+  const rng = new Rng(91823);
+  const labels = new Geo({ uv: true });
+  const g = parts.solid;
+  const atlas = streetAtlas(plan);
+  const place = (at: Pt, front: Pt) => {
+    const m = new THREE.Matrix4().makeRotationY(Math.atan2(front.x, front.y));
+    m.setPosition(at.x, BASE_Y, at.y);
+    parts.at(m);
+    labels.at(m);
+  };
+  const crossings = buildFootpaths(plan).crossings.filter(x => inPoly(x.center, near));
+  const reserved = crossings.flatMap(c => [c.left.p, c.right.p]);
+  const clear = (p: Pt) => !reserved.some(q => dist(p, q) < 1.55) && !plan.lots.some(l => dist(p, l.walk) < 3.2);
+  for (const c of crossings) {
+    // Incoming traffic has its right curb on the left as seen from the junction.
+    const pos = add(add(c.left.p, mul(c.outward, 1.94)), mul(c.across, 0.22));
+    if (!clear(pos) || !inPoly(pos, plan.blocks[c.left.block].poly)) continue;
+    const road = plan.roads[plan.edges[c.edge].road];
+    const cross = plan.nodes[c.node].edges.map(i => plan.roads[plan.edges[i].road]).find(r => r.name && r !== road);
+    const stop = road.kind !== 'avenue';
+    if (!stop && !cross) continue;
+    reserved.push(pos);
+    place(pos, c.outward);
+    g.prism(0, 0, 0, cross ? 2.97 : 2.46, 0.046, 6, IRON);
+    if (stop) {
+      labels.face('+z', -0.41, 0.41, 1.68, 2.5, 0.06, 0xffffff, atlas.stop);
+      // A weathered metal back, so the letters never read backwards.
+      const rim = (i: number): [number, number, number] => {
+        const a = (i + 0.5) * Math.PI / 4;
+        return [0.39 * Math.cos(a), 2.09 + 0.39 * Math.sin(a), 0.045];
+      };
+      for (let i = 0; i < 8; i++) g.tri([0, 2.09, 0.045], rim(i + 1), rim(i), 0x5a5a51);
+    }
+    if (cross?.name) {
+      const uv = atlas.blades.get(cross.name)!;
+      for (const side of ['+z', '-z'] as const) labels.face(side, -0.87, 0.87, 2.6, 2.96, side === '+z' ? 0.055 : -0.055, 0xffffff, uv);
+    }
+  }
+
+  const available = kerbs.filter(({ p, out }) => {
+    if (!inPoly(p, near)) return true;
+    if (!clear(p)) return false;
+    if (!rng.chance(0.16)) return true;
+    const at = add(p, mul(out, 0.22));
+    place(at, out);
+    reserved.push(at);
+    const kind = rng.next();
+    if (kind < 0.39) {
+      // Cast iron hydrant, brass side caps.
+      const red = 0x9c3626;
+      g.prism(0, 0, 0, 0.1, 0.22, 8, IRON);
+      g.prism(0, 0, 0.1, 0.76, 0.15, 8, red);
+      g.prism(0, 0, 0.7, 0.78, 0.2, 8, red);
+      g.cone(0, 0, 0.78, 0.14, 0.18, 8, red);
+      g.box(-0.25, 0.41, -0.095, 0.25, 0.59, 0.095, BRASS);
+      g.prism(0, 0, 0.9, 0.96, 0.055, 6, BRASS);
+    } else if (kind < 0.67) {
+      // Enamel newspaper vending box facing the sidewalk.
+      const color = rng.pick([0x2c4a48, 0x933830, 0x38556a]);
+      g.box(-0.21, 0, -0.16, 0.21, 0.46, 0.16, IRON);
+      g.box(-0.32, 0.4, -0.24, 0.32, 1.08, 0.24, color);
+      g.box(-0.345, 1.08, -0.28, 0.345, 1.14, 0.26, color);
+      g.box(-0.24, 0.93, -0.27, 0.04, 0.98, -0.24, BRASS);
+      labels.face('-z', -0.27, 0.27, 0.54, 0.88, -0.25, 0xffffff, atlas.news);
+    } else {
+      // Lidded bin with rolled rims and lifting handles.
+      g.prism(0, 0, 0.03, 0.8, 0.245, 10, 0x515955);
+      for (const y of [0.1, 0.68, 0.81]) g.prism(0, 0, y, y + 0.05, 0.268, 10, IRON);
+      g.box(-0.095, 0.86, -0.03, 0.095, 0.92, 0.03, IRON);
+    }
+    return false;
+  });
+  kerbs.splice(0, kerbs.length, ...available);
+  parts.at(null);
+  const printed = new THREE.Mesh(labels.build(), new THREE.MeshStandardMaterial({
+    map: atlas.map, alphaTest: 0.36, roughness: 0.78, emissiveMap: atlas.map, emissive: 0x65605a,
+  }));
+  printed.name = 'Rustport • enamel street signs & newsstands';
+  root.add(printed);
+}

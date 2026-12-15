@@ -147,7 +147,7 @@ export const pools = {
   uNeonMap: { value: null as THREE.Texture | null },
   /** x0, z0, 1/width, 1/depth of the area the maps cover. */
   uMapBox: { value: new THREE.Vector4(0, 0, 0, 0) },
-  uPoolGain: { value: 5.5 },
+  uPoolGain: { value: 4.1 },
 };
 
 const POOL_GLSL = /* glsl */ `
@@ -156,16 +156,33 @@ uniform sampler2D uNeonMap;
 uniform vec4 uMapBox;
 uniform float uPoolGain;
 varying vec3 vNoirWorld;
-vec3 nPool(vec3 albedo) {
-  vec2 uv = (vNoirWorld.xz - uMapBox.xy) * uMapBox.zw;
+vec3 nStreetLight(vec2 uv) {
   if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) return vec3(0.0);
   vec4 lm = texture2D(uLampMap, uv);
   vec4 nm = texture2D(uNeonMap, uv);
   vec2 lamp = nLight(vec4(1.0, lm.a, 0.0, 0.0));
   float neon = nSpan(17.8 + nm.a * 0.4, 12.0 + nm.a * 24.0, 0.05);
+  return lm.rgb * lamp.x * mix(0.25, 1.0, lamp.y) + nm.rgb * neon;
+}
+vec3 nPool(vec3 albedo) {
+  vec2 uv = (vNoirWorld.xz - uMapBox.xy) * uMapBox.zw;
   // Light falls on the ground and the bottom of the walls, fading up the facade.
   float up = exp(-max(vNoirWorld.y - 0.3, 0.0) / 2.6);
-  return albedo * (lm.rgb * lamp.x * mix(0.25, 1.0, lamp.y) + nm.rgb * neon) * uPoolGain * up;
+  return albedo * nStreetLight(uv) * uPoolGain * up;
+}
+
+// Sample back along the eye ray to pull colour from the lamp and neon pools into
+// broken reflections. This uses the two existing baked maps, no extra scene pass.
+vec3 nSheen(float wet) {
+  if (wet <= 0.001) return vec3(0.0);
+  vec3 view = cameraPosition - vNoirWorld;
+  view /= max(length(view), 0.001);
+  vec2 uv = (vNoirWorld.xz - uMapBox.xy) * uMapBox.zw;
+  vec2 offsetUV = view.xz * uMapBox.zw / max(view.y, 0.45);
+  vec3 reflected = nStreetLight(uv - offsetUV * 2.8) * 0.65 + nStreetLight(uv - offsetUV * 5.4) * 0.35;
+  float grazing = 1.0 - clamp(view.y, 0.0, 1.0);
+  vec3 sky = mix(vec3(0.037, 0.054, 0.066), vec3(0.017, 0.033, 0.052), uNight);
+  return wet * (0.42 + 0.85 * grazing) * (sky + reflected * uNight * 0.33);
 }
 `;
 
@@ -293,8 +310,9 @@ function pooled(mat: THREE.MeshStandardMaterial, key: string) {
       // The surface's texture first, so the pools of light fall on brick and asphalt, not paint.
       .replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb = nDetail( diffuseColor.rgb, vNoirWorld, normalize( vNoirN ), vNoirSurf );')
       // Its relief: mortar, joints, ribs and boards catch the light and the shade.
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = mix(roughnessFactor, 0.27, nWet);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = nBump( - vViewPosition, normal, nBumpH, 0.45, faceDirection );')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += nPool( diffuseColor.rgb );');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += nPool( diffuseColor.rgb ) + nSheen(nWet);');
   };
   mat.customProgramCacheKey = () => key;
   return mat;
@@ -477,4 +495,34 @@ export function buildCones(emitters: Emitter[], ground: number): THREE.Mesh | nu
   const mesh = new THREE.Mesh(g, coneMaterial());
   mesh.renderOrder = 5;
   return mesh;
+}
+
+/** The river and the harbour share the street-light atlas. Two moving wave trains break
+ * the reflected sky and the lamps along the banks into short shifting streaks. */
+export function harbourWater(color: number, sea = false) {
+  const material = new THREE.MeshStandardMaterial({ color, roughness: 0.37, metalness: 0.18, flatShading: sea });
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, clock, pools);
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', 'varying vec3 vNoirWorld;\nvoid main() {')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n vNoirWorld = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', LIGHT_GLSL + POOL_GLSL + '\nvoid main() {')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        vec2 river = vNoirWorld.xz;
+        float t = uTime * 0.72;
+        float swell = sin(river.x * 0.72 + river.y * 0.38 + t + sin(river.y * 0.73 - t));
+        float chop = sin(river.y * 3.3 + river.x * 1.79 - t + swell * 1.9);
+        float ripple = sin(river.y * 15.0 + swell * 2.5 + t * 2.3 + chop * 1.3)
+                     + sin(river.x * 3.81 - river.y * 7.8 - t * 1.4 + sin(river.x + t) * 2.6);
+        float crest = smoothstep(1.0, 2.0, ripple) * (0.6 + 0.4 * chop)
+                    * (1.0 - smoothstep(0.08, 0.32, length(fwidth(river))));
+        vec2 uv = (river - uMapBox.xy + vec2(swell, ripple) * 0.6) * uMapBox.zw;
+        vec2 shore = vec2(7.0, 0.0) * uMapBox.zw;
+        vec3 light = nStreetLight(uv + shore) + nStreetLight(uv - shore);
+        totalEmissiveRadiance += mix(vec3(0.068, 0.12, 0.145), vec3(0.02, 0.047, 0.063), uNight)
+          * (0.12 + 0.035 * swell + 0.02 * ripple + 0.22 * crest)
+          + (0.06 + 0.33 * crest) * uNight * light;`);
+  };
+  return material;
 }

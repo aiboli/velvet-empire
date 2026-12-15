@@ -13,6 +13,7 @@ import { closestOnSeg, inPoly, pointAlong, lineLength } from '../plan/geom';
 import type { Poly } from '../plan/types';
 import { BASE_Y, CAMERA_OFFSET } from './layout';
 import { headingOf } from './traffic';
+import { along, roadHeight, type Route } from './routes';
 import { PayoutFx } from './payout';
 import { kitNight } from './kit/materials';
 import { SkyDome } from './sky';
@@ -39,6 +40,7 @@ interface Walker {
 
 interface PoliceRun {
   t: number;
+  dispatch: { inbound: Route; outbound: Route } | null;
   /** The drive in (ends at the kerb), and the way out (straight on). */
   path: Poly;
   len: number;
@@ -93,11 +95,11 @@ const GOLD = new THREE.Color(0xffc23a);
 // Noir light (Rustport): cold, dim nights where the lamps and neon do the work; a greyer day.
 const NOIR_DAY_SKY = new THREE.Color(0xb4c2d4);
 const NOIR_DAY_GROUND = new THREE.Color(0x8a8070);
-const NOIR_NIGHT_SKY = new THREE.Color(0x2a3456);
-const NOIR_NIGHT_GROUND = new THREE.Color(0x1c1816);
+const NOIR_NIGHT_SKY = new THREE.Color(0x93aecb);
+const NOIR_NIGHT_GROUND = new THREE.Color(0x977965);
 /** Fog by day (pale grey), and at night (lit orange-grey from below by the sodium lamps). */
 const FOG_DAY = new THREE.Color(0xaeb2b4);
-const FOG_NIGHT = new THREE.Color(0x5e4e48);
+const FOG_NIGHT = new THREE.Color(0x545655);
 /** The glow of the city on the haze over the roofs at night. */
 const CITY_GLOW = new THREE.Color(0x3a2410);
 /** Where the decorative sun hangs (x, z): over the beach, over the harbour, or ahead of the camera. */
@@ -294,6 +296,9 @@ export class World {
     this.scene.add(v.root);
     // The noir kit's pools of light, its fog, its police car.
     const noir = v.theme.kit === 'noir';
+    // Preserve low-light detail in the brick and roof shadows while rolling off neon highlights.
+    this.renderer.toneMapping = noir ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = noir ? 1.18 : 1;
     usePools(v.pools);
     if (!noir) setPlainFog(this.scene.fog as THREE.Fog);
     this.fog = -1;
@@ -470,13 +475,15 @@ export class World {
 
   spawnPolice(lotIndex: number) {
     const lot = this.view.lots[lotIndex];
-    if (!lot || lot.approach.length < 2) return;
-    const path = lot.approach.map((p) => ({ x: p.x, y: p.z }));
+    if (!lot) return;
+    const dispatch = this.view.id === 'rustport' ? this.view.fleet.router.policeDispatch(lotIndex) : null;
+    const path = dispatch?.inbound.pts ?? lot.approach.map((p) => ({ x: p.x, y: p.z }));
+    if (path.length < 2) return;
     const n = path.length;
     const dx = path[n - 1].x - path[n - 2].x;
     const dy = path[n - 1].y - path[n - 2].y;
     const l = Math.hypot(dx, dy) || 1;
-    this.policeRun = { t: 0, path, len: lineLength(path), exit: { x: dx / l, y: dy / l } };
+    this.policeRun = { t: 0, dispatch, path, len: lineLength(path), exit: { x: dx / l, y: dy / l } };
     this.police.group.position.set(path[0].x, 0.04, path[0].y);
     this.siren?.stop(0.3);
     this.siren = sound.loop('city.siren', { at: this.police.group.position });
@@ -543,7 +550,19 @@ export class World {
       run.t += dt;
       const g = this.police.group;
       const end = run.path[run.path.length - 1];
-      if (run.t < 3) {
+      if (run.dispatch) {
+        const { inbound, outbound } = run.dispatch;
+        const arrival = Math.max(2, inbound.len / 13);
+        const departure = arrival + 10;
+        const returning = run.t >= departure;
+        const route = returning ? outbound : inbound;
+        const duration = returning ? Math.max(2, outbound.len / 13) : arrival;
+        const t = returning ? run.t - departure : run.t;
+        if (returning && t >= duration) return this.endPolice();
+        const at = along(route, route.len * smooth(t / duration));
+        g.position.set(at.p.x, roadHeight(this.view.plan, at.p), at.p.y);
+        g.rotation.y = headingOf(at.dir);
+      } else if (run.t < 3) {
         const at = pointAlong(run.path, run.len * smooth(run.t / 3));
         g.position.set(at.p.x, 0.04, at.p.y);
         g.rotation.y = headingOf(at.dir);
@@ -557,7 +576,7 @@ export class World {
       this.police.blue.emissiveIntensity = on ? 0.2 : 5;
       this.policeLights[0].intensity = on ? 60 : 0;
       this.policeLights[1].intensity = on ? 0 : 60;
-      if (run.t > 18.5) this.endPolice();
+      if (!run.dispatch && run.t > 18.5) this.endPolice();
     }
   }
 
@@ -586,6 +605,7 @@ export class World {
     (this.scene.background as THREE.Color).copy(fog.color);
     // Every noir light (windows, lamps, neon) reads this one clock.
     clock.uHour.value = h;
+    this.view.setClock?.(h);
     clock.uNight.value = night;
     clock.uTime.value = this.time;
     clock.uFog.value = noir ? this.fog : 0;
@@ -593,31 +613,35 @@ export class World {
     const sea = this.view.theme.water;
     this.sky.update(this.camera, this.skyTop, this.skyHorizon, this.skyCloud, h, dt, sea === 'beach' ? SUN_SEA_EAST : sea === 'harbor' ? SUN_SEA_SOUTH : SUN_DEFAULT);
 
-    // Sun and moon both sit behind the default camera so the faces you look at are lit
-    // and shadows fall away from the viewer.
-    if (day > 0.01) {
-      const ang = clamp01((h - 5.5) / 14) * Math.PI;
-      this.sun.position.set(40 + Math.cos(ang) * 80, 30 + Math.sin(ang) * 110, 100);
-      this.sun.color.setHex(0xffb37a).lerp(WHITE, Math.min(1, Math.sin(ang) * 1.6));
-      this.sun.intensity = 0.45 + 1.8 * day;
-    } else {
-      this.sun.position.set(70, 130, 90);
-      this.sun.color.setHex(0x8796ff);
-      this.sun.intensity = 0.8;
-    }
+    const ang = clamp01((h - 5.5) / 14) * Math.PI;
     if (noir) {
-      // Fog takes the shadows away and lifts the fill; nights are dark and cold.
-      this.sun.intensity *= 1 - 0.78 * this.fog;
-      if (day <= 0.01) {
-        this.sun.color.setHex(0x8a9ac8);
-        this.sun.intensity = 0.32 * (1 - 0.8 * this.fog);
+      // Fade the key out at the horizon before swinging it round to the moon.
+      // The cooler sky fill still separates roofs from streets throughout twilight.
+      const sun = smooth((day - 0.12) / 0.88);
+      const moon = 1 - smooth(day / 0.12);
+      if (day > 0.12) {
+        this.sun.position.set(40 + Math.cos(ang) * 80, 30 + Math.sin(ang) * 110, 100);
+        this.sun.color.setHex(0xffab68).lerp(WHITE, Math.min(0.86, Math.sin(ang) * 1.6));
+      } else {
+        this.sun.position.set(-85, 110, 58);
+        this.sun.color.setHex(0xa0bfda);
       }
-      this.hemi.intensity = 0.5 + 0.85 * day + 0.35 * this.fog * day;
+      this.sun.intensity = (2.35 * sun + 0.86 * moon) * (1 - 0.78 * this.fog);
+      this.hemi.intensity = 1.22 + 0.15 * day + 0.32 * this.fog * day;
       this.hemi.color.copy(NOIR_NIGHT_SKY).lerp(NOIR_DAY_SKY, day);
       this.hemi.groundColor.copy(NOIR_NIGHT_GROUND).lerp(NOIR_DAY_GROUND, day);
-      this.bloom.strength = 0.05 + 0.45 * night + 0.2 * this.fog * night;
+      this.bloom.strength = 0.05 + 0.4 * night + 0.18 * this.fog * night;
       this.bloom.radius = 0.35 + 0.35 * this.fog;
     } else {
+      if (day > 0.01) {
+        this.sun.position.set(40 + Math.cos(ang) * 80, 30 + Math.sin(ang) * 110, 100);
+        this.sun.color.setHex(0xffb37a).lerp(WHITE, Math.min(1, Math.sin(ang) * 1.6));
+        this.sun.intensity = 0.45 + 1.8 * day;
+      } else {
+        this.sun.position.set(70, 130, 90);
+        this.sun.color.setHex(0x8796ff);
+        this.sun.intensity = 0.8;
+      }
       this.hemi.intensity = 0.95 + 0.6 * day;
       this.hemi.color.copy(NIGHT_SKY).lerp(DAY_SKY, day);
       this.hemi.groundColor.copy(NIGHT_GROUND).lerp(DAY_GROUND, day);
