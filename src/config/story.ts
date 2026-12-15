@@ -7,7 +7,8 @@ import { BILLERS, FAMILY_SENDERS } from './family';
  * characters and endings). Each email arrives once, the first time its `when` condition
  * holds; follow-ups (no `when`) are sent by an `email` effect. Replies are the decisions.
  *
- * ⚠ DEMO STORY — "The Rousseau Inheritance". Replace with the real plot.
+ * Chapter 1 is the real story (docs/STORY_RUSTPORT.md); chapters 2 and 3 and the endings' emails
+ * are still the ⚠ DEMO STORY, to be replaced.
  *
  * Body placeholders: {city} (current city), {amount} (payment amount), {dueDay} (payment deadline).
  */
@@ -30,6 +31,7 @@ export interface Sender {
 /** Senders. Story characters use the same ids as config/plot.ts CHARACTERS. */
 export const SENDERS: Record<string, Sender> = {
   velma: { name: 'Velma Rousseau', address: 'velma.rousseau@vmail.vos', hue: 300 },
+  ruby: { name: 'Ruby', address: 'ruby.4b@vmail.vos', hue: 170 },
   sorrel: { name: 'A. Sorrel', address: 'office@sorrelandsons.vos', hue: 20 },
   calloway: { name: 'Det. Rhea Calloway', address: 'r.calloway@rustport-pd.vos', hue: 215 },
   nina: { name: 'Nina Sol', address: 'nina.sol@herald.vos', hue: 350 },
@@ -124,7 +126,7 @@ const S = ['Story'];
 const SIDE = ['Story', 'Side plot'];
 
 export const STORY: StoryMail[] = [
-  // ======================================================= Chapter 1 — The Keys
+  // ============================================== Chapter 1 — Your Name on Steel
   {
     key: 'prologue',
     from: 'velma',
@@ -134,7 +136,9 @@ export const STORY: StoryMail[] = [
     attachments: ['keys.jpg', 'Unit-4B-lease.pdf'],
     body: `Darling,
 
-By the time you read this I'll be on a beach with a very large drink. The business is yours now: the lease on Unit 4B down by the docks, my little black book, and Ruby. Be good to her, she's the best I ever had.
+You came to me for a loan. I don't lend, sweetheart. Lending is a business for sharks, and you'll meet one soon enough. I give.
+
+So: by the time you read this I'll be on a beach with a very large drink, and the business is yours. The lease on Unit 4B, 14 Dockside Row, and Ruby. Be good to her, she's the best I ever had. Make it through your first night and she'll hand you something of mine. Keep it somewhere dry.
 
 I had your name painted on the sign before you'd even said yes. Don't fuss, it's only paint. The salt will have it rusting by spring; in Rustport everything does.
 
@@ -143,7 +147,9 @@ A few things I learned the hard way:
 • Watch the heat. When the fog comes in low — vice sweeps in the Herald, patrol cars on the corner — close the curtains until it burns off.
 • Pay people what they're worth. Everybody here arrived broken somehow, and the ones you treat well learn to keep time. Unhappy people walk, and they take your secrets with them.
 
-One more thing. A man called Sorrel may write to you about some money I borrowed. Be polite to him.
+One more thing. A man called Sorrel may write to you about some money of mine. Be polite to him.
+
+Your mother would have hated all this. She'd also have done it, in your shoes. Kiss {kid} for me, and don't give your wife my love. She'd only ask why I was writing.
 
 Welcome to Rustport. Stay for the weather.
 
@@ -183,6 +189,57 @@ Stay for the weather, darling. Not for the trouble.
 V.`,
   },
   {
+    // Ruby hands over Velma's book after your first night (docs/STORY_RUSTPORT.md, chapter 1).
+    key: 'ruby-book',
+    from: 'ruby',
+    subject: 'Something from V.',
+    labels: S,
+    when: { all: [{ chapter: 'ch1' }, { served: 1 }, { day: 2, hour: 8 }, { works: 'ruby' }] },
+    replyDays: 1,
+    attachments: ['velma-book.jpg'],
+    body: `Hi boss,
+
+Velma told me to give you this once you'd made it through a night. You did, so here.
+
+It's her book. Twenty years of it. She said you'd know what to do with it, and if you didn't, you'd learn.
+
+It's on the shelf in 4B, behind the towels. I didn't read it. (I read some of it.)
+
+R.`,
+    replies: [
+      {
+        label: 'Did she say anything else?',
+        text: 'Thanks, Ruby. Did she say anything else before she left?',
+        effects: [
+          { kind: 'trust', who: 'ruby', amount: 5 },
+          { kind: 'email', key: 'ruby-velma-said', delayHours: 2 },
+          { kind: 'journal', text: 'Ruby gave you Velma’s little black book. You asked her what else Velma said.' },
+          { kind: 'think', key: 'the-book', delayHours: 3 },
+        ],
+      },
+      {
+        label: 'Thanks, Ruby',
+        text: 'Thanks, Ruby. I’ll take good care of it.',
+        effects: [
+          { kind: 'trust', who: 'ruby', amount: 2 },
+          { kind: 'journal', text: 'Ruby gave you Velma’s little black book.' },
+          { kind: 'think', key: 'the-book', delayHours: 3 },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'ruby-velma-said',
+    from: 'ruby',
+    subject: 'Re: Something from V.',
+    labels: S,
+    body: `Two things. Don't read it in bed, and be nice to you.
+
+I'm still deciding about the second one.
+
+R.`,
+  },
+  {
     key: 'bank-welcome',
     from: 'bank',
     subject: 'Welcome to Business Advantage Checking',
@@ -206,9 +263,11 @@ Thank you for banking with Liberty Crest.`,
     attachments: ['wire-instructions.pdf'],
     body: `Good morning,
 
-My condolences on your new responsibilities. Madame Rousseau left an outstanding balance of {amount} with my firm. As her successor, the debt is now yours.
+My condolences on your new responsibilities. Madame Rousseau kept an account with my firm for many years. As her successor, the account is now yours.
 
-Please transfer the amount to Sorrel & Sons before the end of Day {dueDay}. You will find my details in your bank's payee list. I am confident we will enjoy a long and pleasant relationship.
+This month's interest comes to {amount}. Please transfer it to Sorrel & Sons before the end of Day {dueDay}. You will find my details in your bank's payee list.
+
+The principal we can discuss another time. I am confident we will enjoy a long and pleasant relationship.
 
 Regards,
 A. Sorrel
@@ -220,7 +279,7 @@ Sorrel & Sons — Private Lending`,
       onPaid: [
         { kind: 'flag', flag: 'sorrel-paid' },
         { kind: 'trust', who: 'sorrel', amount: 20 },
-        { kind: 'journal', text: 'You paid Sorrel the $1,500 Velma owed him.' },
+        { kind: 'journal', text: 'You paid Sorrel $1,500: this month’s interest on Velma’s account.' },
         { kind: 'email', key: 'sorrel-thanks', delayHours: 2 },
       ],
       onMissed: [
@@ -303,7 +362,7 @@ Rustport PD, Vice`,
           { kind: 'flag', flag: 'met-calloway' },
           { kind: 'trust', who: 'calloway', amount: 20 },
           { kind: 'heat', amount: -6 },
-          { kind: 'journal', text: 'You had coffee with Detective Calloway. She seemed... relieved.' },
+          { kind: 'journal', text: 'You had coffee with Detective Calloway. She seemed relieved, and asked twice whether Velma had left you any papers.' },
           { kind: 'email', key: 'calloway-after', delayHours: 18 },
         ],
       },
@@ -338,6 +397,8 @@ Rustport PD, Vice`,
     body: `Good talk.
 
 Keep it discreet, keep it adult, and keep it off my desk, and my colleagues will find other neighbourhoods to patrol for a while.
+
+One more thing. Velma kept notes; she was that kind of woman. If any of her papers turn up, they're evidence. Bring them to me, and don't read them.
 
 R.C.`,
   },

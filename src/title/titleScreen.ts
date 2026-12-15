@@ -14,6 +14,7 @@ import { dayOf, fmtMoney } from '../util/format';
 import { Room, SCREEN_DIM } from './room';
 import { sound } from '../audio/engine';
 import { BOOT } from './textures';
+import { safeBloom } from '../render/safeShading';
 
 /**
  * The title screen: the game's name and a menu (new game, load game) over a slowly breathing shot
@@ -117,6 +118,7 @@ export class TitleScreen {
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.room.scene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), BLOOM, 0.5, 0.62);
+    safeBloom(this.bloom);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.grain = new ShaderPass(GrainShader);

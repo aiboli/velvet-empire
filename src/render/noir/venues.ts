@@ -6,6 +6,7 @@ import { GROUND, IRON, STOREY, cornice, fireEscape, roofEdge, shopfront, waterTo
 import { litTextureMaterial, tags } from './light';
 import { Face, NoirParts, beam, para } from './parts';
 import { SHOPS } from './shops';
+import { SURF } from './surface';
 import { DOOR, WIN, doorUV, homeUV, leaseBoard, paintedUV, venueNameTexture } from './textures';
 
 /**
@@ -53,6 +54,7 @@ class Writer {
     readonly neon: number,
     wall: number,
     trim: number,
+    skin: number = SURF.brick,
   ) {
     this.rng = new Rng(seed);
     this.c = {
@@ -69,6 +71,7 @@ class Writer {
       busy: 1,
       shops: 0,
       stoop: false,
+      skin,
       p: this.p,
       rng: this.rng,
       fine: true,
@@ -131,11 +134,13 @@ class Writer {
   roof(x0: number, z0: number, x1: number, z1: number, y: number) {
     const g = this.p.solid;
     const { c, rng } = this;
-    g.box(x0 + 0.4, y, z0 + 0.4, x0 + 2.1, y + 2.3, z0 + 2.3, c.wall);
+    g.surf(c.skin).box(x0 + 0.4, y, z0 + 0.4, x0 + 2.1, y + 2.3, z0 + 2.3, c.wall);
+    g.surf(SURF.plain);
     g.box(x0 + 0.34, y + 2.3, z0 + 0.34, x0 + 2.16, y + 2.42, z0 + 2.36, c.trim);
     this.p.pane('+z', x0 + 0.8, x0 + 1.65, y, y + 2.0, z0 + 2.315, doorUV(DOOR.steel), tags.none);
     const cz = z1 - 1.4;
-    g.box(x0 + 0.25, y, cz, x0 + 0.75, y + 1.6, cz + 0.6, darken(c.wall, 0.9));
+    g.surf(SURF.brick).box(x0 + 0.25, y, cz, x0 + 0.75, y + 1.6, cz + 0.6, darken(c.wall, 0.9));
+    g.surf(SURF.plain);
     g.box(x0 + 0.2, y + 1.6, cz - 0.05, x0 + 0.8, y + 1.7, cz + 0.65, c.trim);
     g.prism(x0 + 0.5, cz + 0.3, y + 1.7, y + 1.95, 0.1, 6, 0x5a3a2a);
     for (let i = 0; i < 2; i++) {
@@ -195,12 +200,12 @@ export function makeNoirVenue(typeId: string, name: string, neon: number): NoirV
       return v.build(false, parlor(v));
     }
     case 'lounge': {
-      const v = new Writer(seed, neon, DECO, CREAM);
+      const v = new Writer(seed, neon, DECO, CREAM, SURF.stone);
       v.nameText = name;
       return v.build(true, lounge(v));
     }
     default: {
-      const v = new Writer(seed, neon, LIME, LIME_LT);
+      const v = new Writer(seed, neon, LIME, LIME_LT, SURF.stone);
       v.nameText = name;
       return v.build(true, villa(v));
     }
@@ -216,7 +221,8 @@ function apartment(v: Writer): number {
   const [x0, x1, z0, z1] = [-2.9, 2.9, -2.7, 2.1];
   const G = GROUND;
   const H = G + 2 * STOREY;
-  g.box(x0, 0, z0, x1, H, z1, c.wall);
+  g.surf(c.skin).box(x0, 0, z0, x1, H, z1, c.wall);
+  g.surf(SURF.plain);
   const front = new Face('+z', z1);
 
   // The laundromat downstairs keeps its own hours, like any other shop.
@@ -284,7 +290,8 @@ function parlor(v: Writer): number {
   const [x0, x1, z0, z1] = [-2.9, 2.9, -2.6, 2.2];
   const G = 3.9;
   const H = G + STOREY;
-  g.box(x0, 0, z0, x1, H, z1, c.wall);
+  g.surf(c.skin).box(x0, 0, z0, x1, H, z1, c.wall);
+  g.surf(SURF.plain);
   const front = new Face('+z', z1);
 
   // The ground floor faced in black glass between chrome strips.
@@ -360,7 +367,8 @@ function lounge(v: Writer): number {
   const g = p.solid;
   const [x0, x1, z0, z1] = [-3.0, 3.0, -2.8, 2.0];
   const H = 8.4;
-  g.box(x0, 0, z0, x1, H, z1, DECO);
+  g.surf(c.skin).box(x0, 0, z0, x1, H, z1, DECO);
+  g.surf(SURF.plain);
   const front = new Face('+z', z1);
 
   // Fluted pilasters at the corners and either side of the middle bay upstairs.
@@ -512,11 +520,12 @@ function villa(v: Writer): number {
   const [x0, x1, z0, z1] = [-2.8, 2.8, -2.9, 0.6];
   const G = 3.4;
   const H = G + 2 * STOREY;
-  g.box(x0, 0, z0, x1, H, z1, LIME);
+  g.surf(c.skin).box(x0, 0, z0, x1, H, z1, LIME);
   const front = new Face('+z', z1);
 
   // Rusticated ground floor on a plinth; belt courses; quoins up the corners.
   front.box(g, x0, x1, 0, G, 0, 0.06, LIME);
+  g.surf(SURF.plain);
   for (let y = 0.95; y < G - 0.1; y += 0.45) front.box(g, x0, x1, y, y + 0.04, 0.05, 0.075, LIME_DK);
   front.box(g, x0, x1, 0, 0.5, 0, 0.12, LIME_DK);
   front.box(g, x0, x1, G - 0.05, G + 0.2, 0, 0.16, LIME_LT);
@@ -568,11 +577,13 @@ function villa(v: Writer): number {
   const m0 = H + 0.3;
   const m1 = H + 2.5;
   const i = 0.85;
+  g.surf(SURF.slate);
   g.quad([x0, m0, z1], [x1, m0, z1], [x1 - i, m1, z1 - i], [x0 + i, m1, z1 - i], SLATE);
   g.quad([x1, m0, z0], [x0, m0, z0], [x0 + i, m1, z0 + i], [x1 - i, m1, z0 + i], SLATE);
   g.quad([x1, m0, z1], [x1, m0, z0], [x1 - i, m1, z0 + i], [x1 - i, m1, z1 - i], SLATE);
   g.quad([x0, m0, z0], [x0, m0, z1], [x0 + i, m1, z1 - i], [x0 + i, m1, z0 + i], SLATE);
-  g.box(x0 + i, m1 - 0.02, z0 + i, x1 - i, m1 + 0.06, z1 - i, darken(SLATE, 0.8));
+  g.surf(SURF.tar).box(x0 + i, m1 - 0.02, z0 + i, x1 - i, m1 + 0.06, z1 - i, darken(SLATE, 0.8));
+  g.surf(SURF.plain);
   for (let x = x0 + i + 0.1; x < x1 - i; x += 0.2) g.box(x - 0.015, m1 + 0.06, z1 - i - 0.015, x + 0.015, m1 + 0.32, z1 - i + 0.015, IRON);
   g.box(x0 + i, m1 + 0.26, z1 - i - 0.02, x1 - i, m1 + 0.3, z1 - i + 0.02, IRON);
   for (const s of [-1.4, 1.4]) {
@@ -580,11 +591,13 @@ function villa(v: Writer): number {
     g.box(s - 0.5, m0 + 0.1, z1 - 1.0, s + 0.5, top, z1 - 0.12, LIME_LT);
     p.pane('+z', s - 0.3, s + 0.3, m0 + 0.3, m0 + 1.35, z1 - 0.105, homeUV(WIN.home(1, 0)), tags.venue(v.rng.next()));
     g.tri([s - 0.6, top, z1 - 0.08], [s + 0.6, top, z1 - 0.08], [s, top + 0.4, z1 - 0.08], LIME_LT);
-    para(g, [s - 0.64, top - 0.02, z1 - 1.0], [0.64, 0.44, 0], [0, 0.07, 0], [0, 0, 0.96], SLATE);
+    para(g.surf(SURF.slate), [s - 0.64, top - 0.02, z1 - 1.0], [0.64, 0.44, 0], [0, 0.07, 0], [0, 0, 0.96], SLATE);
     para(g, [s, top + 0.42, z1 - 1.0], [0.64, -0.44, 0], [0, 0.07, 0], [0, 0, 0.96], SLATE);
+    g.surf(SURF.plain);
   }
   for (const cx of [x0 + 1.2, x1 - 1.2]) {
-    g.box(cx - 0.3, H, -1.6, cx + 0.3, m1 + 1.0, -1.0, 0x6e3428);
+    g.surf(SURF.brick).box(cx - 0.3, H, -1.6, cx + 0.3, m1 + 1.0, -1.0, 0x6e3428);
+    g.surf(SURF.plain);
     g.box(cx - 0.35, m1 + 1.0, -1.65, cx + 0.35, m1 + 1.1, -0.95, LIME_DK);
     for (const dz of [-0.15, 0.15]) g.prism(cx, -1.3 + dz, m1 + 1.1, m1 + 1.35, 0.08, 6, 0x8a4a2a);
   }
@@ -593,8 +606,9 @@ function villa(v: Writer): number {
 
   // The garden: lawn, a flagstone path, clipped hedges, topiaries in pots.
   const fz = 2.95;
-  g.box(x0 - 0.25, 0, z1, x1 + 0.25, 0.06, fz, 0x2a3424);
-  g.box(-0.62, 0.06, z1 + 1.5, 0.62, 0.08, fz, 0x6a665e);
+  g.surf(SURF.grass).box(x0 - 0.25, 0, z1, x1 + 0.25, 0.06, fz, 0x2a3424);
+  g.surf(SURF.paving).box(-0.62, 0.06, z1 + 1.5, 0.62, 0.08, fz, 0x6a665e);
+  g.surf(SURF.plain);
   for (const k of [-1, 1]) {
     g.box(k * 1.32, 0, fz - 0.55, k * 3.0, 0.85, fz - 0.12, HEDGE);
     const tx = k * 1.75;
@@ -672,13 +686,14 @@ export function noirLot(seed: number, padColor: number): { pad: THREE.Mesh[]; si
   const S = PARCEL_SIZE / 2;
   const base = new NoirParts();
   const b = base.solid;
-  b.box(-S, 0, -S, S, 0.08, S, padColor);
+  b.surf(SURF.paving).box(-S, 0, -S, S, 0.08, S, padColor);
   for (let i = 0; i < 6; i++) {
     const x = rng.range(-S + 0.3, S - 1.5);
     const z = rng.range(-S + 0.3, S - 1.5);
     b.box(x, 0.08, z, x + rng.range(0.6, 1.6), 0.084, z + rng.range(0.4, 1.4), darken(padColor, rng.range(0.72, 0.88)));
   }
   // A puddle.
+  b.surf(SURF.plain);
   const px = rng.range(-1.5, 1.0);
   b.box(px, 0.08, 0.6, px + 1.3, 0.086, 1.4, 0x1a2026);
   const pad = base.meshes(true);

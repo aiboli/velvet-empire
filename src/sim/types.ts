@@ -107,6 +107,8 @@ export interface Companion {
   hiredDay: number;
   looks: Looks;
   celeb?: boolean;
+  /** Also a story character (config/plot.ts CHARACTERS id — Ruby): her trust follows how you treat her. */
+  storyId?: string;
 }
 
 export interface Staff {

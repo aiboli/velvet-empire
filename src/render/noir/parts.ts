@@ -30,7 +30,7 @@ export function partMaterials() {
 const _v = new THREE.Vector3();
 
 export class NoirParts {
-  readonly solid = new Geo({ color: true });
+  readonly solid = new Geo({ color: true, surface: true });
   readonly win = new Geo({ uv: true, light: true });
   readonly sign = new Geo({ uv: true, light: true });
   readonly glow = new Geo({ color: true, light: true });

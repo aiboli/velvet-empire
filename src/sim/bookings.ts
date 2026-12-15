@@ -9,6 +9,7 @@ import type { Game } from './game';
 import type { Booking, Companion, Venue } from './types';
 import { endEarly, isLive, reroute, rideCost } from './schedule';
 import { dueRaids, nameOf, perkActive, raidPending, warnRaid } from './favors';
+import { treatCompanion } from './plot';
 
 // Scheduling helpers live in schedule.ts; re-exported here for older imports.
 export { bookingConflict, isLive, overlaps, unavailableText } from './schedule';
@@ -277,6 +278,7 @@ function bust(game: Game, b: Booking, v: Venue, c: Companion) {
   endEarly(game, b, s.minute);
   closeVenue(game, v, closeDays);
   game.addMorale(c, -30);
+  treatCompanion(game, c, 'detained');
   game.addHeat(v.cityId, BALANCE.bustHeat);
   game.addRep(v.cityId, -BALANCE.bustRep);
   s.stats.busts++;
@@ -340,6 +342,7 @@ function raid(game: Game, v: Venue) {
     c.unavailableUntil = s.minute + detainDays * 1440;
     c.unavailableReason = 'detained';
     game.addMorale(c, -25);
+    treatCompanion(game, c, 'detained');
   }
   const closeDays = lawyerDays(game, 3);
   closeVenue(game, v, closeDays);

@@ -5,6 +5,7 @@ import { COMPANION_NAMES, STAFF_FIRST, STAFF_LAST } from '../config/text';
 import { msg } from '../i18n';
 import { clamp } from '../util/format';
 import type { Rng } from './rng';
+import { morningTrust } from './plot';
 import type { Game } from './game';
 import type { CityState, CompanionCandidate, Looks, StaffCandidate, StaffRole } from './types';
 
@@ -77,6 +78,7 @@ export function morningPeople(game: Game) {
     }
     c.morale = clamp(c.morale + (target - c.morale) * 0.25 + rng.range(-3, 3), 0, 100);
     c.bookingsShift = 0;
+    morningTrust(game, c);
     if (
       c.morale < BALANCE.quitMorale &&
       c.unavailableReason !== 'detained' &&

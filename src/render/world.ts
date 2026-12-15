@@ -24,6 +24,7 @@ import { makeNoirVenue } from './noir/venues';
 import { fogAt } from './noir/weather';
 import { sound, type Loop, type Vec3 } from '../audio/engine';
 import { isMobile } from '../ui/mobile';
+import { safeBloom } from './safeShading';
 
 /** City sounds are at full loudness this close to the camera, and fade with distance beyond it. */
 const HEAR_NEAR = 45;
@@ -211,6 +212,7 @@ export class World {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     // A high threshold so white facades in the sun don't haze over; neon and lit windows still glow.
     this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.4, 0.35, 0.92);
+    safeBloom(this.bloom);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
 

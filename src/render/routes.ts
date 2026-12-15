@@ -1,9 +1,10 @@
-import { add, closestOnSeg, dist, dot, mul, norm, right, sub } from '../plan/geom';
+import { add, closestOnSeg, dist, dot, inAny, lerp, mul, norm, right, sub } from '../plan/geom';
+import { getStreetCrossings } from '../plan/streets';
 import type { CityPlan, PlanEdge, Pt } from '../plan/types';
 
 /**
  * Drives between lots along the city's roads (the plan's road graph): the shortest way by road,
- * in the right-hand lane, curving through junctions. No traffic lights or other traffic yet.
+ * in the right-hand lane, curving through junctions and circulating around raised islands.
  */
 
 /** A drive: a smooth polyline from one lot's kerb to another's, measured along its length. */
@@ -15,7 +16,7 @@ export interface Route {
 }
 
 /** Where a lot meets the road: its street, and how far along it. */
-interface Kerb {
+export interface RoadStop {
   edge: PlanEdge;
   /** Distance from the edge's node `a`. */
   s: number;
@@ -39,10 +40,17 @@ const RUN_ON = 2.5;
 const TURN_STEPS = 10;
 
 export class RoadRouter {
-  private kerbs = new Map<number, Kerb | null>();
+  private kerbs = new Map<number, RoadStop | null>();
   private cache = new Map<string, Route | null>();
+  private stopClearance = new Map<number, number>();
 
-  constructor(private plan: CityPlan) {}
+  constructor(private plan: CityPlan) {
+    if (plan.id === 'rustport') for (const crossing of getStreetCrossings(plan)) {
+      const node = plan.nodes[crossing.node];
+      this.stopClearance.set(crossing.edge * 2 + Number(plan.edges[crossing.edge].b === node.id),
+        dot(sub(crossing.stop, node.p), crossing.outward) + CAR_HALF);
+    }
+  }
 
   /** Where a car parks in front of a lot, and which way it faces: every drive starts and ends here. */
   parking(lot: number): { at: Pt; dir: Pt } | null {
@@ -53,14 +61,53 @@ export class RoadRouter {
   /** The drive from one lot to another (cached), or null if the roads don't connect them. */
   route(from: number, to: number): Route | null {
     const key = `${from}>${to}`;
-    if (!this.cache.has(key)) this.cache.set(key, this.build(from, to));
+    if (!this.cache.has(key)) this.cache.set(key, this.driveBetween(this.kerb(from), this.kerb(to)));
     return this.cache.get(key)!;
   }
 
-  private kerb(index: number): Kerb | null {
+  /** A curbside destination near a landmark or map point, clear of junctions and median islands. */
+  roadside(point: Pt): RoadStop | null {
+    let best: RoadStop | null = null;
+    let bestDistance = Infinity;
+    const { nodes, edges, roads, islands } = this.plan;
+    for (const edge of edges) {
+      if (roads[edge.road].boulevard) continue;
+      const a = nodes[edge.a].p;
+      const b = nodes[edge.b].p;
+      const lo = this.clearance(edge.a, edge.id) + RUN_ON;
+      const hi = edge.len - this.clearance(edge.b, edge.id) - RUN_ON;
+      if (hi < lo) continue;
+      const along = norm(sub(b, a));
+      const s = Math.max(lo, Math.min(hi, dot(sub(point, a), along)));
+      const center = add(a, mul(along, s));
+      const dir = dot(right(along), sub(point, center)) >= 0 ? along : mul(along, -1);
+      const off = edge.width * LANE;
+      const spot = add(center, mul(right(dir), off));
+      const d = dist(point, spot);
+      if (d >= bestDistance || islands.some(i => dist(spot, i.c) < i.r + 6)) continue;
+      best = { edge, s, dir, off, spot };
+      bestDistance = d;
+    }
+    return best;
+  }
+
+  /** A dispatch leaves the precinct, pulls up at the venue, and drives back in the proper lane. */
+  policeDispatch(index: number): { inbound: Route; outbound: Route } | null {
+    const station = this.plan.landmarks.find(l => l.kind === 'police');
+    const lot = this.plan.lots[index];
+    const parked = this.kerb(index);
+    if (!station || !lot || !parked) return null;
+    const precinct = this.roadside(station.at);
+    const target = { ...parked, spot: lot.lane };
+    const inbound = this.driveBetween(precinct, target);
+    const outbound = this.driveBetween(target, precinct);
+    return inbound && outbound ? { inbound, outbound } : null;
+  }
+
+  private kerb(index: number): RoadStop | null {
     if (this.kerbs.has(index)) return this.kerbs.get(index)!;
     const lot = this.plan.lots[index];
-    let best: Kerb | null = null;
+    let best: RoadStop | null = null;
     let bd = Infinity;
     if (lot) {
       const { nodes, edges } = this.plan;
@@ -92,25 +139,29 @@ export class RoadRouter {
   private clearance(node: number, except: number): number {
     const { nodes, edges } = this.plan;
     const ids = nodes[node].edges;
+    const painted = this.stopClearance.get(except * 2 + Number(edges[except].b === node));
+    if (painted !== undefined) return painted;
     if (ids.length < 2) return CAR_HALF;
     let w = 0;
     for (const id of ids) if (id !== except) w = Math.max(w, edges[id].width);
     return w / 2 + CROSSING + CAR_HALF;
   }
 
-  private build(from: number, to: number): Route | null {
-    const A = this.kerb(from);
-    const B = this.kerb(to);
+  driveBetween(A: RoadStop | null, B: RoadStop | null): Route | null {
     if (!A || !B) return null;
     const centre = this.centreLine(A, B);
     if (!centre) return null;
-    return measure(this.lanePath(centre, A, B));
+    let pts = this.lanePath(centre, A, B);
+    if (this.plan.id === 'rustport') for (const island of this.plan.islands) {
+      pts = aroundIsland(pts, island.c, island.r + 2.6);
+    }
+    return measure(pts);
   }
 
   /** The shortest way by road between two kerbs (Dijkstra over the junctions): centre-line points and the road under each stretch. */
-  private centreLine(A: Kerb, B: Kerb): { pts: Pt[]; widths: number[] } | null {
+  private centreLine(A: RoadStop, B: RoadStop): { pts: Pt[]; widths: number[] } | null {
     const { nodes, edges } = this.plan;
-    const pAt = (k: Kerb) => {
+    const pAt = (k: RoadStop) => {
       const a = nodes[k.edge.a].p;
       const b = nodes[k.edge.b].p;
       const t = k.edge.len > 0 ? k.s / k.edge.len : 0;
@@ -184,7 +235,7 @@ export class RoadRouter {
    * and it turns round again at the far end when it arrives on the other side from the lot — so it
    * always pulls up facing the way it parks, with no jumps.
    */
-  private lanePath(c: { pts: Pt[]; widths: number[] }, A: Kerb, B: Kerb): Pt[] {
+  private lanePath(c: { pts: Pt[]; widths: number[] }, A: RoadStop, B: RoadStop): Pt[] {
     const pts = dedupe(c.pts);
     if (pts.length < 2) return [A.spot, B.spot];
     const seg = (i: number) => norm(sub(pts[i + 1], pts[i]));
@@ -220,6 +271,49 @@ export class RoadRouter {
   }
 }
 
+/** Replace the portion of a drive inside a roundabout lane with its counterclockwise arc. */
+function aroundIsland(pts: Pt[], center: Pt, radius: number): Pt[] {
+  if (!pts.some((p, i) => i > 0 && closestOnSeg(center, pts[i - 1], p).d < radius)) return pts;
+  const out: Pt[] = [pts[0]];
+  let entry: Pt | null = null;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    const d = sub(b, a), ac = sub(a, center);
+    const dd = dot(d, d);
+    if (dd < 0.000001) continue;
+    const u = -dot(ac, d) / dd;
+    const near = add(ac, mul(d, u));
+    const gap = radius * radius - dot(near, near);
+    if (gap > 0) {
+      const half = Math.sqrt(gap / dd);
+      const enter = u - half, leave = u + half;
+      if (enter >= 0 && enter < 1) {
+        entry = lerp(a, b, enter);
+        out.push(entry);
+      }
+      if (entry && leave > 0 && leave <= 1) {
+        const exit = lerp(a, b, leave);
+        const start = Math.atan2(entry.y - center.y, entry.x - center.x);
+        const end = Math.atan2(exit.y - center.y, exit.x - center.x);
+        const sweep = (start - end + Math.PI * 2) % (Math.PI * 2);
+        const steps = Math.max(1, Math.ceil(sweep / 0.17));
+        for (let k = 1; k <= steps; k++) {
+          const t = start - sweep * k / steps;
+          out.push({ x: center.x + radius * Math.cos(t), y: center.y + radius * Math.sin(t) });
+        }
+        entry = null;
+      }
+    }
+    if (!entry) out.push(b);
+  }
+  return dedupe(out);
+}
+
+/** Cars sit on the bridge deck where the road crosses the river. */
+export function roadHeight(plan: CityPlan, p: Pt): number {
+  return plan.id === 'rustport' && plan.river && inAny(p, plan.river.water) ? 0.32 : 0.04;
+}
+
 /**
  * A U-turn to the left across the road: from `p`, heading `h` in the right-hand lane `o` from the
  * centre line, round a half circle to the other lane, heading back.
@@ -249,6 +343,7 @@ function measure(pts: Pt[]): Route {
 
 /** Where the route is `s` along it. */
 function pointAt(r: Route, s: number): Pt {
+  if (r.pts.length === 1) return r.pts[0];
   const d = Math.max(0, Math.min(r.len, s));
   let i = 1;
   while (i < r.cum.length - 1 && r.cum[i] < d) i++;

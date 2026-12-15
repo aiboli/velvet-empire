@@ -229,10 +229,17 @@ are the decisions. Everything branches on the same **conditions** (`Cond`):
 | `objective` | An objective is done |
 | `ended` | The story has reached an ending |
 | `morale` | Your companions' average morale is at least this |
+| `works` | That story character still works for you (Ruby: she hasn't quit or been let go) |
 
 **Characters** have trust from −100 (enemy) to +100 (ally), shown in the Casebook; replies and
 payments change it, and replies can require it (`if: { trust: 'calloway', atLeast: 15 }` only
 offers that reply to a player Calloway trusts).
+
+**Ruby** is both your first companion and a story character (`storyId` on her companion). Her trust
+(starts at 25) follows how you treat her (`COMPANION_TRUST` in `config/plot.ts`): each morning +2 if
+her morale is 70 or more, −3 if it's 35 or less; a bonus (or a bank transfer at least as big) +5, a
+raise +2, a lower cut −8, a night in a cell −5. Old saves find her as the companion named Ruby you
+started with.
 
 Story email fields:
 
@@ -258,7 +265,10 @@ blurb, objectives); objectives toast as they complete or fail; an ending plays i
 story so far, everyone you've met with a trust meter, every decision, the chapter map, and the
 gallery of endings.
 
-**Demo story — "The Rousseau Inheritance"** (placeholder, written to exercise every feature).
+**The story — "The Rousseau Inheritance".** The real story is being written chapter by chapter from
+[STORY_RUSTPORT.md](STORY_RUSTPORT.md): Velma's little black book, and everyone in Rustport who wants
+it. **Chapter 1 is the real one**; chapters 2 and 3 and the endings are still the demo, written to
+exercise every feature.
 
 It follows the theme song, **“Welcome to Rustport”** (`src/music/`), as metaphor rather than plot:
 each chapter is a part of the song and opens on one of its lines (`epigraph`, shown on the chapter
@@ -275,9 +285,12 @@ yes, and signs off “Stay for the weather”.
 | Pre-chorus 3 — death knocks twice, we let him wait; another borrowed night | Two warning thoughts (“the first knock”, “the second knock”) before Busted; Sorrel calls twice before the pier; every ending's last night |
 | Chorus — stay for the weather, stay for the trouble; lose your way here, you'll find me double | The double life: “two of me”, the second phone, the wife's codas |
 
-1. *Your Name on Steel* — answer Velma's letter, serve your first client, deal with Sorrel's $1,500
-   demand (pay or don't), optionally meet Detective Calloway (snub her or lawyer up and that
-   objective fails).
+1. *Your Name on Steel* (real) — you went to Velma, your mother's oldest friend, for a loan, and she
+   gave you the business instead. Answer her letter, serve your first client, get Velma's book from
+   Ruby after that first night (her email) and go through it, deal with Sorrel's $1,500 (“this
+   month's interest on Madame Rousseau's account”: pay or don't), optionally meet Detective Calloway
+   (snub her or lawyer up and that objective fails). The chapter ends on the torn pages 41–48: found
+   when Calloway asks for Velma's “notes”, or else on the evening of Day 4.
 2. *Torn Nets* — run two venues, reach 40 reputation, settle Sorrel for good (partner with him, pay
    him off, go to Calloway if she trusts you, or let it turn into a feud), optionally give the Herald
    an interview; a councilman fishes for a bribe.
@@ -434,7 +447,8 @@ asks where it's coming from.
 
 ## Relationships — the map of your story's people (`config/relationships.ts`, `sim/relations.ts`, `ui/apps/relations.ts`)
 
-A graph view of everyone the story is about (never companions, staff or clients): you in the
+A graph view of everyone the story is about (never companions, staff or clients, except Ruby, who is
+also a story character): you in the
 middle, the people you've met on a ring around you, each at a fixed spot so the map fills in as the
 story goes. The current content is written for the demo story.
 

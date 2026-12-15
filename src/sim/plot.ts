@@ -1,6 +1,6 @@
 import { CITIES, START_CITY } from '../config/cities';
 import { TRACKS } from '../config/music';
-import { CHAPTERS, CHARACTERS, ENDINGS, type Cond } from '../config/plot';
+import { CHAPTERS, CHARACTERS, COMPANION_TRUST, ENDINGS, type Cond } from '../config/plot';
 import { CROSSROADS, CROSSROADS_RULES, FATE_RULES, type Exit } from '../config/endings';
 import { saveGame } from './save';
 import type { StoryEffect } from '../config/story';
@@ -14,7 +14,7 @@ import { effectCity, endModifiers, grantPerk, reopenVenues } from './favors';
 import { spawnReferrals } from './inquiries';
 import { familyCond, owedHome, sendHome } from './family';
 import type { Game } from './game';
-import type { GameState, JournalEntry, MailMessage } from './types';
+import type { Companion, GameState, JournalEntry, MailMessage } from './types';
 
 const CHAPTER_BY_ID = new Map(CHAPTERS.map((c) => [c.id, c]));
 
@@ -75,6 +75,7 @@ export function evalCond(game: Game, c: Cond): boolean {
     return a !== undefined && (c.choice === undefined || a === c.choice);
   }
   if ('family' in c) return familyCond(game, c.family);
+  if ('works' in c) return s.companions.some((x) => x.storyId === c.works);
   return false;
 }
 
@@ -88,6 +89,22 @@ export function journal(game: Game, kind: JournalEntry['kind'], text: Text) {
 export function addTrust(game: Game, who: string, amount: number) {
   const p = game.state.plot;
   if (p) p.trust[who] = clamp((p.trust[who] ?? 0) + amount, -100, 100);
+}
+
+/**
+ * A companion who is also a story character (Ruby) notices how you treat her (config/plot.ts
+ * COMPANION_TRUST): a bonus, a raise, a lower cut, a night in a cell. Nothing for anyone else.
+ */
+export function treatCompanion(game: Game, c: Companion, how: 'bonus' | 'raise' | 'lowerCut' | 'detained') {
+  if (c.storyId) addTrust(game, c.storyId, COMPANION_TRUST[how]);
+}
+
+/** 06:00, after morale has moved: a good mood earns her trust, a bad one costs it. */
+export function morningTrust(game: Game, c: Companion) {
+  if (!c.storyId) return;
+  const T = COMPANION_TRUST;
+  if (c.morale >= T.high) addTrust(game, c.storyId, T.up);
+  else if (c.morale <= T.low) addTrust(game, c.storyId, -T.down);
 }
 
 /** Queues a story email (each story email is sent at most once). */
@@ -200,6 +217,13 @@ export function ensurePlot(game: Game) {
   // Soundtrack unlocks: a save catches up without fanfare on songs it already qualifies for (an
   // old save from before the soundtrack, or songs added to the game since it was made).
   if (s.plot) {
+    // Characters added since the save was made start at their own trust, and a save from before
+    // Ruby was in the story finds her: the companion you started with.
+    for (const c of CHARACTERS) s.plot.trust[c.id] ??= c.trust;
+    if (!s.companions.some((x) => x.storyId === 'ruby')) {
+      const ruby = s.companions.find((x) => x.name === 'Ruby' && x.hiredDay === 1 && x.cityId === START_CITY);
+      if (ruby) ruby.storyId = 'ruby';
+    }
     tickMusic(game, true);
     return;
   }

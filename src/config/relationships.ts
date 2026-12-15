@@ -8,7 +8,8 @@ import type { Cond } from './plot';
  *
  *  • CONTACTS are the people on the map: story characters (config/plot.ts CHARACTERS — name,
  *    role, colour, blurb and trust come from there) and people who aren't (your wife). Companions,
- *    staff and clients never appear. Someone appears once you've MET them:
+ *    staff and clients never appear — except Ruby, who is also a story character. Someone appears
+ *    once you've MET them:
  *      – their first story email arrives (sender id = contact id), or
  *      – for your wife, her first text lands, or
  *      – a `meet` effect names them ({ kind: 'meet', who: 'nina' } — a gala, a phone call…), or
@@ -69,11 +70,17 @@ export const CONTACTS: Contact[] = [
   {
     id: 'velma',
     angle: 0,
-    bonds: [{ label: 'Mentor' }],
+    bonds: [{ label: 'Family friend' }],
+  },
+  {
+    // Also your first companion (config/plot.ts): you meet her properly when she writes to you.
+    id: 'ruby',
+    angle: 36,
+    bonds: [{ label: 'Gone', when: { not: { works: 'ruby' } } }, { label: 'Works for you' }],
   },
   {
     id: 'sorrel',
-    angle: 58,
+    angle: 74,
     bonds: [
       { label: 'At war', when: { flag: 'sorrel-war' } },
       { label: 'You turned him in', when: { flag: 'sorrel-arrested' } },
@@ -85,7 +92,7 @@ export const CONTACTS: Contact[] = [
   },
   {
     id: 'calloway',
-    angle: 118,
+    angle: 126,
     bonds: [
       { label: 'Your contact on the force', when: { flag: 'informant' } },
       { label: 'An understanding', when: { flag: 'met-calloway' } },
@@ -144,6 +151,7 @@ export const CONTACTS: Contact[] = [
 
 export const TIES: Tie[] = [
   { id: 'wife-kid', from: 'wife', to: 'kid', label: 'Mother of', tone: 'friendly' },
+  { id: 'velma-ruby', from: 'velma', to: 'ruby', label: 'Trusted', tone: 'friendly' },
   { id: 'velma-sorrel', from: 'velma', to: 'sorrel', label: 'Owed money to', tone: 'neutral' },
   { id: 'velma-calloway', from: 'velma', to: 'calloway', label: 'Had an understanding with', tone: 'friendly' },
   {

@@ -468,6 +468,7 @@ export const ENDINGS: Ending[] = [
     },
     fates: {
       velma: [{ text: 'Velma read your letter to Ruby twice, then said: “Well. That’s how it’s done.”' }],
+      ruby: [{ text: 'Ruby kept your name on the sign. She says the rust suits it.' }],
     },
   },
   {
@@ -662,6 +663,11 @@ export const FATE_RULES: { ending: string; if: Cond }[] = [
 /** Where people end up when an ending doesn't say. The first line whose `if` holds. */
 export const DEFAULT_FATES: Record<string, Fate[]> = {
   velma: [{ text: 'Velma sends a postcard from a beach that isn’t on any map. It says only: “Stay for the weather.”' }],
+  ruby: [
+    { if: { not: { works: 'ruby' } }, text: 'Ruby left one morning with one bag, the way Velma did. Nobody at Unit 4B has heard from her since.' },
+    { if: { trust: 'ruby', atLeast: 60 }, text: 'Ruby still works the late shift at Unit 4B. She trusts you, which in Rustport is the rarest thing on offer.' },
+    { text: 'Ruby still works the late shift at Unit 4B. She still hasn’t decided about you.' },
+  ],
   sorrel: [
     { if: { trust: 'sorrel', atLeast: 25 }, text: 'Sorrel retired to his tomato garden. He sends you a basket every autumn, and an invoice.' },
     { text: 'Sorrel never forgot your name. He’s a patient man. That’s the worst part.' },

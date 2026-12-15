@@ -292,6 +292,8 @@ function pooled(mat: THREE.MeshStandardMaterial, key: string) {
       .replace('void main() {', `${LIGHT_GLSL}\n${POOL_GLSL}\nvarying vec3 vNoirN;\nvarying float vNoirSurf;\n${SURFACE_GLSL}\nvoid main() {`)
       // The surface's texture first, so the pools of light fall on brick and asphalt, not paint.
       .replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb = nDetail( diffuseColor.rgb, vNoirWorld, normalize( vNoirN ), vNoirSurf );')
+      // Its relief: mortar, joints, ribs and boards catch the light and the shade.
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = nBump( - vViewPosition, normal, nBumpH, 0.45, faceDirection );')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += nPool( diffuseColor.rgb );');
   };
   mat.customProgramCacheKey = () => key;
@@ -398,7 +400,9 @@ function coneMaterial() {
         // Thickest where the eye looks through the middle of the cone, nothing at its silhouette,
         // so a cone reads as a soft shaft of lit air rather than a hard-edged tent.
         float through = smoothstep(0.05, 0.75, abs(dot(normalize(vN), normalize(vV))));
-        float a = pow(vFade, 1.6) * through * l.x * l.y * uNight * (0.026 + 0.15 * uFog);
+        // Clamped: at the rim vFade is 0 and can interpolate a hair below it, and pow() of a
+        // negative is NaN, which bloom would smear over the screen.
+        float a = pow(clamp(vFade, 0.0, 1.0), 1.6) * through * l.x * l.y * uNight * (0.026 + 0.15 * uFog);
         // Light added on top is dimmed by the fog between the cone and the eye, not tinted by it:
         // far cones sink into the murk like everything else.
         #if defined( USE_FOG ) && !defined( FOG_EXP2 )
