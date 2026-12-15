@@ -92,6 +92,8 @@ export function createNewState(seed: number): GameState {
     earned: 0,
     hiredDay: 1,
     looks: randomLooks(rng),
+    // Velma's best, and a story character (config/plot.ts CHARACTERS).
+    storyId: 'ruby',
   });
   fillPools(rng, s.cities[START_CITY], nextId, new Set(['Ruby']));
   s.log.push({

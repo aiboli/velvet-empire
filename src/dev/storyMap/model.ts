@@ -144,6 +144,7 @@ export function describeLeaf(c: Cond): string {
   if ('met' in c) return `met ${c.met === 'wife' ? 'your wife' : who(c.met)}`;
   if ('texted' in c) return `wife beat “${c.texted}” started`;
   if ('family' in c) return `at home: ${c.family}`;
+  if ('works' in c) return `${who(c.works)} still works for you`;
   if ('called' in c) {
     if (c.choice === undefined) return `call “${c.called}” happened`;
     if (c.choice === -1) return `said nothing on call “${c.called}”`;

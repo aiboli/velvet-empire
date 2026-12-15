@@ -2,14 +2,15 @@ import * as THREE from 'three';
 import { Rng } from '../../sim/rng';
 import type { UV4 } from '../kit/geo';
 import { BLADES, PAINTED, SHOPS } from './shops';
+import { MURAL_H, MURAL_TOP, MURAL_W, muralLeft, paintTradeMurals } from './tradeMurals';
 
 /**
  * Painted canvas textures for the noir kit, each in two layers: how it looks by day (`map`) and
  * what glows at night (`lit`, the emissive map — black where nothing glows). Which cells actually
  * glow, and when, is decided per window by its light tag (render/noir/light.ts).
  *
- *   • windows: 16 homes (two frame colours × 8 rooms), 8 shop interiors, 4 factory sashes, 16 doors;
- *   • signs: shop name boards, painted company names, neon words and vertical blade signs.
+ *   • windows: 16 homes, 8 shop interiors, 4 factory sashes, 12 doors and 4 office windows;
+ *   • signs: shop name boards, painted company names, neon, blade signs and port trade murals.
  *
  * Everything is painted once, on first use, from a fixed seed.
  */
@@ -59,6 +60,9 @@ export function factoryUV(i: number): UV4 {
 }
 export function doorUV(i: number): UV4 {
   return px((i % 16) * 64, 512, 64, 128, WIN_H);
+}
+export function officeUV(i: number): UV4 {
+  return px(768 + i * 64, 512, 64, 128, WIN_H);
 }
 
 /** UVs (v up) for a pixel rectangle of an atlas A wide and `h` tall, inset half a texel. */
@@ -171,7 +175,7 @@ function homeRoom(g: Ctx, x: number, y: number, w: number, h: number, room: numb
 }
 
 function paintHomes(day: Ctx, lit: Ctx, rng: Rng) {
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i <= DOOR.black; i++) {
     const x = i * HOME_W;
     const frame = i < 8 ? '#1b211e' : '#cbc2a8';
     const room = i % 8;
@@ -503,6 +507,35 @@ function paintDoors(day: Ctx, lit: Ctx, rng: Rng) {
   }
 }
 
+/** Bronze-framed office sashes with a transom, half-drawn blinds and a pendant over the desk. */
+function paintOffices(day: Ctx, lit: Ctx, rng: Rng) {
+  const y = 512;
+  for (let i = 0; i < 4; i++) {
+    const x = 768 + 64 * i;
+    rect(day, x, y, 64, 128, '#534e40');
+    rect(lit, x, y, 64, 128, '#100f0e');
+    glassDay(day, x + 4, y + 4, 56, 120, rng);
+    const pool = lit.createRadialGradient(x + 32, y + 50, 3, x + 32, y + 50, 82);
+    pool.addColorStop(0, i === 2 ? '#c5cabc' : '#f2ce93');
+    pool.addColorStop(1, i === 2 ? '#505c59' : '#74604c');
+    lit.fillStyle = pool;
+    lit.fillRect(x + 4, y + 4, 56, 120);
+    rect(lit, x + 32, y + 24, 2, 18, '#493e31');
+    lit.fillStyle = '#fce3ae';
+    lit.beginPath();
+    lit.ellipse(x + 33, y + 45, 9, 5, 0, 0, 2 * Math.PI);
+    lit.fill();
+    rect(lit, x + 5, y + 101, 39, 5, '#4a4038');
+    rect(lit, x + 9, y + 106, 3, 18, '#4a4038');
+    for (const layer of [day, lit]) {
+      const metal = layer === day ? '#4c504b' : '#342e28';
+      rect(layer, x + 3, y + 24, 58, 4, metal);
+      rect(layer, x + 29, y + 4, 4, 120, metal);
+      for (let ky = 32; ky < 35 + i * 14; ky += 6) rect(layer, x + 4, y + ky, 56, 3, metal);
+    }
+  }
+}
+
 let atlas: { map: THREE.Texture; lit: THREE.Texture } | null = null;
 
 export function windowAtlas() {
@@ -514,6 +547,7 @@ export function windowAtlas() {
   paintShops(day.g, lit.g, rng);
   paintFactory(day.g, lit.g, rng);
   paintDoors(day.g, lit.g, rng);
+  paintOffices(day.g, lit.g, rng);
   atlas = { map: texture(day.c), lit: texture(lit.c) };
   return atlas;
 }
@@ -538,6 +572,9 @@ export function neonUV(i: number): UV4 {
 /** Vertical blade signs (64×256), by index in BLADES. */
 export function bladeUV(i: number): UV4 {
   return px(i * 64, 896, 64, 256, SIGN_H);
+}
+export function muralUV(i: number): UV4 {
+  return px(muralLeft(i), MURAL_TOP, MURAL_W, MURAL_H, SIGN_H);
 }
 
 /** Every distinct neon word in the shop list, plus OPEN. */
@@ -640,6 +677,7 @@ export function signAtlas() {
     const step = Math.min(44, 236 / letters.length);
     letters.forEach((ch, j) => neonText(g, ch, x + 32, y + 14 + step * (j + 0.5), 44, Math.min(40, step), b.color));
   });
+  paintTradeMurals(g, rng);
   signs = { map: texture(c) };
   return signs;
 }

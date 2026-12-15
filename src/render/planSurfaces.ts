@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { CityTheme } from '../config/cities';
-import { add, difference, dist, inPoly, intersection, mul, norm, offset, right, shapes, sub, type Shape } from '../plan/geom';
+import { add, difference, dist, inPoly, intersection, lerp, mul, norm, offset, right, segInside, shapes, sub, type Shape } from '../plan/geom';
+import { CROSSWALK_HALF_DEPTH, getMedianSpans, getStreetCrossings, junctionMouth } from '../plan/streets';
 import type { CityPlan, PlanBlock, Poly, Pt } from '../plan/types';
 import { Geo } from './kit/geo';
 import { BASE_Y } from './layout';
@@ -167,52 +168,8 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
     }
   }
 
-  // Lane markings and zebra crossings.
-  const line = th.roadLine;
-  const reach = (nodeId: number, except: number) => {
-    const n = plan.nodes[nodeId];
-    let w = 0;
-    for (const id of n.edges) if (id !== except) w = Math.max(w, plan.edges[id].width);
-    return n.edges.length <= 1 ? 0 : w / 2 + 1.4;
-  };
-  for (const e of plan.edges) {
-    const A = plan.nodes[e.a].p;
-    const B = plan.nodes[e.b].p;
-    const road = plan.roads[e.road];
-    const d = norm(sub(B, A));
-    const r0 = reach(e.a, e.id);
-    const r1 = reach(e.b, e.id);
-    if (e.len - r0 - r1 < 2) continue;
-    if (road.boulevard) {
-      // A planted median down the middle.
-      const a = add(A, mul(d, r0 + 1));
-      const b = sub(B, mul(d, r1 + 1));
-      if (dist(a, b) > 2) {
-        bar(g.surf(SURF.kerb), a, b, 2.6, 0, 0.2, STONE);
-        strip(g.surf(SURF.grass), a, b, 2.1, 0.205, th.park);
-      }
-      continue;
-    }
-    const near0 = isNear(A) || isNear(B);
-    for (let s = r0 + 1.2; s < e.len - r1 - 1.6; s += 4) strip(g.surf(SURF.paint), add(A, mul(d, s)), add(A, mul(d, s + 1.8)), near0 ? 0.16 : 0.22, 0.05, line);
-  }
-  // Zebra crossings at the junctions where you play, on streets long enough to want one.
-  for (const n of plan.nodes) {
-    if (n.edges.length < 3 || !inPoly(n.p, plan.zone)) continue;
-    for (const id of n.edges) {
-      const e = plan.edges[id];
-      const other = plan.nodes[e.a === n.id ? e.b : e.a].p;
-      const d = norm(sub(other, n.p));
-      const r = reach(n.id, id);
-      if (e.len < 15 || plan.roads[e.road].boulevard) continue;
-      const c0 = add(n.p, mul(d, r + 0.9));
-      const across = right(d);
-      for (let k = -e.width / 2 + 0.7; k <= e.width / 2 - 0.6; k += 0.9) {
-        const m = add(c0, mul(across, k));
-        strip(g.surf(SURF.paint), sub(m, mul(d, 0.85)), add(m, mul(d, 0.85)), 0.45, 0.05, line);
-      }
-    }
-  }
+  if (th.kit === 'noir') noirRoads(g, plan, th);
+  else cityPopRoads(g, plan, th, isNear);
 
   // Blocks: kerbed slabs with paving where buildings stand; parks, quays, plazas and beaches.
   const paving = darken(th.sidewalk, 0.93);
@@ -253,6 +210,8 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
         const n = right(d);
         const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
         const out = inPoly(add(mid, mul(n, 0.2)), b.poly) ? mul(n, -1) : n;
+        if (th.kit === 'noir' && isNear(mid) && inArea(add(mid, mul(out, 0.35)), plan.roadArea))
+          gutter(g, p, q, out, (i + b.id) % 3 === 0);
         for (let s = 2; s < L - 2; s += 3.5) kerbs.push({ p: add(add(p, mul(d, s)), mul(out, -0.55)), out, block: b.id });
       }
     }

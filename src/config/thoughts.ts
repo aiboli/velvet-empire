@@ -48,6 +48,7 @@ export const THOUGHTS: Thought[] = [
     when: { day: 1, hour: 15 },
     lines: [
       'Down by the docks, my name’s already on the sign. Velma didn’t wait for a yes.',
+      'I came to her for a loan. She gave me this instead.',
       'Fresh paint on old steel. Give it a month of salt air.',
       'Keep it quiet. Keep it clean. Keep it far away from home.',
     ],
@@ -152,6 +153,47 @@ export const THOUGHTS: Thought[] = [
     // Started by the reply to Velma's letter that asks about Sorrel (config/story.ts, prologue).
     id: 'asked-velma',
     lines: ['Velma never answers a question she doesn’t like.', 'That’s an answer too.'],
+  },
+  {
+    // Velma's book (docs/STORY_RUSTPORT.md): started by your reply to Ruby's email (config/story.ts ruby-book).
+    id: 'the-book',
+    lines: [
+      'Velma’s book. Twenty years of Rustport in her handwriting.',
+      'Names, dates, amounts. Half the harbour is in here, and some of the other half.',
+      'A few of these names I’ve seen in the Herald. On the front page.',
+    ],
+    onPlay: [
+      { kind: 'flag', flag: 'book-read' },
+      { kind: 'journal', text: 'You went through Velma’s little black book: twenty years of Rustport, in her handwriting.' },
+    ],
+  },
+  {
+    // The torn pages close chapter 1. If Calloway has asked about Velma's papers, that's what sends you back to the book…
+    id: 'torn-pages-calloway',
+    when: { all: [{ flag: 'book-read' }, { received: 'calloway-after' }, { not: { flag: 'torn-pages' } }] },
+    lines: [
+      'Calloway wants Velma’s “notes”. I went back through the book, slower this time.',
+      'Pages 41 to 48 are gone. Torn out neatly, close to the spine.',
+      'Velma never tore anything by accident.',
+    ],
+    onPlay: [
+      { kind: 'flag', flag: 'torn-pages' },
+      { kind: 'journal', text: 'Pages 41 to 48 of Velma’s book are missing, torn out by someone careful.' },
+    ],
+  },
+  {
+    // …otherwise it's Sorrel's letter, a day or two later.
+    id: 'torn-pages',
+    when: { all: [{ flag: 'book-read' }, { received: 'sorrel-debt' }, { day: 4, hour: 20 }, { not: { flag: 'torn-pages' } }] },
+    lines: [
+      'Sorrel wrote “Madame Rousseau’s account” like it was a bank. I went back through the book, looking for his name.',
+      'Pages 41 to 48 are gone. Torn out neatly, close to the spine.',
+      'Velma never tore anything by accident.',
+    ],
+    onPlay: [
+      { kind: 'flag', flag: 'torn-pages' },
+      { kind: 'journal', text: 'Pages 41 to 48 of Velma’s book are missing, torn out by someone careful.' },
+    ],
   },
   {
     // Played the first time you ask anyone for a favor (config/favors.ts FAVOR_RULES.firstThought).

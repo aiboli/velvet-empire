@@ -7,6 +7,7 @@ import { FAMILY } from '../config/family';
 import { WIFE } from '../config/home';
 import { paymentReceived } from './mail';
 import { BILLER_IDS, owedHome, sendHome } from './family';
+import { treatCompanion } from './plot';
 import type { Game } from './game';
 
 /** Account details shown in the bank app (flavour). `name` is English source text — show it with t(). */
@@ -82,6 +83,8 @@ export function transfer(game: Game, payeeId: string, amount: number, memo: stri
     game.book('Transfers', -amt, note ? msg('Transfer to {name} · {note}', { name: c.name, note }) : msg('Transfer to {name}', { name: c.name }));
     c.earned += amt;
     game.addMorale(c, Math.min(25, (amt / BALANCE.bonusCost) * BALANCE.bonusMorale));
+    // As much as a bonus counts as one for a companion who's in the story (Ruby's trust).
+    if (amt >= BALANCE.bonusCost) treatCompanion(game, c, 'bonus');
     game.log('good', msg('💸 You sent {amount} to {name}.', { amount: sent, name: c.name }), c.cityId);
   } else if (kind === 's') {
     const x = s.staff.find((st) => st.id === Number(raw));

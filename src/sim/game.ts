@@ -16,7 +16,7 @@ import { applyChoice, checkGoals, rollDailyEvent } from './events';
 import { celebHired, ensureNews, tickNews } from './news';
 import { mailFromChoice, markChoiceMail, replyMail as replyToMail, systemMail, tickMail } from './mail';
 import { transfer as bankTransfer } from './bank';
-import { chooseExit, ensurePlot, tickPlot, walkAway } from './plot';
+import { chooseExit, ensurePlot, tickPlot, treatCompanion, walkAway } from './plot';
 import { answerHome, ensureHome, hourlyHome, tickHome } from './home';
 import { ensureFamily, tickFamily } from './family';
 import { ensureThoughts, tickThoughts } from './thoughts';
@@ -671,6 +671,7 @@ export class Game {
     if (next === c.cut) return dir > 0 ? t('That’s the maximum cut.') : t('That’s the minimum cut.');
     c.cut = next;
     this.addMorale(c, dir > 0 ? 4 : -6);
+    treatCompanion(this, c, dir > 0 ? 'raise' : 'lowerCut');
     this.changed();
     return undefined;
   }
@@ -682,6 +683,7 @@ export class Game {
     this.book('Bonuses', -BALANCE.bonusCost, msg('Bonus · {name}', { name: c.name }));
     c.earned += BALANCE.bonusCost;
     this.addMorale(c, BALANCE.bonusMorale);
+    treatCompanion(this, c, 'bonus');
     this.log('good', msg('{name} appreciated the {amount} bonus.', { name: c.name, amount: fmtMoney(BALANCE.bonusCost) }), c.cityId);
     this.changed();
     return undefined;

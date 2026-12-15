@@ -11,8 +11,9 @@ import type { StoryEffect } from './story';
  * chapters: they arrive when their `when` condition holds and their replies set flags, change
  * trust with CHARACTERS, move money and so on. Everything branches on the same conditions.
  *
- * ⚠ DEMO STORY — "The Rousseau Inheritance": three chapters written to exercise the whole system.
- * Replace with the real main story.
+ * The real story is being written chapter by chapter from docs/STORY_RUSTPORT.md: Velma's little
+ * black book, and everyone in Rustport who wants it. Chapter 1 is the real one; chapters 2 and 3
+ * are still the ⚠ DEMO STORY written to exercise the whole system.
  *
  * The story follows the theme song, "Welcome to Rustport" (src/music/): each chapter is a part of
  * the song, opened by one of its lines (`epigraph`), and its images run through the writing —
@@ -82,7 +83,9 @@ export type Cond =
    * How things stand at home (config/family.ts): behind on a bill · the health insurance has lapsed ·
    * your son is home from daycare · the car was taken · the power is off · the bank took the house.
    */
-  | { family: FamilyCheck };
+  | { family: FamilyCheck }
+  /** This story character still works for you (a companion who's in the story — Ruby). */
+  | { works: string };
 
 export type FamilyCheck = 'behind' | 'uninsured' | 'kidHome' | 'carGone' | 'powerOff' | 'foreclosed';
 
@@ -96,14 +99,38 @@ export interface Character {
   blurb: string;
 }
 
+/**
+ * The story's people. Ruby is also one of your companions (the one you start with, `storyId` on
+ * her companion): her trust follows how you treat her (COMPANION_TRUST), and `{ works: 'ruby' }`
+ * says whether she's still with you.
+ */
 export const CHARACTERS: Character[] = [
-  { id: 'velma', name: 'Velma Rousseau', role: 'Your predecessor', hue: 300, trust: 50, blurb: 'Ran the business for twenty years, then “retired” to a beach. Still knows everyone.' },
+  { id: 'velma', name: 'Velma Rousseau', role: 'Your predecessor · an old family friend', hue: 300, trust: 50, blurb: 'Your mother’s oldest friend. Ran the business for twenty years, then “retired” to a beach. Still knows everyone.' },
+  { id: 'ruby', name: 'Ruby', role: 'Companion at Unit 4B', hue: 170, trust: 25, blurb: 'Velma’s best, by Velma’s own account. Knows the regulars, the back stairs and more than she lets on.' },
   { id: 'sorrel', name: 'Aurelio Sorrel', role: 'Loan shark · Sorrel & Sons', hue: 20, trust: 0, blurb: 'Polite, patient, and never, ever forgets a debt.' },
   { id: 'calloway', name: 'Det. Rhea Calloway', role: 'Rustport PD, Vice', hue: 215, trust: 0, blurb: 'Wants a quiet city and a clean desk. Pragmatic — up to a point.' },
   { id: 'nina', name: 'Nina Sol', role: 'Reporter, The Nightly Herald', hue: 350, trust: 10, blurb: 'Chasing the biggest story of her career, and not fussy about whose career it ends.' },
   { id: 'purdy', name: 'Dale Purdy', role: 'Rustport City Council', hue: 45, trust: 0, blurb: 'Believes in public service, especially when the public pays.' },
   { id: 'countess', name: 'The Countess', role: 'Lumen City high society', hue: 280, trust: 0, blurb: 'Nobody knows her real name. Everybody knows her parties.' },
 ];
+
+/**
+ * How a companion who is also a story character (Ruby) comes to trust you — by how you treat her.
+ * Each morning at 06:00 her morale moves it; the actions add or take away at once.
+ */
+export const COMPANION_TRUST = {
+  /** Morning: morale at least this → trust +up. */
+  high: 70,
+  up: 2,
+  /** Morning: morale at most this → trust −down. */
+  low: 35,
+  down: 3,
+  bonus: 5,
+  raise: 2,
+  lowerCut: -8,
+  /** Picked up by the police in a sting or a raid. */
+  detained: -5,
+};
 
 export interface Objective {
   id: string;
@@ -137,10 +164,18 @@ export const CHAPTERS: Chapter[] = [
     id: 'ch1',
     title: 'Your Name on Steel',
     epigraph: 'Down by the docks, I saw your name, painted on steel, half-rusted frame',
-    blurb: 'Velma Rousseau has retired and left you her business down by the docks, your name already painted on the sign: one apartment, one companion — and a few debts she forgot to mention.',
+    blurb: 'You went to Velma Rousseau for a loan. She gave you her business instead: one apartment down by the docks, one companion, your name already painted on the sign. Then she left for a beach, and left you everything else.',
     objectives: [
       { id: 'c1-velma', text: 'Answer Velma’s letter (Vmail)', done: { replied: 'prologue' } },
       { id: 'c1-client', text: 'Serve your first client', done: { goal: 'first-client' } },
+      {
+        // Ruby brings it after your first night (config/story.ts ruby-book); you find the torn pages
+        // a day or two later (config/thoughts.ts torn-pages).
+        id: 'c1-book',
+        text: 'Go through the book Velma left you',
+        done: { flag: 'torn-pages' },
+        fail: { all: [{ not: { works: 'ruby' } }, { not: { received: 'ruby-book' } }] },
+      },
       { id: 'c1-sorrel', text: 'Deal with Sorrel’s demand — pay by the deadline, or don’t', done: { any: [{ paid: 'sorrel-debt' }, { missed: 'sorrel-debt' }] } },
       {
         id: 'c1-calloway',
