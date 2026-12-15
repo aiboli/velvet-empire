@@ -230,8 +230,9 @@ export const RUSTPORT_PLAN: CityPlanDef = {
   landmarks: [
     { id: 'station', name: 'Union Station', at: [-8, -94], kind: 'station' },
     { id: 'cityhall', name: 'City Hall', at: [-40, -66], kind: 'hall', person: 'purdy' },
-    { id: 'herald', name: 'The Nightly Herald', at: [36, -22], kind: 'press', person: 'nina' },
-    { id: 'precinct', name: 'Precinct 9', at: [40, 32], kind: 'police', person: 'calloway' },
+    { id: 'herald', name: 'The Nightly Herald', at: [41.5, -28.8], kind: 'press', person: 'nina' },
+    { id: 'precinct', name: 'Precinct 9', at: [52.4, 20.6], kind: 'police', person: 'calloway' },
+    { id: 'quay', name: 'Harbour Quay', at: [-8, 72.4], kind: 'quay' },
     { id: 'sorrel', name: 'Sorrel & Sons', at: [-30, 74], kind: 'office', person: 'sorrel' },
   ],
 };

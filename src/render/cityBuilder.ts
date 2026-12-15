@@ -20,6 +20,7 @@ import { bakePools, buildCones, harbourWater, noirMaterials, type PoolMaps } fro
 import { NoirParts } from './noir/parts';
 import { writeLamp } from './noir/street';
 import { noirLot } from './noir/venues';
+import { buildLandmarks, type LandmarkView } from './noir/landmarks';
 import { dressStreets } from './noir/roadDetails';
 
 /**
@@ -60,6 +61,8 @@ export interface CityView {
   plan: CityPlan;
   root: THREE.Group;
   lots: LotView[];
+  landmarks: LandmarkView[];
+  landmarkBlockers: THREE.Mesh[];
   traffic: Traffic;
   setClock?: (hour: number) => void;
   /** Your drivers' cars. */
@@ -94,6 +97,10 @@ export function buildCity(def: CityDef): CityView {
   const kit = new Parts();
   // The noir kit writes buildings, lamps and their lights into one set of parts.
   const np = noir ? new NoirParts() : null;
+  const sites = np && plan.id === 'rustport' ? buildLandmarks(plan, root, np) : null;
+  const landmarks = sites?.landmarks ?? [];
+  const landmarkBlockers: THREE.Mesh[] = [];
+  const ranges: [number, number][] = [];
   if (np) dressStreets(root, np, plan, surf.kerbs, near);
   const parts: THREE.BufferGeometry[] = [];
   const treeSpots: TreeSpot[] = [];
@@ -144,9 +151,16 @@ export function buildCity(def: CityDef): CityView {
         design.d -= recess;
         m.setPosition(c.x - p.f.x * recess / 2, BASE_Y, c.y - p.f.y * recess / 2);
       }
+      // Consume the same seeded choices on replaced parcels so the rest of town stays put.
+      if (sites?.blocks.has(p.block)) {
+        writeNoirBuilding(new NoirParts(), rng, design);
+        continue;
+      }
+      const start = np.solid.pos.length;
       np.at(m);
       writeNoirBuilding(np, rng, design);
       np.at(null);
+      if (sites && !p.lite) ranges.push([start, np.solid.pos.length]);
     } else {
       kit.at(m);
       writeBuilding(kit, rng, spec);
@@ -233,7 +247,9 @@ export function buildCity(def: CityDef): CityView {
   }
 
   // The harbour, the beach, the station.
+  const quayStart = np?.solid.pos.length ?? 0;
   if (th.water === 'harbor') harbour(parts, plan, surf.quayEdges, rng, th, np);
+  if (sites && np && np.solid.pos.length > quayStart) ranges.push([quayStart, np.solid.pos.length]);
   if (th.water === 'beach') beach(parts, plan, rng, tree);
   station(parts, plan, noir);
   railway(parts, plan);
@@ -252,7 +268,16 @@ export function buildCity(def: CityDef): CityView {
       writeLamp(np, rng.next());
     }
     np.at(null);
-    for (const mesh of np.meshes()) root.add(mesh);
+    const meshes = np.meshes();
+    root.add(...meshes);
+    // The buildings are drawn in one batch. Give the picker per-building bounds
+    // using views into its position buffer, without extra draw calls or vertex copies.
+    const positions = meshes[0].geometry.getAttribute('position').array;
+    for (const [start, end] of ranges) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions.subarray(start, end), 3));
+      landmarkBlockers.push(new THREE.Mesh(geometry, solidMat));
+    }
     pools = bakeCityPools(np);
     const cones = buildCones(np.emitters, BASE_Y);
     if (cones) root.add(cones);
@@ -287,7 +312,7 @@ export function buildCity(def: CityDef): CityView {
 
   const traffic = new Traffic(root, plan, rng, noir);
   const fleet = new Fleet(root, plan, def.id, noir);
-  return { id: def.id, theme: th, plan, root, lots, traffic, fleet, water, pools, setClock };
+  return { id: def.id, theme: th, plan, root, lots, landmarks, landmarkBlockers, traffic, fleet, water, pools, setClock };
 }
 
 const _place = new THREE.Matrix4();
@@ -346,7 +371,9 @@ function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][
     const stacks: Pt[] = [];
     for (let i = 0, tries = 0; i < n && tries < n * 10; tries++) {
       const p = { x: rng.range(bb.x0, bb.x1), y: rng.range(bb.y0, bb.y1) };
-      if (!inner.some((q) => inPoly(p, q)) || plan.landmarks.some((l) => dist(l.at, p) < 9)) continue;
+      if (!inner.some((q) => inPoly(p, q)) || plan.landmarks.some(l => l.kind === 'quay'
+          ? Math.abs(l.at.x - p.x) < 10.8 && Math.abs(l.at.y - p.y) < 7.4
+          : dist(l.at, p) < 9)) continue;
       if (np && craneSites.some(q => dist(q, p) < 7.4)) continue;
       if (np && stacks.some(q => Math.abs(dot(sub(p, q), long)) < 6.35 && Math.abs(dot(sub(p, q), right(long))) < 2.8)) continue;
       stacks.push(p);
@@ -368,6 +395,8 @@ function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][
   ferry(parts, base, Math.atan2(-dir.y, dir.x), noir);
   for (let i = -2; i <= 2; i++) {
     const p = add(add(mid, mul(dir, i * 21 + rng.range(-4, 4))), mul(out, 9 + rng.range(-1, 1.5)));
+    const pier = plan.landmarks.find(l => l.kind === 'quay');
+    if (pier && Math.abs(p.x - pier.at.x) < 6.8) p.x = pier.at.x + Math.sign(p.x - pier.at.x || 1) * 6.8;
     yacht(parts, p, Math.atan2(-dir.y, dir.x), rng, noir);
   }
 }

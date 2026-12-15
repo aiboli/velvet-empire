@@ -7,6 +7,8 @@ import type { Pt } from '../plan/types';
 import { RoadRouter } from '../render/routes';
 import { World } from '../render/world';
 import { Game } from '../sim/game';
+import { StreetLabels } from '../ui/streetLabels';
+import { setLocale } from '../i18n/loader';
 
 const game = new Game();
 const world = new World(document.querySelector('canvas')!);
@@ -16,6 +18,8 @@ game.setCity(plan.id);
 world.setCity(plan.id);
 world.syncLots(game);
 world.fogOverride = 0.23;
+const labels = new StreetLabels(document.querySelector<HTMLElement>('.labels')!, world, true);
+void setLocale('zh-CN', false).then(() => labels.setCity(plan));
 
 const view = document.querySelector<HTMLSelectElement>('#view')!;
 const hour = document.querySelector<HTMLSelectElement>('#hour')!;
@@ -25,8 +29,24 @@ const drive = document.querySelector<HTMLButtonElement>('#drive')!;
 const legend = document.querySelector('output')!;
 for (const l of plan.lots) lot.add(new Option('地块 ' + (l.index + 1), String(l.index)));
 
+const views = new Map([
+  ['precinct', [12, 18, 25, 6.7]],
+  ['herald', [15, 24, 30, 9.8]],
+  ['quay', [14, 19, 29, 4.7]],
+]);
+const site = new URLSearchParams(location.search).get('site');
+if (site && views.has(site)) view.value = site;
 function position() {
   world.selectedLot = null;
+  const preset = views.get(view.value);
+  if (preset) {
+    const { x, y } = plan.landmarks.find(l => l.id === view.value)!.at;
+    const [dx, h, dz, targetY] = preset;
+    world.controls.target.set(x, targetY, y);
+    world.camera.position.set(x + dx, h + targetY, y + dz);
+    world.controls.update();
+    return;
+  }
   const [x, z, dx, y, dz] = [
     [30, -16, 18, 50, 34], [-50, -45, -32, 43, 29], [52, 60, 24, 36, 34], [12, 0, 4, 178, 48],
   ][view.selectedIndex];
@@ -95,7 +115,7 @@ lot.onchange = () => {
   world.onLotClick?.(index);
   world.selectedLot = index;
   const { x, y } = plan.lots[index].walk;
-  view.selectedIndex = 4;
+  view.selectedIndex = view.options.length - 1;
   world.controls.target.set(x, 0, y);
   world.camera.position.set(x + 19, 60, y + 36);
   world.controls.update();
@@ -109,6 +129,7 @@ function frame(now: number) {
   world.update(Math.min((now - previous) / 1000, 0.1), game);
   previous = now;
   world.render();
+  labels.update();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

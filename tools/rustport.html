@@ -4,9 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>锈港街景 · Velvet Empire</title>
+    <link rel="stylesheet" href="/src/ui/css/base.css" />
     <style>
       body{margin:0;color:#eddaba;background:#101922;font:14px system-ui,sans-serif}
       canvas{display:block;width:100vw;height:100dvh}
+      .labels{pointer-events:none}
+      nav,output{z-index:2}
       nav{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:max-content;max-width:92vw;padding:9px 12px;background:#0e1921f2;border:1px solid #b49969;box-shadow:0 8px 32px #0008}
       strong{font:600 15px Georgia;letter-spacing:3px;margin:0 8px}
       button,select{color:inherit;background:#172630;border:1px solid #675f50;padding:6px 10px;font:inherit;cursor:pointer}
@@ -17,11 +20,13 @@
   </head>
   <body>
     <canvas></canvas>
+    <div class="labels"></div>
     <output>正在绘制锈港…</output>
     <nav aria-label="锈港街景预览">
       <strong>RUSTPORT</strong>
       <select id="view" aria-label="街景">
         <option>报社街口</option><option>创始人环岛</option><option>港区桥头</option><option>全城</option>
+        <option value="precinct">第九警分局</option><option value="herald">报社</option><option value="quay">港湾码头</option>
         <option disabled>地块近景</option>
       </select>
       <select id="hour" aria-label="时间">

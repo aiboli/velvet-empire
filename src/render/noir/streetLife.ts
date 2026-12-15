@@ -101,7 +101,7 @@ export class StreetLife {
     // Closed circuits between curbside stops. Every turn, including the join at the loop
     // boundary, is driven by the same router as player rides and precinct dispatches.
     const router = new RoadRouter(plan);
-    const points = [...plan.landmarks.map(l => l.at), ...plan.lots.map(l => l.walk), plan.start];
+    const points = [...plan.landmarks.filter(l => l.kind !== 'quay').map(l => l.at), ...plan.lots.map(l => l.walk), plan.start];
     const stops = points.map(p => router.roadside(p)).filter(s => s !== null);
     for (let i = 0; i < stops.length; i++) {
       const a = stops[i], b = stops[(i + 4) % stops.length];

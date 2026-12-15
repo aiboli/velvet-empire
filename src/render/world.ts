@@ -8,6 +8,7 @@ import { CITIES, type CityTheme } from '../config/cities';
 import { VENUE_TYPES } from '../config/venues';
 import type { Game } from '../sim/game';
 import type { ClientType } from '../sim/types';
+import type { LandmarkView } from './noir/landmarks';
 import { buildCity, type CityView, type LotView } from './cityBuilder';
 import { closestOnSeg, inPoly, pointAlong, lineLength } from '../plan/geom';
 import type { Poly } from '../plan/types';
@@ -116,6 +117,8 @@ export class World {
   readonly controls: MapControls;
   view!: CityView;
   hoverLot: number | null = null;
+  hoverLandmark: LandmarkView | null = null;
+  private trackingPointer = false;
   selectedLot: number | null = null;
   nightness = 0;
   onLotClick: ((lot: number | null) => void) | null = null;
@@ -231,7 +234,12 @@ export class World {
     this.scene.add(this.payouts.root);
     sound.setSpatializer((p) => this.hear(p));
 
+    canvas.addEventListener('pointerleave', () => this.clearHover());
+    this.controls.addEventListener('change', () => {
+      if (this.trackingPointer && this.controls.enabled && !this.paused) this.updateHover();
+    });
     canvas.addEventListener('pointerdown', (e) => {
+      this.clearHover();
       if (e.pointerType === 'touch') {
         this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
         // A second finger is a pinch, never a tap on a lot.
@@ -248,6 +256,7 @@ export class World {
       this.onPointerUp(e);
     });
     canvas.addEventListener('pointercancel', (e) => {
+      this.clearHover();
       this.touches.delete(e.pointerId);
       this.down = null;
     });
@@ -280,6 +289,7 @@ export class World {
 
   setCity(cityId: string) {
     if (this.view?.id === cityId) return;
+    this.clearHover();
     if (this.view) {
       this.view.traffic.silence();
       this.scene.remove(this.view.root);
@@ -314,7 +324,6 @@ export class World {
     for (const w of this.walkers) w.obj.removeFromParent();
     this.walkers = [];
     this.endPolice();
-    this.hoverLot = null;
     this.selectedLot = null;
     this.focusTarget = null;
     this.flight = null;
@@ -399,6 +408,7 @@ export class World {
 
   /** The ending: the camera lets go of the player and drifts slowly round the city. */
   cinematic(on: boolean) {
+    this.clearHover();
     if (on) {
       const c = this.controls.target.clone();
       const off = this.camera.position.clone().sub(c);
@@ -433,6 +443,7 @@ export class World {
   }
 
   private fly(p1: THREE.Vector3, t1: THREE.Vector3, dur: number) {
+    this.clearHover();
     this.focusTarget = null;
     this.flight = { t: 0, dur, p0: this.camera.position.clone(), t0: this.controls.target.clone(), p1, t1 };
     this.controls.enabled = false;
@@ -778,15 +789,50 @@ export class World {
 
   // ---------------------------------------------------------------- picking
 
-  private pick(e: PointerEvent): number | null {
+  private setPointer(e: PointerEvent) {
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  }
+
+  private pick(): number | LandmarkView | null {
+    this.camera.updateMatrixWorld();
     this.ray.setFromCamera(this.ndc, this.camera);
-    const hits = this.ray.intersectObjects(
-      this.view.lots.map((l) => l.hit),
-      false,
-    );
-    return hits.length ? (hits[0].object.userData.lot as number) : null;
+    const lot = this.ray.intersectObjects(this.view.lots.map(l => l.hit), false)[0];
+    let distance = lot?.distance ?? Infinity;
+    let found: LandmarkView | null = null;
+    for (const site of this.view.landmarks) {
+      const hit = this.ray.intersectObjects(site.meshes, false)[0];
+      if (hit && hit.distance < distance) {
+        distance = hit.distance;
+        found = site;
+      }
+    }
+    // A tall building across the street can hide a landmark at low camera angles.
+    if (found) {
+      const wall = this.ray.intersectObjects(this.view.landmarkBlockers, false)[0];
+      if (!wall || wall.distance >= distance) return found;
+    }
+    return lot ? lot.object.userData.lot : null;
+  }
+
+  private clearHover() {
+    this.trackingPointer = false;
+    this.setHover(null);
+  }
+
+  private updateHover() {
+    if (this.view) this.setHover(this.pick());
+  }
+
+  private setHover(hit: number | LandmarkView | null) {
+    const landmark = typeof hit === 'number' ? null : hit;
+    const lot = typeof hit === 'number' ? hit : null;
+    if (this.hoverLandmark === landmark && this.hoverLot === lot) return;
+    if (this.hoverLandmark) this.hoverLandmark.highlight.visible = false;
+    this.hoverLandmark = landmark;
+    if (landmark) landmark.highlight.visible = true;
+    this.hoverLot = lot;
+    this.renderer.domElement.style.cursor = landmark ? 'help' : lot !== null ? 'pointer' : '';
   }
 
   private fingerGap(): number {
@@ -810,19 +856,24 @@ export class World {
   }
 
   private onPointerMove(e: PointerEvent) {
-    if (e.buttons) return;
-    const lot = this.pick(e);
-    if (lot !== this.hoverLot) {
-      this.hoverLot = lot;
-      this.renderer.domElement.style.cursor = lot !== null ? 'pointer' : '';
-    }
+    if (e.buttons || e.pointerType === 'touch' || !this.controls.enabled || this.paused) return this.clearHover();
+    this.trackingPointer = true;
+    this.setPointer(e);
+    this.updateHover();
   }
 
   private onPointerUp(e: PointerEvent) {
     const d = this.down;
     this.down = null;
     if (!d || e.button !== 0 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return;
-    const lot = this.pick(e);
+    if (!this.view || !this.controls.enabled || this.paused) return;
+    this.setPointer(e);
+    const lot = this.pick();
+    if (e.pointerType !== 'touch') {
+      this.trackingPointer = true;
+      this.setHover(lot);
+    }
+    if (lot !== null && typeof lot !== 'number') return;
     this.selectedLot = lot;
     this.onLotClick?.(lot);
   }

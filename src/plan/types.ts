@@ -20,7 +20,7 @@ export type XY = readonly [number, number];
 /** What a special area is: parks are green, quays are paved docks, plazas are paving, beaches are sand. */
 export type AreaKind = 'park' | 'quay' | 'plaza' | 'beach';
 
-export type LandmarkKind = 'station' | 'hall' | 'police' | 'press' | 'office' | 'club' | 'church' | 'market' | 'hotel';
+export type LandmarkKind = 'station' | 'hall' | 'police' | 'press' | 'quay' | 'office' | 'club' | 'church' | 'market' | 'hotel';
 
 export interface DistrictDef {
   id: string;

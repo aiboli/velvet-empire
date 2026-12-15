@@ -17,6 +17,16 @@ interface Floating {
   at: Pt[];
   y: number;
   shown: number;
+  landmarkId?: string;
+}
+
+function landmarkNote(id: string) {
+  switch (id) {
+    case 'precinct': return t('Patrol cars set out from here.');
+    case 'herald': return t('The presses run late for the morning edition.');
+    case 'quay': return t('Dock crews unload freighters around the clock.');
+    default: return '';
+  }
 }
 
 const smooth = (a: number, b: number, x: number) => {
@@ -28,10 +38,12 @@ export class StreetLabels {
   private items: Floating[] = [];
   private v = new THREE.Vector3();
   private cityId = '';
+  private hoverBox?: { el: HTMLElement; viewport: number; halfWidth: number; halfHeight: number };
 
   constructor(
     private layer: HTMLElement,
     private world: World,
+    private hoverOnly = false,
   ) {}
 
   setCity(plan: CityPlan) {
@@ -44,13 +56,15 @@ export class StreetLabels {
   rebuild(plan: CityPlan) {
     for (const it of this.items) it.el.remove();
     this.items = [];
-    const add = (kind: Floating['kind'], html: string, at: Pt[], y: number) => {
+    this.hoverBox = undefined;
+    const add = (kind: Floating['kind'], html: string, at: Pt[], y: number, landmarkId?: string) => {
+      if (this.hoverOnly && !landmarkId) return;
       const el = document.createElement('div');
       el.className = `sl sl-${kind}`;
       el.innerHTML = html;
       el.style.opacity = '0';
       this.layer.prepend(el);
-      this.items.push({ el, kind, at, y, shown: 0 });
+      this.items.push({ el, kind, at, y, shown: 0, landmarkId });
     };
     for (const d of plan.districts) add('district', esc(t(d.name)), [d.label.at], 2);
     const seen = new Set<string>();
@@ -64,7 +78,12 @@ export class StreetLabels {
       }
       add('street', esc(r.name), spots, 0.6);
     }
-    for (const l of plan.landmarks) add('landmark', esc(t(l.name)), [l.at], 9);
+    for (const l of plan.landmarks) {
+      const name = esc(t(l.name));
+      const note = plan.id === 'rustport' ? landmarkNote(l.id) : '';
+      const html = note ? `<b>${name}</b><span>${esc(note)}</span>` : name;
+      add('landmark', html, [l.at], 9, note ? l.id : undefined);
+    }
   }
 
   update() {
@@ -74,10 +93,16 @@ export class StreetLabels {
     const here = { x: target.x, y: target.z };
     const W = window.innerWidth;
     const H = window.innerHeight;
+    const hovered = w.paused ? null : w.hoverLandmark;
     for (const it of this.items) {
       let want = 0;
       let at = it.at[0];
-      if (it.kind === 'district') want = smooth(100, 150, camDist) * (1 - smooth(150, 210, dist(at, here)));
+      const model = it.landmarkId ? w.view?.landmarks.find(m => m.landmark.id === it.landmarkId) : undefined;
+      const active = !!model && model.landmark.id === hovered?.landmark.id;
+      if (it.landmarkId) it.el.classList.toggle('sel', active);
+      if (active) want = 1;
+      else if (this.hoverOnly || (it.landmarkId && w.paused)) want = 0;
+      else if (it.kind === 'district') want = smooth(100, 150, camDist) * (1 - smooth(150, 210, dist(at, here)));
       else {
         let best = Infinity;
         for (const p of it.at) {
@@ -90,19 +115,33 @@ export class StreetLabels {
         const near = it.kind === 'street' ? 1 - smooth(40, 70, best) : 1 - smooth(55, 85, best);
         want = (1 - smooth(it.kind === 'street' ? 62 : 85, it.kind === 'street' ? 92 : 125, camDist)) * near;
       }
-      it.shown += (want - it.shown) * 0.12;
+      it.shown += (want - it.shown) * (it.landmarkId ? 0.35 : 0.12);
       if (it.shown < 0.02) {
         if (it.el.style.display !== 'none') it.el.style.display = 'none';
         continue;
       }
-      this.v.set(at.x, it.y, at.y).project(w.camera);
-      if (this.v.z > 1 || Math.abs(this.v.x) > 1.1 || Math.abs(this.v.y) > 1.1) {
+      if (model) at = model.landmark.at;
+      this.v.set(at.x, model?.labelY ?? it.y, at.y).project(w.camera);
+      // A tower can fill the view with its roof above or behind the camera.
+      if (active && this.v.z > 1) this.v.set(at.x, 0, at.y).project(w.camera);
+      if (this.v.z > 1 || (!active && (Math.abs(this.v.x) > 1.1 || Math.abs(this.v.y) > 1.1))) {
         it.el.style.display = 'none';
         continue;
       }
       it.el.style.display = '';
       it.el.style.opacity = it.shown.toFixed(3);
-      it.el.style.transform = `translate(${((this.v.x * 0.5 + 0.5) * W).toFixed(1)}px, ${((-this.v.y * 0.5 + 0.5) * H).toFixed(1)}px) translate(-50%, -50%)`;
+      let x = (this.v.x * 0.5 + 0.5) * W;
+      let y = (-this.v.y * 0.5 + 0.5) * H;
+      if (active) {
+        // Measure only when the note or its available wrapping width changes.
+        if (this.hoverBox?.el !== it.el || this.hoverBox.viewport !== W) {
+          this.hoverBox = { el: it.el, viewport: W, halfWidth: it.el.offsetWidth / 2, halfHeight: it.el.offsetHeight / 2 };
+        }
+        const { halfWidth, halfHeight } = this.hoverBox;
+        x = Math.max(12 + halfWidth, Math.min(W - 12 - halfWidth, x));
+        y = Math.max(12 + halfHeight, Math.min(H - 56 - halfHeight, y - halfHeight - 8));
+      }
+      it.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
     }
   }
 }
