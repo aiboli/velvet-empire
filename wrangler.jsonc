@@ -1,0 +1,10 @@
+// Cloudflare Workers: the game is a static site, so the Worker only serves the built files.
+// The Cloudflare build runs `npm run build`, then `npx wrangler deploy` uploads dist/ (with its
+// _headers file, from public/). The name is the Worker's, and its workers.dev address.
+{
+  "name": "velvet-empire",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
