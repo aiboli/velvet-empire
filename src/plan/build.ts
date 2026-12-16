@@ -188,7 +188,23 @@ export function buildPlan(id: string, def: CityPlanDef, seed: number): CityPlan 
             if (distTo(q, poly, true) < step * 0.42 || mains.some((l) => distTo(q, l) < step * 0.42)) near++;
           }
           if (near >= 4) continue;
-          for (const piece of clipLine([p0, p1], barriers)) if (lineLength(piece) >= 8) addRoad('street', null, piece, w);
+          // Cut at the neighbouring street centrelines before deriving asphalt, plots and
+          // both routing networks. A gap ends in a T even on a rotated street grid.
+          const axis = along === u ? 'x' : 'y';
+          const pitch = along === u ? pu : pv;
+          const min = dot(sub(p0, base), along), max = dot(sub(p1, base), along);
+          let spans = [[min, max]];
+          for (const gap of d.grid.gaps ?? []) {
+            if (gap.along !== axis || gap.line !== k) continue;
+            const lo = (gap.from ?? -Infinity) * pitch, hi = (gap.to ?? Infinity) * pitch;
+            spans = spans.flatMap(([start, end]) => [
+              [start, Math.min(end, lo)], [Math.max(start, hi), end],
+            ]).filter(([start, end]) => end - start >= 8);
+          }
+          for (const [start, end] of spans) {
+            const line = [start === min ? p0 : add(base, mul(along, start)), end === max ? p1 : add(base, mul(along, end))];
+            for (const piece of clipLine(line, barriers)) if (lineLength(piece) >= 8) addRoad('street', null, piece, w);
+          }
         }
       }
     }
@@ -283,6 +299,21 @@ export function buildPlan(id: string, def: CityPlanDef, seed: number): CityPlan 
     if (!inPoly(lot.c, zone)) problems.push(`Lot ${index + 1} is outside the playable zone`);
     lots.push(lot);
   });
+
+  // A small open court belongs to the surrounding block. Its sidewalk stays continuous.
+  const courts: CityPlan['courts'] = [];
+  for (const { kind, at, angle } of def.courts ?? []) {
+    const c = pt(...at);
+    const axis = unit(angle * Math.PI / 180);
+    const footprint = rect(c, axis, 14, 6.4);
+    const block = blocks.find(b => b.inner.some(poly => footprint.every(q => inPoly(q, poly))));
+    if (!block || taken.get(block.id)?.some(r => convexOverlap(r, footprint))) {
+      problems.push(`No room for ${kind} court at (${at.join(', ')})`);
+      continue;
+    }
+    taken.set(block.id, [...(taken.get(block.id) ?? []), footprint]);
+    courts.push({ kind, c, front: right(axis), footprint, block: block.id });
+  }
 
   for (const b of blocks) {
     if (b.kind !== 'city') continue;
@@ -405,6 +436,7 @@ export function buildPlan(id: string, def: CityPlanDef, seed: number): CityPlan 
     nodes,
     edges,
     blocks,
+    courts,
     parcels,
     lots,
     districts,

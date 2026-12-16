@@ -101,7 +101,7 @@ export function buildCity(def: CityDef): CityView {
   const landmarks = sites?.landmarks ?? [];
   const landmarkBlockers: THREE.Mesh[] = [];
   const ranges: [number, number][] = [];
-  if (np) dressStreets(root, np, plan, surf.kerbs, near);
+  if (np) dressStreets(root, np, plan, surf.kerbs, near, sites?.blocks);
   const parts: THREE.BufferGeometry[] = [];
   const treeSpots: TreeSpot[] = [];
   const tree = (p: Pt, s: number, kind = rng.pick(th.trees)) => treeSpots.push({ x: p.x, z: p.y, s, kind });

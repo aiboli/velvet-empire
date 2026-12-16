@@ -3809,6 +3809,14 @@
     ],
     "args": []
   },
+  "Dock crews unload freighters around the clock.": {
+    "source": "Dock crews unload freighters around the clock.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/streetLabels.ts:27"
+    ],
+    "args": []
+  },
   "Done": {
     "source": "Done",
     "domain": "ui",
@@ -7711,6 +7719,14 @@
     ],
     "args": []
   },
+  "Patrol cars set out from here.": {
+    "source": "Patrol cars set out from here.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/streetLabels.ts:25"
+    ],
+    "args": []
+  },
   "Pause": {
     "source": "Pause",
     "domain": "ui",
@@ -9964,6 +9980,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:179"
+    ],
+    "args": []
+  },
+  "The presses run late for the morning edition.": {
+    "source": "The presses run late for the morning edition.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/streetLabels.ts:26"
     ],
     "args": []
   },
@@ -31313,10 +31337,12 @@
     "source": "Harbour Quay",
     "domain": "world",
     "refs": [
+      "config/plans/rustport.ts landmarks.quay",
       "config/plans/rustport.ts areas"
     ],
     "args": [],
     "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map.",
       "A park, beach, square or quay on the city map."
     ]
   },

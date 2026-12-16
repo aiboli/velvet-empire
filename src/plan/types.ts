@@ -33,7 +33,15 @@ export interface DistrictDef {
    * The district's own street grid: angle in degrees (0 = east–west and north–south streets),
    * spacing between streets [along x', along y'], an optional origin, and street width.
    */
-  grid: { angle: number; pitch: XY; origin?: XY; street?: number };
+  grid: {
+    angle: number;
+    pitch: XY;
+    origin?: XY;
+    street?: number;
+    /** Join blocks by omitting part of a grid street. All indices count pitches from the
+     * origin in the rotated grid. Unspecified ends extend to the district edge. */
+    gaps?: { along: 'x' | 'y'; line: number; from?: number; to?: number }[];
+  };
   /** Building plots along the street fronts: width and depth ranges, and the gap between them. */
   parcel?: { w: XY; d: XY; gap?: number };
   /** The district's character: building mix and heights (else the city theme's). */
@@ -62,6 +70,8 @@ export interface CityPlanDef {
   rail?: { name: string; line: XY[]; station?: { name: string; at: XY } };
   /** Named avenues and boulevards (they may cross districts, the river and the railway). */
   roads: RoadDef[];
+  /** Open street fronts within a city block, kept clear of procedural buildings. */
+  courts?: { kind: PlanCourt['kind']; at: XY; angle: number }[];
   areas: { kind: AreaKind; name?: string; poly: XY[] }[];
   districts: DistrictDef[];
   /** Where you play: the camera stays inside it, and only it has lots. */
@@ -105,6 +115,14 @@ export interface PlanEdge {
 }
 
 export type BlockKind = 'city' | AreaKind;
+
+export interface PlanCourt {
+  kind: 'market' | 'freight';
+  c: Pt;
+  front: Pt;
+  footprint: Poly;
+  block: number;
+}
 
 export interface PlanBlock {
   id: number;
@@ -187,6 +205,7 @@ export interface CityPlan {
   nodes: PlanNode[];
   edges: PlanEdge[];
   blocks: PlanBlock[];
+  courts: PlanCourt[];
   parcels: PlanParcel[];
   lots: PlanLot[];
   districts: PlanDistrict[];

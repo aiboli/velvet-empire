@@ -7,6 +7,9 @@ import { BASE_Y } from '../layout';
 import { Geo, type UV4 } from '../kit/geo';
 import type { Surfaces } from '../planSurfaces';
 import type { NoirParts } from './parts';
+import { courtFixtures, fixtureSize, streetFixtures } from './frontages';
+import { writeCourt } from './courts';
+import { writeStreetProp } from './streetProps';
 
 const IRON = 0x2b3635;
 const BRASS = 0xb2945d;
@@ -16,7 +19,8 @@ function streetAtlas(plan: CityPlan) {
   const names = [...new Set(plan.roads.flatMap(r => r.name ? [r.name] : []))];
   const canvas = document.createElement('canvas');
   canvas.width = 512;
-  canvas.height = 144 + Math.ceil(names.length / 2) * 56;
+  const lower = 144 + Math.ceil(names.length / 2) * 56;
+  canvas.height = lower + 96;
   const g = canvas.getContext('2d')!;
   const cell = (x: number, y: number, w: number, h: number): UV4 =>
     [x / canvas.width, 1 - (y + h) / canvas.height, (x + w) / canvas.width, 1 - y / canvas.height];
@@ -46,6 +50,33 @@ function streetAtlas(plan: CityPlan) {
   g.font = 'bold 26px Georgia';
   g.fillText('5¢', 310, 70);
   for (let i = 0; i < 5; i++) g.fillRect(264, 89 + i * 7, 96, 3);
+  g.fillStyle = '#132e2d';
+  g.fillRect(380, 3, 130, 41);
+  g.fillStyle = '#712c20';
+  g.fillRect(380, 52, 130, 35);
+  g.fillStyle = '#f8e2a8';
+  g.font = 'bold 32px Georgia';
+  g.fillText('PHONE', 445, 25, 120);
+  g.font = 'bold 24px Georgia';
+  g.fillText('HERALD  5¢', 445, 71, 122);
+  const shade = g.createRadialGradient(444, 115, 4, 444, 115, 22);
+  shade.addColorStop(0, '#0c0910');
+  shade.addColorStop(0.5, '#0c0910bb');
+  shade.addColorStop(1, '#0c091000');
+  g.fillStyle = shade;
+  g.fillRect(422, 93, 44, 44);
+  // Stencilled canning company enamel. Scratches expose the undercoat.
+  g.fillStyle = '#1b3434';
+  g.fillRect(0, lower, 512, 96);
+  g.strokeStyle = '#c29656';
+  g.lineWidth = 4;
+  g.strokeRect(7, lower + 7, 498, 82);
+  g.fillStyle = '#f9d595';
+  g.font = 'bold 51px Georgia';
+  g.fillText('RUSTPORT CANNING CO.', 256, lower + 51, 476);
+  const wear = new Rng(83);
+  g.fillStyle = '#48251599';
+  for (let i = 0; i < 380; i++) g.fillRect(wear.range(7, 505), lower + wear.range(6, 90), wear.range(1, 6), 1.7);
   const blades = new Map<string, UV4>();
   names.forEach((name, i) => {
     const x = i % 2 * 256, y = 144 + Math.floor(i / 2) * 56;
@@ -62,12 +93,17 @@ function streetAtlas(plan: CityPlan) {
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
-  return { map, blades, stop: cell(0, 0, 136, 136), news: cell(151, 5, 222, 126) };
+  return {
+    map, blades, stop: cell(0, 0, 136, 136), news: cell(151, 5, 222, 126),
+    phone: cell(381, 4, 128, 39), stand: cell(381, 53, 128, 33),
+    cannery: cell(1, lower + 1, 510, 94),
+    shadow: cell(421, 92, 46, 46),
+  };
 }
 
 /** Furniture occupies the curb ribbon. Reserve crossings, driveways and street corners first,
  * then return only the remaining space to the street-tree and lamp planner. */
-export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan, kerbs: Surfaces['kerbs'], near: Poly) {
+export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan, kerbs: Surfaces['kerbs'], near: Poly, sites?: Set<number>) {
   const rng = new Rng(91823);
   const labels = new Geo({ uv: true });
   const g = parts.solid;
@@ -105,6 +141,44 @@ export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan
       const uv = atlas.blades.get(cross.name)!;
       for (const side of ['+z', '-z'] as const) labels.face(side, -0.87, 0.87, 2.6, 2.96, side === '+z' ? 0.055 : -0.055, 0xffffff, uv);
     }
+  }
+
+  if (sites) {
+    // One batch of soft contact shadows, including after the sun goes down.
+    const shadows = new Geo({ uv: true });
+    const shade = (x: number, z: number, w: number, d: number) => {
+      const a = w * 0.71, b = d * 0.76, y = 0.048;
+      shadows.at(g.matrix).quad([x - a, y, z + b], [x + a, y, z + b],
+        [x + a, y, z - b], [x - a, y, z - b], 0xffffff, atlas.shadow);
+    };
+    for (const { p, block } of kerbs) {
+      if (sites.has(block) && plan.landmarks.some(l => Math.abs(p.x - l.at.x) < 3.6 && p.y > l.at.y && p.y - l.at.y < 10)) reserved.push(p);
+    }
+    // Keep street trees and lamp columns clear of the open shopfronts.
+    for (const court of plan.courts) {
+      place(court.c, court.front);
+      writeCourt(parts, court.kind);
+      if (court.kind === 'freight') {
+        labels.face('+z', -6.07, -0.83, 3.64, 4.63, 1.21, 0xffffff, atlas.cannery);
+        shade(3.2, -0.84, 5.9, 2.65);
+      }
+      for (const { p, block } of kerbs) {
+        if (block === court.block && dist(p, court.c) < 8.8) reserved.push(p);
+      }
+    }
+    const fixtures = streetFixtures(plan, kerbs, reserved, sites);
+    for (const { at, front, kind } of [...fixtures, ...plan.courts.flatMap(courtFixtures)]) {
+      place(at, front);
+      shade(0, 0, ...fixtureSize[kind]);
+      writeStreetProp(parts, kind);
+      if (kind === 'callbox') labels.face('+z', -0.49, 0.49, 2.1, 2.32, 0.558, 0xffffff, atlas.phone);
+      if (kind === 'stand') labels.face('+z', -1.26, 1.26, 2.5, 2.93, -0.606, 0xffffff, atlas.stand);
+      reserved.push(add(at, mul(front, 1.6)));
+    }
+    if (!shadows.empty) root.add(new THREE.Mesh(shadows.build(), new THREE.MeshBasicMaterial({
+      map: atlas.map, transparent: true, depthWrite: false, opacity: 0.67,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    })));
   }
 
   const available = kerbs.filter(({ p, out }) => {

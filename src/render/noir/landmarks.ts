@@ -151,7 +151,7 @@ export function buildLandmarks(plan: CityPlan, root: THREE.Group, city: NoirPart
   const blocks = new Set<number>();
   const lettering = landmarkSigns();
   const tint = new THREE.MeshBasicMaterial({
-    color: 0xff4889, transparent: true, opacity: 0.26, depthWrite: false,
+    color: 0xff4889, transparent: true, opacity: 0.13, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
   for (const landmark of plan.landmarks) {

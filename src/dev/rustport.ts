@@ -35,9 +35,18 @@ const views = new Map([
   ['quay', [14, 19, 29, 4.7]],
 ]);
 const site = new URLSearchParams(location.search).get('site');
-if (site && views.has(site)) view.value = site;
+if (site && (views.has(site) || plan.courts.some(c => c.kind === site))) view.value = site;
 function position() {
   world.selectedLot = null;
+  const court = plan.courts.find(c => c.kind === view.value);
+  if (court) {
+    const { c, front } = court;
+    const side = court.kind === 'freight' ? -1.65 : 4;
+    world.controls.target.set(c.x, 1.7, c.y);
+    world.camera.position.set(c.x + front.x * 16 + front.y * side, 7.4, c.y + front.y * 16 - front.x * side);
+    world.controls.update();
+    return;
+  }
   const preset = views.get(view.value);
   if (preset) {
     const { x, y } = plan.landmarks.find(l => l.id === view.value)!.at;

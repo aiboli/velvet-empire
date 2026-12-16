@@ -77,6 +77,10 @@ export const RUSTPORT_PLAN: CityPlanDef = {
     { name: 'Lantern Street', line: [C, L1, V3, [150, -52], [240, -58]], width: 10 },
     { name: 'Dockside Row', line: [W5, P, [132, 60]], width: 9 },
   ],
+  courts: [
+    { kind: 'market', at: [7, -25], angle: 0 },
+    { kind: 'freight', at: [-78.2, 22.7], angle: 12 },
+  ],
   areas: [
     { kind: 'quay', name: 'Harbour Quay', poly: [[-99, 64], [60, 64], [60, 86], [-99, 86]] },
     { kind: 'park', name: 'Founders Park', poly: [[-96, -174], [-44, -179], [-40, -140], [-92, -134]] },
@@ -87,7 +91,13 @@ export const RUSTPORT_PLAN: CityPlanDef = {
       name: 'Old Town',
       blurb: 'Brick walk-ups and the council chamber',
       poly: [G, R2, R3, L1, C, S1],
-      grid: { angle: 0, pitch: [24, 22], origin: [2, -64] },
+      grid: {
+        angle: 0, pitch: [24, 22], origin: [2, -64],
+        gaps: [
+          { along: 'x', line: 0, from: -2, to: -1 },
+          { along: 'y', line: 0, to: 0 },
+        ],
+      },
       styles: { walkup: 5, slab: 2, streamline: 2 },
       heights: [6, 13],
       label: { at: [-38, -58] },
@@ -108,7 +118,14 @@ export const RUSTPORT_PLAN: CityPlanDef = {
       name: 'Market Quarter',
       blurb: 'Stalls by day, neon by night',
       poly: [C, L1, V3, V4, V5, X1],
-      grid: { angle: 0, pitch: [23, 21], origin: [30, -16] },
+      grid: {
+        angle: 0, pitch: [23, 21], origin: [30, -16],
+        gaps: [
+          { along: 'y', line: -2 },
+          { along: 'y', line: -1, to: 0 },
+          { along: 'y', line: 1, from: 0 },
+        ],
+      },
       styles: { walkup: 3, slab: 3, streamline: 2, tower: 1 },
       heights: [8, 16],
       tall: 0.12,
@@ -119,7 +136,17 @@ export const RUSTPORT_PLAN: CityPlanDef = {
       name: 'Cannery Row',
       blurb: 'Cheap rent, late nights, the smell of fish',
       poly: [S1, C, X1, P, W5, W4],
-      grid: { angle: 12, pitch: [26, 22], origin: [-50, 15] },
+      grid: {
+        angle: 12, pitch: [26, 22], origin: [-50, 15],
+        gaps: [
+          { along: 'x', line: -2, from: 0 },
+          { along: 'x', line: -1, from: 1 },
+          { along: 'y', line: -1, from: -2, to: -1 },
+          { along: 'y', line: -1, from: 0, to: 1 },
+          { along: 'y', line: 0, from: 1 },
+          { along: 'y', line: 2 },
+        ],
+      },
       styles: { warehouse: 2, walkup: 4, slab: 1 },
       heights: [3, 9],
       label: { at: [-66, 8], angle: 12 },
@@ -140,7 +167,12 @@ export const RUSTPORT_PLAN: CityPlanDef = {
       name: 'Ferry Point',
       blurb: 'The ferry, the fish market and the lighthouse',
       poly: [V4, E2, E3, K9, K8, K7, K6, V7, V6, V5],
-      grid: { angle: -14, pitch: [26, 24], origin: [104, 30] },
+      grid: {
+        angle: -14, pitch: [26, 24], origin: [104, 30],
+        gaps: [
+          { along: 'x', line: 1, to: 1 },
+        ],
+      },
       styles: { walkup: 3, streamline: 2, villa: 1 },
       heights: [3, 9],
       label: { at: [140, 22], angle: -14 },
@@ -150,7 +182,12 @@ export const RUSTPORT_PLAN: CityPlanDef = {
       name: 'East End',
       blurb: 'Row houses and corner shops',
       poly: [R4, R5, R6, E1, E2, V4, V3],
-      grid: { angle: 6, pitch: [26, 26], origin: [130, -70] },
+      grid: {
+        angle: 6, pitch: [26, 26], origin: [130, -70],
+        gaps: [
+          { along: 'y', line: -1, from: 1 },
+        ],
+      },
       styles: { walkup: 4, slab: 1 },
       heights: [4, 10],
       label: { at: [150, -76], angle: 6 },
@@ -225,7 +262,7 @@ export const RUSTPORT_PLAN: CityPlanDef = {
     { name: 'Exchange Street', at: [30, 11] },
     { name: 'Mill Street', at: [44, -54] },
     { name: 'Cannery Road', at: [-40, 24] },
-    { name: 'Ferry Street', at: [104, 30] },
+    { name: 'Ferry Street', at: [101, 18] },
   ],
   landmarks: [
     { id: 'station', name: 'Union Station', at: [-8, -94], kind: 'station' },

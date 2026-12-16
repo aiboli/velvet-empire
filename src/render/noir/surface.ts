@@ -33,7 +33,7 @@ export const SURF = {
 
 /**
  * GLSL: `nDetail(colour, world position, world normal, kind)` → the colour with its surface.
- * Needs the standard derivatives (WebGL 2).
+ * Needs the standard derivatives (WebGL 2) and the noir lighting clock's uNight.
  */
 export const SURFACE_GLSL = /* glsl */ `
 // The surface's relief, set by nDetail: the lighting normal is tilted by its slope (see light.ts).
@@ -60,17 +60,18 @@ float sKeep(vec2 cells) {
 // A bonded grid of cells (bricks, blocks, slabs, setts): x = 1 on the face, 0 in the joint
 // (antialiased), yz = the cell's id. 'shift' offsets each row by that much of a cell.
 vec3 sBond(vec2 c, float shift, vec2 joint) {
+  // Take derivatives before staggering rows. A joint mustn't blur the adjacent bricks.
+  vec2 w = fwidth(c) * 0.7 + 1e-4;
   float row = floor(c.y);
   c.x += fract(row * shift);
   vec2 f = fract(c);
-  vec2 w = fwidth(c) * 0.7 + 1e-4;
   vec2 d = min(f, 1.0 - f);
   vec2 m = smoothstep(joint - w, joint + w, d);
   return vec3(m.x * m.y, floor(c));
 }
 // A line 'width' wide (in d's units) where d is near zero, antialiased.
 float sLine(float d, float width) {
-  return 1.0 - smoothstep(width, width + fwidth(d) * 1.5, abs(d));
+  return 1.0 - smoothstep(width, width + max(1e-4, fwidth(d) * 1.5), abs(d));
 }
 // Long cracks running one way (stretch the noise across them), broken into runs.
 float sRun(vec2 p, vec2 stretch, float seed) {
@@ -96,16 +97,20 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
   vec3 tint = vec3(1.0);
   float wall = 0.0; // how much the wall weathering applies
   nBumpH = 0.0;
+  nWet = 0.0;
 
   if (kind == 1) {
     // Brick: running bond, soot-dark recessed mortar, the odd burnt or pale brick.
     vec2 c = uv / vec2(0.46, 0.19);
     vec3 b = sBond(c, 0.5, vec2(0.045, 0.11));
     float h = sHash(b.yz);
-    float brick = (1.0 + (h - 0.5) * 0.26) * (h > 0.94 ? 0.72 : h < 0.04 ? 1.15 : 1.0);
+    float brick = 0.85 + 0.33 * h;
+    // A few vitrified headers and pale, salt-bleached stretchers.
+    brick *= h < 0.06 ? 0.76 : h > 0.95 ? 1.13 : 1.0;
     float k = sKeep(c);
-    m *= mix(0.9, mix(0.64, brick, b.x), k);
-    nBumpH = b.x * k;
+    tint += vec3(-0.06, 0.15, 0.23) * (h - 0.5) * b.x * k;
+    m *= mix(0.91, mix(0.6, brick, b.x), k);
+    nBumpH = b.x * k * (0.8 + 0.32 * h);
     wall = 1.0;
   } else if (kind == 2) {
     // Ashlar: big dressed blocks, thin deep joints.
@@ -113,8 +118,11 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     vec3 b = sBond(c, 0.5, vec2(0.02, 0.04));
     float h = sHash(b.yz + 31.0);
     float k = sKeep(c);
-    m *= mix(0.96, mix(0.7, 1.0 + (h - 0.5) * 0.16, b.x), k);
-    nBumpH = b.x * k * 1.2;
+    float course = sHash(vec2(b.z, 17.0)) - 0.5;
+    float block = 1.0 + (h - 0.5) * 0.23 + course * 0.12;
+    tint += vec3(0.11, 0.01, -0.16) * course * k;
+    m *= mix(0.96, mix(0.64, block, b.x), k);
+    nBumpH = b.x * k * (1.05 + 0.24 * h);
     wall = 1.25;
   } else if (kind == 3) {
     // Clapboard: each board thicker at its lower edge, which throws a dark line; paint peels.
@@ -127,16 +135,19 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     nBumpH = (1.0 - f) * k * 0.8;
     wall = 0.9;
   } else if (kind == 4) {
-    // Corrugated iron: ribs, panel laps, rust bleeding down.
-    float c = uv.x / 0.16;
+    // On a pitched roof the ribs drain downhill, even on a rotated building.
+    vec2 sheet = uv;
+    if (level && abs(N.y) < 0.999) sheet = vec2(dot(P.xz, along), dot(P.xz, vec2(along.y, -along.x)));
+    float c = sheet.x / 0.16;
     float k = sKeep(vec2(c));
     float rib = sin(c * 6.2832);
-    m *= mix(0.9, 0.9 + 0.1 * rib, k);
-    float lap = sLine(fract(uv.x / 0.96) - 0.5, 0.025);
-    m *= 1.0 - 0.2 * lap;
-    float rust = smoothstep(0.55, 0.85, sNoise(vec2(uv.x * 1.7, uv.y * 0.22 + 4.0)));
-    tint = mix(tint, vec3(1.35, 0.82, 0.55), rust * 0.7);
-    nBumpH = rib * 0.5 * k;
+    float panel = sheet.x / 0.96;
+    float lap = sLine(fract(panel) - 0.5, 0.025) * sKeep(vec2(panel));
+    float zinc = sHash(vec2(floor(panel + 0.5), 5.0)) - 0.5;
+    float rust = smoothstep(0.53, 0.86, sNoise(sheet * vec2(2.2, 0.34) + 4.0) + 0.16 * lap);
+    m *= (0.94 + 0.14 * rib * k + 0.19 * zinc) * (1.0 - 0.22 * lap - 0.12 * rust);
+    tint = mix(tint, vec3(1.35, 0.79, 0.54), rust * 0.7);
+    nBumpH = rib * 0.5 * k + 0.34 * lap;
     wall = 0.8;
   } else if (kind == 5) {
     // Staves and hoops (water tanks, crates, boards).
@@ -153,11 +164,15 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     wall = 0.6;
   } else if (kind == 6) {
     // Tar roofing: rolled strips and their laps, patches, a scatter of gravel.
-    float lap = sLine(fract(uv.x / 0.9) - 0.5, 0.025);
-    m *= 1.0 + 0.4 * lap;
-    m *= 0.8 + 0.4 * sFbm(uv * 0.45);
-    // Patches of silver roof paint, flaking.
-    m *= mix(1.0, 1.9, smoothstep(0.56, 0.66, sFbm(uv * 0.13 + 40.0)));
+    float roll = uv.x / 0.94 + P.y;
+    float joint = fract(roll) - 0.5;
+    float lap = sLine(joint, 0.026) * sKeep(vec2(roll));
+    float grit = sFbm(uv * 0.66);
+    float age = sFbm(uv * 0.16 + P.y);
+    // A dark tar seam with a pale scuffed lip and flaking silver sealant.
+    m *= (0.8 + 0.4 * grit) * (1.0 + lap * mix(-0.38, 0.52, step(0.0, joint)));
+    m *= 1.0 + 0.71 * smoothstep(0.56, 0.69, age + 0.26 * (grit - 0.5));
+    tint = mix(tint, vec3(0.82, 0.92, 1.09), smoothstep(0.53, 0.78, 1.0 - age));
     vec2 pf = fract(uv / vec2(2.3, 1.7));
     float ph = sHash(floor(uv / vec2(2.3, 1.7)) + 13.0);
     float inside = step(0.15, pf.x) * step(pf.x, 0.8) * step(0.2, pf.y) * step(pf.y, 0.85) * step(0.84, ph);
@@ -166,17 +181,21 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     m *= 1.0 + (sHash(floor(uv * 11.0)) - 0.5) * 0.24 * k;
     nBumpH = (lap + inside) * 0.4;
   } else if (kind == 7) {
-    // Asphalt: coarse grain and pale aggregate, big damp blotches, square repairs, long cracks
-    // sealed with tar, iron manholes.
-    float k = sKeep(uv * 8.0);
-    float g = sHash(floor(uv * 8.0));
-    m *= 1.0 + (g - 0.5) * 0.2 * k + step(0.965, g) * 0.3 * k;
-    float damp = sFbm(uv * 0.22);
-    // Low spots gather irregular slicks, broken at the edges by the aggregate.
-    float ripple = sNoise(uv * vec2(1.4, 3.5));
-    nWet = smoothstep(0.49, 0.65, damp + 0.15 * (ripple - 0.5) + 0.1 * (g - 0.5) * k);
-    nWet *= 0.75 + 0.25 * ripple;
-    m *= (0.78 + 0.44 * damp) * (1.0 - 0.34 * nWet);
+    // Crushed aggregate and broken puddle edges share a grain field. A dark damp
+    // fringe extends beyond the much smaller area that actually reflects the sky.
+    vec2 grains = uv * 6.8;
+    float k = sKeep(grains);
+    float g = sHash(floor(grains));
+    float grit = (g - 0.5) * k;
+    float basin = sFbm(uv * vec2(0.32, 0.41));
+    float ripple = sNoise(uv * vec2(1.95, 3.2));
+    float waterline = basin + 0.22 * (ripple - 0.5) + 0.085 * grit;
+    float aa = clamp(fwidth(waterline) * 0.65, 0.021, 0.09);
+    float film = smoothstep(0.604 - aa, 0.604 + aa, waterline);
+    float fringe = smoothstep(0.49, 0.586, waterline);
+    nWet = film * (0.76 + 0.24 * ripple) * mix(0.4, 0.94, uNight);
+    m *= (1.08 - 0.14 * basin) * (1.0 - 0.29 * fringe + 0.06 * film);
+    m *= 1.0 + (0.32 * grit + step(0.96, g) * 0.33 * k) * (1.0 - 0.72 * film);
     vec2 pf = fract(uv / vec2(5.2, 3.1));
     float ph = sHash(floor(uv / vec2(5.2, 3.1)) + 7.0);
     float inside = step(0.1, pf.x) * step(pf.x, 0.9) * step(0.16, pf.y) * step(pf.y, 0.84) * step(0.78, ph);
@@ -193,8 +212,8 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     m *= mix(1.0, mix(0.5, 0.72, bars * sKeep(mp * 4.0)), lid);
     float rim = sLine(r - 0.46, 0.035) * has;
     m *= 1.0 - 0.4 * rim;
-    nWet *= 1.0 - lid;
-    nBumpH = inside * 0.4 - crack * 0.6 + rim * 0.5 + (g - 0.5) * k * 0.18;
+    nWet *= (1.0 - lid) * (1.0 - 0.58 * crack);
+    nBumpH = inside * 0.4 - crack * 0.6 + rim * 0.5 + grit * (0.22 - 0.18 * film);
   } else if (kind == 8) {
     // Paving slabs: joints, slab-to-slab tint, a cracked or stained one now and then, gum.
     vec2 c = uv / 1.4;
@@ -207,8 +226,10 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     m *= mix(0.97, mix(0.7, slab, b.x), k);
     m *= 1.0 - 0.35 * step(0.992, sHash(floor(uv * 5.0) + 3.0)) * sKeep(uv * 5.0);
     float stain = sFbm(uv * 0.25);
-    m *= 0.81 + 0.34 * stain;
-    nWet = 0.26 * smoothstep(0.48, 0.72, stain);
+    // Water lingers in the joints and chipped edges after the slab tops dry.
+    float seam = (1.0 - b.x + 0.4 * crack) * k;
+    m *= (0.8 + 0.38 * stain) * (1.0 - 0.21 * seam);
+    nWet = (0.14 + 0.22 * seam) * smoothstep(0.47, 0.69, stain);
     // Slabs sit a hair proud of each other.
     nBumpH = (b.x * (0.8 + 0.4 * sHash(b.yz + 52.0)) - crack * 0.5) * k;
   } else if (kind == 9) {
@@ -262,9 +283,12 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     nBumpH = (fract(c) * 0.3 * k - hole * 0.5);
     wall = 1.3;
   } else if (kind == 14) {
-    // Road paint, worn through by the traffic.
-    m *= mix(1.0, 0.5, smoothstep(0.5, 0.78, sFbm(uv * 1.4)));
-    m *= 1.0 + (sHash(floor(uv * 9.0)) - 0.5) * 0.2 * sKeep(uv * 9.0);
+    // Thin chalky paint, chipped away to the dark asphalt in short runs.
+    float wear = sFbm(uv * 1.4);
+    float flake = (sHash(floor(uv * 6.8)) - 0.5) * sKeep(uv * 6.8);
+    float bare = smoothstep(0.66, 0.76, wear + 0.25 * flake);
+    m *= (1.07 - 0.34 * wear + 0.13 * flake) * (1.0 - 0.86 * bare);
+    nBumpH = 0.16 * (1.0 - bare);
   } else if (kind == 15) {
     // Grass: tufts and worn patches.
     m *= 0.8 + 0.4 * sFbm(uv * 0.7);
@@ -279,13 +303,25 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
   }
 
   if (wall > 0.0 && !level) {
-    // Blotches of damp and soot, a few metres across.
-    m *= 1.0 - 0.14 * wall + 0.28 * wall * sFbm(uv * vec2(0.3, 0.45) + 11.0);
-    // Streaks run down from the sills and the roof.
-    float streak = sNoise(vec2(uv.x * 2.4, uv.y * 0.07 + 9.0));
-    m *= 1.0 - 0.2 * wall * smoothstep(0.55, 0.92, streak);
-    // Street grime splashed up the bottom of the walls.
-    m *= 1.0 - 0.3 * min(wall, 1.0) * (1.0 - smoothstep(0.0, 1.5, P.y - 0.15));
+    // Offset parallel walls so rain marks don't repeat from one terrace to the next.
+    float depth = dot(P.xz, N.xz);
+    float soot = sFbm(uv * vec2(0.32, 0.48) + depth);
+    m *= 1.0 + 0.42 * wall * (soot - 0.5);
+    float streak = sNoise(vec2(uv.x * 3.1 + 0.48 * soot, uv.y * 0.16 + depth));
+    // The standard tenement's first upper sill lies at 4.65 m, then every 3 m.
+    // Let runoff taper down from each sill and cornice into longer vertical trails.
+    float under = mod(4.65 - P.y, 3.0);
+    float drip = smoothstep(0.0, 0.1, under) * (1.0 - smoothstep(0.12, 1.76, under));
+    float rain = smoothstep(0.54, 0.86, streak + 0.15 * (0.5 - soot));
+    m *= 1.0 - wall * rain * (0.15 + 0.24 * drip);
+    // Street grime creeps higher on porous courses, leaving a pale mineral tide mark.
+    float height = P.y - 0.25 + 0.8 * (soot - 0.5) + 0.16 * (streak - 0.5);
+    float splash = 1.0 - smoothstep(0.0, 1.48, height);
+    m *= 1.0 - 0.37 * min(wall, 1.0) * splash;
+    if (kind == 1 || kind == 2) {
+      float salt = (1.0 - smoothstep(0.04, 0.34, abs(height - 1.06))) * smoothstep(0.38, 0.68, soot);
+      tint *= vec3(1.0) + vec3(0.11, 0.18, 0.23) * salt - vec3(0.08, 0.045, 0.0) * rain;
+    }
   }
   return col * m * tint;
 }

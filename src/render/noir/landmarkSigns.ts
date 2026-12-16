@@ -93,7 +93,7 @@ export function landmarkSigns() {
   const map = new THREE.CanvasTexture(canvas);
   map.anisotropy = 8;
   map.colorSpace = THREE.SRGBColorSpace;
-  const material = litTextureMaterial(map, map, 'rustport-landmark-signs', { alphaTest: 0.38, gain: 1.12 });
+  const material = litTextureMaterial(map, map, 'rustport-landmark-signs', { alphaTest: 0.38, gain: 0.78 });
   return (matrix: THREE.Matrix4) => {
     const geo = new Geo({ uv: true, light: true }).at(matrix);
     const sign: LandmarkSign = (key, side, a, b, y0, y1, plane) =>
