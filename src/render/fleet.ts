@@ -86,6 +86,11 @@ export class Fleet {
     this.router = new RoadRouter(cityPlan);
   }
 
+  /** Booked rides keep their timetable. Ambient traffic yields around their rendered poses. */
+  collectVehicles(out: THREE.Object3D[]) {
+    for (const { obj } of this.cars.values()) if (obj.visible) out.push(obj);
+  }
+
   /** Every frame: where each of the city's drivers' cars is right now. */
   update(game: Game) {
     const s = game.state;

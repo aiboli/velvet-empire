@@ -53,6 +53,7 @@ export function buildFootpaths(plan: CityPlan) {
 function makeFootpaths(plan: CityPlan) {
   const nodes: FootNode[] = [];
   const doors = new Map<number, FootNode>();
+  const rings: FootNode[][] = [];
   const join = (a: FootNode, b: FootNode, crossing?: StreetCrossing, bridge = false) => {
     if (a === b || a.links.some(l => l.to === b)) return;
     a.links.push({ to: b, crossing, bridge });
@@ -99,6 +100,7 @@ function makeFootpaths(plan: CityPlan) {
         if (q.d < 0.8) doors.set(l.index, insert(q.p, q.at));
       }
       stops.sort((a, b) => a.at - b.at);
+      rings.push(stops.map(s => s.node));
       stops.forEach((s, i) => join(s.node, stops[(i + 1) % stops.length].node));
     }
   }
@@ -113,7 +115,7 @@ function makeFootpaths(plan: CityPlan) {
     for (let i = 1; i < deck.length; i++) join(deck[i - 1], deck[i], undefined, true);
     join(deck[deck.length - 1], last);
   }
-  return { nodes, doors, crossings, bridges };
+  return { nodes, doors, crossings, bridges, rings };
 }
 
 /** Shortest walk between two venue entrances. Nodes retain the crossing and bridge

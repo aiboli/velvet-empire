@@ -7,6 +7,7 @@ import { sound, type Loop } from '../audio/engine';
 import { noirMaterials } from './noir/light';
 import { noirCarriage } from './noir/street';
 import { StreetLife } from './noir/streetLife';
+import type { Fixture } from './noir/frontages';
 
 /**
  * Ambient city motion. Player bookings and their drivers live in render/fleet.ts.
@@ -34,8 +35,8 @@ export class Traffic {
   /** The train's rumble while it's running (follows the lead car). */
   private rumble: Loop | null = null;
 
-  constructor(root: THREE.Group, plan: CityPlan, rng: Rng, noir = false) {
-    if (plan.id === 'rustport') this.streetLife = new StreetLife(root, plan);
+  constructor(root: THREE.Group, plan: CityPlan, rng: Rng, noir = false, fixtures: Fixture[] = []) {
+    if (plan.id === 'rustport') this.streetLife = new StreetLife(root, plan, fixtures);
     if (plan.rail) this.train = makeTrain(root, plan.rail.line, rng, noir);
   }
 
@@ -45,8 +46,12 @@ export class Traffic {
     this.rumble = null;
   }
 
-  update(dt: number) {
-    this.streetLife?.update(Math.min(dt, 0.15));
+  get activity() {
+    return this.streetLife?.activity;
+  }
+
+  update(dt: number, hour: number, priority: THREE.Object3D[], focus: THREE.Vector3, guests: { obj: THREE.Object3D }[]) {
+    this.streetLife?.update(Math.min(dt, 0.15), hour, priority, { x: focus.x, y: focus.z }, guests);
     const tr = this.train;
     if (!tr) return;
     if (tr.wait > 0) {

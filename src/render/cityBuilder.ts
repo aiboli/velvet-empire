@@ -101,7 +101,7 @@ export function buildCity(def: CityDef): CityView {
   const landmarks = sites?.landmarks ?? [];
   const landmarkBlockers: THREE.Mesh[] = [];
   const ranges: [number, number][] = [];
-  if (np) dressStreets(root, np, plan, surf.kerbs, near, sites?.blocks);
+  const fixtures = np ? dressStreets(root, np, plan, surf.kerbs, near, sites?.blocks) : [];
   const parts: THREE.BufferGeometry[] = [];
   const treeSpots: TreeSpot[] = [];
   const tree = (p: Pt, s: number, kind = rng.pick(th.trees)) => treeSpots.push({ x: p.x, z: p.y, s, kind });
@@ -175,8 +175,10 @@ export function buildCity(def: CityDef): CityView {
     k++;
     if (walks.some((w) => dist(w, kb.p) < 5)) continue;
     const isNear = inPoly(kb.p, near);
-    if (isNear && k % 4 === 0) lampSpots.push({ x: kb.p.x, z: kb.p.y, ry: Math.atan2(-kb.out.y, kb.out.x) });
-    else if (k % 2 === 1 && rng.chance(th.treeDensity * (isNear ? 1 : 0.6))) tree(kb.p, rng.range(0.7, 1.0));
+    // Keep the poles on the kerb side of the 0.98 m walking line.
+    const at = sites ? add(kb.p, mul(kb.out, 0.21)) : kb.p;
+    if (isNear && k % 4 === 0) lampSpots.push({ x: at.x, z: at.y, ry: Math.atan2(-kb.out.y, kb.out.x) });
+    else if (k % 2 === 1 && rng.chance(th.treeDensity * (isNear ? 1 : 0.6))) tree(at, rng.range(0.7, 1.0));
   }
 
   // Parks: trees and a fountain.
@@ -310,7 +312,7 @@ export function buildCity(def: CityDef): CityView {
   const lots = plan.lots.map((l) => makeLot(l, th));
   for (const lot of lots) root.add(lot.group);
 
-  const traffic = new Traffic(root, plan, rng, noir);
+  const traffic = new Traffic(root, plan, rng, noir, fixtures);
   const fleet = new Fleet(root, plan, def.id, noir);
   return { id: def.id, theme: th, plan, root, lots, landmarks, landmarkBlockers, traffic, fleet, water, pools, setClock };
 }

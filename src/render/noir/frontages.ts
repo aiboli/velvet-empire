@@ -10,7 +10,7 @@ export const fixtureSize: Record<StreetProp, [number, number]> = {
   cart: [2.3, 1.4], bike: [1.9, 0.6], barrels: [2.1, 1.5],
 };
 
-type Fixture = { at: Pt; front: Pt; kind: StreetProp };
+export type Fixture = { at: Pt; front: Pt; kind: StreetProp; block: number };
 
 /** Dress vacant frontage behind the through footway, never the crossing or the plot itself. */
 export function streetFixtures(plan: CityPlan, kerbs: Surfaces['kerbs'], reserved: Pt[], sites: Set<number>) {
@@ -39,15 +39,15 @@ export function streetFixtures(plan: CityPlan, kerbs: Surfaces['kerbs'], reserve
     const r = rect(at, right(out), w + 0.5, d + 0.36);
     if (!b.inner.some(inner => r.every(v => inPoly(v, inner)))) continue;
     if (used[block].some(q => convexOverlap(q, r)) || lots.some(q => convexOverlap(q, r))) continue;
-    fixtures.push({ kind, at, front: out });
+    fixtures.push({ kind, at, front: out, block });
   }
   return fixtures;
 }
 
 /** Compose within a reserved 14 × 6.4 m forecourt, in metres along and back from its centre. */
-export function courtFixtures({ kind, c, front }: PlanCourt): Fixture[] {
+export function courtFixtures({ kind, c, front, block }: PlanCourt): Fixture[] {
   const prop = (kind: StreetProp, x: number, z: number): Fixture =>
-    ({ kind, at: add(add(c, mul(right(front), -x)), mul(front, z)), front });
+    ({ kind, at: add(add(c, mul(right(front), -x)), mul(front, z)), front, block });
   if (kind === 'market') return [
     prop('callbox', -5.63, -0.93), prop('stand', -3.12, -0.77), prop('bike', -4.55, 1.73),
     prop('cart', 0.18, 0.23), prop('cart', 3.14, 0.23), prop('bench', 4.63, 2.36),

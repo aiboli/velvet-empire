@@ -7,7 +7,7 @@ import { BASE_Y } from '../layout';
 import { Geo, type UV4 } from '../kit/geo';
 import type { Surfaces } from '../planSurfaces';
 import type { NoirParts } from './parts';
-import { courtFixtures, fixtureSize, streetFixtures } from './frontages';
+import { courtFixtures, fixtureSize, streetFixtures, type Fixture } from './frontages';
 import { writeCourt } from './courts';
 import { writeStreetProp } from './streetProps';
 
@@ -106,6 +106,7 @@ function streetAtlas(plan: CityPlan) {
 export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan, kerbs: Surfaces['kerbs'], near: Poly, sites?: Set<number>) {
   const rng = new Rng(91823);
   const labels = new Geo({ uv: true });
+  const fixtures: Fixture[] = [];
   const g = parts.solid;
   const atlas = streetAtlas(plan);
   const place = (at: Pt, front: Pt) => {
@@ -166,8 +167,8 @@ export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan
         if (block === court.block && dist(p, court.c) < 8.8) reserved.push(p);
       }
     }
-    const fixtures = streetFixtures(plan, kerbs, reserved, sites);
-    for (const { at, front, kind } of [...fixtures, ...plan.courts.flatMap(courtFixtures)]) {
+    fixtures.push(...streetFixtures(plan, kerbs, reserved, sites), ...plan.courts.flatMap(courtFixtures));
+    for (const { at, front, kind } of fixtures) {
       place(at, front);
       shade(0, 0, ...fixtureSize[kind]);
       writeStreetProp(parts, kind);
@@ -221,4 +222,5 @@ export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan
   }));
   printed.name = 'Rustport • enamel street signs & newsstands';
   root.add(printed);
+  return fixtures;
 }

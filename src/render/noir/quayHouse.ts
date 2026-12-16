@@ -8,6 +8,9 @@ import { DOOR, doorUV, factoryUV } from './textures';
 const CREAM = 0xe5d2a4, TEAL = 0x20504e, COPPER = 0x47847a;
 const RUST = 0xa4472c, IRON = 0x30383b, TIMBER = 0x654630, AMBER = 0xffbd62;
 
+// Local coordinates shared by the ferry hall, the roller beds and the porters' animation.
+export const PIER = { threshold: 7.49, deck: 0.08, hall: 4.95, berth: 15.48, roller: 0.34, lane: 0.64 };
+
 /** Ferry hall on Dockside Row, with its own tide light and a timber passenger pier. */
 export function writeQuayHouse(p: NoirParts, sign: LandmarkSign): void {
   const g = p.solid;
@@ -82,8 +85,8 @@ export function writeQuayHouse(p: NoirParts, sign: LandmarkSign): void {
 
   // Timber deck, banded piles and ropes hanging between them. Keep a clear central aisle.
   for (let i = 0; i < 23; i++) {
-    const z = 7.49 + i * 0.37;
-    g.surf(SURF.wood).box(-2.8, -0.16, z, 2.8, 0.08, z + 0.35, [0x907052, 0x836245, 0x997958][i % 3]);
+    const z = PIER.threshold + i * 0.37;
+    g.surf(SURF.wood).box(-2.8, -0.16, z, 2.8, PIER.deck, z + 0.35, [0x907052, 0x836245, 0x997958][i % 3]);
   }
   for (const x of [-2.72, 2.72]) {
     g.box(x - 0.18, -0.43, 7.51, x + 0.18, -0.16, 16, TIMBER);
@@ -94,6 +97,7 @@ export function writeQuayHouse(p: NoirParts, sign: LandmarkSign): void {
       if (i === 3) {
         p.lit(x - 0.14, 1.22, z - 0.14, x + 0.14, 1.61, z + 0.14, AMBER, lamp);
         g.cone(x, z, 1.61, 0.17, 0.29, 8, TEAL);
+        p.emit(x, 1.41, z, { color: AMBER, tag: lamp, pool: 4.9, power: 0.47, halo: 0.62 });
       } else {
         const sag: V3 = [x, 0.66, z + 1.295];
         beam(g, [x, 0.98, z], sag, 0.068, 0xc0a67d);
@@ -107,4 +111,20 @@ export function writeQuayHouse(p: NoirParts, sign: LandmarkSign): void {
     for (const dx of [-0.41, 0.41]) g.box(x + dx - 0.04, 0.09, z - 0.57, x + dx + 0.04, 1.16, z + 0.57, IRON);
   }
   g.surf(SURF.plain);
+  // A waist lamp on one piling lights the central aisle on the night shift.
+  p.lit(-2.83, 1.23, 10.42, -2.61, 1.56, 10.64, 0xffd295, lamp);
+  g.cone(-2.72, 10.53, 1.56, 0.16, 0.24, 8, TEAL);
+  p.emit(-2.72, 1.4, 10.53, { color: 0xffd295, tag: lamp, pool: 5.2, power: 0.58, halo: 0.6 });
+
+  // Transverse rollers pass a case between the inbound and outbound lanes at each end.
+  for (const z of [PIER.hall, PIER.berth]) {
+    const floor = z === PIER.hall ? 0 : PIER.deck;
+    const top = floor + PIER.roller;
+    for (const x of [-1.01, 1.01]) g.box(x - 0.045, floor, z - 0.2, x + 0.045, top - 0.05, z + 0.2, IRON);
+    for (const s of [-1, 1]) g.box(-1.07, top - 0.17, z + s * 0.18, 1.07, top - 0.035, z + s * 0.22, TEAL);
+    for (let i = -7; i <= 7; i++) {
+      const x = i * 0.14;
+      g.box(x - 0.055, top - 0.09, z - 0.2, x + 0.055, top, z + 0.2, 0x928675);
+    }
+  }
 }

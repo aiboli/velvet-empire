@@ -526,9 +526,8 @@ export class World {
     this.police.red.emissiveIntensity = this.police.blue.emissiveIntensity = 0;
   }
 
+  private readonly priorityCars: THREE.Object3D[] = [];
   private updateActors(dt: number) {
-    this.view.traffic.update(dt);
-
     for (const w of this.walkers) {
       if (w.seg >= w.path.length - 1) {
         w.fade -= dt * 2;
@@ -688,6 +687,10 @@ export class World {
     this.updateActors(dt);
     // Your drivers' cars, in step with the game clock.
     this.view.fleet.update(game);
+    this.priorityCars.length = 0;
+    if (this.policeRun) this.priorityCars.push(this.police.group);
+    this.view.fleet.collectVehicles(this.priorityCars);
+    this.view.traffic.update(dt, h, this.priorityCars, this.controls.target, this.walkers);
     this.payouts.update(dt, night);
 
     if (this.focusTarget) {
