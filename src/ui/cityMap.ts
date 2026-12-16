@@ -159,7 +159,7 @@ export class CityMap {
       this.districtGroups.set(d.id, g);
       const blocks = p.blocks.filter((b) => b.district === d.id);
       const city = blocks.filter((b) => b.kind === 'city');
-      const z = city.filter((b) => inPoly(centroid(b.poly), p.zone));
+      const z = city.filter((b) => inPoly(centroid(b.poly), p.view));
       const out = city.filter((b) => !z.includes(b));
       if (out.length) svgEl('path', { d: out.map((b) => pathD(b.poly)).join(''), class: 'cm-b' }, g);
       if (z.length) svgEl('path', { d: z.map((b) => pathD(b.poly)).join(''), class: 'cm-b z' }, g);
@@ -167,8 +167,12 @@ export class CityMap {
         const list = blocks.filter((b) => b.kind === kind);
         if (list.length) svgEl('path', { d: list.map((b) => pathD(b.poly)).join(''), class: `cm-${kind}` }, g);
       }
+      // The station stands by the line, on no block's ground.
+      const apart = p.landmarks.filter((l) => l.district === d.id && l.site && !city.some((b) => inPoly(l.at, b.poly)));
+      if (apart.length) svgEl('path', { d: apart.flatMap((l) => l.site!.walls.map((q) => pathD(q))).join(''), class: 'cm-b z' }, g);
       // Plot lines, like the subdivisions on an old survey.
-      const plots = p.parcels.filter((pc) => pc.district === d.id).map((pc) => pathD(rectPts(pc.c, pc.f, pc.w, pc.d)));
+      const plots = p.parcels.filter((pc) => pc.district === d.id && !pc.cleared).map((pc) => pathD(rectPts(pc.c, pc.f, pc.w, pc.d)));
+      plots.push(...p.landmarks.filter((l) => l.district === d.id).flatMap((l) => l.site?.walls.map((q) => pathD(q)) ?? []));
       if (plots.length) svgEl('path', { d: plots.join(''), class: 'cm-plot' }, g);
     }
     if (p.river) {
@@ -545,7 +549,8 @@ export class CityMap {
       for (const l of p.landmarks) {
         const q = scr(l.at);
         const name = t(l.name).toUpperCase();
-        const w = name.length * 6.1 + 12;
+        // Chinese characters take half as much room again.
+        const w = [...name].reduce((n, c) => n + (c > '\u2e7f' ? 9.4 : 6.1), 12);
         const met = !!l.person && isMet(g, l.person);
         parts.push(
           `<g class="cm-lm${met ? ' met' : ''}" transform="translate(${q.x.toFixed(1)} ${(q.y - 14).toFixed(1)})"><rect x="${(-w / 2).toFixed(1)}" y="-9" width="${w.toFixed(1)}" height="15"/><text y="2">${esc(name)}</text>${

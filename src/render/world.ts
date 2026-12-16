@@ -468,7 +468,7 @@ export class World {
   }
 
   private clampToZone(x: number, z: number) {
-    const zone = this.view.plan.zone;
+    const zone = this.view.plan.view;
     if (inPoly({ x, y: z }, zone)) return { x, y: z };
     let best = { x, y: z };
     let bd = Infinity;

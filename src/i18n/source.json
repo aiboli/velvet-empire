@@ -187,7 +187,7 @@
     "source": "{busy}/{rooms} rooms busy",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:563",
+      "src/ui/cityMap.ts:568",
       "src/ui/ui.ts:2124"
     ],
     "args": [
@@ -662,7 +662,7 @@
     "source": "{n} km",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:338"
+      "src/ui/cityMap.ts:342"
     ],
     "args": [
       "n"
@@ -672,7 +672,7 @@
     "source": "{n} lots",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:501"
+      "src/ui/cityMap.ts:505"
     ],
     "args": [
       "n"
@@ -682,7 +682,7 @@
     "source": "{n} m",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:338"
+      "src/ui/cityMap.ts:342"
     ],
     "args": [
       "n"
@@ -1197,7 +1197,7 @@
     "source": "1 lot",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:501"
+      "src/ui/cityMap.ts:505"
     ],
     "args": []
   },
@@ -1762,6 +1762,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/phone.ts:409"
+    ],
+    "args": []
+  },
+  "An old ferry that never sails. Good coffee, all night.": {
+    "source": "An old ferry that never sails. Good coffee, all night.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/streetLabels.ts:31"
     ],
     "args": []
   },
@@ -2771,7 +2779,7 @@
     "source": "CITY GUIDE · DAY {day} EDITION · PRICE 5¢",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:583"
+      "src/ui/cityMap.ts:588"
     ],
     "args": [
       "day"
@@ -2904,7 +2912,7 @@
     "source": "Click to open {name}’s profile",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:508"
+      "src/ui/cityMap.ts:512"
     ],
     "args": [
       "name"
@@ -2914,7 +2922,7 @@
     "source": "Click to open in Properties",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:506"
+      "src/ui/cityMap.ts:510"
     ],
     "args": []
   },
@@ -2922,7 +2930,7 @@
     "source": "Click to see the lease",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:506"
+      "src/ui/cityMap.ts:510"
     ],
     "args": []
   },
@@ -3015,7 +3023,7 @@
     "source": "CLOSED",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:565"
+      "src/ui/cityMap.ts:570"
     ],
     "args": []
   },
@@ -3034,7 +3042,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/properties.ts:100",
-      "src/ui/cityMap.ts:563",
+      "src/ui/cityMap.ts:568",
       "src/ui/ui.ts:2124"
     ],
     "args": []
@@ -4313,6 +4321,14 @@
     ],
     "args": []
   },
+  "Every line ends here. The last train out leaves at 11:52.": {
+    "source": "Every line ends here. The last train out leaves at 11:52.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/streetLabels.ts:28"
+    ],
+    "args": []
+  },
   "Every lot is leased. End a lease to free one up.": {
     "source": "Every lot is leased. End a lease to free one up.",
     "domain": "ui",
@@ -4607,8 +4623,8 @@
     "source": "For lease",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:501",
-      "src/ui/cityMap.ts:566",
+      "src/ui/cityMap.ts:505",
+      "src/ui/cityMap.ts:571",
       "src/ui/ui.ts:2120"
     ],
     "args": []
@@ -5973,7 +5989,7 @@
     "source": "Laying low: every venue dark tonight",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:581"
+      "src/ui/cityMap.ts:586"
     ],
     "args": []
   },
@@ -7337,7 +7353,7 @@
     "source": "Nobody yet",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:502"
+      "src/ui/cityMap.ts:506"
     ],
     "args": []
   },
@@ -7471,7 +7487,7 @@
     "source": "Nothing yet",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:500"
+      "src/ui/cityMap.ts:504"
     ],
     "args": []
   },
@@ -7865,7 +7881,7 @@
     "source": "Outside your patch",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:498"
+      "src/ui/cityMap.ts:502"
     ],
     "args": []
   },
@@ -8141,7 +8157,7 @@
     "source": "People you know",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:502"
+      "src/ui/cityMap.ts:506"
     ],
     "args": []
   },
@@ -8182,6 +8198,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/people.ts:181"
+    ],
+    "args": []
+  },
+  "Permits, licenses and favors. Use the side door after five.": {
+    "source": "Permits, licenses and favors. Use the side door after five.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/streetLabels.ts:29"
     ],
     "args": []
   },
@@ -8536,7 +8560,7 @@
     "source": "Raid expected — {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:577"
+      "src/ui/cityMap.ts:582"
     ],
     "args": [
       "name"
@@ -10171,6 +10195,14 @@
     "refs": [
       "src/ui/apps/music.ts:147",
       "src/ui/apps/music.ts:150"
+    ],
+    "args": []
+  },
+  "The best beds in Rustport. The doormen forget every face.": {
+    "source": "The best beds in Rustport. The doormen forget every face.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/streetLabels.ts:30"
     ],
     "args": []
   },
@@ -11833,7 +11865,7 @@
     "source": "Yours",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:500"
+      "src/ui/cityMap.ts:504"
     ],
     "args": []
   },
@@ -29050,13 +29082,11 @@
     "source": "City Hall",
     "domain": "news",
     "refs": [
-      "config/news.ts AUTHORS.Politics",
-      "config/plans/rustport.ts landmarks.cityhall"
+      "config/news.ts AUTHORS.Politics"
     ],
     "args": [],
     "notes": [
-      "Newspaper desk (after a reporter’s name) or a byline.",
-      "A landmark (station, hall, newspaper, club…) printed on the city map."
+      "Newspaper desk (after a reporter’s name) or a byline."
     ]
   },
   "City installs 400 parking meters, zero parking spaces": {
@@ -31213,6 +31243,17 @@
     "args": [],
     "notes": [
       "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Blue Anchor Coffee": {
+    "source": "Blue Anchor Coffee",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts landmarks.blueanchor"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
     ]
   },
   "Boathouses and mosquitoes": {
@@ -33480,6 +33521,28 @@
     "args": [],
     "notes": [
       "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Rustport City Hall": {
+    "source": "Rustport City Hall",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts landmarks.cityhall"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "Rustport House": {
+    "source": "Rustport House",
+    "domain": "world",
+    "refs": [
+      "config/plans/rustport.ts landmarks.hotel"
+    ],
+    "args": [],
+    "notes": [
+      "A landmark (station, hall, newspaper, club…) printed on the city map."
     ]
   },
   "Rustport Power & Light": {

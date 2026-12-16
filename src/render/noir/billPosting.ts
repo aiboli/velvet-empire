@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BILLS, BILL_IDS, type BillId, type BillShape } from '../../config/bills';
-import { LOT_SIZE } from '../../plan/build';
+import { LOT_SIZE, landmarkLand } from '../../plan/build';
 import { add, closestOnLine, convexOverlap, dist, inPoly, mul, rect, right } from '../../plan/geom';
 import type { CityPlan, Poly, Pt } from '../../plan/types';
 import { Rng } from '../../sim/rng';
@@ -10,6 +10,7 @@ import { billSize, isPainted } from './billArt';
 import { fixtureSize, type Fixture } from './frontages';
 import { tags } from './light';
 import { para, type NoirParts } from './parts';
+import type { Round } from './rounds';
 import { SURF } from './surface';
 import { billUV } from './textures';
 
@@ -65,6 +66,8 @@ interface StandSpec {
   /** As near here as there's room. */
   by: Pt;
   bills: readonly BillId[];
+  /** Past where you play. */
+  out?: boolean;
 }
 const at = (x: number, y: number): Pt => ({ x, y });
 type LampSpot = { x: number; z: number; ry: number };
@@ -87,6 +90,10 @@ const STANDS: readonly StandSpec[] = [
   { kind: 'column', by: at(86, -12), bills: ['eyes', 'glass', 'cruise', 'neighbour', 'whistle', 'book', 'foundcat'] },
   { kind: 'column', by: at(-28, 5), bills: ['laundry', 'cash', 'cargo', 'farewell', 'swim', 'thanks', 'whistle'] },
   { kind: 'column', by: at(-12, 52), bills: ['glass', 'dots', 'laundry', 'cargo', 'lostcat', 'book', 'swim'] },
+  // In Northgate round the corner from the hotel, in the East End, and where Saltmarsh begins.
+  { kind: 'board', by: at(-64, -112), bills: ['trumpet', 'lawyer', 'daycare', 'mortgage', 'stars', 'visit', 'flirtr', 'herald'], out: true },
+  { kind: 'board', by: at(136, -56), bills: ['room', 'auto', 'lostcat', 'daycare', 'hospital', 'cash', 'purdy', 'laundry'], out: true },
+  { kind: 'board', by: at(-112, 16), bills: ['gulls', 'cargo', 'wanted', 'foundcat', 'ferry', 'swim', 'nobills', 'thanks'], out: true },
 ];
 
 /** The cast-iron column: posters round a drum under a little roof, with a lamp in the eaves. */
@@ -162,8 +169,8 @@ function placeStands(plan: CityPlan, kerbs: Surfaces['kerbs'], fixtures: readonl
     ...plan.courts.map(c => c.footprint),
     ...plan.lots.map(l => rect(l.c, right(l.f), LOT_SIZE + 1, LOT_SIZE + 1)),
     ...fixtures.map(f => rect(f.at, right(f.front), fixtureSize[f.kind][0] + 0.8, fixtureSize[f.kind][1] + 0.6)),
-    // The buildings with a block to themselves.
-    ...plan.landmarks.map(l => rect(add(l.at, at(0, 0.2)), at(1, 0), 15, 15.4)),
+    // The buildings with ground of their own.
+    ...landmarkLand(plan),
   ];
   const out: (StandSpec & { c: Pt; front: Pt })[] = [];
   for (const spec of STANDS) {
@@ -180,7 +187,7 @@ function placeStands(plan: CityPlan, kerbs: Surfaces['kerbs'], fixtures: readonl
         if (far >= score || lamps.some(l => Math.hypot(l.x - p.x, l.z - p.y) < 1.25)) continue;
         // Kerb samples are 0.55 m from the road; the footway ends at 1.4 m.
         const c = add(p, mul(front, -1.12 - d / 2)), r = rect(c, right(front), w + 0.3, d + 0.2);
-        if (!inPoly(c, plan.zone) || !b.inner.some(q => r.every(v => inPoly(v, q)))) continue;
+        if (!inPoly(c, spec.out ? plan.view : plan.zone) || !b.inner.some(q => r.every(v => inPoly(v, q)))) continue;
         if (taken.some(q => convexOverlap(q, r)) || out.some(o => dist(o.c, c) < 15)) continue;
         [best, score] = [{ c, front, r }, far];
       }
@@ -223,8 +230,8 @@ function inBuilding(plan: CityPlan) {
 }
 
 /** Fly posters on the bare walls the buildings noted: a run of the same one, or whatever was to hand. */
-export function pasteWalls(p: NoirParts, plan: CityPlan) {
-  const rng = new Rng(6121), dealer = new Dealer(rng);
+export function pasteWalls(p: NoirParts, plan: CityPlan, round: Round) {
+  const rng = new Rng(6121 + round.seed), dealer = new Dealer(rng);
   for (const b of p.bills) dealer.note(b.id, at(b.at.x, b.at.z));
   const built = inBuilding(plan);
   const toRoad = (q: Pt) => Math.min(...plan.roads.map(r => closestOnLine(q, r.line).d - r.width / 2));
@@ -235,7 +242,7 @@ export function pasteWalls(p: NoirParts, plan: CityPlan) {
     const go = rng.chance(chance[wall.kind]), jig = rng.next();
     const spot = (s: number, off = 0): Pt => at(wall.at.x + wall.u.x * s + wall.n.x * off, wall.at.z + wall.u.z * s + wall.n.z * off);
     const mid = spot(wall.w / 2);
-    if (!go || wall.w < 0.8 || !inPoly(mid, plan.zone)) continue;
+    if (!go || wall.w < 0.8 || !round.has(mid)) continue;
     let from = jig * 0.3, span = wall.w - from, backwards = false;
     if (wall.kind === 'side') {
       // Only where there's a gap to see it from, starting from the corner nearest the street.
@@ -280,15 +287,15 @@ const REPLIES: readonly BillId[] = TALK.flatMap(t => t.slice(1));
  * of the alleys behind the blocks, tucked in under back windows, and now and then painted straight
  * on the brick. Only where there's room in front to see them, and never over another bill.
  */
-export function pasteAlleys(p: NoirParts, plan: CityPlan) {
-  const rng = new Rng(6123), dealer = new Dealer(rng), built = inBuilding(plan);
+export function pasteAlleys(p: NoirParts, plan: CityPlan, round: Round) {
+  const rng = new Rng(6123 + round.seed), dealer = new Dealer(rng), built = inBuilding(plan);
   for (const b of p.bills) dealer.note(b.id, at(b.at.x, b.at.z));
   for (const wall of p.walls) {
     if (wall.kind !== 'yard' && wall.kind !== 'side') continue;
     // Sides were noted from a little way in; these go right up to the corner.
     const lip = wall.kind === 'side' ? 0.24 : 0, top = wall.at.y + wall.h, high = wall.at.y > BASE_Y + 2.5;
     const spot = (s: number, off = 0): Pt => at(wall.at.x + wall.u.x * s + wall.n.x * off, wall.at.z + wall.u.z * s + wall.n.z * off);
-    if (!inPoly(spot(wall.w / 2), plan.zone)) continue;
+    if (!round.has(spot(wall.w / 2))) continue;
     const open = (s: number) => ![0.5, 0.9, 1.4].some(o => built(spot(s, o)));
     let layer = 0;
     /** Puts one up with its middle at (s, y), if there's room: `over` how far it may lap over its neighbours. */
@@ -369,12 +376,12 @@ export function pasteAlleys(p: NoirParts, plan: CityPlan) {
 }
 
 /** Notices tied to the lamp posts, on the side that walkers (and the usual view) see. */
-export function tagLamps(p: NoirParts, plan: CityPlan, lamps: readonly LampSpot[], districtOf: (q: Pt) => string | undefined) {
-  const rng = new Rng(6122), dealer = new Dealer(rng);
+export function tagLamps(p: NoirParts, lamps: readonly LampSpot[], districtOf: (q: Pt) => string | undefined, round: Round) {
+  const rng = new Rng(6122 + round.seed), dealer = new Dealer(rng);
   for (const b of p.bills) dealer.note(b.id, at(b.at.x, b.at.z));
   for (const l of lamps) {
     const q = at(l.x, l.z), go = rng.chance(0.6), seed = rng.next();
-    if (!go || !inPoly(q, plan.zone)) continue;
+    if (!go || !round.has(q)) continue;
     // The arm reaches out over the road along local +x, so read it from the other three sides.
     const turns = [-Math.PI / 2, 0, Math.PI].map(a => l.ry + a);
     const turn = turns.reduce((a, b) => (Math.cos(b) > Math.cos(a) + 0.05 ? b : a));

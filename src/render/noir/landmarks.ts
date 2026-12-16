@@ -2,11 +2,17 @@ import * as THREE from 'three';
 import { inPoly } from '../../plan/geom';
 import type { CityPlan, PlanLandmark } from '../../plan/types';
 import { BASE_Y } from '../layout';
+import { blueAnchor } from './blueAnchor';
+import { cityHall } from './cityHall';
+import { CivicSigns } from './civicSigns';
 import { landmarkSigns, type LandmarkSign } from './landmarkSigns';
 import { tags } from './light';
 import { beam, Face, NoirParts } from './parts';
 import { writeQuayHouse } from './quayHouse';
+import { rustportHouse } from './rustportHouse';
+import { Stage, type Extra } from './stage';
 import { SURF } from './surface';
+import { unionStation } from './unionStation';
 import { DOOR, doorUV, factoryUV, officeUV } from './textures';
 
 const STONE = 0xc6b89d, IRON = 0x252e35, BLUE = 0x203753, BRASS = 0xb59155;
@@ -144,18 +150,45 @@ function herald(p: NoirParts, sign: LandmarkSign) {
   sign('herald', '-z', -6.18, 6.18, 16.96, 19.87, 3.19);
 }
 
+/** The buildings with ground of their own in the plan, and how high their notes float. */
+const CIVIC: Record<string, { build: (st: Stage) => void; labelY: number }> = {
+  station: { build: unionStation, labelY: 17 },
+  cityhall: { build: cityHall, labelY: 23 },
+  hotel: { build: rustportHouse, labelY: 31 },
+  blueanchor: { build: blueAnchor, labelY: 9 },
+};
+
 /** Per-site batches make the rendered silhouettes the selectable meshes. Only the local tint
  * is toggled on hover. Shared city materials, shadow maps and light counts stay unchanged. */
 export function buildLandmarks(plan: CityPlan, root: THREE.Group, city: NoirParts) {
   const landmarks: LandmarkView[] = [];
+  const signs = new CivicSigns(), cast: Extra[] = [];
   const blocks = new Set<number>();
   const lettering = landmarkSigns();
   const tint = new THREE.MeshBasicMaterial({
     color: 0xff4889, transparent: true, opacity: 0.13, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
+  const show = (landmark: PlanLandmark, meshes: THREE.Mesh[], labelY: number) => {
+    const highlight = new THREE.Mesh(meshes[0].geometry, tint);
+    highlight.visible = false;
+    highlight.renderOrder = 4;
+    const group = new THREE.Group();
+    group.name = landmark.name;
+    group.add(...meshes, highlight);
+    root.add(group);
+    landmarks.push({ landmark, meshes, highlight, labelY });
+  };
   for (const landmark of plan.landmarks) {
-    const { id, at } = landmark;
+    const { id, at, site } = landmark, civic = CIVIC[id];
+    if (site && civic) {
+      const matrix = new THREE.Matrix4().makeRotationY((-site.angle * Math.PI) / 180).setPosition(site.origin.x, BASE_Y, site.origin.y);
+      const stage = new Stage(matrix, city, signs, cast);
+      civic.build(stage);
+      stage.close();
+      show(landmark, stage.p.meshes(), civic.labelY);
+      continue;
+    }
     if (id !== 'herald' && id !== 'precinct' && id !== 'quay') continue;
     const block = plan.blocks.find(b => inPoly(at, b.poly));
     if (!block) continue;
@@ -174,14 +207,8 @@ export function buildLandmarks(plan: CityPlan, root: THREE.Group, city: NoirPart
     else writeQuayHouse(parts, sign);
     city.emitters.push(...parts.emitters);
     const meshes = [...parts.meshes(), mesh()];
-    const highlight = new THREE.Mesh(meshes[0].geometry, tint);
-    highlight.visible = false;
-    highlight.renderOrder = 4;
-    const group = new THREE.Group();
-    group.name = landmark.name;
-    group.add(...meshes, highlight);
-    root.add(group);
-    landmarks.push({ landmark, meshes, highlight, labelY: id === 'precinct' ? 15.5 : id === 'herald' ? 21 : 10 });
+    show(landmark, meshes, id === 'precinct' ? 15.5 : id === 'herald' ? 21 : 10);
   }
-  return { landmarks, blocks };
+  root.add(signs.mesh());
+  return { landmarks, blocks, cast };
 }

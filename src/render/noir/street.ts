@@ -3,6 +3,7 @@ import { Geo } from '../kit/geo';
 import { glows } from '../glow';
 import { noirMaterials, tags } from './light';
 import { NoirParts, beam, para } from './parts';
+import { SURF } from './surface';
 
 /**
  * Street pieces of the noir kit: the sodium cobra-head lamps (their pools and light cones are
@@ -67,7 +68,8 @@ const _r = new THREE.Matrix4();
 /** A wheel at (x, y, z), its axle along z: tyre, whitewall, chrome hubcap. */
 function wheel(g: Geo, x: number, y: number, z: number, side: number) {
   const prev = g.matrix;
-  g.at(_m.makeTranslation(x, y, 0).multiply(_r.makeRotationX(Math.PI / 2)));
+  _m.makeTranslation(x, y, 0).multiply(_r.makeRotationX(Math.PI / 2));
+  g.at(prev ? _m.premultiply(prev) : _m);
   // After the turn, local y runs along world +z.
   const z0 = side > 0 ? z - 0.2 : z;
   const z1 = side > 0 ? z : z + 0.2;
@@ -128,6 +130,14 @@ function sedan(g: Geo, color: number, trim = color) {
   ] as const)
     wheel(g, x, 0.31, z, s);
   for (const z of [-W - 0.01, W + 0.01]) g.box(-1.42, 0.36, z - 0.012, -0.74, 0.7, z + 0.012, color);
+}
+
+/** A car standing at the kerb for good, pointing along +x: its lamps are off. */
+export function writeCar(p: NoirParts, color: number, trim = color) {
+  const g = p.solid.surf(SURF.plain);
+  sedan(g, color, trim);
+  for (const z of [-0.56, 0.56]) g.box(1.7, 0.6, z - 0.11, 1.76, 0.74, z + 0.11, 0xd9d2bc);
+  for (const z of [-0.62, 0.62]) g.box(-1.76, 0.82, z - 0.05, -1.68, 0.94, z + 0.05, 0x6e1e1a);
 }
 
 let headGeo: THREE.BufferGeometry | null = null;

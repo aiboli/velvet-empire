@@ -252,6 +252,9 @@ export const RUSTPORT_PLAN: CityPlanDef = {
     },
   ],
   zone: [[-96, -86], [15, -90], [70, -92], [106, -56], [126, 0], [126, 56], [96, 70], [-96, 70]],
+  // On over the tracks past the hotel to the first streets of Northgate and the Rail Yards, into
+  // the East End, round Ferry Point to the water and the far side of Saltmarsh, and out on the quay.
+  view: [[-120, -112], [-96, -130], [84, -134], [120, -114], [148, -72], [156, 0], [154, 62], [122, 86], [70, 88], [-100, 88], [-118, 74], [-130, 52], [-130, -40]],
   start: [14, 0],
   lots: [
     [46, 52],
@@ -268,11 +271,45 @@ export const RUSTPORT_PLAN: CityPlanDef = {
     { name: 'Ferry Street', at: [101, 18] },
   ],
   landmarks: [
-    { id: 'station', name: 'Union Station', at: [-8, -94], kind: 'station' },
-    { id: 'cityhall', name: 'City Hall', at: [-40, -66], kind: 'hall', person: 'purdy' },
+    {
+      id: 'station', name: 'Union Station', at: [-8.5, -83], kind: 'station',
+      // On the south side of the line, square to it, with the block in front as its forecourt.
+      site: {
+        origin: [-8, -94.02], angle: 2.545,
+        walls: [[[-15.4, 7], [-6.7, 7], [-6.7, 6.8], [6.7, 6.8], [6.7, 7], [16, 7], [16, 13.4], [6.7, 13.4], [6.7, 14.4], [-6.7, 14.4], [-6.7, 13.4], [-15.4, 13.4]], [[-19.4, 8.4], [-15.4, 8.4], [-15.4, 12.6], [-19.4, 12.6]]],
+        land: [[[-28.9, -91], [11, -89.3], [10.7, -73.8], [-28.9, -75.7]], [[-18.5, -75.3], [10.7, -74], [10.5, -67.5], [-18.5, -67.5]]],
+      },
+    },
+    {
+      id: 'cityhall', name: 'Rustport City Hall', at: [-35.5, -66], kind: 'hall', person: 'purdy',
+      // The end of the block, looking down its steps at Founders Circle.
+      site: {
+        origin: [-34, -62], angle: 0,
+        walls: [[[-6.2, -9.5], [6.2, -9.5], [6.2, 4.6], [4.6, 4.6], [4.6, 7.4], [-4.6, 7.4], [-4.6, 4.6], [-6.2, 4.6]], [[-6.2, -18.4], [3.2, -18.4], [3.2, -9.5], [-6.2, -9.5]]],
+        land: [[[-42.5, -82.5], [-25.5, -82.5], [-25.5, -48.8], [-42.5, -48.8]]],
+      },
+    },
     { id: 'herald', name: 'The Nightly Herald', at: [41.5, -28.8], kind: 'press', person: 'nina' },
     { id: 'precinct', name: 'Precinct 9', at: [52.4, 20.6], kind: 'police', person: 'calloway' },
     { id: 'quay', name: 'Harbour Quay', at: [-8, 72.4], kind: 'quay' },
     { id: 'sorrel', name: 'Sorrel & Sons', at: [-30, 74], kind: 'office', person: 'sorrel' },
+    {
+      id: 'hotel', name: 'Rustport House', at: [-21.6, -113], kind: 'hotel',
+      // Over the tracks from the station, its carriage drive along the railings.
+      site: {
+        origin: [-21.6, -110.4], angle: -6,
+        walls: [[[-8.6, -9.6], [8.4, -9.6], [8.4, 1.5], [-8.6, 1.5]]],
+        land: [[[-33.5, -121.1], [-12.5, -123.3], [-9.8, -97.4], [-31.1, -98.2]]],
+      },
+    },
+    {
+      id: 'blueanchor', name: 'Blue Anchor Coffee', at: [103.4, 74.6], kind: 'cafe',
+      // The corner of Dockside Row and the water.
+      site: {
+        origin: [103.2, 74.7], angle: 0,
+        walls: [[[-6.4, -2.9], [2.6, -2.9], [5, -2], [6.8, 0], [5, 2], [2.6, 2.9], [-6.4, 2.9]]],
+        land: [[[96.2, 71], [110.6, 71], [112.9, 80], [96.2, 80]], [[100.2, 64.5], [109, 64.5], [110.6, 71], [100.2, 71]]],
+      },
+    },
   ],
 };

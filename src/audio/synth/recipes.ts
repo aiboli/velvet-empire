@@ -140,6 +140,20 @@ function barMusic(sr: number, r: Rng, bpm: number, bars: number, total: number):
   return [filter(filter(out[0], sr, 'lp', 420, 0.7), sr, 'lp', 600), filter(filter(out[1], sr, 'lp', 420, 0.7), sr, 'lp', 600)];
 }
 
+/** Somebody talking too far off to make out: a buzz of a voice in syllables, shaped by two vowels. */
+function mumble(sr: number, r: Rng, dur: number): Sig {
+  const n = samples(sr, dur), f0 = r.pick([r.range(95, 135), r.range(165, 220)]), x = silence(sr, dur);
+  for (let t = 0; t < dur - 0.25; ) {
+    const len = r.range(0.09, 0.24), m = samples(sr, len), tone = f0 * r.range(0.88, 1.16), s = osc(m, sr, glide(tone, tone * r.range(0.85, 1.05), len), 'saw');
+    place(s, pink(m, r), sr, 0, 0.5);
+    const vowel = filter(s, sr, 'bp', r.range(330, 760), 3);
+    place(vowel, filter(s, sr, 'bp', r.range(950, 1900), 4), sr, 0, 0.45);
+    place(x, mul(vowel, env(m, sr, [[0, 0], [0.03, 1], [len * 0.6, 0.8], [len, 0]])), sr, t, r.range(0.5, 1));
+    t += len * r.range(0.8, 1.1) + (r.next() < 0.14 ? r.range(0.15, 0.5) : 0);
+  }
+  return mul(x, env(n, sr, [[0, 0], [0.2, 1], [dur - 0.3, 1], [dur, 0]]));
+}
+
 /** Builds a loop: a steady base (crossfaded seamless) plus events that wrap around the loop's end. */
 function bed(sr: number, loop: number, base: (sec: number) => St, events: (out: St) => void, space: { wet: number; room: number }): St {
   const xf = 3;
@@ -669,6 +683,110 @@ export const RECIPES: Partial<Record<SoundId, Recipe>> = {
   },
 
   // ---- ambience (made at 24 kHz; loops)
+  'city.train': {
+    level: -24,
+    loop: 6,
+    rate: 24000,
+    make: (sr, r) => [
+      mono(
+        bed(
+          sr,
+          6,
+          (sec) => {
+            const n = samples(sr, sec);
+            return [0, 1].map(() => {
+              // Iron rolling on iron, and the weight of it in the ground.
+              const x = mul(mul(filter(brown(n, r), sr, 'lp', 170), wander(n, sr, r, 0.7, 0.7, 1)), 1.2);
+              place(x, mul(filter(pink(n, r), sr, 'bp', 720, 0.7), wander(n, sr, r, 0.35, 0.4, 1)), sr, 0, 0.4);
+              place(x, mul(filter(white(n, r), sr, 'bp', 3100, 9), wander(n, sr, r, 0.9, 0, 1)), sr, 0, 0.12);
+              return x;
+            }) as St;
+          },
+          (ev) => {
+            // Over the joints: da-dum, da-dum.
+            for (let i = 0; i < 8; i++) for (const [k, v] of [[0, 1], [0.13, 0.75], [0.31, 0.9], [0.44, 0.65]] as const) {
+              placeSt(ev, thud(sr, r, 115, { dur: 0.14, tau: 0.03, noise: 1 }), sr, i * 0.75 + k, v * r.range(0.8, 1) * 0.5);
+              placeSt(ev, tick(sr, r, { dur: 0.05, f: 1900, q: 2, tau: 0.006, tone: 0.3, toneF: 940, toneTau: 0.014 }), sr, i * 0.75 + k, v * 0.16);
+            }
+          },
+          { wet: 0.12, room: 0.4 },
+        ),
+      ),
+    ],
+  },
+  'city.steam': {
+    level: -27,
+    make: (sr, r) => {
+      const d = r.range(2.5, 3), n = samples(sr, d), x = mul(filter(filter(white(n, r), sr, 'bp', glide(4200, 2500, d), 0.6), sr, 'hp', 900), env(n, sr, [[0, 0], [0.03, 1], [0.5, 0.75], [1.2, 0.35], [d, 0]]));
+      place(x, mul(filter(pink(n, r), sr, 'lp', 420), env(n, sr, [[0, 0], [0.05, 1], [0.6, 0.3], [d, 0]])), sr, 0, 0.7);
+      mul(x, wander(n, sr, r, 0.12, 0.8, 1));
+      return [mono(tail(room(x, sr, 0.15, 0.5), sr, 0.2))];
+    },
+  },
+  'city.chuff': {
+    level: -26,
+    make: (sr, r) => {
+      const d = 0.42, n = samples(sr, d), x = mul(filter(pink(n, r), sr, 'bp', glide(r.range(820, 980), 330, d), 0.7), env(n, sr, [[0, 0], [0.018, 1], [0.12, 0.5], [d, 0]]));
+      place(x, mul(filter(white(n, r), sr, 'hp', 2400), ad(n, sr, 0.004, 0.05)), sr, 0, 0.12);
+      place(x, thud(sr, r, 78, { dur: 0.25, tau: 0.06, noise: 0.4 }), sr, 0, 0.35);
+      return [x];
+    },
+  },
+  'city.whistle': {
+    level: -25,
+    make: (sr, r) => {
+      const x = silence(sr, 3.4);
+      const blow = (t: number, dur: number) => {
+        const n = samples(sr, dur), shape = env(n, sr, [[0, 0], [0.07, 0.8], [0.2, 1], [dur - 0.16, 0.95], [dur, 0]]);
+        // It takes a moment to come up to pitch, and sags as the cord's let go.
+        for (const [m, g] of [[65, 1], [69, 0.8], [72, 0.75], [77, 0.25]] as const) {
+          const f = midi(m) * r.range(0.997, 1.003), at = (s: number) => f * (1 - 0.05 * Math.exp(-s / 0.05) - 0.035 * Math.max(0, (s - dur + 0.22) / 0.22));
+          const v = osc(n, sr, at);
+          place(v, osc(n, sr, (s) => at(s) * 2), sr, 0, 0.35);
+          place(v, osc(n, sr, (s) => at(s) * 3), sr, 0, 0.12);
+          place(x, mul(v, shape), sr, t, g * 0.3);
+        }
+        place(x, mul(filter(white(n, r), sr, 'bp', 2100, 0.8), shape), sr, t, 0.16);
+      };
+      blow(0, 1.25);
+      blow(1.5, 0.42);
+      return [mono(tail(room(x, sr, 0.4, 0.9, 0.4), sr, 0.1))];
+    },
+  },
+  'city.station': {
+    level: -33,
+    loop: 32,
+    rate: 24000,
+    make: (sr, r) => [
+      mono(
+        bed(
+          sr,
+          32,
+          (sec) => {
+            const n = samples(sr, sec);
+            return [0, 1].map(() => {
+              const x = mul(mul(filter(pink(n, r), sr, 'bp', 520, 0.6), wander(n, sr, r, 3, 0.55, 1)), 0.35);
+              place(x, mul(filter(brown(n, r), sr, 'lp', 140), wander(n, sr, r, 6, 0.5, 1)), sr, 0, 0.35);
+              return x;
+            }) as St;
+          },
+          (ev) => {
+            for (let i = 0; i < 74; i++) placeSt(ev, mumble(sr, r, r.range(1.6, 4.2)), sr, r.range(0, 32), r.range(0.1, 0.34), r.range(-0.8, 0.8));
+            // Heels crossing the marble.
+            for (let i = 0; i < 17; i++) {
+              const t = r.range(0, 30), gap = r.range(0.42, 0.58), v = r.range(0.06, 0.2);
+              for (let k = 0; k < r.int(5, 12); k++) placeSt(ev, step(sr, r, { vel: r.range(0.7, 1), heel: 0.7 }), sr, t + k * gap * r.range(0.96, 1.04), v);
+            }
+            for (const t of spread(r, 4, 32)) placeSt(ev, thud(sr, r, r.range(90, 140), { dur: 0.25, tau: 0.05, noise: 1 }), sr, t, 0.3);
+            // Two strokes of a bell, and the loudspeaker tells everyone something important.
+            for (const [t, m] of [[4, 74], [4.55, 69], [20, 74], [20.55, 69]] as const) placeSt(ev, bell(sr, r, midi(m), { dur: 1.8, tau: 0.7, vel: 0.5 }), sr, t, 0.2);
+            for (const t of [5.6, 21.6]) placeSt(ev, saturate(filter(filter(mumble(sr, r, r.range(4.2, 5.4)), sr, 'hp', 520), sr, 'peak', 1400, 1.5, 9), 2.5), sr, t, 0.3);
+          },
+          { wet: 0.45, room: 0.85 },
+        ),
+      ),
+    ],
+  },
   'amb.room': {
     level: -34,
     loop: 40,

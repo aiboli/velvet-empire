@@ -110,13 +110,15 @@
 
 | ID | 资产 | 状态 | 人物 / 位置 | 要点 | 优先级 |
 |---|---|---|---|---|---|
-| D1 | Union Station | 改 `station()` | Old Town | 砖石站房，钟面亮着，站台雨棚，站前路灯 | P1 |
-| D2 | City Hall | 新 | Purdy · Old Town | 石柱、台阶、亮灯的穹顶、旗杆 | P1 |
+| D1 | Union Station | **已做**（`unionStation.ts`、`stationLife.ts`、`coastLine.ts`） | Old Town | 砖石站房和钟楼，站台雨棚，站前广场，出租车队，过轨天桥；人流随时间变化，蒸汽火车进站停靠 | P1 |
+| D2 | City Hall | **已做**（`cityHall.ts`） | Purdy · Old Town | 石柱、台阶、亮灯的穹顶、旗杆，档案楼，公务车院子 | P1 |
 | D3 | The Nightly Herald | 新 | Nina · Market Quarter | 报社大楼，楼顶霓虹报名，印刷车间窗户通宵亮着，门口停着送报车 | P1 |
 | D4 | Precinct 9 | 新 | Calloway · The Docks | 砖楼，门口一对绿色球灯，POLICE 字样，门前停两辆警车 | P1 |
 | D5 | Sorrel & Sons | 新 | Sorrel · The Docks | 码头边的船运办公室连仓库，手绘招牌，门口一盏灯、站着几个人 | P1 |
 | D6 | 灯塔 | 新 | Ferry Point（区域介绍里提到） | 光束会转。大雾夜里光束扫过雾气，是雾夜的标志画面 | P1 |
 | D7 | 鱼市 | 新 | Ferry Point | 有顶的市场大棚 | P2 |
+| D9 | Rustport House | **已做**（`rustportHouse.ts`） | Northgate | 豪华大饭店：绿铜屋顶、圆塔、屋顶霓虹、红毯门廊、喷泉车道；天桥直通车站 | P1 |
+| D10 | Blue Anchor Coffee | **已做**（`blueAnchor.ts`） | Ferry Point | 搁在岸上的老渡轮改成的通宵咖啡店，能看见店里，水上露台 | P1 |
 | D8 | 环岛和公园的纪念物 | 改 `fountain` | Founders Circle、Anchor Circle、Founders Park | 底座上的铜像、铁锚纪念碑、干涸的喷泉，取代现在蓝绿水的喷泉 | P2 |
 
 ### E. 地面和街道

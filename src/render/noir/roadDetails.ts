@@ -1,12 +1,14 @@
 import * as THREE from 'three';
+import { landmarkLand } from '../../plan/build';
 import { add, dist, inPoly, mul } from '../../plan/geom';
 import { buildFootpaths } from '../../plan/footpaths';
 import type { CityPlan, Poly, Pt } from '../../plan/types';
 import { Rng } from '../../sim/rng';
 import { BASE_Y } from '../layout';
 import { Geo, type UV4 } from '../kit/geo';
-import type { Surfaces } from '../planSurfaces';
+import { inArea, type Surfaces } from '../planSurfaces';
 import type { NoirParts } from './parts';
+import { inTown, outskirts } from './rounds';
 import { courtFixtures, fixtureSize, streetFixtures, type Fixture } from './frontages';
 import { writeCourt } from './courts';
 import { writeStreetProp } from './streetProps';
@@ -102,8 +104,10 @@ function streetAtlas(plan: CityPlan) {
 }
 
 /** Furniture occupies the curb ribbon. Reserve crossings, driveways and street corners first,
- * then return only the remaining space to the street-tree and lamp planner. */
-export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan, kerbs: Surfaces['kerbs'], near: Poly, sites?: Set<number>) {
+ * then return only the remaining space to the street-tree and lamp planner. `near` is around where
+ * you play, `far` around where the camera goes: out there what's in the way is only marked as taken,
+ * so that every lamp and tree nearer by stays where it was. */
+export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan, kerbs: Surfaces['kerbs'], near: Poly, far: Poly, sites?: Set<number>) {
   const rng = new Rng(91823);
   const labels = new Geo({ uv: true });
   const fixtures: Fixture[] = [];
@@ -115,7 +119,7 @@ export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan
     parts.at(m);
     labels.at(m);
   };
-  const crossings = buildFootpaths(plan).crossings.filter(x => inPoly(x.center, near));
+  const crossings = buildFootpaths(plan).crossings.filter(x => inPoly(x.center, far));
   const reserved = crossings.flatMap(c => [c.left.p, c.right.p]);
   const clear = (p: Pt) => !reserved.some(q => dist(p, q) < 1.55) && !plan.lots.some(l => dist(p, l.walk) < 3.2);
   for (const c of crossings) {
@@ -144,14 +148,23 @@ export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan
     }
   }
 
+  // One batch of soft contact shadows, including after the sun goes down.
+  const shadows = new Geo({ uv: true });
+  const shade = (x: number, z: number, w: number, d: number) => {
+    const a = w * 0.71, b = d * 0.76, y = 0.048;
+    shadows.at(g.matrix).quad([x - a, y, z + b], [x + a, y, z + b],
+      [x + a, y, z - b], [x - a, y, z - b], 0xffffff, atlas.shadow);
+  };
+  const furnish = ({ at, front, kind }: Fixture) => {
+    place(at, front);
+    shade(0, 0, ...fixtureSize[kind]);
+    writeStreetProp(parts, kind);
+    if (kind === 'callbox') labels.face('+z', -0.49, 0.49, 2.1, 2.32, 0.558, 0xffffff, atlas.phone);
+    if (kind === 'stand') labels.face('+z', -1.26, 1.26, 2.5, 2.93, -0.606, 0xffffff, atlas.stand);
+    reserved.push(add(at, mul(front, 1.6)));
+  };
+  const all = [...kerbs];
   if (sites) {
-    // One batch of soft contact shadows, including after the sun goes down.
-    const shadows = new Geo({ uv: true });
-    const shade = (x: number, z: number, w: number, d: number) => {
-      const a = w * 0.71, b = d * 0.76, y = 0.048;
-      shadows.at(g.matrix).quad([x - a, y, z + b], [x + a, y, z + b],
-        [x + a, y, z - b], [x - a, y, z - b], 0xffffff, atlas.shadow);
-    };
     for (const { p, block } of kerbs) {
       if (sites.has(block) && plan.landmarks.some(l => Math.abs(p.x - l.at.x) < 3.6 && p.y > l.at.y && p.y - l.at.y < 10)) reserved.push(p);
     }
@@ -167,21 +180,11 @@ export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan
         if (block === court.block && dist(p, court.c) < 8.8) reserved.push(p);
       }
     }
-    fixtures.push(...streetFixtures(plan, kerbs, reserved, sites), ...plan.courts.flatMap(courtFixtures));
-    for (const { at, front, kind } of fixtures) {
-      place(at, front);
-      shade(0, 0, ...fixtureSize[kind]);
-      writeStreetProp(parts, kind);
-      if (kind === 'callbox') labels.face('+z', -0.49, 0.49, 2.1, 2.32, 0.558, 0xffffff, atlas.phone);
-      if (kind === 'stand') labels.face('+z', -1.26, 1.26, 2.5, 2.93, -0.606, 0xffffff, atlas.stand);
-      reserved.push(add(at, mul(front, 1.6)));
-    }
-    if (!shadows.empty) root.add(new THREE.Mesh(shadows.build(), new THREE.MeshBasicMaterial({
-      map: atlas.map, transparent: true, depthWrite: false, opacity: 0.67,
-      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
-    })));
+    fixtures.push(...streetFixtures(plan, kerbs, reserved, sites, inTown(plan)), ...plan.courts.flatMap(courtFixtures));
+    fixtures.forEach(furnish);
   }
 
+  const land = landmarkLand(plan);
   const available = kerbs.filter(({ p, out }) => {
     if (!inPoly(p, near)) return true;
     if (!clear(p)) return false;
@@ -190,7 +193,10 @@ export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan
     place(at, out);
     reserved.push(at);
     const kind = rng.next();
-    if (kind < 0.39) {
+    if (land.some(q => inPoly(p, q)) && !inArea(add(p, mul(out, 1.2)), plan.roadArea)) {
+      // The big buildings have furniture of their own on their forecourts. The same draws as ever, though.
+      if (kind >= 0.39 && kind < 0.67) rng.next();
+    } else if (kind < 0.39) {
       // Cast iron hydrant, brass side caps.
       const red = 0x9c3626;
       g.prism(0, 0, 0, 0.1, 0.22, 8, IRON);
@@ -216,6 +222,18 @@ export function dressStreets(root: THREE.Group, parts: NoirParts, plan: CityPlan
     return false;
   });
   kerbs.splice(0, kerbs.length, ...available);
+  if (sites) {
+    // Every fourth of these gets a lamp (cityBuilder.ts), which stays. Trees make way.
+    const lamps = kerbs.filter((_, i) => i % 4 === 3).map(k => k.p);
+    const more = streetFixtures(plan, all, [...reserved, ...lamps], sites, outskirts(plan), fixtures);
+    more.forEach(furnish);
+    fixtures.push(...more);
+    for (const k of kerbs) if (!clear(k.p)) k.taken = true;
+  }
+  if (!shadows.empty) root.add(new THREE.Mesh(shadows.build(), new THREE.MeshBasicMaterial({
+    map: atlas.map, transparent: true, depthWrite: false, opacity: 0.67,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  })));
   parts.at(null);
   const printed = new THREE.Mesh(labels.build(), new THREE.MeshStandardMaterial({
     map: atlas.map, alphaTest: 0.36, roughness: 0.78, emissiveMap: atlas.map, emissive: 0x65605a,

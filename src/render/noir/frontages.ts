@@ -3,6 +3,7 @@ import { add, convexOverlap, dist, inPoly, mul, rect, right } from '../../plan/g
 import type { CityPlan, PlanCourt, Poly, Pt } from '../../plan/types';
 import { Rng } from '../../sim/rng';
 import type { Surfaces } from '../planSurfaces';
+import type { Round } from './rounds';
 import type { StreetProp } from './streetProps';
 
 export const fixtureSize: Record<StreetProp, [number, number]> = {
@@ -12,9 +13,10 @@ export const fixtureSize: Record<StreetProp, [number, number]> = {
 
 export type Fixture = { at: Pt; front: Pt; kind: StreetProp; block: number };
 
-/** Dress vacant frontage behind the through footway, never the crossing or the plot itself. */
-export function streetFixtures(plan: CityPlan, kerbs: Surfaces['kerbs'], reserved: Pt[], sites: Set<number>) {
-  const rng = new Rng(4201);
+/** Dress vacant frontage behind the through footway, never the crossing or the plot itself, nor next to what's `there`. */
+export function streetFixtures(plan: CityPlan, kerbs: Surfaces['kerbs'], reserved: Pt[], sites: Set<number>, round: Round, there: readonly Fixture[] = []) {
+  const rng = new Rng(4201 + round.seed);
+  const land = plan.landmarks.flatMap(l => l.site?.land ?? []);
   const used: Poly[][] = plan.blocks.map(() => []);
   for (const p of plan.parcels) used[p.block].push(rect(p.c, right(p.f), p.w, p.d));
   for (const court of plan.courts) used[court.block].push(court.footprint);
@@ -22,10 +24,10 @@ export function streetFixtures(plan: CityPlan, kerbs: Surfaces['kerbs'], reserve
   const fixtures: Fixture[] = [];
   for (const { p, out, block } of kerbs) {
     const b = plan.blocks[block];
-    if (!b.inner.length || sites.has(block) || !inPoly(p, plan.zone)) continue;
+    if (!b.inner.length || sites.has(block) || !round.has(p)) continue;
     if (plan.lots.some(l => dist(l.walk, p) < 5) || reserved.some(q => dist(p, q) < 1.85)) continue;
-    if (fixtures.some(f => dist(p, f.at) < 8)) continue;
-    const wharf = ['cannery', 'mill', 'docks'].includes(b.district);
+    if (fixtures.some(f => dist(p, f.at) < 8) || there.some(f => dist(p, f.at) < 8)) continue;
+    const wharf = ['cannery', 'mill', 'docks', 'railyards', 'ropewalk'].includes(b.district);
     const retail = ['market', 'ferry'].includes(b.district);
     let kind = rng.pick<StreetProp>(wharf ? ['barrels', 'bike', 'barrels', 'callbox'] :
       retail ? ['cart', 'stand', 'callbox', 'bench', 'bike'] : ['bench', 'callbox', 'bike']);
@@ -38,7 +40,7 @@ export function streetFixtures(plan: CityPlan, kerbs: Surfaces['kerbs'], reserve
     const at = add(p, mul(out, -1.16 - d / 2));
     const r = rect(at, right(out), w + 0.5, d + 0.36);
     if (!b.inner.some(inner => r.every(v => inPoly(v, inner)))) continue;
-    if (used[block].some(q => convexOverlap(q, r)) || lots.some(q => convexOverlap(q, r))) continue;
+    if (land.some(q => convexOverlap(q, r)) || used[block].some(q => convexOverlap(q, r)) || lots.some(q => convexOverlap(q, r))) continue;
     fixtures.push({ kind, at, front: out, block });
   }
   return fixtures;

@@ -45,10 +45,7 @@ export function buildSteam(sources: readonly SteamSource[]): THREE.Mesh | null {
 
 let mat: THREE.ShaderMaterial | null = null;
 function material() {
-  mat ??= new THREE.ShaderMaterial({
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...clock, ...pools },
-    fog: true,
-    vertexShader: /* glsl */ `
+  return (mat ??= puffs(/* glsl */ `
       #include <fog_pars_vertex>
       uniform float uTime;
       attribute vec2 aCorner;
@@ -75,7 +72,15 @@ function material() {
         vPuff = vec2(way, aPuff.w * smoothstep(0.0, 0.14, age) * pow(1.0 - age, 1.35));
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
-      }`,
+      }`));
+}
+
+/** The look of a puff, given where its vertex shader puts it: `vPuff` is which way it's turned and how thick it is. */
+function puffs(vertexShader: string, dark = 'vec3(0.045, 0.06, 0.078)') {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...clock, ...pools },
+    fog: true,
+    vertexShader,
     fragmentShader: /* glsl */ `
       ${LIGHT_GLSL}
       ${POOL_GLSL}
@@ -93,7 +98,7 @@ function material() {
         float a = vPuff.y * smoothstep(1.0, 0.1, length(vCorner) + (n - 0.5) * 0.9);
         if (a < 0.004) discard;
         vec2 uv = (vNoirWorld.xz - uMapBox.xy) * uMapBox.zw;
-        vec3 col = mix(vec3(0.6, 0.63, 0.65), vec3(0.045, 0.06, 0.078), uNight) + nStreetLight(uv) * uNight * 0.85;
+        vec3 col = mix(vec3(0.6, 0.63, 0.65), ${dark}, uNight) + nStreetLight(uv) * uNight * 0.85;
         gl_FragColor = vec4(col * (0.86 + 0.28 * n), a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -102,5 +107,69 @@ function material() {
     transparent: true,
     depthWrite: false,
   });
-  return mat;
+}
+
+/**
+ * Smoke from something that moves: each puff stays where it was let go, and the plume trails away
+ * behind. Puffs are written once, as they leave the chimney; the shader does the rest.
+ */
+export class SmokeTrail {
+  readonly mesh: THREE.Mesh;
+  private readonly from: THREE.InstancedBufferAttribute;
+  private readonly puffs: THREE.InstancedBufferAttribute;
+  private next = 0;
+
+  constructor(private readonly count: number) {
+    const g = new THREE.InstancedBufferGeometry();
+    const corners = [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1];
+    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3));
+    g.setAttribute('aCorner', new THREE.Float32BufferAttribute(corners, 2));
+    this.from = new THREE.InstancedBufferAttribute(new Float32Array(count * 4).fill(-1e4), 4).setUsage(THREE.DynamicDrawUsage);
+    this.puffs = new THREE.InstancedBufferAttribute(new Float32Array(count * 4).fill(1), 4).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('aFrom', this.from);
+    g.setAttribute('aPuff', this.puffs);
+    g.instanceCount = count;
+    this.mesh = new THREE.Mesh(g, trailMaterial());
+    this.mesh.name = 'Rustport • engine smoke';
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 4;
+  }
+
+  /** Lets one go at a point: how wide it starts, how high it gets, how thick it is and how long it lasts (s). */
+  puff(x: number, y: number, z: number, size: number, rise: number, thick: number, life: number) {
+    const i = this.next;
+    this.next = (i + 1) % this.count;
+    this.from.setXYZW(i, x, y, z, clock.uTime.value);
+    this.puffs.setXYZW(i, size, rise, thick, life);
+    this.from.needsUpdate = this.puffs.needsUpdate = true;
+  }
+}
+
+let trailMat: THREE.ShaderMaterial | null = null;
+function trailMaterial() {
+  return (trailMat ??= puffs(/* glsl */ `
+      #include <fog_pars_vertex>
+      uniform float uTime;
+      attribute vec2 aCorner;
+      attribute vec4 aFrom;
+      attribute vec4 aPuff;
+      varying vec3 vNoirWorld;
+      varying vec2 vCorner;
+      varying vec2 vPuff;
+      void main() {
+        float age = clamp((uTime - aFrom.w) / aPuff.w, 0.0, 1.0);
+        float way = fract(sin(dot(aFrom.xw, vec2(12.9898, 78.233))) * 4375.85) * 6.2832;
+        vec3 c = aFrom.xyz;
+        c.y += aPuff.y * pow(age, 0.6);
+        c.xz += vec2(0.5, 0.24) * aPuff.y * age * age + vec2(cos(way), sin(way)) * aPuff.x * 0.7 * age;
+        float s = aPuff.x * (0.75 + 2.6 * age) * step(age, 0.999);
+        vec4 mvPosition = viewMatrix * vec4(c, 1.0);
+        float a = way + age * 1.1;
+        mvPosition.xy += mat2(cos(a), sin(a), -sin(a), cos(a)) * aCorner * s;
+        vNoirWorld = c;
+        vCorner = aCorner;
+        vPuff = vec2(way, aPuff.z * smoothstep(0.0, 0.05, age) * pow(1.0 - age, 1.4));
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`, 'vec3(0.1, 0.11, 0.135)'));
 }

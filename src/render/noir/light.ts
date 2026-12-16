@@ -356,9 +356,10 @@ export function noirMaterials() {
 
 /**
  * A textured material whose emissive map lights up by the tags: windows (rooms behind the
- * glass), signs and neon text. `gain` scales the light at night.
+ * glass), signs and neon text. `gain` scales the light at night, `neon` that of the neon in it
+ * (big tubes burn out to white long before small ones do).
  */
-export function litTextureMaterial(map: THREE.Texture, lit: THREE.Texture, key: string, opts: { gain?: number; alphaTest?: number; side?: THREE.Side } = {}) {
+export function litTextureMaterial(map: THREE.Texture, lit: THREE.Texture, key: string, opts: { gain?: number; neon?: number; alphaTest?: number; side?: THREE.Side } = {}) {
   const mat = new THREE.MeshStandardMaterial({
     map,
     emissiveMap: lit,
@@ -368,7 +369,7 @@ export function litTextureMaterial(map: THREE.Texture, lit: THREE.Texture, key: 
     alphaTest: opts.alphaTest ?? 0,
     side: opts.side ?? THREE.FrontSide,
   });
-  const gain = (opts.gain ?? 1.5).toFixed(2);
+  const gain = `${(opts.gain ?? 1.5).toFixed(2)}${opts.neon === undefined ? '' : ` * (vLight.x > 3.5 && vLight.x < 4.5 ? ${opts.neon.toFixed(2)} : 1.0)`}`;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, clock);
     shader.vertexShader = tagVarying(shader.vertexShader);

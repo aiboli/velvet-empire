@@ -33,6 +33,10 @@ const views = new Map([
   ['precinct', [12, 18, 25, 6.7]],
   ['herald', [15, 24, 30, 9.8]],
   ['quay', [14, 19, 29, 4.7]],
+  ['station', [18, 24, 32, 5]],
+  ['cityhall', [17, 20, 30, 7]],
+  ['hotel', [17, 22, 34, 12]],
+  ['blueanchor', [13, 11, 21, 3]],
 ]);
 const site = new URLSearchParams(location.search).get('site');
 if (site && (views.has(site) || plan.courts.some(c => c.kind === site))) view.value = site;

@@ -112,6 +112,7 @@ export function monument(p: NoirParts, center: Pt, radius: number) {
     for (let k = 0; k < 4; k++) {
       p.at(xf(center.x, 0.33, center.y, k * Math.PI / 2));
       p.lit(-1, 5.48, 1.29, 1, 7.48, 1.31, 0xf2d398, tags.lamp(0.3));
+      p.dial('+z', 0, 6.48, 1.31, 0.92);
       for (let i = 0; i < 12; i++) {
         const a = i * Math.PI / 6;
         const x = 0.83 * Math.sin(a), y = 6.48 + 0.83 * Math.cos(a);
@@ -138,31 +139,4 @@ export function monument(p: NoirParts, center: Pt, radius: number) {
   }
   p.emit(0, 1, 0, { color: 0xffc478, tag: tags.lamp(0.18), pool: radius + 2, power: 0.65, halo: 0 });
   p.at(null);
-}
-
-/** All eight hands share a draw call. Their pivots are at the centre of each dial. */
-export function towerClock(root: THREE.Group, center: Pt) {
-  const shape = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-  const mesh = new THREE.InstancedMesh(shape, new THREE.MeshBasicMaterial({ color: 0x151c20 }), 8);
-  mesh.position.set(center.x, 6.81, center.y);
-  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2);
-  root.add(mesh);
-  const rotation = new THREE.Matrix4(), local = new THREE.Matrix4();
-  const pivot = new THREE.Matrix4().makeTranslation(0, 0, 1.35);
-  const size = new THREE.Vector3();
-  let previous = -1;
-  return (hour: number) => {
-    const minute = Math.floor(hour * 60);
-    if (minute === previous) return;
-    previous = minute;
-    for (let side = 0; side < 4; side++) {
-      for (const hand of [0, 1]) {
-        const angle = -2 * Math.PI * minute / (hand ? 60 : 720);
-        rotation.makeRotationZ(angle).scale(size.set(hand ? 0.065 : 0.1, hand ? 0.74 : 0.52, 0.05));
-        local.makeRotationY(side * Math.PI / 2).multiply(pivot).multiply(rotation);
-        mesh.setMatrixAt(2 * side + hand, local);
-      }
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  };
 }

@@ -25,6 +25,10 @@ function landmarkNote(id: string) {
     case 'precinct': return t('Patrol cars set out from here.');
     case 'herald': return t('The presses run late for the morning edition.');
     case 'quay': return t('Dock crews unload freighters around the clock.');
+    case 'station': return t('Every line ends here. The last train out leaves at 11:52.');
+    case 'cityhall': return t('Permits, licenses and favors. Use the side door after five.');
+    case 'hotel': return t('The best beds in Rustport. The doormen forget every face.');
+    case 'blueanchor': return t('An old ferry that never sails. Good coffee, all night.');
     default: return '';
   }
 }

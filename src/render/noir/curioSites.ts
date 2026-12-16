@@ -103,7 +103,7 @@ export function planCurios(plan: CityPlan, taken: Set<number>, cap: (p: Pt) => n
         if (!fit || q.w < rule.w[0] || q.w > rule.w[1] || q.d < rule.d || q.h < rule.h || (q.lite && !rule.far)) continue;
         if (rule.street && !onStreet(q)) continue;
         if (rule.clear && plan.lots.some(l => dist(l.c, q.c) < rule.clear!)) continue;
-        if (q.at.some(i => out.has(i)) || placed.some(s => dist(s.c, q.c) < (s.kind === rule.kind ? SAME : ANY))) continue;
+        if (q.at.some(i => out.has(i) || parcels[i].cleared) || placed.some(s => dist(s.c, q.c) < (s.kind === rule.kind ? SAME : ANY))) continue;
         // In town before the edges; two plots only where one won't do.
         const here = fit * luck * (inPoly(q.c, plan.zone) ? 1 : rule.far ? 0.8 : 0.4) * (q.at.length > 1 && rule.w[0] < 7 ? 0.6 : 1);
         if (here > score) [best, score] = [q, here];

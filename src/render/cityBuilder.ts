@@ -16,11 +16,12 @@ import { Traffic } from './traffic';
 import { Fleet } from './fleet';
 import { Ground, fillAlleys, litterStreets, pipeWalls } from './noir/backstreets';
 import { pasteAlleys, pasteWalls, tagLamps, writeStands } from './noir/billPosting';
-import { planNoir, roofHeight, writeNoirBuilding } from './noir/buildings';
+import { planNoir, roofHeight, writeNoirBuilding, type NoirSpec } from './noir/buildings';
 import { billboard, writeCurio } from './noir/curios';
 import { planCurios } from './noir/curioSites';
 import { writeDockyard } from './noir/dockyard';
-import { monument, towerClock } from './noir/harbour';
+import { clockHands } from './noir/clocks';
+import { monument } from './noir/harbour';
 import { bakePools, buildCones, harbourWater, noirMaterials, type PoolMaps } from './noir/light';
 import { NoirParts, type PostedBill } from './noir/parts';
 import { dressFronts, plantPoles, stringAlleys, stringStreets } from './noir/overhead';
@@ -29,6 +30,7 @@ import { noirLot } from './noir/venues';
 import { SURF } from './noir/surface';
 import { buildLandmarks, type LandmarkView } from './noir/landmarks';
 import { dressStreets } from './noir/roadDetails';
+import { inTown, outskirts } from './noir/rounds';
 
 /**
  * Builds a city in 3D from its plan (plan/build.ts): the ground and streets, every building on
@@ -93,12 +95,15 @@ export function buildCity(def: CityDef): CityView {
   const rng = new Rng(th.seed);
   const root = new THREE.Group();
   root.name = def.id;
+  // Around where you play, around where the camera goes, and how far off the simple buildings start.
   const near = offset([plan.zone], 45)[0] ?? plan.zone;
+  const far = plan.view === plan.zone ? near : offset([plan.view], 45)[0] ?? near;
+  const full = plan.view === plan.zone ? plan.zone : offset([plan.view], 20)[0] ?? plan.view;
 
   // Ground, streets, blocks, river, railway bed.
   const noir = th.kit === 'noir';
   const solidMat = noir ? noirMaterials().solid : vcMat;
-  const surf = buildSurfaces(plan, th, near);
+  const surf = buildSurfaces(plan, th, far);
   const ground = new THREE.Mesh(surf.geo.build(), noir ? noirMaterials().ground : vcMat);
   ground.receiveShadow = true;
   root.add(ground);
@@ -112,10 +117,14 @@ export function buildCity(def: CityDef): CityView {
   const ranges: [number, number][] = [];
   // Every spot along the kerbs: dressing the streets uses some of them up.
   const kerbs = [...surf.kerbs];
-  const fixtures = np ? dressStreets(root, np, plan, surf.kerbs, near, sites?.blocks) : [];
+  const fixtures = np ? dressStreets(root, np, plan, surf.kerbs, near, far, sites?.blocks) : [];
   const parts: THREE.BufferGeometry[] = [];
   const treeSpots: TreeSpot[] = [];
-  const tree = (p: Pt, s: number, kind = rng.pick(th.trees)) => treeSpots.push({ x: p.x, z: p.y, s, kind });
+  // The one-off buildings look after their own ground: no ordinary tree or lamp goes on it.
+  const land = sites ? plan.landmarks.flatMap((l) => l.site?.land ?? []) : [];
+  const tree = (p: Pt, s: number, kind = rng.pick(th.trees)) => {
+    if (!inArea(p, land)) treeSpots.push({ x: p.x, z: p.y, s, kind });
+  };
   const lampSpots: { x: number; z: number; ry: number }[] = [];
 
   // Buildings, each on its plot and facing its street.
@@ -141,6 +150,9 @@ export function buildCity(def: CityDef): CityView {
   const headroom = (p: Pt) => Math.min(viewHeightCap(p.x, p.y, lotPts), 60);
   const curios = sites ? planCurios(plan, sites.blocks, headroom) : null;
   const ads: { p: Pt; ad: number }[] = [];
+  // Simple on the plan, but close enough to see properly: built once the rest of town stands, from
+  // seeds of their own, so nothing else changes.
+  const later: (() => void)[] = [];
   for (const [index, p] of plan.parcels.entries()) {
     const dt = themeOf(p.district);
     const w = p.w * rng.range(0.88, 1);
@@ -151,54 +163,72 @@ export function buildCity(def: CityDef): CityView {
     const spec = planBuilding(rng, dt, w, d, Math.max(FLOOR, h), Math.max(FLOOR + 0.5, cap), p.lite);
     // Keep the facade on the street line when the building is shallower than its plot.
     const c = add(p.c, mul(p.f, (p.d - d) / 2));
-    const m = _place.makeTranslation(c.x, BASE_Y, c.y).multiply(_turn.makeRotationY(facing(p.f)));
     if (np) {
-      const design = planNoir(rng, spec.style, p.district, w, d, Math.max(FLOOR, h), Math.max(FLOOR + 0.5, cap), p.lite);
-      // Keep the neon hotel blades as landmarks, with other businesses between them.
-      if (design.commercial === 'hotel') {
-        if (hotels.some(other => dist(other, p.c) < 34)) design.commercial = undefined;
-        else hotels.push(p.c);
-      }
-      // Loading docks and brownstone steps belong inside their parcel, not across the footway.
-      const recess = Math.min(Math.max(0, d - 2.5), design.stoop ? 1.95 : design.type === 'loft' ? 1.6 : 0);
-      if (!p.lite && recess) {
+      const plot = (rng: Rng, lite: boolean) => planNoir(rng, spec.style, p.district, w, d, Math.max(FLOOR, h), Math.max(FLOOR + 0.5, cap), lite);
+      /** Settles a design on its plot, and says where the middle of it comes. */
+      const settle = (design: NoirSpec): Pt => {
+        // Keep the neon hotel blades as landmarks, with other businesses between them.
+        if (design.commercial === 'hotel') {
+          if (hotels.some(other => dist(other, p.c) < 34)) design.commercial = undefined;
+          else hotels.push(p.c);
+        }
+        // Loading docks and brownstone steps belong inside their parcel, not across the footway.
+        const recess = Math.min(Math.max(0, d - 2.5), design.stoop ? 1.95 : design.type === 'loft' ? 1.6 : 0);
+        if (design.lite || !recess) return c;
         design.d -= recess;
-        m.setPosition(c.x - p.f.x * recess / 2, BASE_Y, c.y - p.f.y * recess / 2);
-      }
-      // Consume the same seeded choices on replaced parcels so the rest of town stays put.
-      const curio = curios?.get(index);
-      if (curio !== undefined || sites?.blocks.has(p.block)) writeNoirBuilding(new NoirParts(), rng, design);
-      if (curio === null || sites?.blocks.has(p.block)) continue;
-      const start = np.solid.pos.length;
-      if (curio) {
-        np.at(_place.makeTranslation(curio.c.x, BASE_Y, curio.c.y).multiply(_turn.makeRotationY(facing(curio.f))));
-        writeCurio(np, new Rng(th.seed * 31 + index), curio);
-      } else {
-        np.at(m);
+        return add(c, mul(p.f, -recess / 2));
+      };
+      const raise = (write: () => void, c: Pt, f: Pt, lite: boolean) => {
+        const start = np.solid.pos.length;
+        np.at(_place.makeTranslation(c.x, BASE_Y, c.y).multiply(_turn.makeRotationY(facing(f))));
+        write();
+        np.at(null);
+        for (const wall of [...np.walls, ...np.facades]) wall.district ??= p.district;
+        if (sites && !lite) ranges.push([start, np.solid.pos.length]);
+      };
+      const house = (rng: Rng, design: NoirSpec, c: Pt, within: Poly) => raise(() => {
         writeNoirBuilding(np, rng, design);
         // Here and there an advertisement over the roof line, on a front the camera looks at.
         const roof = roofHeight(design), wide = Math.min(design.w - 0.3, 6.2);
-        if (curios && !p.lite && design.type !== 'shed' && !design.commercial && wide > 4.2 && p.f.y > 0.2 && roof + 1.1 + wide / 2 < design.maxH
-          && inPoly(p.c, plan.zone) && !ads.some(q => dist(q.p, p.c) < 30)) {
+        if (curios && !design.lite && design.type !== 'shed' && !design.commercial && wide > 4.2 && p.f.y > 0.2 && roof + 1.1 + wide / 2 < design.maxH
+          && inPoly(p.c, within) && !ads.some(q => dist(q.p, p.c) < 30)) {
           // Never the same one as on the nearest roof.
           const next = ads.reduce<{ p: Pt; ad: number } | null>((a, b) => (a && dist(a.p, p.c) < dist(b.p, p.c) ? a : b), null);
           const ad = next ? next.ad + 1 : 0;
           ads.push({ p: p.c, ad });
           billboard(np, new Rng(th.seed * 37 + index), wide, design.d / 2 - 0.4, roof, 0.95, ad);
         }
-      }
-      np.at(null);
-      for (const wall of [...np.walls, ...np.facades]) wall.district ??= p.district;
-      if (sites && !p.lite) ranges.push([start, np.solid.pos.length]);
+      }, c, p.f, design.lite);
+
+      const design = plot(rng, p.lite), middle = settle(design);
+      const curio = curios?.get(index), outer = !!sites && p.lite && inPoly(p.c, full);
+      const given = p.cleared || sites?.blocks.has(p.block);
+      // Consume the same seeded choices on replaced parcels so the rest of town stays put.
+      if (curio !== undefined || given || outer) writeNoirBuilding(new NoirParts(), rng, design);
+      if (curio === null || given) continue;
+      if (curio) {
+        const site = outer ? { ...curio, lite: false } : curio;
+        const put = () => raise(() => writeCurio(np, new Rng(th.seed * 31 + index), site), site.c, site.f, p.lite && !outer);
+        if (outer) later.push(put);
+        else put();
+      } else if (outer) later.push(() => {
+        const own = new Rng(th.seed * 43 + index), design = plot(own, false);
+        house(own, design, settle(design), plan.view);
+      });
+      else house(rng, design, middle, plan.zone);
     } else {
-      kit.at(m);
+      kit.at(_place.makeTranslation(c.x, BASE_Y, c.y).multiply(_turn.makeRotationY(facing(p.f))));
       writeBuilding(kit, rng, spec);
       kit.at(null);
     }
   }
+  const settled = np?.facades.length ?? 0;
+  for (const build of later) build();
+  if (np) for (const f of np.facades.slice(settled)) f.outer = true;
 
-  // Street trees and lamps along the kerbs (lamps only near where you play).
+  // Street trees and lamps along the kerbs (lamps only where the camera goes, the furthest ones last).
   const walks = plan.lots.map((l) => l.walk);
+  const farLamps: typeof lampSpots = [];
   let k = 0;
   for (const kb of surf.kerbs) {
     k++;
@@ -206,9 +236,15 @@ export function buildCity(def: CityDef): CityView {
     const isNear = inPoly(kb.p, near);
     // Keep the poles on the kerb side of the 0.98 m walking line.
     const at = sites ? add(kb.p, mul(kb.out, 0.21)) : kb.p;
-    if (isNear && k % 4 === 0) lampSpots.push({ x: at.x, z: at.y, ry: Math.atan2(-kb.out.y, kb.out.x) });
-    else if (k % 2 === 1 && rng.chance(th.treeDensity * (isNear ? 1 : 0.6))) tree(at, rng.range(0.7, 1.0));
+    if (k % 4 === 0 && (isNear || (inPoly(kb.p, far) && !kb.taken))) {
+      if (!inArea(at, land)) (isNear ? lampSpots : farLamps).push({ x: at.x, z: at.y, ry: Math.atan2(-kb.out.y, kb.out.x) });
+    } else if (k % 2 === 1 && rng.chance(th.treeDensity * (isNear ? 1 : 0.6))) {
+      const size = rng.range(0.7, 1.0), kind = rng.pick(th.trees);
+      if (!kb.taken) tree(at, size, kind);
+    }
   }
+  const nearLamps = lampSpots.length;
+  lampSpots.push(...farLamps);
 
   // Notice boards and advertising columns, with nothing planted between them and the street.
   let stands: Pt[] = [];
@@ -240,18 +276,16 @@ export function buildCity(def: CityDef): CityView {
       if (inPoly(c, offset([b.poly], -1.5)[0] ?? b.poly)) tree(c, 1.1);
     }
   }
-  let setClock: CityView['setClock'];
   for (const isl of plan.islands) {
     parts.push(cyl(isl.r, isl.r + 0.1, 0.3, 28, th.stone ?? 0xe8e2d4, xf(isl.c.x, 0.15, isl.c.y)), cyl(isl.r - 0.5, isl.r - 0.5, 0.32, 28, th.park, xf(isl.c.x, 0.17, isl.c.y)));
     if (np) {
       monument(np, isl.c, isl.r);
-      if (isl.r > 4) setClock = towerClock(root, isl.c);
     } else if (isl.r > 4) fountain(parts, isl.c, 0.3, th);
     else tree(isl.c, 1.2);
   }
 
   // Boulevard trees on the median.
-  if (np) plantMedian(np, plan, new Rng(th.seed + 61), near, tree);
+  if (np) plantMedian(np, plan, new Rng(th.seed + 61), far, tree);
   else for (const e of plan.edges) {
     if (!plan.roads[e.road].boulevard) continue;
     const A = plan.nodes[e.a].p;
@@ -287,8 +321,9 @@ export function buildCity(def: CityDef): CityView {
   if (th.water === 'harbor') harbour(parts, plan, surf.quayEdges, rng, th, np, headroom);
   if (sites && np && np.solid.pos.length > quayStart) ranges.push([quayStart, np.solid.pos.length]);
   if (th.water === 'beach') beach(parts, plan, rng, tree);
-  station(parts, plan, noir);
-  railway(parts, plan);
+  // Rustport's own station is one of its landmarks (noir/unionStation.ts).
+  if (!sites) station(parts, plan, noir);
+  railway(parts, plan, noir);
 
   if (parts.length) {
     const statics = new THREE.Mesh(merge(parts), solidMat);
@@ -297,29 +332,37 @@ export function buildCity(def: CityDef): CityView {
   }
   for (const mesh of kit.meshes()) root.add(mesh);
   let pools: PoolMaps | null = null;
+  let setClock: CityView['setClock'];
   if (np) {
     // Sodium lamps; then every light that throws light around is baked into the pools and cones.
-    for (const s of lampSpots) {
+    const own = new Rng(th.seed * 47);
+    lampSpots.forEach((s, i) => {
       np.at(xf(s.x, BASE_Y, s.z, s.ry));
-      writeLamp(np, rng.next());
-    }
+      writeLamp(np, (i < nearLamps ? rng : own).next());
+    });
     np.at(null);
     if (sites) {
-      pasteWalls(np, plan);
-      pasteAlleys(np, plan);
-      tagLamps(np, plan, lampSpots, q => plan.blocks.find(b => inPoly(q, b.poly))?.district);
+      const rounds = [inTown(plan), outskirts(plan)];
+      for (const round of rounds) {
+        pasteWalls(np, plan, round);
+        pasteAlleys(np, plan, round);
+        tagLamps(np, lampSpots, q => plan.blocks.find(b => inPoly(q, b.poly))?.district, round);
+      }
       const ground = new Ground(plan, np, fixtures, stands);
       const posts = [...lampSpots, ...treeSpots].map(s => ({ x: s.x, y: s.z }));
-      posts.push(...plantPoles(np, ground, surf.kerbs, posts));
-      pipeWalls(np, ground);
-      litterStreets(np, ground, { drains: surf.drains, kerbs, spare: surf.kerbs, posts });
-      fillAlleys(np, ground);
-      dressFronts(np, ground);
-      stringStreets(np, ground);
-      stringAlleys(np, ground);
+      posts.push(...plantPoles(np, ground, surf.kerbs, posts, rounds));
+      for (const round of rounds) {
+        pipeWalls(np, ground, round);
+        litterStreets(np, ground, { drains: surf.drains, kerbs, spare: surf.kerbs, posts }, round);
+        fillAlleys(np, ground, round);
+        dressFronts(np, ground, round);
+        stringStreets(np, ground, round);
+        stringAlleys(np, ground, round);
+      }
     }
     const meshes = np.meshes();
     root.add(...meshes);
+    if (np.dials.length) setClock = clockHands(root, np.dials);
     // The buildings are drawn in one batch. Give the picker per-building bounds
     // using views into its position buffer, without extra draw calls or vertex copies.
     const positions = meshes[0].geometry.getAttribute('position').array;
@@ -344,13 +387,19 @@ export function buildCity(def: CityDef): CityView {
       openSea(root, Math.max(sb.x0, coast.x0) - 5, 1500, -1500, 1500, 0x2c7fd6);
     } else {
       const sea = th.waterColor ?? 0x2a63c4;
-      water = makeWater(root, new THREE.Vector3((coast.x0 + coast.x1) / 2, -0.8, coast.y1 + 150), 700, 290, sea, rng, noir);
+      // Its near edge is out of sight under the town, and dips beneath the river.
+      const z0 = sb.y0 - 6, z1 = coast.y1 + 295;
+      water = makeWater(root, new THREE.Vector3((coast.x0 + coast.x1) / 2, -0.8, (z0 + z1) / 2), 700, z1 - z0, sea, rng, noir);
+      for (let i = 0; i < water.base.length && water.base[i + 2] < (z0 - z1) / 2 + 1; i += 3) water.base[i + 1] -= 0.7;
       openSea(root, -1500, 1500, Math.max(sb.y0, coast.y0) - 5, 1500, sea, noir);
     }
   }
   if (plan.river) {
     const geo = new THREE.ShapeGeometry(plan.river.water.map((w) => new THREE.Shape(w.map((p) => new THREE.Vector2(p.x, -p.y)))));
     geo.rotateX(-Math.PI / 2);
+    // It runs out under the sea.
+    const mouth = offset(plan.sea, 1), at = geo.getAttribute('position');
+    for (let i = 0; i < at.count; i++) if (inArea({ x: at.getX(i), y: at.getZ(i) }, mouth)) at.setY(i, -0.7);
     const river = new THREE.Mesh(geo, noir ? harbourWater(th.waterColor ?? 0x273e48) : new THREE.MeshStandardMaterial({ color: th.waterColor ?? 0x2f6fc9, roughness: 0.3, metalness: 0.1 }));
     river.position.y = -0.7;
     river.receiveShadow = true;
@@ -360,7 +409,7 @@ export function buildCity(def: CityDef): CityView {
   const lots = plan.lots.map((l) => makeLot(l, th));
   for (const lot of lots) root.add(lot.group);
 
-  const traffic = new Traffic(root, plan, rng, noir, fixtures);
+  const traffic = new Traffic(root, plan, rng, noir, fixtures, sites?.cast);
   const fleet = new Fleet(root, plan, def.id, noir);
   return { id: def.id, theme: th, plan, root, lots, landmarks, landmarkBlockers, bills: np?.bills ?? [], traffic, fleet, water, pools, setClock };
 }
@@ -554,7 +603,7 @@ function station(parts: THREE.BufferGeometry[], plan: CityPlan, noir: boolean) {
 }
 
 /** Rails and sleepers along the railway, and steel girders on its bridges. */
-function railway(parts: THREE.BufferGeometry[], plan: CityPlan) {
+function railway(parts: THREE.BufferGeometry[], plan: CityPlan, noir: boolean) {
   const rail = plan.rail;
   if (!rail) return;
   const line = rail.line;
@@ -569,8 +618,7 @@ function railway(parts: THREE.BufferGeometry[], plan: CityPlan) {
     for (let s = 0.6; s < L; s += 1.25) {
       const p = add(a, mul(d, s));
       if (!plan.land.some((l) => inPoly(p, l)) && !water.some((w) => inPoly(p, w))) continue;
-      const y = water.some((w) => inPoly(p, w)) ? 0.34 : 0.14;
-      parts.push(box(0.32, 0.08, 2.4, 0x5b4636, xf(p.x, y, p.y, ry)));
+      parts.push(box(0.32, 0.08, 2.4, 0x5b4636, xf(p.x, 0.14, p.y, ry)));
     }
     for (const off of [-0.72, 0.72]) {
       const p0 = add(a, mul(n, off));
@@ -596,8 +644,18 @@ function railway(parts: THREE.BufferGeometry[], plan: CityPlan) {
           const c = add(a, mul(d, (s0 + s1) / 2));
           const len = s1 - s0 + 4;
           for (const off of [-2.9, 2.9]) {
-            const p = add(c, mul(n, off));
-            parts.push(box(len, 2.2, 0.3, 0x3d5a80, xf(p.x, 1.4, p.y, Math.atan2(-d.y, d.x))));
+            const p = add(c, mul(n, off)), ry = Math.atan2(-d.y, d.x);
+            if (!noir) {
+              parts.push(box(len, 2.2, 0.3, 0x3d5a80, xf(p.x, 1.4, p.y, ry)));
+              continue;
+            }
+            // Plate girders, stiffened every couple of metres and long past their last coat of paint.
+            parts.push(box(len, 1.9, 0.12, 0x4d3a33, xf(p.x, 0.75, p.y, ry)));
+            for (const y of [-0.2, 1.7]) parts.push(box(len + 0.1, 0.12, 0.5, 0x3a2f2c, xf(p.x, y, p.y, ry)));
+            for (let k = 0, m = Math.round(len / 1.7); k <= m; k++) {
+              const q = add(p, mul(d, (k / m - 0.5) * (len - 0.1)));
+              parts.push(box(0.1, 1.8, 0.4, 0x3a2f2c, xf(q.x, 0.75, q.y, ry)));
+            }
           }
           s0 = -1;
         }

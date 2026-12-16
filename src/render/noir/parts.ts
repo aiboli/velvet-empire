@@ -78,23 +78,50 @@ export interface Facade extends Flat {
   /** How far a loading dock comes out in front of it. */
   dock?: number;
   district?: string;
+  /** Put up in the second round, past where you play (noir/rounds.ts). */
+  outer?: boolean;
+}
+
+/** A clock face whose hands tell the time (noir/clocks.ts): its middle, facing `n`, and its radius. */
+export interface Dial {
+  at: THREE.Vector3;
+  n: THREE.Vector3;
+  r: number;
 }
 
 export class NoirParts {
   readonly solid = new Geo({ color: true, surface: true });
-  readonly win = new Geo({ uv: true, light: true });
-  readonly sign = new Geo({ uv: true, light: true });
-  readonly glow = new Geo({ color: true, light: true });
+  readonly win: Geo;
+  readonly sign: Geo;
+  readonly glow: Geo;
   /** Chain-link: white is galvanised, a brown tint is rust. */
-  readonly fence = new Geo({ uv: true, color: true });
-  readonly scrap = new Scraps();
-  readonly wires = new Wires();
-  readonly emitters: Emitter[] = [];
-  readonly vapour: SteamSource[] = [];
-  readonly bills: PostedBill[] = [];
+  readonly fence: Geo;
+  readonly scrap: Scraps;
+  readonly wires: Wires;
+  readonly emitters: Emitter[];
+  readonly vapour: SteamSource[];
+  readonly bills: PostedBill[];
+  readonly dials: Dial[];
   readonly walls: BareWall[] = [];
   readonly facades: Facade[] = [];
   private current: THREE.Matrix4 | null = null;
+
+  /**
+   * With a `host`, only the solid parts are its own (so a building can be pointed at and lit up);
+   * its windows, signs, lights and cloth go into the host's, and are drawn with them.
+   */
+  constructor(private readonly host?: NoirParts) {
+    this.win = host?.win ?? new Geo({ uv: true, light: true });
+    this.sign = host?.sign ?? new Geo({ uv: true, light: true });
+    this.glow = host?.glow ?? new Geo({ color: true, light: true });
+    this.fence = host?.fence ?? new Geo({ uv: true, color: true });
+    this.scrap = host?.scrap ?? new Scraps();
+    this.wires = host?.wires ?? new Wires();
+    this.emitters = host?.emitters ?? [];
+    this.vapour = host?.vapour ?? [];
+    this.bills = host?.bills ?? [];
+    this.dials = host?.dials ?? [];
+  }
 
   /** Sets the transform for everything written next. */
   at(m: THREE.Matrix4 | null): this {
@@ -131,6 +158,12 @@ export class NoirParts {
   /** A sign (a cell of the sign atlas) on a facade. */
   board(side: Side, s0: number, s1: number, y0: number, y1: number, plane: number, uv: UV4, tag: LightTag) {
     this.sign.light(tag).face(side, s0, s1, y0, y1, plane, 0xffffff, uv);
+  }
+
+  /** The face of a clock that keeps time, its middle at (s, y) on a facade. */
+  dial(side: Side, s: number, y: number, plane: number, r: number) {
+    const f = new Face(side, plane), { at, n } = this.flat(f.at(s, y), f.across, f.n, r, r);
+    this.dials.push({ at, n, r });
   }
 
   /** A flat thing in city space, from a local point on it and the ways it runs and faces. */
@@ -203,6 +236,7 @@ export class NoirParts {
       out.push(mesh);
     };
     add(this.solid, m.solid, true, true);
+    if (this.host) return out;
     add(this.win, p.win, false, true);
     add(this.sign, p.sign, false, false);
     add(this.glow, m.glow, false, false);

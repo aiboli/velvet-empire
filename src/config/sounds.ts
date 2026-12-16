@@ -129,6 +129,10 @@ export const CUES = {
   'city.door': { bus: 'world', brief: 'A client reaching a venue’s door: two footsteps and a door buzzer, heard from the street.', vol: 0.5, pitch: 1.5, gap: 200, voices: 3 },
   'city.siren': { bus: 'world', brief: 'The police car driving in and parking with its lights on: a siren loop (wail/yelp) with engine. It follows the car.', vol: 0.6, loop: true },
   'city.train': { bus: 'world', brief: 'A train passing: rails clatter and wheel squeal, loop. It follows the train.', vol: 0.55, loop: true },
+  'city.steam': { bus: 'world', brief: 'Rustport’s steam train letting off steam as it stops or starts: a long soft hiss that sighs away.', vol: 0.5, pitch: 1, gap: 1500 },
+  'city.chuff': { bus: 'world', brief: 'One heavy breath of the steam engine pulling away: played faster and faster as it gathers speed.', vol: 0.5, pitch: 1.5, gap: 90, voices: 5 },
+  'city.whistle': { bus: 'world', brief: 'The steam train’s whistle, coming in and leaving: a three-note chime, one long and one short, with the town’s echo.', vol: 0.5, pitch: 0.5, gap: 3000 },
+  'city.station': { bus: 'world', brief: 'Union Station’s crowd: voices and footsteps under a big roof, a loudspeaker nobody understands, a bell. Loop; louder at rush hour.', vol: 0.5, loop: true },
   'map.money': { bus: 'world', brief: 'Money on the paper City plan: a pencil tick and a faint coin.', vol: 0.45, pitch: 2, gap: 150 },
   'map.police': { bus: 'world', brief: 'Police on the paper City plan: a far-off siren, muffled as if through paper.', vol: 0.5, gap: 800 },
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { buildFootpaths, type FootNode } from '../../plan/footpaths';
-import { add, cross, dist, dot, inPoly, lerp, mul, norm, right, sub } from '../../plan/geom';
+import { add, closestOnSeg, cross, dist, dot, inPoly, lerp, mul, norm, right, sub } from '../../plan/geom';
 import type { StreetCrossing } from '../../plan/streets';
 import type { CityPlan, Pt } from '../../plan/types';
 import { Rng } from '../../sim/rng';
@@ -10,6 +10,8 @@ import { DockShift } from './dockShift';
 import { demand, pavements, type Pavement, type Stop } from './footTraffic';
 import type { Fixture } from './frontages';
 import { PedestrianBatch, type PedestrianPose } from './pedestrians';
+import type { Extra } from './stage';
+import { StationLife, type Handover } from './stationLife';
 
 const { clamp, smoothstep } = THREE.MathUtils;
 
@@ -71,6 +73,10 @@ export class StreetLife {
   private readonly people: PedestrianBatch;
   private readonly cars: AmbientCars;
   private readonly docks?: DockShift;
+  /** Union Station, and the people who belong to the big buildings. */
+  private readonly station?: StationLife;
+  /** Everyone on the pavements, for the station's own crowd to mind. */
+  private readonly strollers: Pt[] = [];
   private readonly crossings: StreetCrossing[];
   /** Crossings with someone on the roadway, for the drivers. */
   private readonly occupied = new Set<StreetCrossing>();
@@ -90,7 +96,7 @@ export class StreetLife {
   private nextId = 0;
   private changeIn = 0;
 
-  constructor(root: THREE.Group, private readonly plan: CityPlan, fixtures: Fixture[] = []) {
+  constructor(root: THREE.Group, private readonly plan: CityPlan, fixtures: Fixture[] = [], cast: readonly Extra[] = []) {
     this.paths = pavements(plan, fixtures);
     this.crossings = buildFootpaths(plan).crossings;
     const { byDistrict, deck, next } = this.paths;
@@ -103,7 +109,8 @@ export class StreetLife {
     }
     let most = 0;
     for (const d of byDistrict.keys()) most += Math.max(...Array.from({ length: 24 }, (_, h) => demand(d, h)));
-    this.people = new PedestrianBatch(root, most + 8);
+    if (cast.length) this.station = new StationLife(root, plan, cast, p => this.beside(p).q.p);
+    this.people = new PedestrianBatch(root, most + 8 + (this.station?.most ?? 0));
     this.cars = new AmbientCars(root, plan);
     const quay = plan.landmarks.find(l => l.kind === 'quay');
     if (quay) this.docks = new DockShift(root, quay.at);
@@ -113,10 +120,15 @@ export class StreetLife {
 
   /** How much is going on in the streets right now. */
   get activity() {
-    return { people: this.walkers.length, cars: this.cars.count };
+    return { people: this.walkers.length, cars: this.cars.count, station: this.station?.count ?? 0 };
   }
 
-  update(dt: number, hour = this.hour, priority: readonly THREE.Object3D[] = [], focus?: Pt, guests: readonly { obj: THREE.Object3D }[] = []) {
+  silence() {
+    this.station?.silence();
+  }
+
+  update(dt: number, hour = this.hour, priority: readonly THREE.Object3D[] = [], focus?: Pt, guests: readonly { obj: THREE.Object3D }[] = [],
+    train?: { doors: readonly THREE.Vector3[]; left: number }) {
     // A loaded game, or a skip ahead: the streets are already as they should be at this hour.
     const skipped = Math.abs(hour - this.hour);
     this.hour = hour;
@@ -129,12 +141,14 @@ export class StreetLife {
     this.lookOut(priority, dt);
     this.cars.prepare(hour, dt, priority, this.afoot, focus);
     this.balance(dt, focus);
+    this.visit(dt, hour, train);
 
     this.occupied.clear();
     this.afoot.length = 0;
     this.afoot.push(...this.guests);
     this.people.begin();
     for (const w of this.walkers) this.people.draw(w.stop && w.visit >= 0 ? this.browse(w, w.stop, dt) : this.walk(w, dt));
+    this.station?.draw(this.people, hour);
     this.people.end();
     for (let i = this.walkers.length - 1; i >= 0; i--) if (this.walkers[i].leaving && this.walkers[i].fade <= 0) this.walkers.splice(i, 1);
 
@@ -148,6 +162,7 @@ export class StreetLife {
   private populate() {
     for (const w of this.walkers) if (w.stop) w.stop.busy = false;
     this.walkers.length = 0;
+    this.station?.populate(this.hour);
     for (const d of this.paths.byDistrict.keys()) {
       for (let n = demand(d, this.hour); n > 0; n--) {
         const w = this.spawn(d);
@@ -219,6 +234,42 @@ export class StreetLife {
     }
   }
 
+  /** The nearest stretch of pavement to a point. */
+  private beside(p: Pt) {
+    let best: { leg: Pavement; q: ReturnType<typeof closestOnSeg> } | null = null;
+    for (const leg of this.paths.next.values()) {
+      const q = closestOnSeg(p, leg.from.p, leg.to.p);
+      if (!best || q.d < best.q.d) best = { leg, q };
+    }
+    return best!;
+  }
+
+  /** People turn in at the station, and others come out of it into the street. */
+  private visit(dt: number, hour: number, train?: { doors: readonly THREE.Vector3[]; left: number }) {
+    const { station, walkers } = this;
+    if (!station) return;
+    this.strollers.length = 0;
+    for (const w of walkers) this.strollers.push(w.p);
+    station.update(dt, hour, train?.doors ?? [], train?.left ?? 0, this.strollers);
+    for (const h of station.leaving) this.join(h);
+    for (let i = walkers.length - 1; i >= 0 && station.wants(); i--) {
+      const w = walkers[i];
+      if (w.leaving || w.crossing || w.stop || w.fade < 1) continue;
+      const gate = station.gates.findIndex(g => dist(g, w.p) < 0.2);
+      if (gate < 0) continue;
+      station.adopt(w, gate);
+      walkers.splice(i, 1);
+    }
+  }
+
+  private join({ id, scale, speed, stride, yaw, p }: Handover) {
+    const { leg, q } = this.beside(p);
+    this.walkers.push({
+      id, from: leg.from, to: leg.to, s: q.t * leg.length, length: leg.length, dir: pointing(leg.from, leg.to), district: leg.district,
+      p: q.p, yaw, scale, speed, pace: speed, stride, fade: 1, leaving: false, stuck: 0, squeeze: 0, held: 0, kerb: 0, lane: 0, visit: -1, read: 0, errand: 30,
+    });
+  }
+
   // ------------------------------------------------------------------ on foot
 
   private enter(w: Walker, to: FootNode, crossing?: StreetCrossing, lane = 0) {
@@ -259,7 +310,7 @@ export class StreetLife {
     if (!crossed) {
       for (const { to, crossing } of here.links) {
         const there = next.get(to);
-        if (!crossing || !there || !inPoly(to.p, this.plan.zone)) continue;
+        if (!crossing || !there || !inPoly(to.p, this.plan.view)) continue;
         const keen = there.district === w.district ? 0.35 : over(there.district) < over(w.district) ? 0.6 : 0;
         if (!this.rng.chance(keen)) continue;
         // Two can wait side by side at the kerb. Anyone else walks on round the block.
@@ -351,6 +402,7 @@ export class StreetLife {
     };
     for (const o of this.walkers) if (o !== w) follow(o.p, o);
     for (const p of this.guests) follow(p);
+    if (this.station) for (const p of this.station.afoot) follow(p);
     w.stuck = want < 0.05 ? w.stuck + dt : 0;
     if (w.stuck > 2.5) {
       w.stuck = 0;

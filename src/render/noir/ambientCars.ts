@@ -79,7 +79,8 @@ function services(plan: CityPlan) {
   const mark = (id: string) => plan.landmarks.find(l => l.id === id)?.at;
   const court = (kind: string) => plan.courts.find(c => c.kind === kind)?.c;
   const [harbour, mill, town, cannery, ferry] = plan.lots.map(l => l.walk);
-  const hall = mark('cityhall'), press = mark('herald'), pier = mark('sorrel'), police = mark('precinct');
+  const hall = mark('cityhall'), press = mark('herald'), pier = mark('sorrel'), police = mark('precinct'), hotel = mark('hotel');
+  const school: Pt = { x: -70, y: -118 }, eastEnd: Pt = { x: 138, y: -50 }, marsh: Pt = { x: -118, y: 14 }, point: Pt = { x: 142, y: 40 };
   const market = court('market'), freight = court('freight');
   const allDay: Shift = () => true;
   const rush: Shift = h => (h >= 6 && h < 10) || (h >= 16 && h < 19);
@@ -93,6 +94,7 @@ function services(plan: CityPlan) {
     [town, market, rush], [ferry, hall, rush], [mill, ferry, rush],
     [market, plan.start, h => h >= 17 || h < 2], [press, ferry, h => h >= 19 || h < 1],
     [press, pier, h => h >= 18],
+    [hotel, eastEnd, h => h >= 7 || h < 1], [marsh, hotel, h => h >= 6 && h < 21], [point, school, h => h >= 6 && h < 20], [eastEnd, point, h => h >= 8 && h < 23],
   ];
   return pairs;
 }

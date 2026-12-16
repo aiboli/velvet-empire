@@ -1,5 +1,5 @@
-import { LOT_SIZE } from '../../plan/build';
-import { add, closestOnLine, dist, dot, inPoly, lerp, mul, norm, rect, right, segInside, sub } from '../../plan/geom';
+import { LOT_SIZE, landmarkLand } from '../../plan/build';
+import { add, closestOnLine, dist, dot, lerp, mul, norm, rect, right, segInside, sub } from '../../plan/geom';
 import type { Pt } from '../../plan/types';
 import { Rng } from '../../sim/rng';
 import type { V3 } from '../kit/geo';
@@ -8,6 +8,7 @@ import type { Surfaces } from '../planSurfaces';
 import { billThere, facing, type Ground, type Wall } from './backstreets';
 import { tags } from './light';
 import { beam, para, type NoirParts } from './parts';
+import type { Round } from './rounds';
 import { scrapSize, scrapUV, type ScrapId } from './scrapArt';
 import { SURF } from './surface';
 import { ROPE, pegOut } from './washing';
@@ -45,14 +46,14 @@ class Deck {
 // ------------------------------------------------------------------------------- on the fronts
 
 /** Local space of a front: x along it from its left corner, +z out of the wall. */
-export function dressFronts(p: NoirParts, ground: Ground) {
-  const { plan } = ground, rng = new Rng(6140);
+export function dressFronts(p: NoirParts, ground: Ground, round: Round) {
+  const rng = new Rng(6140 + round.seed);
   const trades = new Deck(rng, TRADES, 34), banners = new Deck(rng, FRONT_BANNERS, 42), linen = new Deck(rng, LINEN, 60), flags = new Deck(rng, FLAGS, 24);
   const signs: Pt[] = [], big: Pt[] = [], poles: Pt[] = [];
   for (const house of ground.houses) {
     const f = house.front, wall = house.walls.front, w = f.w, bay = w / f.bays, n = f.floors.length;
     const roll = Array.from({ length: 6 }, () => rng.next()), side = rng.chance(0.5);
-    if (!inPoly(house.c, plan.zone) || !n) continue;
+    if (!round.has(house.c) || !n) continue;
     const used: [number, number, number, number][] = f.taken.map(([a, b]) => [a, b, 0, 99]);
     const clear = (a: number, b: number, y0: number, y1: number) => a >= 0.02 && b <= w - 0.02 && !used.some(u => a < u[1] && b > u[0] && y0 < u[3] && y1 > u[2]) && !billThere(p, wall, a, b, y0, y1);
     const spot = (s: number): Pt => add(wall.at, mul(wall.u, s));
@@ -221,19 +222,20 @@ function marketLights(p: NoirParts, ground: Ground, rng: Rng) {
   for (const [q, x] of [[l, -X], [r, X]] as const) p.wires.line([[q[0], q[1] - h, q[2]], at(x, H - 1.7, Z)], 0.025, ROPE);
 }
 
-export function stringStreets(p: NoirParts, ground: Ground) {
-  const { plan } = ground, rng = new Rng(6141), spans: Span[] = [], first = p.emitters.length;
+export function stringStreets(p: NoirParts, ground: Ground, round: Round) {
+  const { plan, hung } = ground, rng = new Rng(6141 + round.seed), spans: Span[] = [], first = p.emitters.length;
   const lots = plan.lots.map(l => rect(l.c, right(l.f), LOT_SIZE + 3, LOT_SIZE + 3));
-  marketLights(p, ground, rng);
+  if (!round.seed) marketLights(p, ground, rng);
 
   for (const house of ground.houses) {
     const wall = house.walls.front;
-    if (!inPoly(house.c, plan.zone) || house.h < 6.4) continue;
+    if (!round.has(house.c) || house.h < 6.4) continue;
     for (let k = 1; k <= Math.max(1, house.front.bays - 1); k++) {
       const s = (k * wall.w) / Math.max(2, house.front.bays);
       if (house.front.taken.some(([a, b]) => s > a - 0.3 && s < b + 0.3)) continue;
       const a = add(wall.at, mul(wall.u, s)), hit = ground.opposite(a, wall.n, 27, 0.6);
-      if (!hit || hit.gap < 6 || hit.house.h < 6.4) continue;
+      // (The second round strings the streets between the two.)
+      if (!hit || hit.gap < 6 || hit.house.h < 6.4 || (hit.house.outer && !round.seed)) continue;
       const b = add(a, mul(wall.n, hit.gap)), mid = lerp(a, b, 0.5);
       const there = hit.side === 'front' ? hit.house.front.taken : hit.side === 'back' ? hit.house.back.taken : [];
       if (there.some(([x, y]) => hit.s > x - 0.3 && hit.s < y + 0.3)) continue;
@@ -241,14 +243,16 @@ export function stringStreets(p: NoirParts, ground: Ground) {
       spans.push({ a, b, mid, y: Math.min(house.h, hit.house.h) - 0.75, long: hit.gap });
     }
   }
+  // Nothing is strung over the big buildings' own ground.
+  const land = landmarkLand(ground.plan), over = (a: Pt, b: Pt) => land.some(q => segInside(a, b, q).length);
   // Round the feasts first, the nearest to the middle of them leading.
   const festive = (q: Pt) => FEASTS.some(([x, y, r]) => dist(q, { x, y }) < r);
   const order = spans.map(s => ({ s, k: rng.next() + (festive(s.mid) ? -2 : 0) })).sort((x, y) => x.k - y.k).map(x => x.s);
-  const hung: { q: Pt; kind: string }[] = [], overhead: ScrapId[] = ['feast', 'rustport', 'regatta'];
+  const overhead: ScrapId[] = round.seed ? [] : ['feast', 'rustport', 'regatta'];
   const near = (q: Pt, kind: string | null, d: number) => hung.some(h => (!kind || h.kind === kind) && dist(h.q, q) < d);
   for (const { a, b, mid, y, long } of order) {
     const party = festive(mid), roll = rng.next();
-    if (near(mid, null, party ? 3.4 : 6.5) || (!party && roll < 0.12)) continue;
+    if (near(mid, null, party ? 3.4 : 6.5) || (!party && roll < 0.12) || over(a, b)) continue;
     const n = norm(sub(b, a)), high = Math.min(y, rng.range(7, 7.9));
     const A = bracket(p, a, n, high), B = bracket(p, b, mul(n, -1), high + rng.range(-0.3, 0.2));
     let kind = party ? (roll < 0.72 ? 'lights' : roll < 0.88 ? 'pennants' : 'cable') : roll < 0.5 ? 'lights' : roll < 0.66 ? 'pennants' : 'cable';
@@ -301,80 +305,96 @@ function gull(p: NoirParts, [x, y, z]: V3, u: Pt, rng: Rng) {
 // ------------------------------------------------------------------------------- along the street
 
 /** Where the mains never went underground. */
-const POLED = ['docks', 'cannery', 'mill', 'ferry', 'eastend'];
+const POLED = ['docks', 'cannery', 'mill', 'ferry', 'eastend', 'saltmarsh', 'railyards', 'ropewalk'];
+interface Pole { q: Pt; out: Pt; u: Pt }
 
 /**
  * Timber poles on the kerb line, carrying the mains and the telephone from one to the next, with a
  * drop to a house here and there. Returns where they stand.
  */
-export function plantPoles(p: NoirParts, ground: Ground, spare: Surfaces['kerbs'], posts: readonly Pt[]): Pt[] {
-  const { plan } = ground, rng = new Rng(6143), poles: { q: Pt; out: Pt; u: Pt }[] = [];
-  for (const { p: k, out, block } of spare) {
+export function plantPoles(p: NoirParts, ground: Ground, spare: Surfaces['kerbs'], posts: readonly Pt[], rounds: readonly Round[]): Pt[] {
+  const poles: Pole[] = [], standing = new Set<Pole>(), strung = new Set<Pole>();
+  for (const round of rounds) plantRound(p, ground, spare, posts, round, poles, standing, strung);
+  return [...standing].map(a => a.q);
+}
+
+/** One round of poles, carried on from the last of those already `standing`. Those `strung` have a line on to the next. */
+function plantRound(p: NoirParts, ground: Ground, spare: Surfaces['kerbs'], posts: readonly Pt[], round: Round, poles: Pole[], standing: Set<Pole>, strung: Set<Pole>) {
+  const { plan } = ground, rng = new Rng(6143 + round.seed);
+  for (const { p: k, out, block, taken } of spare) {
     const q = add(k, mul(out, 0.2)), go = rng.chance(0.8);
-    if (!go || !POLED.includes(plan.blocks[block].district) || !inPoly(q, plan.zone)) continue;
+    if (!go || taken || !POLED.includes(plan.blocks[block].district) || !round.has(q)) continue;
     if (posts.some(o => dist(o, q) < 1.5) || poles.some(o => dist(o.q, q) < (Math.abs(dot(o.out, out)) > 0.9 ? 17 : 9))) continue;
     if (plan.lots.some(l => dist(l.c, q) < 8.5) || plan.landmarks.some(l => dist(l.at, q) < 11)) continue;
     poles.push({ q, out, u: right(out) });
   }
+  const land = landmarkLand(plan);
   const lines = poles.map(a => {
     // On to the next one down the same side of the street.
-    let best: (typeof poles)[number] | null = null, near = 33;
+    let best: Pole | null = null, near = 33;
+    if (strung.has(a)) return best;
     for (const b of poles) {
       const v = sub(b.q, a.q), s = dot(v, a.u);
-      if (dot(a.out, b.out) > 0.95 && Math.abs(dot(v, a.out)) < 1.4 && s > 4 && s < near) [best, near] = [b, s];
+      if (dot(a.out, b.out) > 0.95 && Math.abs(dot(v, a.out)) < 1.4 && s > 4 && s < near && !land.some(q => segInside(a.q, b.q, q).length)) [best, near] = [b, s];
     }
     return best;
   });
   const up = (q: Pt, out: Pt, o: number, y: number): V3 => [q.x + out.x * o, BASE_Y + y, q.y + out.y * o];
   poles.forEach((a, i) => {
-    const to = lines[i];
-    if (!to && !lines.includes(a)) return;
-    p.at(facing(a.q, a.out));
-    const g = p.solid.surf(SURF.wood), H = 8.3;
-    g.prism(0, 0, 0, 3, 0.15, 7, POLE, 0, Math.PI * 2, false);
-    g.prism(0, 0, 3, H, 0.12, 7, POLE);
-    for (const [y, r] of [[7.75, 0.95], [7.0, 0.62]] as const) {
-      g.box(-0.05, y - 0.06, -r, 0.05, y + 0.06, r, POLE, true);
-      beam(g, [0.06, y - 0.5, 0], [0.06, y, r * 0.6], 0.035, IRON);
-      beam(g, [0.06, y - 0.5, 0], [0.06, y, -r * 0.6], 0.035, IRON);
-    }
-    g.surf(SURF.plain);
-    for (const z of [-0.88, -0.45, 0.45, 0.88]) g.box(-0.035, 7.81, z - 0.035, 0.035, 7.95, z + 0.035, PORCELAIN);
-    for (let y = 2.6; y < 6.6; y += 0.8) g.box(-0.2, y, -0.015, 0.2, y + 0.03, 0.015, IRON, true);
-    if (rng.chance(0.4)) {
-      // A transformer, humming.
-      g.prism(0.36, 0, 5.7, 6.55, 0.23, 9, 0x59605f);
-      g.prism(0.36, 0, 6.55, 6.62, 0.26, 9, 0x454b4b);
-      for (const z of [-0.1, 0.1]) g.box(0.33, 6.62, z - 0.03, 0.39, 6.8, z + 0.03, PORCELAIN);
-      g.box(0.1, 6.0, -0.04, 0.16, 6.3, 0.04, IRON);
-    }
-    p.at(null);
+    const to = lines[i], fresh = !standing.has(a);
+    if (!to && (!fresh || !lines.includes(a))) return;
+    if (fresh) pole(p, rng, a);
+    standing.add(a);
     if (to) {
+      strung.add(a);
       const long = dist(a.q, to.q);
       for (const o of [-0.88, -0.45, 0.45, 0.88]) p.wires.sag(up(a.q, a.out, o, 7.94), up(to.q, to.out, o, 7.94), long * rng.range(0.022, 0.03), 0.03);
       for (const o of [-0.5, 0.5]) p.wires.sag(up(a.q, a.out, o, 7.07), up(to.q, to.out, o, 7.07), long * 0.034, 0.05);
     }
+    if (!fresh) return;
     const inward = mul(a.out, -1), hit = ground.opposite(a.q, inward, 9, 0.6);
     if (hit && hit.house.h > 5 && rng.chance(0.75)) {
       const b = add(a.q, mul(inward, hit.gap - 0.05)), y = Math.min(hit.house.h - 0.5, rng.range(5.6, 6.8));
       for (const o of [-0.5, 0.5]) p.wires.sag(up(a.q, a.out, o, 7.07), [b.x, BASE_Y + y + o * 0.12, b.y], 0.3, 0.03);
     }
   });
-  return poles.filter((a, i) => lines[i] || lines.includes(a)).map(a => a.q);
+}
+
+function pole(p: NoirParts, rng: Rng, { q, out }: Pole) {
+  p.at(facing(q, out));
+  const g = p.solid.surf(SURF.wood), H = 8.3;
+  g.prism(0, 0, 0, 3, 0.15, 7, POLE, 0, Math.PI * 2, false);
+  g.prism(0, 0, 3, H, 0.12, 7, POLE);
+  for (const [y, r] of [[7.75, 0.95], [7.0, 0.62]] as const) {
+    g.box(-0.05, y - 0.06, -r, 0.05, y + 0.06, r, POLE, true);
+    beam(g, [0.06, y - 0.5, 0], [0.06, y, r * 0.6], 0.035, IRON);
+    beam(g, [0.06, y - 0.5, 0], [0.06, y, -r * 0.6], 0.035, IRON);
+  }
+  g.surf(SURF.plain);
+  for (const z of [-0.88, -0.45, 0.45, 0.88]) g.box(-0.035, 7.81, z - 0.035, 0.035, 7.95, z + 0.035, PORCELAIN);
+  for (let y = 2.6; y < 6.6; y += 0.8) g.box(-0.2, y, -0.015, 0.2, y + 0.03, 0.015, IRON, true);
+  if (rng.chance(0.4)) {
+    // A transformer, humming.
+    g.prism(0.36, 0, 5.7, 6.55, 0.23, 9, 0x59605f);
+    g.prism(0.36, 0, 6.55, 6.62, 0.26, 9, 0x454b4b);
+    for (const z of [-0.1, 0.1]) g.box(0.33, 6.62, z - 0.03, 0.39, 6.8, z + 0.03, PORCELAIN);
+    g.box(0.1, 6.0, -0.04, 0.16, 6.3, 0.04, IRON);
+  }
+  p.at(null);
 }
 
 // ------------------------------------------------------------------------------- across the alleys
 
-export function stringAlleys(p: NoirParts, ground: Ground) {
-  const { plan } = ground, rng = new Rng(6142), names = [...ALLEYS], lines: V3[] = [], mouths: Pt[] = [];
-  const inZone = (q: Pt) => inPoly(q, plan.zone);
+export function stringAlleys(p: NoirParts, ground: Ground, round: Round) {
+  const { plan, washing: lines } = ground, rng = new Rng(6142 + round.seed), mouths: Pt[] = [];
 
-  // The alley's name, on a bar between the two corners at its mouth.
+  // The alley's name, on a bar between the two corners at its mouth. Each has only the one.
+  const names = round.seed ? [] : [...ALLEYS];
   for (const house of ground.houses) {
     for (const side of ['left', 'right'] as const) {
       const wall: Wall = house.walls[side], s = side === 'right' ? 0.7 : wall.w - 0.7;
       const a = add(wall.at, mul(wall.u, s)), go = rng.chance(0.75);
-      if (!go || !names.length || !inZone(a) || house.h < 5 || mouths.some(m => dist(m, a) < 19)) continue;
+      if (!go || !names.length || !round.has(a) || house.h < 5 || mouths.some(m => dist(m, a) < 19)) continue;
       const hit = ground.opposite(a, wall.n, 8, 0.75);
       if (!hit || hit.side === 'front' || hit.gap < 1.15 || hit.house.h < 5) continue;
       const b = add(a, mul(wall.n, hit.gap)), y = BASE_Y + 4.25, g = p.solid.surf(SURF.plain);
@@ -400,7 +420,7 @@ export function stringAlleys(p: NoirParts, ground: Ground) {
 
   // Washing, from window to window.
   for (const house of ground.houses) {
-    if (!inZone(house.c) || house.h < 6) continue;
+    if (!round.has(house.c) || house.h < 6) continue;
     for (const side of ['back', 'left', 'right'] as const) {
       const wall = house.walls[side];
       for (let s = rng.range(0.6, 1.6); s < wall.w - 0.5; s += rng.range(1.6, 3)) {

@@ -11,9 +11,12 @@ const rhythms: Record<string, number[]> = {
   mill:    [2, 1,  5, 14, 10,  8,  7, 14,  7,  3, 2],
   cannery: [5, 2,  7, 16, 14, 15, 12, 18, 14, 10, 5],
   market:  [8, 3,  5, 11, 17, 21, 19, 20, 23, 16, 8],
-  oldtown: [3, 1,  2,  8, 11, 12,  9, 11,  8,  5, 3],
-  ferry:   [3, 1,  4, 11, 10, 12, 11, 13, 10,  6, 3],
-  eastend: [2, 1,  2,  7,  5,  4,  5,  7,  6,  3, 2],
+  oldtown: [3, 1,  2, 10, 14, 15, 12, 14, 10,  6, 3],
+  ferry:   [4, 2,  6, 17, 16, 19, 17, 21, 16,  9, 4],
+  eastend: [3, 1,  4, 13, 10,  9, 11, 15, 12,  6, 3],
+  northgate: [3, 1, 3, 12, 11, 11, 10, 14, 12,  6, 3],
+  saltmarsh: [3, 1, 6,  9,  6,  7,  7, 11,  9,  5, 3],
+  railyards: [3, 3, 6,  7,  4,  5,  4,  7,  4,  3, 3],
 };
 
 export function demand(district: string, hour: number) {
@@ -50,7 +53,7 @@ export function pavements(plan: CityPlan, fixtures: Fixture[]) {
   for (const ring of rings) {
     const block = plan.blocks[ring[0].block];
     // The quay has its own loading lanes. The station and traffic islands have no through walk.
-    if (block.kind !== 'city' || !rhythms[block.district] || !ring.some(n => inPoly(n.p, plan.zone))) continue;
+    if (block.kind !== 'city' || !rhythms[block.district] || !ring.some(n => inPoly(n.p, plan.view))) continue;
     // Sidewalks are narrow. Opposite pavements carry opposite streams, so nobody has
     // to step into a storefront or onto the asphalt to pass a walker coming head on.
     const reverse = area(ring.map(n => n.p)) > 0;
@@ -60,7 +63,7 @@ export function pavements(plan: CityPlan, fixtures: Fixture[]) {
       const to = ring[(i + (reverse ? -1 : 1) + ring.length) % ring.length];
       const leg = { from, to, length: dist(from.p, to.p), district: block.district, stops: [] };
       next.set(from, leg);
-      if (leg.length > 1.8 && inPoly(lerp(from.p, to.p, 0.5), plan.zone)) legs.push(leg);
+      if (leg.length > 1.8 && inPoly(lerp(from.p, to.p, 0.5), plan.view)) legs.push(leg);
       return leg;
     });
     for (const { kind, at, front, block: id } of fixtures) {

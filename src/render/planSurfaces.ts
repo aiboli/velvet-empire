@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { CityTheme } from '../config/cities';
-import { add, band, circle, difference, dist, inPoly, intersection, lerp, mul, norm, offset, outers, right, segInside, segOutside, shapes, sub, union, type Shape } from '../plan/geom';
+import { add, area, band, circle, difference, dist, inPoly, intersection, lerp, mul, norm, offset, outers, right, segInside, segOutside, shapes, sub, union, type Shape } from '../plan/geom';
 import type { CityPlan, PlanBlock, Poly, Pt } from '../plan/types';
 import { Geo } from './kit/geo';
 import { BASE_Y } from './layout';
@@ -101,15 +101,15 @@ const darken = (c: number, k: number) => new THREE.Color(c).multiplyScalar(k).ge
 
 export interface Surfaces {
   geo: Geo;
-  /** Points on sidewalks for lamps and trees: position, facing the road. */
-  kerbs: { p: Pt; out: Pt; block: number }[];
+  /** Points on sidewalks for lamps and trees: position, facing the road. `taken` by something on the pavement. */
+  kerbs: { p: Pt; out: Pt; block: number; taken?: boolean }[];
   /** Drain grates in the gutters: the kerb beside the middle of each, facing the road. */
   drains: { p: Pt; out: Pt }[];
   /** Quay edges along the water (for cranes and bollards). */
   quayEdges: [Pt, Pt][];
 }
 
-/** Writes the city's ground surfaces. `near` limits detail (markings, crossings) to around the zone. */
+/** Writes the city's ground surfaces. `near` limits detail (markings, crossings) to around where the camera goes. */
 export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfaces {
   // The noir kit textures its ground by surface kind (render/noir/surface.ts).
   const g = new Geo({ color: true, surface: th.kit === 'noir' });
@@ -132,8 +132,9 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
     { x: c.x + R, y: c.y + R },
     { x: c.x - R, y: c.y + R },
   ];
-  const cutGround = [...plan.sea, ...(plan.river?.water ?? [])];
-  fillShapes(g.surf(SURF.gravel), shapes(cutGround.length ? difference([world], cutGround) : [world]), 0, th.ground);
+  // One after the other: where the river runs out into the sea, the two overlap.
+  const ground = [plan.sea, plan.river?.water ?? []].reduce((left, cut) => (cut.length ? difference(left, cut) : left), [world]);
+  fillShapes(g.surf(SURF.gravel), shapes(ground), 0, th.ground);
   g.surf(SURF.stone);
 
   // Sea walls along the coast.
@@ -146,13 +147,16 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
       const out = inPoly(add(mid, mul(n, 0.3)), land) ? mul(n, -1) : n;
       if (!plan.sea.some((s) => inPoly(add(mid, mul(out, 1.5)), s))) continue;
       if (th.water === 'beach') continue;
-      wallEdge(g, p, q, -1.6, BASE_Y, STONE, out);
+      // Not across the river's mouth.
+      for (const [lo, hi] of segOutside(p, q, plan.river?.water ?? [])) wallEdge(g, lerp(p, q, lo), lerp(p, q, hi), -1.6, BASE_Y, STONE, out);
     }
   }
 
   // Roads, then the bits over the river become bridges.
   const water = plan.river?.water ?? [];
-  fillShapes(g.surf(SURF.asphalt), shapes(plan.roadArea), 0.02, th.road);
+  // Streets that meet at a slant can leave a scrap too small for a block between them: that's road too.
+  const roads = shapes(plan.roadArea).map((s) => ({ outer: s.outer, holes: s.holes.filter((h) => Math.abs(area(h)) > 60 || plan.blocks.some((b) => b.poly.some((p) => dist(p, h[0]) < 0.6))) }));
+  fillShapes(g.surf(SURF.asphalt), roads, 0.02, th.road);
   const bridgePaths: Poly[] = [];
   if (water.length) {
     if (plan.id === 'rustport') {
@@ -246,7 +250,8 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
 
   // The river: water below, stone walls, a quay walk with railings on both banks.
   if (plan.river) {
-    const walk = difference(difference(plan.river.banks, water), plan.roadArea);
+    // It all stops at the coast: the river runs on into the sea.
+    const walk = difference(difference(plan.river.banks, water), [...plan.roadArea, ...plan.sea]);
     for (const w of walk) {
       fillPolys(g.surf(SURF.paving), [w], BASE_Y, th.sidewalk);
       walls(g.surf(SURF.kerb), w, 0, BASE_Y, kerb);
@@ -259,7 +264,7 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
         if (inArea(mid, plan.roadArea)) continue;
         const n = right(norm(sub(q, p)));
         const inward = inPoly(add(mid, mul(n, 0.2)), w) ? n : mul(n, -1);
-        wallEdge(g.surf(SURF.stone), p, q, -1.6, BASE_Y, STONE, inward);
+        for (const [lo, hi] of segOutside(p, q, plan.sea)) wallEdge(g.surf(SURF.stone), lerp(p, q, lo), lerp(p, q, hi), -1.6, BASE_Y, STONE, inward);
         if (dist(p, q) > 0.5 && plan.land.some((l) => inPoly(mid, l))) {
           const a = add(p, mul(inward, -0.25)), b = add(q, mul(inward, -0.25));
           const spans = bridgePaths.length ? segOutside(a, b, [...bridgePaths, ...plan.roadArea]) : [[0, 1]];
@@ -277,8 +282,9 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
       walls(g, b, 0, 0.12, darken(GRAVEL, 0.85));
     }
     for (const deck of intersection(plan.rail.bed, water)) {
-      fillPolys(g.surf(SURF.gravel), [deck], 0.32, darken(GRAVEL, 0.8));
-      walls(g.surf(SURF.stone), deck, -1.4, 0.32, STONE);
+      // Level with the bed on either side, so the rails run on across it.
+      fillPolys(g.surf(SURF.gravel), [deck], 0.12, darken(GRAVEL, 0.8));
+      walls(g.surf(SURF.stone), deck, -1.4, 0.12, STONE);
     }
   }
 

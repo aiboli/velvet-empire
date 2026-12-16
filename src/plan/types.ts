@@ -20,7 +20,7 @@ export type XY = readonly [number, number];
 /** What a special area is: parks are green, quays are paved docks, plazas are paving, beaches are sand. */
 export type AreaKind = 'park' | 'quay' | 'plaza' | 'beach';
 
-export type LandmarkKind = 'station' | 'hall' | 'police' | 'press' | 'quay' | 'office' | 'club' | 'church' | 'market' | 'hotel';
+export type LandmarkKind = 'station' | 'hall' | 'police' | 'press' | 'quay' | 'office' | 'club' | 'church' | 'market' | 'hotel' | 'cafe';
 
 export interface DistrictDef {
   id: string;
@@ -77,15 +77,28 @@ export interface CityPlanDef {
   courts?: { kind: PlanCourt['kind']; at: XY; angle: number }[];
   areas: { kind: AreaKind; name?: string; poly: XY[] }[];
   districts: DistrictDef[];
-  /** Where you play: the camera stays inside it, and only it has lots. */
+  /** Where you play: only it has lots, and the camera stays inside it unless there's a `view`. */
   zone: XY[];
+  /** Where the camera may look, if that's further than the zone. */
+  view?: XY[];
   /** Where the camera starts. */
   start: XY;
   /** The venue lots in order (lot 0 first), each a point beside the street it faces. */
   lots: XY[];
   /** Street names, given to the street nearest each point. */
   names: { name: string; at: XY }[];
-  landmarks: { id: string; name: string; at: XY; kind: LandmarkKind; person?: string }[];
+  landmarks: { id: string; name: string; at: XY; kind: LandmarkKind; person?: string; site?: LandmarkSite }[];
+}
+
+/** The ground a one-of-a-kind building stands on. */
+export interface LandmarkSite {
+  /** Where the model stands, and the way its own x axis runs (degrees, as a district's grid). */
+  origin: XY;
+  angle: number;
+  /** Its walls, in its own coordinates, for the paper map. */
+  walls: XY[][];
+  /** Everything it takes up, forecourts included: convex four-sided pieces of the map. No ordinary building, tree or lamp stands there. */
+  land: XY[][];
 }
 
 // ------------------------------------------------------------------ generated
@@ -153,6 +166,8 @@ export interface PlanParcel {
   far: number;
   /** Simplified building (far from where you play). */
   lite: boolean;
+  /** Given up to a landmark: nothing is built here. */
+  cleared: boolean;
 }
 
 export interface PlanLot {
@@ -192,6 +207,8 @@ export interface PlanLandmark {
   kind: LandmarkKind;
   person: string | null;
   district: string;
+  /** See LandmarkSite, all of it on the map; null for a landmark that stands among ordinary plots. */
+  site: { origin: Pt; angle: number; walls: Poly[]; land: Poly[] } | null;
 }
 
 export interface CityPlan {
@@ -217,6 +234,8 @@ export interface CityPlan {
   landmarks: PlanLandmark[];
   areas: { kind: AreaKind; name: string | null; poly: Poly }[];
   zone: Poly;
+  /** Where the camera may look: the zone, or some way past it. */
+  view: Poly;
   start: Pt;
   /** Problems found while building (shown by the dev plan viewer). */
   problems: string[];

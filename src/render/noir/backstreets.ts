@@ -1,14 +1,16 @@
 import * as THREE from 'three';
-import { LOT_SIZE } from '../../plan/build';
+import { LOT_SIZE, landmarkLand } from '../../plan/build';
 import { buildFootpaths } from '../../plan/footpaths';
 import { add, closestOnLine, convexOverlap, dist, dot, inPoly, lerp, mul, norm, rect, right, segCross, sub } from '../../plan/geom';
 import type { CityPlan, Poly, Pt } from '../../plan/types';
 import { Rng } from '../../sim/rng';
+import type { V3 } from '../kit/geo';
 import { BASE_Y } from '../layout';
 import type { Surfaces } from '../planSurfaces';
 import { CLUTTER, cat, downpipe, duct, kerbside, steamStack, writeClutter, type Clutter } from './alleyProps';
 import { fixtureSize, type Fixture } from './frontages';
 import type { Facade, NoirParts } from './parts';
+import type { Round } from './rounds';
 import type { ScrapId } from './scrapArt';
 
 /**
@@ -45,11 +47,16 @@ export interface House {
   h: number;
   block: number;
   district: string;
+  /** Put up in the second round (rounds.ts). */
+  outer: boolean;
 }
 
 /** The buildings as they were really built, and everything else that takes up room on the ground. */
 export class Ground {
   readonly houses: House[] = [];
+  /** What's strung across the streets, and the washing across the alleys, so far. */
+  readonly hung: { q: Pt; kind: string }[] = [];
+  readonly washing: V3[] = [];
   private readonly solid: { r: Poly; c: Pt; reach: number; house: boolean }[] = [];
 
   constructor(readonly plan: CityPlan, p: NoirParts, fixtures: readonly Fixture[], stands: readonly Pt[]) {
@@ -58,7 +65,7 @@ export class Ground {
       const u = flat(front.u), f = flat(front.n), a = flat(front.at), b = add(a, mul(u, w)), c = flat(back.at), d = add(c, mul(u, -w));
       const deep = dist(b, c), mid = lerp(a, c, 0.5), block = plan.blocks.findIndex(x => inPoly(mid, x.poly));
       this.houses.push({
-        front, back, c: mid, h: front.h, block, district: front.district ?? '',
+        front, back, c: mid, h: front.h, block, district: front.district ?? '', outer: !!front.outer,
         walls: { front: { at: a, u, n: f, w }, back: { at: c, u: mul(u, -1), n: mul(f, -1), w }, right: { at: b, u: mul(f, -1), n: u, w: deep }, left: { at: d, u: f, n: mul(u, -1), w: deep } },
       });
       this.take([a, b, c, d], true);
@@ -68,7 +75,7 @@ export class Ground {
     for (const q of plan.parcels) if (!this.houses.some(h => dist(h.c, q.c) < 2.5)) this.take(rect(q.c, right(q.f), q.w, q.d), true);
     for (const l of plan.lots) this.take(rect(l.c, right(l.f), LOT_SIZE + 1.2, LOT_SIZE + 1.2));
     for (const c of plan.courts) this.take(c.footprint);
-    for (const l of plan.landmarks) this.take(rect(add(l.at, at(0, 0.2)), at(1, 0), 15, 15.4));
+    for (const q of landmarkLand(plan)) this.take(q);
     for (const f of fixtures) this.take(rect(f.at, right(f.front), fixtureSize[f.kind][0] + 0.5, fixtureSize[f.kind][1] + 0.4));
     for (const s of stands) this.take(rect(s, at(1, 0), 3, 3));
   }
@@ -151,10 +158,9 @@ export interface StreetThings {
 }
 
 /** Covers, grates and drains, the steam that comes out of them, and the rubbish in between. */
-export function litterStreets(p: NoirParts, ground: Ground, { drains, kerbs, spare, posts }: StreetThings) {
-  const { plan } = ground, rng = new Rng(6131), grime = grimeOf(plan);
+export function litterStreets(p: NoirParts, ground: Ground, { drains, kerbs, spare, posts }: StreetThings, round: Round) {
+  const { plan } = ground, rng = new Rng(6131 + round.seed), grime = grimeOf(plan), land = landmarkLand(plan);
   const crossings = buildFootpaths(plan).crossings.map(c => c.center), steaming: Pt[] = [];
-  const inZone = (q: Pt) => inPoly(q, plan.zone);
   const puff = (q: Pt, apart: number, y: number, size: number, rise: number, thick: number) => {
     if (steaming.some(s => dist(s, q) < apart) || plan.lots.some(l => dist(l.door, q) < 7)) return false;
     steaming.push(q);
@@ -169,7 +175,7 @@ export function litterStreets(p: NoirParts, ground: Ground, { drains, kerbs, spa
     for (let s = rng.range(6, 12); s < e.len - 5; s += rng.range(13, 24)) {
       const go = rng.chance(0.8), k = rng.chance(0.5) ? 1 : -1, id = rng.pick<ScrapId>(['sewer', 'sewer', 'power', 'water']), turn = rng.range(0, 6.28), hot = rng.chance(0.42);
       const q = add(add(A, mul(d, s)), mul(side, k * (road.boulevard ? 0.65 + e.width / 4 : e.width * rng.range(0.16, 0.26))));
-      if (!go || !inZone(q) || crossings.some(c => dist(c, q) < 2.8) || plan.river?.water.some(w => inPoly(q, w)) || (plan.rail && closestOnLine(q, plan.rail.line).d < 4)) continue;
+      if (!go || !round.has(q) || crossings.some(c => dist(c, q) < 2.8) || plan.river?.water.some(w => inPoly(q, w)) || (plan.rail && closestOnLine(q, plan.rail.line).d < 4)) continue;
       p.scrap.lay(id, q.x, ROAD, q.y, 0.92, turn);
       if (hot && id !== 'water') puff(q, 20, 0.1, 0.62, 6.2, 0.75);
     }
@@ -177,7 +183,7 @@ export function litterStreets(p: NoirParts, ground: Ground, { drains, kerbs, spa
 
   // Mouths in the kerb over the gutter grates, with what the rain has brought them.
   for (const { p: q, out } of drains) {
-    if (!inZone(q)) continue;
+    if (!round.has(q)) continue;
     const u = along(out), o = add(add(q, mul(out, 0.014)), mul(u, -0.47));
     p.scrap.board('mouth', [o.x, 0.04, o.y], [u.x, 0, u.y], 0.94);
     const r = add(add(q, mul(out, rng.range(0.2, 0.34))), mul(u, rng.range(0.4, 0.8) * (rng.chance(0.5) ? 1 : -1)));
@@ -188,7 +194,7 @@ export function litterStreets(p: NoirParts, ground: Ground, { drains, kerbs, spa
   const vents: Pt[] = [];
   for (const { p: k, out, block } of kerbs) {
     const go = rng.chance(0.16), hot = rng.chance(0.72), c = add(k, mul(out, -0.36)), d = plan.blocks[block].district;
-    if (!go || !inZone(c) || d === 'docks' || vents.length >= 16 || vents.some(v => dist(v, c) < 24) || posts.some(q => dist(q, k) < 1.7) || plan.lots.some(l => dist(l.walk, c) < 5)) continue;
+    if (!go || !round.has(c) || d === 'docks' || land.some(q => inPoly(c, q)) || vents.length >= 16 || vents.some(v => dist(v, c) < 24) || posts.some(q => dist(q, k) < 1.7) || plan.lots.some(l => dist(l.walk, c) < 5)) continue;
     if (!spare.some(s => s.p === k) || ![-1.4, 1.4].every(t => inPoly(add(add(c, mul(along(out), t)), mul(out, 0.6)), plan.blocks[block].poly))) continue;
     vents.push(c);
     p.scrap.lay('vent', c.x, PATH + 0.004, c.y, 2.3, Math.atan2(out.x, out.y));
@@ -202,7 +208,7 @@ export function litterStreets(p: NoirParts, ground: Ground, { drains, kerbs, spa
   const stacks: Pt[] = [];
   for (const { p: k, out, block } of kerbs) {
     const go = rng.chance(0.16), c = add(k, mul(out, -1.62));
-    if (!go || stacks.length >= 8 || !inZone(c) || stacks.some(s => dist(s, c) < 34) || plan.lots.some(l => dist(l.c, c) < 10) || posts.some(q => dist(q, k) < 1.3)) continue;
+    if (!go || stacks.length >= 8 || !round.has(c) || stacks.some(s => dist(s, c) < 34) || plan.lots.some(l => dist(l.c, c) < 10) || posts.some(q => dist(q, k) < 1.3)) continue;
     const r = rect(c, out, 1, 1);
     if (!ground.free(r, block)) continue;
     stacks.push(c);
@@ -215,9 +221,9 @@ export function litterStreets(p: NoirParts, ground: Ground, { drains, kerbs, spa
 
   // Rubbish put out for a collection that may come.
   const heaps: Pt[] = [];
-  for (const { p: k, out, block } of spare) {
+  for (const { p: k, out, block, taken } of spare) {
     const go = rng.chance(Math.min(0.55, 0.2 * grime(block))), q = add(k, mul(out, 0.2));
-    if (!go || !inZone(q) || heaps.some(h => dist(h, q) < 11) || posts.some(o => dist(o, k) < 1.9) || vents.some(v => dist(v, k) < 3) || plan.lots.some(l => dist(l.walk, q) < 5)) continue;
+    if (!go || taken || !round.has(q) || heaps.some(h => dist(h, q) < 11) || posts.some(o => dist(o, k) < 1.9) || vents.some(v => dist(v, k) < 3) || plan.lots.some(l => dist(l.walk, q) < 5)) continue;
     heaps.push(q);
     p.at(facing(q, mul(out, -1)));
     kerbside(p, rng);
@@ -232,7 +238,7 @@ export function litterStreets(p: NoirParts, ground: Ground, { drains, kerbs, spa
       const where = rng.next(), [id, w] = rng.weighted([...LITTER], x => x[2]), t = rng.range(-1.7, 1.7), turn = rng.range(0, 6.28);
       const off = where < 0.48 ? rng.range(0.62, 0.95) : where < 0.82 ? rng.range(-0.7, 0.45) : rng.range(-1.6, -0.8);
       const q = add(add(k, mul(along(out), t)), mul(out, off));
-      if (!inZone(q) || plan.lots.some(l => dist(l.walk, q) < 3)) continue;
+      if (!round.has(q) || plan.lots.some(l => dist(l.walk, q) < 3)) continue;
       const path = inPoly(q, plan.blocks[block].poly);
       // Not half up the kerb.
       if (path && !inPoly(add(q, mul(out, w * 0.5)), plan.blocks[block].poly)) continue;
@@ -254,14 +260,13 @@ const ODDS: Record<Clutter, number> = { bins: 5, spilt: 1.6, sacks: 2.6, skip: 1
 const KINDS = Object.keys(ODDS) as Clutter[];
 const HARBOUR: Partial<Record<Clutter, number>> = { pallets: 2.6, tyres: 2, drum: 2, cartons: 1.3, chiller: 0.4, armchair: 0.6 };
 
-export function fillAlleys(p: NoirParts, ground: Ground) {
-  const { plan } = ground, rng = new Rng(6132), grime = grimeOf(plan), dealt: { kind: Clutter; q: Pt }[] = [];
+export function fillAlleys(p: NoirParts, ground: Ground, round: Round) {
+  const { plan } = ground, rng = new Rng(6132 + round.seed), grime = grimeOf(plan), dealt: { kind: Clutter; q: Pt }[] = [];
   let boxes: Pt | null = null;
-  const inZone = (q: Pt) => inPoly(q, plan.zone);
   const apart: Partial<Record<Clutter, number>> = { skip: 14, mattress: 34, armchair: 34, drum: 32, ladder: 32, tyres: 20, chiller: 9, spilt: 10, pallets: 5 };
 
   for (const house of ground.houses) {
-    if (!inZone(house.c)) continue;
+    if (!round.has(house.c)) continue;
     const bad = grime(house.block), rough = ['docks', 'mill', 'cannery'].includes(house.district);
     for (const side of ['back', 'left', 'right'] as const) {
       const wall = house.walls[side], door = side === 'back' && house.back.door;
@@ -300,8 +305,8 @@ export function fillAlleys(p: NoirParts, ground: Ground) {
       }
     }
   }
-  // It sits where it's warm.
-  if (boxes) {
+  // There's only the one cat. It sits where it's warm.
+  if (boxes && !round.seed) {
     p.at(facing(boxes, norm(sub(plan.start, boxes))));
     cat(p, 0, 0.98, 0);
     p.at(null);
@@ -309,11 +314,11 @@ export function fillAlleys(p: NoirParts, ground: Ground) {
 }
 
 /** Ducts up the backs and downpipes at the corners. */
-export function pipeWalls(p: NoirParts, ground: Ground) {
-  const { plan } = ground, rng = new Rng(6133);
+export function pipeWalls(p: NoirParts, ground: Ground, round: Round) {
+  const rng = new Rng(6133 + round.seed);
   for (const house of ground.houses) {
     const { back, front } = house, go = rng.chance(0.6), steamy = rng.chance(0.4);
-    if (!inPoly(house.c, plan.zone)) continue;
+    if (!round.has(house.c)) continue;
     const piers = Array.from({ length: Math.max(0, back.bays - 1) }, (_, i) => ((i + 1) * back.w) / back.bays)
       .filter(s => !back.taken.some(([a, b]) => s > a - 0.5 && s < b + 0.5) && ground.gap(add(house.walls.back.at, mul(house.walls.back.u, s)), house.walls.back.n, 12) > 1.2);
     const open = (s0: number, s1: number, y0: number) => !billThere(p, house.walls.back, s0, s1, y0, back.h);

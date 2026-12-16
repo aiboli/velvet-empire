@@ -64,6 +64,10 @@ export function getPlan(cityId: string): CityPlan {
 /** How many venue lots a city has. */
 export const lotCount = (cityId: string) => PLAN_DEFS[cityId]?.lots.length ?? 0;
 
+/** The ground every landmark keeps to itself. Those without a site of their own take a square. */
+export const landmarkLand = (plan: CityPlan): Poly[] =>
+  plan.landmarks.flatMap((l) => l.site?.land ?? [rect(add(l.at, pt(0, 0.2)), pt(1, 0), 15, 15.4)]);
+
 /** Cuts the parts of a polyline that fall inside any of the polygons. */
 function clipLine(line: Poly, polys: Poly[]): Poly[] {
   const out: Poly[] = [];
@@ -356,7 +360,7 @@ export function buildPlan(id: string, def: CityPlanDef, seed: number): CityPlan 
             if (!r.every((q) => inPoly(q, inner)) || mine.some((o) => convexOverlap(o, r))) continue;
             mine.push(r);
             const far = zoneOut(cc);
-            parcels.push({ block: b.id, district: b.district, c: cc, w, d: dp, f: n, far: Math.min(1, far / 140), lite: far > 24 });
+            parcels.push({ block: b.id, district: b.district, c: cc, w, d: dp, f: n, far: Math.min(1, far / 140), lite: far > 24, cleared: false });
             s += w + gap;
             placed = true;
             break;
@@ -394,7 +398,7 @@ export function buildPlan(id: string, def: CityPlanDef, seed: number): CityPlan 
           const fa = facesT ? mul(t, Math.sign(dot(f, t))) : mul(n, Math.sign(dot(f, n)));
           mine.push(r);
           const far = zoneOut(cc);
-          parcels.push({ block: b.id, district: b.district, c: cc, w: facesT ? dp : w, d: facesT ? w : dp, f: fa, far: Math.min(1, far / 140), lite: far > 24 });
+          parcels.push({ block: b.id, district: b.district, c: cc, w: facesT ? dp : w, d: facesT ? w : dp, f: fa, far: Math.min(1, far / 140), lite: far > 24, cleared: false });
         }
     }
   }
@@ -417,7 +421,17 @@ export function buildPlan(id: string, def: CityPlanDef, seed: number): CityPlan 
   const landmarks = def.landmarks.map((l) => {
     const at = pt(...l.at);
     if (!dPolys.some((q) => inPoly(at, q))) problems.push(`Landmark ${l.name} is outside every district`);
-    return { id: l.id, name: l.name, at, kind: l.kind, person: l.person ?? null, district: districtAt(at) };
+    const origin = l.site && pt(...l.site.origin);
+    const u = unit(((l.site?.angle ?? 0) * Math.PI) / 180);
+    const site = l.site && origin ? {
+      origin,
+      angle: l.site.angle,
+      walls: l.site.walls.map((w) => w.map(([x, y]) => add(origin, add(mul(u, x), mul(right(u), y))))),
+      land: l.site.land.map(fromXY),
+    } : null;
+    // The plots are laid out as if it weren't there, so the rest of town stays as it was.
+    for (const p of parcels) if (site?.land.some((q) => convexOverlap(q, rect(p.c, right(p.f), p.w, p.d)))) p.cleared = true;
+    return { id: l.id, name: l.name, at, kind: l.kind, person: l.person ?? null, district: districtAt(at), site };
   });
 
   checkDistricts(def, dPolys, problems);
@@ -443,6 +457,7 @@ export function buildPlan(id: string, def: CityPlanDef, seed: number): CityPlan 
     landmarks,
     areas: allAreas,
     zone,
+    view: def.view ? fromXY(def.view) : zone,
     start: pt(...def.start),
     problems,
   };

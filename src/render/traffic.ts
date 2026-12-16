@@ -4,7 +4,9 @@ import type { CityPlan, Poly, Pt } from '../plan/types';
 import type { Rng } from '../sim/rng';
 import { box, glows, merge, vcMat, xf } from './props';
 import { sound, type Loop } from '../audio/engine';
+import { CoastLine } from './noir/coastLine';
 import { noirMaterials } from './noir/light';
+import type { Extra } from './noir/stage';
 import { noirCarriage } from './noir/street';
 import { StreetLife } from './noir/streetLife';
 import type { Fixture } from './noir/frontages';
@@ -32,18 +34,23 @@ const CAR_GAP = 8.6;
 export class Traffic {
   private readonly streetLife?: StreetLife;
   private train: Train | null = null;
+  /** Rustport's train stops at Union Station. */
+  private readonly coast?: CoastLine;
   /** The train's rumble while it's running (follows the lead car). */
   private rumble: Loop | null = null;
 
-  constructor(root: THREE.Group, plan: CityPlan, rng: Rng, noir = false, fixtures: Fixture[] = []) {
-    if (plan.id === 'rustport') this.streetLife = new StreetLife(root, plan, fixtures);
-    if (plan.rail) this.train = makeTrain(root, plan.rail.line, rng, noir);
+  constructor(root: THREE.Group, plan: CityPlan, rng: Rng, noir = false, fixtures: Fixture[] = [], cast: readonly Extra[] = []) {
+    if (plan.id === 'rustport') this.streetLife = new StreetLife(root, plan, fixtures, cast);
+    if (cast.length && plan.rail?.station) this.coast = new CoastLine(root, plan, rng.range(3, 12));
+    else if (plan.rail) this.train = makeTrain(root, plan.rail.line, rng, noir);
   }
 
-  /** Stops the train's sound (it has gone, or the city is no longer on screen). */
+  /** Stops the train's sound (it has gone, or the city is no longer on screen), and the station's. */
   silence() {
     this.rumble?.stop(1.5);
     this.rumble = null;
+    this.coast?.silence();
+    this.streetLife?.silence();
   }
 
   get activity() {
@@ -51,7 +58,8 @@ export class Traffic {
   }
 
   update(dt: number, hour: number, priority: THREE.Object3D[], focus: THREE.Vector3, guests: { obj: THREE.Object3D }[]) {
-    this.streetLife?.update(Math.min(dt, 0.15), hour, priority, { x: focus.x, y: focus.z }, guests);
+    this.coast?.update(Math.min(dt, 0.15), hour);
+    this.streetLife?.update(Math.min(dt, 0.15), hour, priority, { x: focus.x, y: focus.z }, guests, this.coast);
     const tr = this.train;
     if (!tr) return;
     if (tr.wait > 0) {
