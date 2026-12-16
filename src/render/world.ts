@@ -9,6 +9,7 @@ import { VENUE_TYPES } from '../config/venues';
 import type { Game } from '../sim/game';
 import type { ClientType } from '../sim/types';
 import type { LandmarkView } from './noir/landmarks';
+import type { PostedBill } from './noir/parts';
 import { buildCity, type CityView, type LotView } from './cityBuilder';
 import { closestOnSeg, inPoly, pointAlong, lineLength } from '../plan/geom';
 import type { Poly } from '../plan/types';
@@ -118,6 +119,8 @@ export class World {
   view!: CityView;
   hoverLot: number | null = null;
   hoverLandmark: LandmarkView | null = null;
+  /** The poster or notice under the pointer, or the last one tapped (ui/billCard.ts shows it). */
+  hoverBill: PostedBill | null = null;
   private trackingPointer = false;
   selectedLot: number | null = null;
   nightness = 0;
@@ -234,7 +237,10 @@ export class World {
     this.scene.add(this.payouts.root);
     sound.setSpatializer((p) => this.hear(p));
 
-    canvas.addEventListener('pointerleave', () => this.clearHover());
+    // A lifted finger "leaves" too, and what it tapped stays up until the next touch.
+    canvas.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'touch') this.clearHover();
+    });
     this.controls.addEventListener('change', () => {
       if (this.trackingPointer && this.controls.enabled && !this.paused) this.updateHover();
     });
@@ -797,7 +803,7 @@ export class World {
     this.ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
   }
 
-  private pick(): number | LandmarkView | null {
+  private pick(touch = false): number | LandmarkView | PostedBill | null {
     this.camera.updateMatrixWorld();
     this.ray.setFromCamera(this.ndc, this.camera);
     const lot = this.ray.intersectObjects(this.view.lots.map(l => l.hit), false)[0];
@@ -810,12 +816,36 @@ export class World {
         found = site;
       }
     }
-    // A tall building across the street can hide a landmark at low camera angles.
-    if (found) {
-      const wall = this.ray.intersectObjects(this.view.landmarkBlockers, false)[0];
-      if (!wall || wall.distance >= distance) return found;
+    const bill = this.pickBill(touch);
+    // A tall building across the street can hide a landmark or a poster at low camera angles.
+    if (found || bill) {
+      const wall = this.ray.intersectObjects(this.view.landmarkBlockers, false)[0]?.distance ?? Infinity;
+      // The wall it's pasted on is right behind it.
+      if (bill && bill.distance < Math.min(distance, wall) + 0.4) return bill.bill;
+      if (found && wall >= distance) return found;
     }
     return lot ? lot.object.userData.lot : null;
+  }
+
+  /** The bill the pointer is on: exactly, or close enough for a fingertip. Too small to make out doesn't count. */
+  private pickBill(touch: boolean): { bill: PostedBill; distance: number } | null {
+    const { origin, direction } = this.ray.ray;
+    // Pixels per metre, one metre away.
+    const scale = this.renderer.domElement.clientHeight / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
+    let out: { bill: PostedBill; distance: number } | null = null, miss = Infinity;
+    for (const b of this.view.bills) {
+      const facing = direction.dot(b.n);
+      if (facing > -0.1) continue;
+      const distance = this.tmp.subVectors(b.at, origin).dot(b.n) / facing, px = scale / distance;
+      if (distance <= 0 || b.h * px < (touch ? 9 : 12)) continue;
+      const off = this.tmp.copy(origin).addScaledVector(direction, distance).sub(b.at), reach = (touch ? 18 : 5) / px;
+      const a = Math.abs(off.dot(b.u)), c = Math.abs(off.y);
+      if (a > Math.max(b.w / 2, reach) || c > Math.max(b.h / 2, reach)) continue;
+      // How far outside the paper, and then the nearer of two.
+      const stray = Math.max(0, a - b.w / 2, c - b.h / 2);
+      if (stray < miss || (stray === miss && distance < out!.distance)) [out, miss] = [{ bill: b, distance }, stray];
+    }
+    return out;
   }
 
   private clearHover() {
@@ -827,15 +857,17 @@ export class World {
     if (this.view) this.setHover(this.pick());
   }
 
-  private setHover(hit: number | LandmarkView | null) {
-    const landmark = typeof hit === 'number' ? null : hit;
+  private setHover(hit: number | LandmarkView | PostedBill | null) {
+    const bill = hit !== null && typeof hit !== 'number' && 'id' in hit ? hit : null;
+    const landmark = hit !== null && typeof hit !== 'number' && 'landmark' in hit ? hit : null;
     const lot = typeof hit === 'number' ? hit : null;
-    if (this.hoverLandmark === landmark && this.hoverLot === lot) return;
+    if (this.hoverLandmark === landmark && this.hoverLot === lot && this.hoverBill === bill) return;
     if (this.hoverLandmark) this.hoverLandmark.highlight.visible = false;
     this.hoverLandmark = landmark;
     if (landmark) landmark.highlight.visible = true;
     this.hoverLot = lot;
-    this.renderer.domElement.style.cursor = landmark ? 'help' : lot !== null ? 'pointer' : '';
+    this.hoverBill = bill;
+    this.renderer.domElement.style.cursor = bill ? 'zoom-in' : landmark ? 'help' : lot !== null ? 'pointer' : '';
   }
 
   private fingerGap(): number {
@@ -871,11 +903,11 @@ export class World {
     if (!d || e.button !== 0 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return;
     if (!this.view || !this.controls.enabled || this.paused) return;
     this.setPointer(e);
-    const lot = this.pick();
-    if (e.pointerType !== 'touch') {
-      this.trackingPointer = true;
-      this.setHover(lot);
-    }
+    const touch = e.pointerType === 'touch';
+    const lot = this.pick(touch);
+    if (!touch) this.trackingPointer = true;
+    // A tapped poster stays open until the next touch.
+    if (!touch || (lot !== null && typeof lot !== 'number' && 'id' in lot)) this.setHover(lot);
     if (lot !== null && typeof lot !== 'number') return;
     this.selectedLot = lot;
     this.onLotClick?.(lot);

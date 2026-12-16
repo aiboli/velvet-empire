@@ -2,6 +2,7 @@ import type { Pt } from '../../plan/types';
 import { Rng } from '../../sim/rng';
 import { BASE_Y } from '../layout';
 import { xf } from '../props';
+import { billSize } from './billArt';
 import { lorry } from './courts';
 import type { CurioSign } from './curioSigns';
 import {
@@ -110,6 +111,12 @@ export function writeDockyard(p: NoirParts, cranes: readonly Pt[], craneColor: n
   fence(round(36.9), [38.97, FENCE], fresh);
   fence([38.97, FENCE], [EAST, FENCE], mostly(0.3));
   fence([EAST, FENCE], [EAST, 78], mostly(0.5));
+  // What the Harbour Office would like you to know, and Sorrel's lost property.
+  for (const [x, id] of [[-58.5, 'gulls'], [-46, 'pier'], [-39, 'radios'], [5.5, 'pier'], [17.6, 'gulls'], [53, 'cargo']] as const) {
+    const [w, h] = billSize(id), k = 0.72, t = (k * h) / w;
+    g.box(x - k / 2 - 0.04, 1.6 - t / 2 - 0.04, FENCE - 0.02, x + k / 2 + 0.04, 1.6 + t / 2 + 0.04, FENCE + 0.02, 0x4a3a2a, true);
+    for (const side of ['-z', '+z'] as const) p.bill(id, side, x, 1.6, k, FENCE + (side === '+z' ? 0.03 : -0.03));
+  }
   for (const [x, key] of [[-90.4, 'trespass'], [-77, 'trespass'], [-64, 'trespass'], [-21, 'flammable'], [12, 'trespass'], [48, 'trespass']] as const) notice(key, x, FENCE, 1.05, 1.2, 0.8);
 
   // The west gate, chained up for years; the freight gate, open for business.
@@ -341,6 +348,8 @@ function goodsShed(p: NoirParts, rng: Rng) {
   p.board('-z', -3, 3, 2.5, 3.28, -z - 0.02, curioUV('berth'), tags.none);
   p.board('-z', 3.8, 4.8, 0.7, 2.2, -z - 0.02, curioUV('posterA'), tags.none);
   p.board('-z', 5, 5.9, 0.8, 2.15, -z - 0.02, curioUV('posterD'), tags.none);
+  p.bill('cargo', '-z', -4.3, 1.5, 0.96, -z - 0.02, -0.02);
+  p.bill('cargo', '-z', -5.35, 1.44, 0.96, -z - 0.02, 0.03);
   for (const a of [-4.3, 0, 4.3]) {
     beam(g, [a, 4.2, 0.4], [a, 3.3, 0.4], 0.03, IRON);
     g.cone(a, 0.4, 3.1, 0.24, 0.36, 10, 0x1d4846);

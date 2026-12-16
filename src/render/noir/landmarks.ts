@@ -164,7 +164,13 @@ export function buildLandmarks(plan: CityPlan, root: THREE.Group, city: NoirPart
     const parts = new NoirParts().at(matrix);
     const { sign, mesh } = lettering(matrix);
     if (id === 'precinct') precinct(parts, sign);
-    else if (id === 'herald') herald(parts, sign);
+    else if (id === 'herald') {
+      herald(parts, sign);
+      // Tonight's placards either side of the door, in with the rest of the town's bills.
+      city.at(matrix);
+      for (const s of [-1, 1]) city.bill(s < 0 ? 'fog' : 'denies', '+z', s * 2.04, 1.75, 0.8, 5.96, 0, tags.underLamp(0.16));
+      city.at(null);
+    }
     else writeQuayHouse(parts, sign);
     city.emitters.push(...parts.emitters);
     const meshes = [...parts.meshes(), mesh()];

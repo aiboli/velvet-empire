@@ -14,13 +14,14 @@ import { buildSurfaces, inArea } from './planSurfaces';
 import { box, cone, cyl, glows, makeLeaseSign, makeTape, merge, plain, vcMat, xf } from './props';
 import { Traffic } from './traffic';
 import { Fleet } from './fleet';
+import { pasteWalls, tagLamps, writeStands } from './noir/billPosting';
 import { planNoir, roofHeight, writeNoirBuilding } from './noir/buildings';
 import { billboard, writeCurio } from './noir/curios';
 import { planCurios } from './noir/curioSites';
 import { writeDockyard } from './noir/dockyard';
 import { monument, towerClock } from './noir/harbour';
 import { bakePools, buildCones, harbourWater, noirMaterials, type PoolMaps } from './noir/light';
-import { NoirParts } from './noir/parts';
+import { NoirParts, type PostedBill } from './noir/parts';
 import { writeLamp } from './noir/street';
 import { noirLot } from './noir/venues';
 import { SURF } from './noir/surface';
@@ -67,6 +68,8 @@ export interface CityView {
   lots: LotView[];
   landmarks: LandmarkView[];
   landmarkBlockers: THREE.Mesh[];
+  /** Posters and notices that can be read close up (noir kit). */
+  bills: PostedBill[];
   traffic: Traffic;
   setClock?: (hour: number) => void;
   /** Your drivers' cars. */
@@ -105,6 +108,8 @@ export function buildCity(def: CityDef): CityView {
   const landmarks = sites?.landmarks ?? [];
   const landmarkBlockers: THREE.Mesh[] = [];
   const ranges: [number, number][] = [];
+  // Every spot along the kerbs: dressing the streets uses some of them up.
+  const kerbs = [...surf.kerbs];
   const fixtures = np ? dressStreets(root, np, plan, surf.kerbs, near, sites?.blocks) : [];
   const parts: THREE.BufferGeometry[] = [];
   const treeSpots: TreeSpot[] = [];
@@ -181,6 +186,7 @@ export function buildCity(def: CityDef): CityView {
         }
       }
       np.at(null);
+      for (const wall of np.walls) wall.district ??= p.district;
       if (sites && !p.lite) ranges.push([start, np.solid.pos.length]);
     } else {
       kit.at(m);
@@ -200,6 +206,13 @@ export function buildCity(def: CityDef): CityView {
     const at = sites ? add(kb.p, mul(kb.out, 0.21)) : kb.p;
     if (isNear && k % 4 === 0) lampSpots.push({ x: at.x, z: at.y, ry: Math.atan2(-kb.out.y, kb.out.x) });
     else if (k % 2 === 1 && rng.chance(th.treeDensity * (isNear ? 1 : 0.6))) tree(at, rng.range(0.7, 1.0));
+  }
+
+  // Notice boards and advertising columns, with nothing planted between them and the street.
+  if (np && sites) {
+    const stands = writeStands(np, plan, kerbs, fixtures, lampSpots);
+    const clear = treeSpots.filter(t => !stands.some(s => Math.hypot(s.x - t.x, s.y - t.z) < 3));
+    treeSpots.splice(0, treeSpots.length, ...clear);
   }
 
   // Parks: trees and a fountain.
@@ -288,6 +301,10 @@ export function buildCity(def: CityDef): CityView {
       writeLamp(np, rng.next());
     }
     np.at(null);
+    if (sites) {
+      pasteWalls(np, plan);
+      tagLamps(np, plan, lampSpots, q => plan.blocks.find(b => inPoly(q, b.poly))?.district);
+    }
     const meshes = np.meshes();
     root.add(...meshes);
     // The buildings are drawn in one batch. Give the picker per-building bounds
@@ -332,7 +349,7 @@ export function buildCity(def: CityDef): CityView {
 
   const traffic = new Traffic(root, plan, rng, noir, fixtures);
   const fleet = new Fleet(root, plan, def.id, noir);
-  return { id: def.id, theme: th, plan, root, lots, landmarks, landmarkBlockers, traffic, fleet, water, pools, setClock };
+  return { id: def.id, theme: th, plan, root, lots, landmarks, landmarkBlockers, bills: np?.bills ?? [], traffic, fleet, water, pools, setClock };
 }
 
 const _place = new THREE.Matrix4();

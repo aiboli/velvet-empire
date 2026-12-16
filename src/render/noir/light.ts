@@ -19,7 +19,7 @@ import { SURFACE_GLSL } from './surface';
 export const LK = {
   /** Painted, never lit. */
   none: 0,
-  /** Street lamp: dusk to dawn, staggered. Tag: [lamp, seed, 0, 0]. */
+  /** Street lamp: dusk to dawn, staggered; or something standing in its light, `share` as bright. Tag: [lamp, seed, share, 0]. */
   lamp: 1,
   /** A window of a home: lit while someone's in. Tag: [window, seed, busyness, tv ? 1 : 0]. */
   window: 2,
@@ -42,6 +42,8 @@ export type LightTag = readonly [number, number, number, number];
 export const tags = {
   none: [LK.none, 0, 0, 0] as LightTag,
   lamp: (seed: number): LightTag => [LK.lamp, seed, 0, 0],
+  /** A sign with a lamp shining on it: shows at night, without glowing like one. */
+  underLamp: (seed: number, share = 0.3): LightTag => [LK.lamp, seed, share, 0],
   window: (seed: number, busy = 1, tv = false): LightTag => [LK.window, seed, busy, tv ? 1 : 0],
   shop: (seed: number, open: number, close: number): LightTag => [LK.shop, seed, open, close],
   neon: (seed: number, open: number, close: number): LightTag => [LK.neon, seed, open, close],
@@ -115,7 +117,7 @@ vec2 nLight(vec4 L) {
   if (kind < 0.5) return vec2(0.0, 1.0);
   if (kind < 1.5) {
     float on = 18.4 + seed * 0.7;
-    return vec2(nSpan(on, 5.6 + seed * 0.8, 0.02), smoothstep(0.0, 0.07, nSince(on)));
+    return vec2(nSpan(on, 5.6 + seed * 0.8, 0.02) * (L.z > 0.0 ? L.z : 1.0), smoothstep(0.0, 0.07, nSince(on)));
   }
   if (kind < 2.5) {
     float lit = smoothstep(seed - 0.012, seed + 0.012, nOccupancy() * L.z);

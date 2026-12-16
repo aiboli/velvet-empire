@@ -390,6 +390,7 @@ export function shopfront(c: Ctx, f: Face, s0: number, s1: number, G: number, sh
     // To let: shutters down, nothing lit.
     p.pane(f.side, w0, w1, 0.55, top, plane + f.sign * 0.02, doorUV(rng.chance(0.6) ? DOOR.shutterTag : DOOR.shutter), tags.none);
     p.pane(f.side, d0, d0 + doorW, 0.02, top, plane + f.sign * 0.02, doorUV(DOOR.shutter), tags.none);
+    p.bare('shutter', f.side, w0, w1, 0.62, top, plane + f.sign * 0.02);
     p.board(f.side, s0 + 0.35, s1 - 0.35, G - 0.84, G - 0.14, plane + f.sign * 0.11, boardUV(rng.int(0, SHOPS.length - 1)), tags.none);
     return;
   }
@@ -548,6 +549,7 @@ function tenement(c: Ctx): number {
   if (c.fine && n >= 3 && rng.chance(0.35)) fireEscape(c, back, x0 + 0.3, x0 + Math.min(w - 0.3, 3.6), levels);
 
   // Side walls: party walls mostly; light-well windows on some.
+  let mural: Mural | undefined;
   if (rng.chance(0.35) && d > 4) {
     const side = rng.chance(0.5) ? new Face('+x', x1) : new Face('-x', x0);
     const ns = Math.max(1, Math.floor(d / 3));
@@ -555,8 +557,9 @@ function tenement(c: Ctx): number {
       for (let i = 0; i < ns; i++) homeWindow({ ...c, fine: false }, side, z0 + (d / ns) * (i + 0.5), G + (f - 1) * STOREY, 0.85);
     }
   } else if (n >= 2 && rng.chance(0.42)) {
-    tradeMural(c, H);
+    mural = tradeMural(c, H);
   }
+  bareSides(c, mural);
 
   roofEdge(c, x0, z0, x1, z1, H, 0.7);
   let top = H + 0.8;
@@ -680,7 +683,7 @@ function loft(c: Ctx): number {
     f2(front, g, x1 - 0.45, x1 - 0.33, 0, H, 0.16, 0.28, 0x2a2a2e);
   }
   // The painted name.
-  if (rng.chance(0.78)) tradeMural(c, H);
+  bareSides(c, rng.chance(0.78) ? tradeMural(c, H) : undefined);
   if (w >= 7) p.board(front.side, x0 + 0.5, x1 - 0.5, H - 1.35, H - 0.35, front.plane + 0.17, paintedUV(rng.int(0, PAINTED.length - 1)), tags.none);
   cornice(c, front, x0, x1, H, c.trim, false);
   roofEdge(c, x0, z0, x1, z1, H, 0.6);
@@ -757,6 +760,10 @@ function shed(c: Ctx): number {
   for (const s of [rc - rw / 2 - 0.2, rc + rw / 2]) front.box(g, s, s + 0.2, 0, rh, 0, 0.12, 0xc8a020);
   const pd = Math.min(x1 - 1.3, rc + rw / 2 + 0.8);
   p.pane(front.side, pd, pd + 0.95, 0.02, 2.2, z1 + 0.06, doorUV(DOOR.steel), tags.none);
+  if (c.fine) {
+    for (const [a, b] of [[x0 + 0.15, rc - rw / 2 - 0.3], [pd + 1.1, x1 - 0.15]]) p.bare('tin', front.side, a, b, 0.4, 2.7, z1 + 0.05);
+    bareSides(c, undefined, 0.05);
+  }
   if (w >= 8) p.board(front.side, x0 + 0.6, x1 - 0.6, He - 0.95 + rise * 0.1, He - 0.2 + rise * 0.1, z1 + 0.07, paintedUV(rng.int(0, PAINTED.length - 1)), tags.none);
   // Floodlight over the door.
   const seed = rng.next();
@@ -832,12 +839,28 @@ function liteBlock(c: Ctx): number {
 }
 
 /** Faded freight, ice and textile ads on otherwise blind party walls. */
-function tradeMural(c: Ctx, top: number) {
+interface Mural {
+  side: number;
+  /** How low it reaches. */
+  foot: number;
+}
+
+function tradeMural(c: Ctx, top: number): Mural | undefined {
   const w = Math.min(c.d - 0.64, (top - 1.3) * 0.86, 6.4);
-  if (w < 2.4) return;
+  if (w < 2.4) return undefined;
   const side = c.rng.chance(0.5) ? 1 : -1;
   const which = c.district === 'mill' ? 2 : c.district === 'docks' ? 0 : c.rng.int(0, 2);
   c.p.board(side === 1 ? '+x' : '-x', -w / 2, w / 2, top - 0.68 - w * 1.15, top - 0.68, side * (c.w / 2 + 0.035), muralUV(which), tags.none);
+  return { side, foot: top - 0.68 - w * 1.15 };
+}
+
+/** The foot of both side walls, up to any mural, is bare (`out` past the ribs of a tin one). */
+function bareSides(c: Ctx, mural?: Mural, out = 0.005) {
+  if (!c.fine) return;
+  for (const side of [1, -1]) {
+    const top = Math.min(2.9, mural?.side === side ? mural.foot - 0.15 : Infinity);
+    if (top > 1.9) c.p.bare('side', side === 1 ? '+x' : '-x', -c.d / 2 + 0.35, c.d / 2 - 0.35, 0.5, top, side * (c.w / 2 + out));
+  }
 }
 
 /** Three commercial silhouettes. Fluted piers tie the office bays together vertically,

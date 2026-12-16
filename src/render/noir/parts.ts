@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import type { BillId } from '../../config/bills';
 import { Geo, type Side, type UV4, type V3 } from '../kit/geo';
-import { noirMaterials, litTextureMaterial, type Emitter, type LightTag } from './light';
-import { chainLink, signAtlas, windowAtlas } from './textures';
+import { billSize } from './billArt';
+import { noirMaterials, litTextureMaterial, tags, type Emitter, type LightTag } from './light';
+import { billUV, chainLink, signAtlas, windowAtlas } from './textures';
 
 /**
  * One geometry writer per noir material, so a whole city (or one venue) ends up as a few merged
@@ -29,6 +31,27 @@ export function partMaterials() {
 
 const _v = new THREE.Vector3();
 
+/** Something flat in the city: a corner or the middle of it, the way it runs (left to right seen from the front), and the way it faces. */
+interface Flat {
+  at: THREE.Vector3;
+  u: THREE.Vector3;
+  n: THREE.Vector3;
+  w: number;
+  h: number;
+}
+/** A bill pasted up somewhere, `at` its middle, so it can be pointed at and read (ui/billCard.ts). */
+export interface PostedBill extends Flat {
+  id: BillId;
+}
+/**
+ * Bare wall at street level that could take bills, `at` its bottom left corner: a closed shop's
+ * shutter, the side of a building, tin cladding, or a board fence.
+ */
+export interface BareWall extends Flat {
+  kind: 'shutter' | 'side' | 'tin' | 'boards';
+  district?: string;
+}
+
 export class NoirParts {
   readonly solid = new Geo({ color: true, surface: true });
   readonly win = new Geo({ uv: true, light: true });
@@ -37,6 +60,8 @@ export class NoirParts {
   /** Chain-link: white is galvanised, a brown tint is rust. */
   readonly fence = new Geo({ uv: true, color: true });
   readonly emitters: Emitter[] = [];
+  readonly bills: PostedBill[] = [];
+  readonly walls: BareWall[] = [];
   private current: THREE.Matrix4 | null = null;
 
   /** Sets the transform for everything written next. */
@@ -65,6 +90,50 @@ export class NoirParts {
   /** A sign (a cell of the sign atlas) on a facade. */
   board(side: Side, s0: number, s1: number, y0: number, y1: number, plane: number, uv: UV4, tag: LightTag) {
     this.sign.light(tag).face(side, s0, s1, y0, y1, plane, 0xffffff, uv);
+  }
+
+  /** A flat thing in city space, from a local point on it and the ways it runs and faces. */
+  private flat(at: V3, u: V3, n: V3, w: number, h: number): Flat {
+    const out = { at: new THREE.Vector3(...at), u: new THREE.Vector3(...u), n: new THREE.Vector3(...n), w, h };
+    if (this.current) {
+      out.at.applyMatrix4(this.current);
+      out.u.transformDirection(this.current);
+      out.n.transformDirection(this.current);
+    }
+    return out;
+  }
+
+  /** Notes bare wall that bills could be pasted on (noir/billPosting.ts), in the same terms as a board. */
+  bare(kind: BareWall['kind'], side: Side, s0: number, s1: number, y0: number, y1: number, plane: number) {
+    const f = new Face(side, plane);
+    this.walls.push({ kind, ...this.flat(f.at(f.right > 0 ? s0 : s1, y0), f.across, f.n, s1 - s0, y1 - y0) });
+  }
+
+  /** Records a bill whose paper has just been drawn, `at` its middle, in local terms. */
+  post(id: BillId, at: V3, u: V3, n: V3, w: number, h: number) {
+    this.bills.push({ id, ...this.flat(at, u, n, w, h) });
+  }
+
+  /** Pastes a bill `w` metres wide with its middle at (s, y) on a facade, a little crooked if asked. */
+  bill(id: BillId, side: Side, s: number, y: number, w: number, plane: number, tilt = 0, tag = tags.none) {
+    const f = new Face(side, plane);
+    this.sheet(id, f.at(s, y), f.across, f.n, w, tilt, tag);
+  }
+
+  /** Pastes a bill on a bare wall (city space: no transform), `s` along it and `out` in front. */
+  paste(id: BillId, wall: BareWall, s: number, y: number, w: number, out: number, tilt = 0) {
+    const { at, u, n } = wall;
+    this.sheet(id, [at.x + u.x * s + n.x * out, y, at.z + u.z * s + n.z * out], [u.x, 0, u.z], [n.x, 0, n.z], w, tilt, tags.none);
+  }
+
+  private sheet(id: BillId, m: V3, u: V3, n: V3, w: number, tilt: number, tag: LightTag) {
+    const [pw, ph] = billSize(id), h = (w * ph) / pw, cos = Math.cos(tilt), sin = Math.sin(tilt);
+    const corner = (a: number, b: number): V3 => {
+      const x = (a * w * cos - b * h * sin) / 2, y = (a * w * sin + b * h * cos) / 2;
+      return [m[0] + u[0] * x, m[1] + y, m[2] + u[2] * x];
+    };
+    this.sign.light(tag).quad(corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1), 0xffffff, billUV(id));
+    this.post(id, m, u, n, w, h);
   }
 
   /** A glowing box (a bulb, a tube, a lens). */
@@ -159,6 +228,15 @@ export class Face {
   get n(): V3 {
     const k = this.sign;
     return this.side === '+z' || this.side === '-z' ? [0, 0, k] : [k, 0, 0];
+  }
+
+  /** Which way is right, seen from in front: along `u` (1) or against it (−1). */
+  get right() {
+    return this.side === '-z' || this.side === '+x' ? -1 : 1;
+  }
+  get across(): V3 {
+    const u = this.u, k = this.right;
+    return [u[0] * k, 0, u[2] * k];
   }
 
   /** An axis-aligned box standing out of the face: along s0..s1, up y0..y1, out o0..o1. */

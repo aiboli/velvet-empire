@@ -3,7 +3,7 @@
     "source": "“{title}” is in your library now. Click to play it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1606"
+      "src/ui/ui.ts:1611"
     ],
     "args": [
       "title"
@@ -188,7 +188,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/cityMap.ts:563",
-      "src/ui/ui.ts:2111"
+      "src/ui/ui.ts:2117"
     ],
     "args": [
       "busy",
@@ -222,7 +222,7 @@
     "source": "{client} with {name} · {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:896"
+      "src/ui/ui.ts:901"
     ],
     "args": [
       "client",
@@ -316,7 +316,7 @@
       "src/ui/apps/relations.ts:236",
       "src/ui/apps/relations.ts:307",
       "src/ui/apps/relations.ts:475",
-      "src/ui/ui.ts:1589"
+      "src/ui/ui.ts:1594"
     ],
     "args": [
       "from",
@@ -339,7 +339,7 @@
     "source": "{game} runs on this desktop. You manage a discreet companionship business — start small in {city} and build an empire across four cities.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2348"
+      "src/ui/ui.ts:2354"
     ],
     "args": [
       "city",
@@ -469,7 +469,7 @@
     "source": "{n, plural, one {# new message} other {# new messages}}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1510"
+      "src/ui/ui.ts:1515"
     ],
     "args": [
       "n"
@@ -612,7 +612,7 @@
     "source": "{n} archived",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1001"
+      "src/ui/ui.ts:1006"
     ],
     "args": [
       "n"
@@ -712,7 +712,7 @@
     "source": "{n} moved to Inbox",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1001"
+      "src/ui/ui.ts:1006"
     ],
     "args": [
       "n"
@@ -1163,7 +1163,7 @@
     "source": "<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2368"
+      "src/ui/ui.ts:2374"
     ],
     "args": []
   },
@@ -1215,7 +1215,7 @@
     "source": "100% complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2396"
+      "src/ui/ui.ts:2402"
     ],
     "args": []
   },
@@ -1298,7 +1298,7 @@
     "source": "A map of everyone in your story: who trusts you, who you owe, and how they’re connected to each other. People appear once you’ve dealt with them.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2353"
+      "src/ui/ui.ts:2359"
     ],
     "args": []
   },
@@ -1439,7 +1439,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:50",
-      "src/ui/ui.ts:2164"
+      "src/ui/ui.ts:2170"
     ],
     "args": []
   },
@@ -1537,7 +1537,7 @@
     "source": "Advertise. Cheap boards bring volume — and trouble.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2360"
+      "src/ui/ui.ts:2366"
     ],
     "args": []
   },
@@ -1979,7 +1979,7 @@
     "source": "Autosave · Day {day}, {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1319"
+      "src/ui/ui.ts:1324"
     ],
     "args": [
       "day",
@@ -2162,7 +2162,7 @@
     "source": "Begin",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2324"
+      "src/ui/ui.ts:2330"
     ],
     "args": []
   },
@@ -2229,7 +2229,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:60",
-      "src/ui/ui.ts:895"
+      "src/ui/ui.ts:900"
     ],
     "args": []
   },
@@ -2265,7 +2265,7 @@
     "source": "Breaking · {section}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1622"
+      "src/ui/ui.ts:1627"
     ],
     "args": [
       "section"
@@ -2283,7 +2283,7 @@
     "source": "Browser storage is unavailable.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1233"
+      "src/ui/ui.ts:1238"
     ],
     "args": []
   },
@@ -2388,8 +2388,8 @@
       "src/ui/help/pane.ts:40",
       "src/ui/shell.ts:59",
       "src/ui/shell.ts:60",
-      "src/ui/ui.ts:894",
-      "src/ui/ui.ts:2356"
+      "src/ui/ui.ts:899",
+      "src/ui/ui.ts:2362"
     ],
     "args": []
   },
@@ -2455,7 +2455,7 @@
       "src/ui/apps/phone.ts:403",
       "src/ui/ending.ts:259",
       "src/ui/help/pane.ts:121",
-      "src/ui/ui.ts:1256"
+      "src/ui/ui.ts:1261"
     ],
     "args": []
   },
@@ -2624,7 +2624,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/casebook.ts:67",
-      "src/ui/ui.ts:2318"
+      "src/ui/ui.ts:2324"
     ],
     "args": []
   },
@@ -2961,7 +2961,7 @@
     "source": "Clients text you. Most are genuine — some are time-wasters, aggressive, or undercover cops. Read the profile, ask for ID or a deposit, then accept or decline. The clock stops while you read a conversation.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2350"
+      "src/ui/ui.ts:2356"
     ],
     "args": []
   },
@@ -3007,7 +3007,7 @@
     "refs": [
       "src/ui/apps/properties.ts:100",
       "src/ui/cityMap.ts:563",
-      "src/ui/ui.ts:2111"
+      "src/ui/ui.ts:2117"
     ],
     "args": []
   },
@@ -3329,7 +3329,7 @@
     "source": "Couldn’t save",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1232"
+      "src/ui/ui.ts:1237"
     ],
     "args": []
   },
@@ -3525,7 +3525,7 @@
     "source": "Day {day} closing report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2295"
+      "src/ui/ui.ts:2301"
     ],
     "args": [
       "day"
@@ -3566,7 +3566,7 @@
     "source": "Days in business: {days} · Clients served: {served} · House income: {income} · Police busts: {busts}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2401"
+      "src/ui/ui.ts:2407"
     ],
     "args": [
       "busts",
@@ -3645,7 +3645,7 @@
     "source": "Declined inquiries are destroyed immediately — no paper trail, nothing to restore.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1311"
+      "src/ui/ui.ts:1316"
     ],
     "args": []
   },
@@ -3796,7 +3796,7 @@
     "source": "didn’t hear back in time and moved on.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1800"
+      "src/ui/ui.ts:1806"
     ],
     "args": []
   },
@@ -3837,7 +3837,7 @@
     "source": "Dismiss",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2165"
+      "src/ui/ui.ts:2171"
     ],
     "args": []
   },
@@ -3976,7 +3976,7 @@
     "source": "Each city is its own desktop. Expand to bigger cities with bigger risks.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2362"
+      "src/ui/ui.ts:2368"
     ],
     "args": []
   },
@@ -4249,7 +4249,7 @@
     "source": "Every booking in a column per companion. See who is busy, who is off, and what is coming up.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2356"
+      "src/ui/ui.ts:2362"
     ],
     "args": []
   },
@@ -4565,7 +4565,7 @@
     "refs": [
       "src/ui/cityMap.ts:501",
       "src/ui/cityMap.ts:566",
-      "src/ui/ui.ts:2107"
+      "src/ui/ui.ts:2113"
     ],
     "args": []
   },
@@ -4815,7 +4815,7 @@
     "source": "Game saved",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1232"
+      "src/ui/ui.ts:1237"
     ],
     "args": []
   },
@@ -4857,7 +4857,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:206",
-      "src/ui/ui.ts:2283"
+      "src/ui/ui.ts:2289"
     ],
     "args": []
   },
@@ -5944,7 +5944,7 @@
     "source": "Lease venues on vacant lots — or click a lot in the city. More rooms means more clients at once.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2357"
+      "src/ui/ui.ts:2363"
     ],
     "args": []
   },
@@ -6076,7 +6076,7 @@
     "source": "Local news drops through the day. Police operations are announced ahead, celebrities turn up, storms keep clients home — plan around it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2355"
+      "src/ui/ui.ts:2361"
     ],
     "args": []
   },
@@ -6137,7 +6137,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/common.ts:87",
-      "src/ui/ui.ts:2107"
+      "src/ui/ui.ts:2113"
     ],
     "args": [
       "n"
@@ -6341,8 +6341,8 @@
       "src/ui/apps/phone.ts:31",
       "src/ui/apps/phone.ts:98",
       "src/ui/shell.ts:64",
-      "src/ui/ui.ts:1517",
-      "src/ui/ui.ts:1541"
+      "src/ui/ui.ts:1522",
+      "src/ui/ui.ts:1546"
     ],
     "args": []
   },
@@ -6417,7 +6417,7 @@
     "source": "Missed call",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1558"
+      "src/ui/ui.ts:1563"
     ],
     "args": []
   },
@@ -6783,7 +6783,7 @@
     "source": "New connection",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1588"
+      "src/ui/ui.ts:1593"
     ],
     "args": []
   },
@@ -6791,7 +6791,7 @@
     "source": "New contact: {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1570"
+      "src/ui/ui.ts:1575"
     ],
     "args": [
       "name"
@@ -6860,7 +6860,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:122",
-      "src/ui/ui.ts:1605"
+      "src/ui/ui.ts:1610"
     ],
     "args": []
   },
@@ -6902,7 +6902,7 @@
     "source": "Next day ›",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2302"
+      "src/ui/ui.ts:2308"
     ],
     "args": []
   },
@@ -7143,7 +7143,7 @@
     "source": "No save found",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1245"
+      "src/ui/ui.ts:1250"
     ],
     "args": []
   },
@@ -7151,7 +7151,7 @@
     "source": "No save yet",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1319"
+      "src/ui/ui.ts:1324"
     ],
     "args": []
   },
@@ -7210,7 +7210,7 @@
     "source": "No venue here has a free slot.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:812"
+      "src/ui/ui.ts:817"
     ],
     "args": []
   },
@@ -7218,7 +7218,7 @@
     "source": "No venue here has room for more staff.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:822"
+      "src/ui/ui.ts:827"
     ],
     "args": []
   },
@@ -7497,7 +7497,7 @@
     "source": "Objective complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1478"
+      "src/ui/ui.ts:1483"
     ],
     "args": []
   },
@@ -7505,7 +7505,7 @@
     "source": "Objective failed",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1478"
+      "src/ui/ui.ts:1483"
     ],
     "args": []
   },
@@ -7566,7 +7566,7 @@
     "source": "OK",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2246"
+      "src/ui/ui.ts:2252"
     ],
     "args": []
   },
@@ -7620,7 +7620,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/music.ts:88",
-      "src/ui/ui.ts:2323"
+      "src/ui/ui.ts:2329"
     ],
     "args": []
   },
@@ -7668,7 +7668,7 @@
     "source": "Open ledger",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2301"
+      "src/ui/ui.ts:2307"
     ],
     "args": []
   },
@@ -7952,7 +7952,7 @@
     "source": "Pay, morale, time off, staff and legal. Keep people rested, paid and safe or they quit.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2359"
+      "src/ui/ui.ts:2365"
     ],
     "args": []
   },
@@ -8131,7 +8131,7 @@
       "src/ui/apps/index.ts:55",
       "src/ui/apps/index.ts:57",
       "src/ui/help/pane.ts:35",
-      "src/ui/ui.ts:1558"
+      "src/ui/ui.ts:1563"
     ],
     "args": []
   },
@@ -8139,7 +8139,7 @@
     "source": "Phone · Messages",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2350"
+      "src/ui/ui.ts:2356"
     ],
     "args": []
   },
@@ -8554,7 +8554,7 @@
     "source": "Recruit companions and support staff: receptionists read clients, security protects, cleaners maintain.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2358"
+      "src/ui/ui.ts:2364"
     ],
     "args": []
   },
@@ -8632,9 +8632,9 @@
       "src/ui/apps/index.ts:91",
       "src/ui/apps/index.ts:93",
       "src/ui/help/pane.ts:38",
-      "src/ui/ui.ts:1569",
-      "src/ui/ui.ts:1587",
-      "src/ui/ui.ts:2353"
+      "src/ui/ui.ts:1574",
+      "src/ui/ui.ts:1592",
+      "src/ui/ui.ts:2359"
     ],
     "args": []
   },
@@ -8747,7 +8747,7 @@
     "source": "Reply sent",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1064"
+      "src/ui/ui.ts:1069"
     ],
     "args": []
   },
@@ -8809,8 +8809,8 @@
     "source": "Restart",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1255",
-      "src/ui/ui.ts:2405"
+      "src/ui/ui.ts:1260",
+      "src/ui/ui.ts:2411"
     ],
     "args": []
   },
@@ -8826,7 +8826,7 @@
     "source": "Restart and start a new game?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1251"
+      "src/ui/ui.ts:1256"
     ],
     "args": []
   },
@@ -9053,7 +9053,7 @@
     "source": "Saved at {time}, Day {day}.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1233"
+      "src/ui/ui.ts:1238"
     ],
     "args": [
       "day",
@@ -9357,7 +9357,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:169",
-      "src/ui/ui.ts:1310"
+      "src/ui/ui.ts:1315"
     ],
     "args": []
   },
@@ -9683,7 +9683,7 @@
     "source": "Stay",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1274"
+      "src/ui/ui.ts:1279"
     ],
     "args": []
   },
@@ -9709,7 +9709,7 @@
     "source": "Stop code: {code}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2402"
+      "src/ui/ui.ts:2408"
     ],
     "args": [
       "code"
@@ -9926,7 +9926,7 @@
     "source": "Tap an app on the taskbar to open it, and again to go back to the city · drag the city with one finger to pan, two fingers to pinch-zoom and turn · pinch out all the way for the City plan",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2367"
+      "src/ui/ui.ts:2373"
     ],
     "args": []
   },
@@ -9950,7 +9950,7 @@
     "source": "Task view",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2362"
+      "src/ui/ui.ts:2368"
     ],
     "args": []
   },
@@ -10051,7 +10051,7 @@
     "source": "That didn’t work",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:651"
+      "src/ui/ui.ts:656"
     ],
     "args": []
   },
@@ -10190,7 +10190,7 @@
     "source": "The shredder is empty.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1311"
+      "src/ui/ui.ts:1316"
     ],
     "args": []
   },
@@ -10198,7 +10198,7 @@
     "source": "The story arrives by email. Some messages ask you to decide — reply to choose. Staff requests land here too.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2351"
+      "src/ui/ui.ts:2357"
     ],
     "args": []
   },
@@ -10425,7 +10425,7 @@
     "source": "To {name}: “{reply}”",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1064"
+      "src/ui/ui.ts:1069"
     ],
     "args": [
       "name",
@@ -10507,7 +10507,7 @@
     "source": "Tomorrow at dusk, it’s over. One way or another.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1124"
+      "src/ui/ui.ts:1129"
     ],
     "args": []
   },
@@ -10859,7 +10859,7 @@
     "source": "VelvetOS Security · Threat report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2255"
+      "src/ui/ui.ts:2261"
     ],
     "args": []
   },
@@ -10985,7 +10985,7 @@
     "source": "Walk away",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1273"
+      "src/ui/ui.ts:1278"
     ],
     "args": []
   },
@@ -11001,7 +11001,7 @@
     "source": "Walk away?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1269"
+      "src/ui/ui.ts:1274"
     ],
     "args": []
   },
@@ -11045,7 +11045,7 @@
     "source": "Watch the heat in the system tray — when it climbs, <b>lay low</b> from Quick settings. Every morning at 06:00 your <b>closing report</b> pops up; the next day starts when you’re ready.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2364"
+      "src/ui/ui.ts:2370"
     ],
     "args": []
   },
@@ -11102,7 +11102,7 @@
     "source": "Welcome",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2280"
+      "src/ui/ui.ts:2286"
     ],
     "args": []
   },
@@ -11118,7 +11118,7 @@
     "source": "Welcome to VelvetOS",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2348"
+      "src/ui/ui.ts:2354"
     ],
     "args": []
   },
@@ -11261,7 +11261,7 @@
     "source": "Wipe everything, leave the keys on the desk and take the last train out with {cash}. Your story ends here, and this game with it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1270"
+      "src/ui/ui.ts:1275"
     ],
     "args": [
       "cash"
@@ -11559,7 +11559,7 @@
     "source": "Your balance and every transaction. Send money to your team and to people in the story. A red dot means new activity.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2354"
+      "src/ui/ui.ts:2360"
     ],
     "args": []
   },
@@ -11575,7 +11575,7 @@
     "source": "Your books. End three midnights in a row in the red and you’re bankrupt.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2361"
+      "src/ui/ui.ts:2367"
     ],
     "args": []
   },
@@ -11591,7 +11591,7 @@
     "source": "Your current empire and its save will be lost.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1252"
+      "src/ui/ui.ts:1257"
     ],
     "args": []
   },
@@ -11615,7 +11615,7 @@
     "source": "Your empire ran into a problem and needs to restart. We’re just collecting some error info, and then you can start over.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2395"
+      "src/ui/ui.ts:2401"
     ],
     "args": []
   },
@@ -11708,7 +11708,7 @@
     "source": "Your story notebook: the current chapter and its objectives, the people in your story and how far they trust you, and every decision you’ve made.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2352"
+      "src/ui/ui.ts:2358"
     ],
     "args": []
   },
@@ -25383,12 +25383,14 @@
     "domain": "story",
     "refs": [
       "config/endings.ts lone-wolf.screen.blockers[1]",
-      "config/plans/rustport.ts landmarks.herald"
+      "config/plans/rustport.ts landmarks.herald",
+      "config/bills.ts herald.title"
     ],
     "args": [],
     "notes": [
       "An app or company name that refuses to let the computer shut down.",
-      "A landmark (station, hall, newspaper, club…) printed on the city map."
+      "A landmark (station, hall, newspaper, club…) printed on the city map.",
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
   "The old cranes lean over the harbour like they always knew my plan.": {
@@ -30894,6 +30896,17 @@
     ],
     "args": []
   },
+  "A message from Precinct 9": {
+    "source": "A message from Precinct 9",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts hat.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "A quiet unit above a laundromat. Low profile, one room.": {
     "source": "A quiet unit above a laundromat. Low profile, one room.",
     "domain": "world",
@@ -30901,6 +30914,17 @@
       "config/venues.ts apartment.desc"
     ],
     "args": []
+  },
+  "Above the laundry, across the hall from 4B. Warm in winter. Warm in summer. Quiet by day.": {
+    "source": "Above the laundry, across the hall from 4B. Warm in winter. Warm in summer. Quiet by day.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts room.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
   },
   "Anchor Circle": {
     "source": "Anchor Circle",
@@ -30962,6 +30986,17 @@
     ],
     "args": []
   },
+  "Before you have to. Harbour steps, every morning at six. In this town it’s a practical skill.": {
+    "source": "Before you have to. Harbour steps, every morning at six. In this town it’s a practical skill.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts swim.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Bells on Sunday, whispers the rest of the week": {
     "source": "Bells on Sunday, whispers the rest of the week",
     "domain": "world",
@@ -30995,6 +31030,17 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Bon voyage, Velma!": {
+    "source": "Bon voyage, Velma!",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts farewell.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Brick walk-ups and the council chamber": {
     "source": "Brick walk-ups and the council chamber",
     "domain": "world",
@@ -31017,6 +31063,17 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Can you whistle?": {
+    "source": "Can you whistle?",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts whistle.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Cannery Row": {
     "source": "Cannery Row",
     "domain": "world",
@@ -31026,6 +31083,17 @@
     "args": [],
     "notes": [
       "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Cargo does not walk. If you see it walking, look at the sea until it has finished.": {
+    "source": "Cargo does not walk. If you see it walking, look at the sea until it has finished.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts cargo.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "Cathedral Close": {
@@ -31099,6 +31167,17 @@
     "args": [],
     "notes": [
       "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "City of Rustport, By-law 12": {
+    "source": "City of Rustport, By-law 12",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts nobills.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
   "Classifieds board": {
@@ -31200,6 +31279,17 @@
       "A park, beach, square or quay on the city map."
     ]
   },
+  "COUNCIL DENIES IT. Reporters had not asked anything yet.": {
+    "source": "COUNCIL DENIES IT. Reporters had not asked anything yet.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts denies.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Counting houses, now galleries and wine bars": {
     "source": "Counting houses, now galleries and wine bars",
     "domain": "world",
@@ -31279,6 +31369,17 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "Crypto & Coffee Summit": {
+    "source": "Crypto & Coffee Summit",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts crypto.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Discreet Apartment": {
     "source": "Discreet Apartment",
     "domain": "world",
@@ -31288,6 +31389,61 @@
     "args": [],
     "notes": [
       "Kind of venue."
+    ]
+  },
+  "Do not feed the gulls": {
+    "source": "Do not feed the gulls",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts gulls.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Dockers’ Union, Local 9": {
+    "source": "Dockers’ Union, Local 9",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts cargo.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Dot’s Diner": {
+    "source": "Dot’s Diner",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts dots.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Dr. Blum, Optician": {
+    "source": "Dr. Blum, Optician",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts eyes.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Drive it home tonight! Miss a payment and so will we.": {
+    "source": "Drive it home tonight! Miss a payment and so will we.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts auto.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "Earn $1,000,000 in total house income": {
@@ -31367,6 +31523,17 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "Ferry timetable": {
+    "source": "Ferry timetable",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts ferry.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Fishing shacks on stilts": {
     "source": "Fishing shacks on stilts",
     "domain": "world",
@@ -31387,6 +31554,50 @@
     "args": [],
     "notes": [
       "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Flirtr": {
+    "source": "Flirtr",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts flirtr.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "FOG ROLLS IN, NOBODY SAW IT. Eleven witnesses agree.": {
+    "source": "FOG ROLLS IN, NOBODY SAW IT. Eleven witnesses agree.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts fog.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Found: forty radios": {
+    "source": "Found: forty radios",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts radios.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Found: one cat": {
+    "source": "Found: one cat",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts foundcat.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
   "Founders Circle": {
@@ -31482,6 +31693,17 @@
     ],
     "args": []
   },
+  "Get away from it all. One-way tickets are half price, and we don’t need a name.": {
+    "source": "Get away from it all. One-way tickets are half price, and we don’t need a name.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts cruise.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Glass towers that never switch the lights off": {
     "source": "Glass towers that never switch the lights off",
     "domain": "world",
@@ -31539,6 +31761,28 @@
       "A landmark (station, hall, newspaper, club…) printed on the city map."
     ]
   },
+  "Grey, an ear and a half. Answers to “Deposit”. He doesn’t owe me anything. I just want him back.": {
+    "source": "Grey, an ear and a half. Answers to “Deposit”. He doesn’t owe me anything. I just want him back.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts lostcat.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Grey, an ear and a half. He walked in, looked around and sat on the rent. He lives here now. Please stop calling.": {
+    "source": "Grey, an ear and a half. He walked in, looked around and sat on the rent. He lives here now. Please stop calling.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts foundcat.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Gritty harbor town": {
     "source": "Gritty harbor town",
     "domain": "world",
@@ -31567,6 +31811,28 @@
     "args": [],
     "notes": [
       "A roundabout or plaza on the city map."
+    ]
+  },
+  "Harbor Cruise Lines": {
+    "source": "Harbor Cruise Lines",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts cruise.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Harbor Hill Savings & Loan": {
+    "source": "Harbor Hill Savings & Loan",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts mortgage.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
   "Harbour Quay": {
@@ -31659,6 +31925,17 @@
       "A goal / achievement."
     ]
   },
+  "Hot coffee, no questions. The booth at the back is always taken. Please don’t look at it.": {
+    "source": "Hot coffee, no questions. The booth at the back is always taken. Please don’t look at it.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts dots.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Hotel Row": {
     "source": "Hotel Row",
     "domain": "world",
@@ -31708,6 +31985,17 @@
     ],
     "args": []
   },
+  "Information. About anything, really. Also a typewriter ribbon, and a night sergeant who can spell. Ask for Vice, Precinct 9.": {
+    "source": "Information. About anything, really. Also a typewriter ribbon, and a night sergeant who can spell. Ask for Vice, Precinct 9.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts wanted.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Invite-only. Few inquiries, but wealthy and mostly vetted.": {
     "source": "Invite-only. Few inquiries, but wealthy and mostly vetted.",
     "domain": "world",
@@ -31715,6 +32003,17 @@
       "config/platforms.ts velvet.desc"
     ],
     "args": []
+  },
+  "Is your neighbour having fun?": {
+    "source": "Is your neighbour having fun?",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts neighbour.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
   },
   "Ivy Court": {
     "source": "Ivy Court",
@@ -31725,6 +32024,17 @@
     "args": [],
     "notes": [
       "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Join the Nimbus family! Some relatives may be let go. Underneath, in ballpoint: “They still have my mug.”": {
+    "source": "Join the Nimbus family! Some relatives may be let go. Underneath, in ballpoint: “They still have my mug.”",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts nimbus.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "Kingsgate": {
@@ -31782,6 +32092,39 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Learn to swim": {
+    "source": "Learn to swim",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts swim.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Like new. This advertisement was paid for by the neighbours.": {
+    "source": "Like new. This advertisement was paid for by the neighbours.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts trumpet.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Little Anchors Daycare": {
+    "source": "Little Anchors Daycare",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts daycare.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Lofts in the old textile mills": {
     "source": "Lofts in the old textile mills",
     "domain": "world",
@@ -31804,6 +32147,28 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Lost: one cat": {
+    "source": "Lost: one cat",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts lostcat.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Lost: small black book": {
+    "source": "Lost: small black book",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts book.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Lumen City": {
     "source": "Lumen City",
     "domain": "world",
@@ -31824,6 +32189,17 @@
     "args": [],
     "notes": [
       "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "MAN PAYS BILL ON TIME. Police are looking into it.": {
+    "source": "MAN PAYS BILL ON TIME. Police are looking into it.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts paid.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "Mango Row": {
@@ -31925,6 +32301,28 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "Money today. Tomorrow we can discuss tomorrow. We never forget a face, an address or a window.": {
+    "source": "Money today. Tomorrow we can discuss tomorrow. We never forget a face, an address or a window.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts cash.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Must be quick, discreet and able to spell. The last one put the name up before anybody had said yes.": {
+    "source": "Must be quick, discreet and able to spell. The last one put the name up before anybody had said yes.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts painter.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Name badges, expense accounts, lonely salesmen": {
     "source": "Name badges, expense accounts, lonely salesmen",
     "domain": "world",
@@ -31953,6 +32351,28 @@
     "args": [],
     "notes": [
       "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Night work near the docks, mostly standing still. Bring your own corner.": {
+    "source": "Night work near the docks, mostly standing still. Bring your own corner.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts whistle.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Nimbus Labs is hiring": {
+    "source": "Nimbus Labs is hiring",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts nimbus.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
   "North Shore": {
@@ -31986,6 +32406,17 @@
     "args": [],
     "notes": [
       "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Nothing happens here on Fridays at midnight. Please stop coming to watch.": {
+    "source": "Nothing happens here on Fridays at midnight. Please stop coming to watch.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts pier.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "Offices by day, empty canyons by night": {
@@ -32141,6 +32572,28 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "Pay your bill, or enjoy the stars. Final notices are delivered by candlelight.": {
+    "source": "Pay your bill, or enjoy the stars. Final notices are delivered by candlelight.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts stars.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Pell & Daughter, Glaziers": {
+    "source": "Pell & Daughter, Glaziers",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts glass.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "People who walk in off the street. Comes from venues with street presence.": {
     "source": "People who walk in off the street. Comes from venues with street presence.",
     "domain": "world",
@@ -32148,6 +32601,28 @@
       "config/platforms.ts walkin.desc"
     ],
     "args": []
+  },
+  "Pick-up is at six. After six we charge by the minute, and the children do the counting.": {
+    "source": "Pick-up is at six. After six we charge by the minute, and the children do the counting.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts daycare.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Pier Nine": {
+    "source": "Pier Nine",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts pier.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
   },
   "Pink stucco, sea views and room service at 3 a.m.": {
     "source": "Pink stucco, sea views and room service at 3 a.m.",
@@ -32158,6 +32633,17 @@
     "args": [],
     "notes": [
       "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Posting notices is forbidden. For details, see the other notices.": {
+    "source": "Posting notices is forbidden. For details, see the other notices.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts nobills.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "Precinct 9": {
@@ -32213,6 +32699,17 @@
     "args": [],
     "notes": [
       "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Re-elect Dale Purdy": {
+    "source": "Re-elect Dale Purdy",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts purdy.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
   "Reach 60 reputation in any city": {
@@ -32282,6 +32779,17 @@
       "config/staff.ts cleaner.desc"
     ],
     "args": []
+  },
+  "Room to let, 14 Dockside Row": {
+    "source": "Room to let, 14 Dockside Row",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts room.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
   },
   "Ropewalk": {
     "source": "Ropewalk",
@@ -32360,6 +32868,28 @@
       "Fictional city. Translate or transliterate, and keep it the same everywhere (see glossary)."
     ]
   },
+  "Rustport Auto Credit": {
+    "source": "Rustport Auto Credit",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts auto.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Rustport Power & Light": {
+    "source": "Rustport Power & Light",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts stars.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Salon Lumière": {
     "source": "Salon Lumière",
     "domain": "world",
@@ -32382,6 +32912,17 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "Say nothing. Then come and say it to us. The first ten minutes are free, so talk fast.": {
+    "source": "Say nothing. Then come and say it to us. The first ten minutes are free, so talk fast.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts lawyer.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Security": {
     "source": "Security",
     "domain": "world",
@@ -32391,6 +32932,28 @@
     "args": [],
     "notes": [
       "Job title."
+    ]
+  },
+  "Seen too much? One visit and you won’t be able to describe a thing. Witnesses half price.": {
+    "source": "Seen too much? One visit and you won’t be able to describe a thing. Witnesses half price.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts eyes.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Sentimental value. Large reward, no questions, no answers either. Underneath, in four different hands: “Mine.”": {
+    "source": "Sentimental value. Large reward, no questions, no answers either. Underneath, in four different hands: “Mine.”",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts book.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "Serve 30 clients": {
@@ -32404,6 +32967,28 @@
       "A goal / achievement."
     ]
   },
+  "She’s real. Probably. Some of our members are police officers. They’re lonely too.": {
+    "source": "She’s real. Probably. Some of our members are police officers. They’re lonely too.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts flirtr.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Sign painter wanted": {
+    "source": "Sign painter wanted",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts painter.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Social app": {
     "source": "Social app",
     "domain": "world",
@@ -32413,6 +32998,17 @@
     "args": [],
     "notes": [
       "Kind of advertising platform."
+    ]
+  },
+  "Somebody has to. Paid for by the friends of Dale Purdy. A list of friends is available for a small contribution.": {
+    "source": "Somebody has to. Paid for by the friends of Dale Purdy. A list of friends is available for a small contribution.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts purdy.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "Sorrel & Sons": {
@@ -32426,6 +33022,17 @@
       "A landmark (station, hall, newspaper, club…) printed on the city map."
     ]
   },
+  "Sorrel & Sons, Private Lending": {
+    "source": "Sorrel & Sons, Private Lending",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts cash.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Southgate": {
     "source": "Southgate",
     "domain": "world",
@@ -32435,6 +33042,17 @@
     "args": [],
     "notes": [
       "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "St. Brigid’s Hospital": {
+    "source": "St. Brigid’s Hospital",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts hospital.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
   "Stalls by day, neon by night": {
@@ -32448,6 +33066,17 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Stay for the weather. Somebody has added in pencil: “and the trouble.”": {
+    "source": "Stay for the weather. Somebody has added in pencil: “and the trouble.”",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts visit.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Sunset Strip": {
     "source": "Sunset Strip",
     "domain": "world",
@@ -32459,6 +33088,17 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "Tell Precinct 9. The Vice desk is up all night, strictly for work.": {
+    "source": "Tell Precinct 9. The Vice desk is up all night, strictly for work.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts neighbour.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Tenements on the wrong side of the tracks": {
     "source": "Tenements on the wrong side of the tracks",
     "domain": "world",
@@ -32468,6 +33108,28 @@
     "args": [],
     "notes": [
       "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Thank you for the rent, the doctor and the bail. We’re keeping your chair. There’s no name on it, only lipstick.": {
+    "source": "Thank you for the rent, the doctor and the bail. We’re keeping your chair. There’s no name on it, only lipstick.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts thanks.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "The 11.40 will leave at 11.40 if the fog can find it. The fog always leaves on time.": {
+    "source": "The 11.40 will leave at 11.40 if the fog can find it. The fog always leaves on time.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts ferry.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "The deepest pockets in the country — and a mayor running on zero tolerance.": {
@@ -32533,6 +33195,28 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "The future of money! Entry at the door, cash only.": {
+    "source": "The future of money! Entry at the door, cash only.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts crypto.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "The laundry at 14 Dockside Row": {
+    "source": "The laundry at 14 Dockside Row",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts laundry.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "The Links": {
     "source": "The Links",
     "domain": "world",
@@ -32579,6 +33263,19 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "The Nightly Herald, late edition": {
+    "source": "The Nightly Herald, late edition",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts fog.title",
+      "config/bills.ts denies.title",
+      "config/bills.ts paid.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "The Regent Club": {
     "source": "The Regent Club",
     "domain": "world",
@@ -32612,6 +33309,50 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "There are no undercover officers on this street. If you don’t believe us, ask the man in the hat.": {
+    "source": "There are no undercover officers on this street. If you don’t believe us, ask the man in the hat.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts hat.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "They fell out of a window. The same window. The owner may collect them from Sorrel & Sons, with a very good explanation.": {
+    "source": "They fell out of a window. The same window. The owner may collect them from Sorrel & Sons, with a very good explanation.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts radios.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "They remember faces. So does the Harbour Office.": {
+    "source": "They remember faces. So does the Harbour Office.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts gulls.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "To V.": {
+    "source": "To V.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts thanks.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
   "Tourists, conventions and packed weekends. Wallets open wide on vacation.": {
     "source": "Tourists, conventions and packed weekends. Wallets open wide on vacation.",
     "domain": "world",
@@ -32640,6 +33381,28 @@
     "args": [],
     "notes": [
       "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Trumpet for sale": {
+    "source": "Trumpet for sale",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts trumpet.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Twenty years, no refunds. Drinks at the Harbor Tavern from nine. The guest of honour has already left.": {
+    "source": "Twenty years, no refunds. Drinks at the Harbor Tavern from nine. The guest of honour has already left.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts farewell.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "Umbrellas, lifeguards and sunburn": {
@@ -32732,6 +33495,28 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Visit Rustport": {
+    "source": "Visit Rustport",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts visit.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Visiting hours: two to four. Billing hours: all of them.": {
+    "source": "Visiting hours: two to four. Billing hours: all of them.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts hospital.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Walk-ups, laundromats and night buses": {
     "source": "Walk-ups, laundromats and night buses",
     "domain": "world",
@@ -32741,6 +33526,28 @@
     "args": [],
     "notes": [
       "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Wanted": {
+    "source": "Wanted",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts wanted.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "We get out wine, ink, lipstick and most alibis. The footsteps upstairs are nothing to do with us.": {
+    "source": "We get out wine, ink, lipstick and most alibis. The footsteps upstairs are nothing to do with us.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts laundry.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "West End": {
@@ -32787,6 +33594,28 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Whitfield & Associates LLP": {
+    "source": "Whitfield & Associates LLP",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts lawyer.title"
+    ],
+    "args": [],
+    "notes": [
+      "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Windows broken? We’ll be there in ten minutes. We are usually already on our way. Recommended by Sorrel & Sons.": {
+    "source": "Windows broken? We’ll be there in ten minutes. We are usually already on our way. Recommended by Sorrel & Sons.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts glass.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
   "Word of mouth": {
     "source": "Word of mouth",
     "domain": "world",
@@ -32815,6 +33644,28 @@
     "args": [],
     "notes": [
       "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "You did it. We print it. Five cents a night, or ten to find out who told us.": {
+    "source": "You did it. We print it. Five cents a night, or ten to find out who told us.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts herald.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Your home is our favourite home. We drive past it quite often.": {
+    "source": "Your home is our favourite home. We drive past it quite often.",
+    "domain": "world",
+    "refs": [
+      "config/bills.ts mortgage.text"
+    ],
+    "args": [],
+    "notes": [
+      "What a street poster says. Dry humour; keep it short."
     ]
   },
   "\"You get paid when I get what I want.\"": {

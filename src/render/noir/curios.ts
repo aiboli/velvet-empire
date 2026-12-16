@@ -166,15 +166,14 @@ function fireBarrel(s: Site, x: number, z: number) {
   p.emit(x, 0.6, z, { color: 0xff8a3a, tag, pool: 4.2, power: 0.85, halo: 1.4 });
 }
 
-/** A board fence with bills pasted on it. */
+/** A board fence, the first place anyone pastes a bill (billPosting.ts). */
 function hoarding(s: Site, f: Face, s0: number, s1: number, h: number, color: number) {
   const { p, g, rng } = s;
   g.surf(SURF.wood);
   for (let a = s0; a < s1 - 0.02; a += 0.62) f.box(g, a, Math.min(s1, a + 0.59), 0.03, h + rng.range(-0.05, 0.05), -0.07, 0, shade(color, rng.range(0.82, 1.08)));
   g.surf(SURF.plain);
   if (s1 > s0) f.box(g, s0, s1, h * 0.86, h * 0.86 + 0.1, 0, 0.04, shade(color, 0.7));
-  const bills: CurioSign[] = ['posterA', 'posterB', 'posterC', 'posterD'];
-  for (let a = s0 + 0.3, i = rng.int(0, 3); a + 0.86 < s1; a += rng.range(0.98, 1.8), i++) sign(p, f, bills[i % 4], a, a + 0.84, 0.42, 1.68, 0.012, tags.none);
+  if (s1 - s0 > 1) p.bare('boards', f.side, s0 + 0.1, s1 - 0.1, 0.35, h * 0.86, f.plane);
 }
 
 // ------------------------------------------------------------------------------- buildings

@@ -17,6 +17,7 @@ import { CALLS } from '../src/config/calls';
 import { CONTACTS, TIES } from '../src/config/relationships';
 import { FAVORS, FAVOR_MAILS, PERKS } from '../src/config/favors';
 import { TRACKS } from '../src/config/music';
+import { BILLS } from '../src/config/bills';
 import { CITIES } from '../src/config/cities';
 import { PLAN_DEFS } from '../src/config/plans';
 import { VENUE_TYPES } from '../src/config/venues';
@@ -261,6 +262,12 @@ export function collectData(add: Add) {
       add(p.rail.name, 'world', `${ref} rail`, 'A railway line on the city map.');
       if (p.rail.station) add(p.rail.station.name, 'world', `${ref} rail.station`, 'A railway station.');
     }
+  }
+
+  // ---- Posters, notices and small ads in Rustport's streets
+  for (const [id, b] of Object.entries(BILLS)) {
+    add(b.title, 'world', `config/bills.ts ${id}.title`, 'Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated.');
+    add(b.text, 'world', `config/bills.ts ${id}.text`, 'What a street poster says. Dry humour; keep it short.');
   }
   for (const [id, v] of Object.entries(VENUE_TYPES)) {
     add(v.name, 'world', `config/venues.ts ${id}.name`, 'Kind of venue.');

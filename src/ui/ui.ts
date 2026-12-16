@@ -43,6 +43,7 @@ import { desktopIcons, notificationCenter, quickSettings, sourceOf, startMenu, t
 import type { AppId, Ctx, FlyoutId, PhoneBanner, UIState } from './state';
 import { WindowManager } from './wm';
 import { CityMap } from './cityMap';
+import { BillCard } from './billCard';
 import { StreetLabels } from './streetLabels';
 import { getPlan } from '../plan/build';
 import type { Pt } from '../plan/types';
@@ -221,6 +222,8 @@ export class UI {
   private mapTimer = 0;
   /** District, street and landmark names over the 3D streets. */
   private streetLabels!: StreetLabels;
+  /** A street poster, close up. */
+  private billCard!: BillCard;
   /** The Relationships app was on screen at the last render (its "new" marks reset when it comes back). */
   private relShown = false;
   private el!: {
@@ -292,6 +295,7 @@ export class UI {
     onLocaleChange(() => {
       this.labelHtml = [];
       this.streetLabels.rebuild(getPlan(this.game.state.currentCityId));
+      this.billCard.relabel();
       this.lotsDirty = true;
       this.wm.relabel();
       this.subs.relabel();
@@ -384,6 +388,7 @@ export class UI {
     sl.className = 'labels sl-layer';
     this.el.labels.before(sl);
     this.streetLabels = new StreetLabels(sl, this.world);
+    this.billCard = new BillCard(sl, this.world);
     this.streetLabels.setCity(getPlan(this.game.state.currentCityId));
   }
 
@@ -1760,6 +1765,7 @@ export class UI {
       this.updateLabels();
       this.streetLabels.update();
     }
+    this.billCard.update();
     if (this.confirmTimer > 0) {
       this.confirmTimer -= dt;
       if (this.confirmTimer <= 0) {
