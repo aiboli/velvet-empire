@@ -1,5 +1,6 @@
-import { add, closestOnSeg, dist, dot, inAny, lerp, mul, norm, right, sub } from '../plan/geom';
+import { add, closestOnSeg, cross, dist, dot, inAny, lerp, mul, norm, right, sub } from '../plan/geom';
 import { buildFootpaths } from '../plan/footpaths';
+import { closedJunctions } from '../plan/streets';
 import type { CityPlan, PlanEdge, Pt } from '../plan/types';
 
 /**
@@ -36,6 +37,8 @@ const CROSSING = 3.5;
 const CAR_HALF = 2;
 /** A car turning round in the street first runs on this far. */
 const RUN_ON = 2.5;
+/** A driver goes this much further round before turning back at a circle. */
+const TURN_BACK = 12;
 /** Points on a U-turn's half circle. */
 const TURN_STEPS = 10;
 
@@ -43,8 +46,11 @@ export class RoadRouter {
   private kerbs = new Map<number, RoadStop | null>();
   private cache = new Map<string, Route | null>();
   private stopClearance = new Map<number, number>();
+  /** The junctions a planted median runs through. */
+  private planted: Set<Pt>;
 
   constructor(private plan: CityPlan) {
+    this.planted = new Set([...closedJunctions(plan)].map(id => plan.nodes[id].p));
     if (plan.id === 'rustport') for (const crossing of buildFootpaths(plan).crossings) {
       const node = plan.nodes[crossing.node];
       this.stopClearance.set(crossing.edge * 2 + Number(plan.edges[crossing.edge].b === node.id),
@@ -158,9 +164,22 @@ export class RoadRouter {
     return measure(pts);
   }
 
-  /** The shortest way by road between two kerbs (Dijkstra over the junctions): centre-line points and the road under each stretch. */
+  /** Whether a car arriving at a junction by one street may leave by another. Where a boulevard's
+   * median runs through, it can only go straight on or turn right, and it turns back at a circle. */
+  private mayTurn(node: number, from: number, to: number): boolean {
+    const { nodes, edges, roads, islands } = this.plan;
+    const planted = (id: number) => roads[edges[id].road].breaks !== null;
+    if (from === to) return planted(from) && islands.some(i => dist(i.c, nodes[node].p) < 1);
+    if (!closedJunctions(this.plan).has(node)) return true;
+    const away = (id: number) => sub(nodes[edges[id].a === node ? edges[id].b : edges[id].a].p, nodes[node].p);
+    if (planted(from)) return planted(to) || dot(right(away(from)), away(to)) < 0;
+    return planted(to) && dot(right(away(to)), away(from)) > 0;
+  }
+
+  /** The shortest way by road between two kerbs (Dijkstra over the streets, each taken in one
+   * direction, so turns can be ruled out): centre-line points and the road under each stretch. */
   private centreLine(A: RoadStop, B: RoadStop): { pts: Pt[]; widths: number[] } | null {
-    const { nodes, edges } = this.plan;
+    const { nodes, edges, roads: named } = this.plan;
     const pAt = (k: RoadStop) => {
       const a = nodes[k.edge.a].p;
       const b = nodes[k.edge.b].p;
@@ -169,46 +188,47 @@ export class RoadRouter {
     };
     const qA = pAt(A);
     const qB = pAt(B);
+    // Beside a planted median a car can only leave, and arrive, the way it's parked: 1 towards b, -1 towards a.
+    const heading = (k: RoadStop) => named[k.edge.road].breaks ? Math.sign(dot(k.dir, sub(nodes[k.edge.b].p, nodes[k.edge.a].p))) : 0;
+    const hA = heading(A), hB = heading(B);
     // Same street: straight along it.
-    let direct = A.edge.id === B.edge.id ? Math.abs(A.s - B.s) : Infinity;
+    const direct = A.edge.id === B.edge.id && (!hA || (hA === hB && (B.s - A.s) * hA > 0)) ? Math.abs(A.s - B.s) : Infinity;
 
-    const n = nodes.length;
+    // A street taken towards its b is edge id * 2 + 1, towards its a is id * 2.
+    const n = edges.length * 2;
     const distTo = new Float64Array(n).fill(Infinity);
     const prev = new Int32Array(n).fill(-1);
-    const prevEdge = new Int32Array(n).fill(-1);
     const heap = new MinHeap();
-    const seed = (node: number, d: number) => {
-      if (d < distTo[node]) {
-        distTo[node] = d;
-        prev[node] = -2; // reached straight from the start kerb
-        prevEdge[node] = A.edge.id;
-        heap.push(node, d);
-      }
+    const reach = (leg: number, d: number, from: number) => {
+      if (d >= distTo[leg]) return;
+      distTo[leg] = d;
+      prev[leg] = from; // -2: straight from the start kerb
+      heap.push(leg, d);
     };
-    seed(A.edge.a, A.s);
-    seed(A.edge.b, A.edge.len - A.s);
-    const goal = (node: number) => (node === B.edge.a ? B.s : node === B.edge.b ? B.edge.len - B.s : Infinity);
+    const end = (leg: number) => leg & 1 ? edges[leg >> 1].b : edges[leg >> 1].a;
+    if (hA <= 0) reach(A.edge.id * 2, A.s, -2);
+    if (hA >= 0) reach(A.edge.id * 2 + 1, A.edge.len - A.s, -2);
     let bestEnd = -1;
     let bestCost = direct;
     while (heap.size) {
-      const [u, d] = heap.pop();
-      if (d > distTo[u]) continue;
+      const [leg, d] = heap.pop();
+      if (d > distTo[leg]) continue;
       if (d >= bestCost) break;
-      const g = d + goal(u);
-      if (g < bestCost) {
-        bestCost = g;
-        bestEnd = u;
-      }
+      const u = end(leg), from = leg >> 1;
       for (const id of nodes[u].edges) {
         const e = edges[id];
-        const v = e.a === u ? e.b : e.a;
-        const nd = d + e.len;
-        if (nd < distTo[v]) {
-          distTo[v] = nd;
-          prev[v] = u;
-          prevEdge[v] = id;
-          heap.push(v, nd);
+        if (id === from && !named[e.road].breaks) continue;
+        if (!this.mayTurn(u, from, id)) continue;
+        const start = d + (id === from ? TURN_BACK : 0);
+        const ahead = e.a === u ? 1 : 0;
+        if (id === B.edge.id && (!hB || (hB > 0) === (ahead === 1))) {
+          const g = start + (ahead ? B.s : B.edge.len - B.s);
+          if (g < bestCost) {
+            bestCost = g;
+            bestEnd = leg;
+          }
         }
+        reach(id * 2 + ahead, start + e.len, leg);
       }
     }
     if (bestEnd < 0) {
@@ -217,10 +237,9 @@ export class RoadRouter {
     }
     const chain: number[] = [];
     const roads: number[] = [];
-    for (let u = bestEnd; u >= 0; u = prev[u]) {
-      chain.push(u);
-      roads.push(prevEdge[u]);
-      if (prev[u] === -2) break;
+    for (let leg = bestEnd; leg >= 0; leg = prev[leg]) {
+      chain.push(end(leg));
+      roads.push(leg >> 1);
     }
     chain.reverse();
     roads.reverse();
@@ -244,21 +263,61 @@ export class RoadRouter {
     // Pulling out: a U-turn first when the way out is behind the car.
     const first = seg(0);
     if (dot(first, A.dir) < 0) out.push(...uTurn(add(A.spot, mul(A.dir, RUN_ON)), A.dir, A.off));
+    /** Where the last bend began in `out`, and the straight stretch after it. */
+    let bend = 1, stretch = 1;
+    /** After a turn beside the median: the way ahead starts here, not before. */
+    let past: { p: Pt; d: Pt } | null = null;
+    const push = (p: Pt) => {
+      if (past && dot(sub(p, past.p), past.d) < 0) return;
+      past = null;
+      out.push(p);
+    };
     for (let i = 1; i < pts.length - 1; i++) {
       const d1 = seg(i - 1);
       const d2 = seg(i);
       const o1 = off(i - 1);
       const o2 = off(i);
+      const turn = cross(d1, d2);
+      if (this.planted.has(pts[i]) && Math.abs(turn) > 0.1) {
+        // A right turn where the median runs through: rounded between the two lanes, which meet
+        // short of the junction or past it on a skew street, so the car keeps clear of the kerb.
+        const exit = add(pts[i], o2);
+        const meet = (p: Pt, d: Pt) => add(p, mul(d, cross(sub(exit, p), d2) / cross(d, d2)));
+        let corner = meet(add(pts[i], o1), d1);
+        let from = sub(corner, mul(d1, 3));
+        while (out.length > stretch && dot(sub(out[out.length - 1], from), d1) > 0) out.pop();
+        if (i > 1 && out.length === stretch && dot(sub(out[stretch - 1], from), d1) > 0 && Math.abs(cross(seg(i - 2), d2)) > 0.1) {
+          // The street in between is too short for both bends: take them as one.
+          const before = out[bend - 1], d0 = seg(i - 2);
+          const merged = meet(before, d0);
+          if (dot(sub(merged, before), d0) > 0) {
+            out.length = bend;
+            corner = merged;
+            from = dist(before, merged) > 3 ? sub(merged, mul(d0, 3)) : before;
+          }
+        }
+        const to = add(corner, mul(d2, 3));
+        bend = out.length;
+        for (let k = 0; k <= 6; k++) {
+          const u = k / 6;
+          push(add(add(mul(from, (1 - u) * (1 - u)), mul(corner, 2 * (1 - u) * u)), mul(to, u * u)));
+        }
+        past = { p: to, d: d2 };
+        stretch = out.length;
+        continue;
+      }
       const r = Math.min(4.5, dist(pts[i - 1], pts[i]) / 2, dist(pts[i], pts[i + 1]) / 2);
       const p0 = add(sub(pts[i], mul(d1, r)), o1);
       const p2 = add(add(pts[i], mul(d2, r)), o2);
       const ctrl = add(pts[i], mul(add(o1, o2), 0.5));
       // A quadratic curve through the junction (a straight line when the road runs straight on).
       const steps = dot(d1, d2) > 0.995 ? 1 : 6;
+      if (steps > 1) bend = out.length;
       for (let k = 0; k <= steps; k++) {
         const u = k / steps;
-        out.push(add(add(mul(p0, (1 - u) * (1 - u)), mul(ctrl, 2 * (1 - u) * u)), mul(p2, u * u)));
+        push(add(add(mul(p0, (1 - u) * (1 - u)), mul(ctrl, 2 * (1 - u) * u)), mul(p2, u * u)));
       }
+      if (steps > 1) stretch = out.length;
     }
     // Pulling in: arriving on the far side, it runs past the spot and turns round to come back to it.
     const last = seg(pts.length - 2);

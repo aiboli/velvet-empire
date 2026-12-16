@@ -69,6 +69,9 @@ export const RUSTPORT_PLAN: CityPlanDef = {
       line: [[-236, -225], B0, G, C, P],
       width: 15,
       boulevard: true,
+      // Northgate's crossroads, the railway, the Old Town corner and Exchange Street. The two
+      // circles let everyone else turn round, so the trees run on past the other side streets.
+      breaks: [[-171, -162], [-122, -114], S1, X1],
       circles: [
         { at: C, r: 12, name: 'Founders Circle' },
         { at: P, r: 9, name: 'Anchor Circle' },

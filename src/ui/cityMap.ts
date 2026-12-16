@@ -1,7 +1,8 @@
 import { VENUE_TYPES } from '../config/venues';
 import { t } from '../i18n';
 import { getPlan } from '../plan/build';
-import { add, centroid, closestOnLine, dist, inPoly, intersection, mul, norm, right, sub } from '../plan/geom';
+import { add, centroid, closestOnLine, dist, inPoly, intersection, lineLength, mul, norm, pointAlong, right, sub } from '../plan/geom';
+import { getMedianRuns } from '../plan/streets';
 import type { CityPlan, Poly, Pt } from '../plan/types';
 import { nameOf, warnedRaids } from '../sim/favors';
 import type { Game } from '../sim/game';
@@ -176,15 +177,16 @@ export class CityMap {
     }
     // Boulevard trees down the medians.
     const dots: string[] = [];
-    for (const e of p.edges) {
+    const dot = (q: Pt) => dots.push(`M${(q.x - 0.55).toFixed(2)} ${q.y.toFixed(2)}a.55 .55 0 1 0 1.1 0a.55 .55 0 1 0-1.1 0`);
+    if (p.id === 'rustport') {
+      // The same unbroken rows as on the street.
+      for (const run of getMedianRuns(p)) for (let s = 1.1; s < lineLength(run) - 1; s += 2.6) dot(pointAlong(run, s).p);
+    } else for (const e of p.edges) {
       if (!p.roads[e.road].boulevard) continue;
       const A = p.nodes[e.a].p;
       const B = p.nodes[e.b].p;
       const d = norm(sub(B, A));
-      for (let s = 5; s < e.len - 5; s += 3.2) {
-        const q = add(A, mul(d, s));
-        dots.push(`M${(q.x - 0.55).toFixed(2)} ${q.y.toFixed(2)}a.55 .55 0 1 0 1.1 0a.55 .55 0 1 0-1.1 0`);
-      }
+      for (let s = 5; s < e.len - 5; s += 3.2) dot(add(A, mul(d, s)));
     }
     if (dots.length) svgEl('path', { d: dots.join(''), class: 'cm-trees' }, w);
     for (const isl of p.islands) {

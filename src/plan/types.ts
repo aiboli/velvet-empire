@@ -59,6 +59,9 @@ export interface RoadDef {
   width: number;
   /** A tree-lined boulevard with a planted median. */
   boulevard?: boolean;
+  /** The junctions where a boulevard's median opens for turning traffic. It runs unbroken past every
+   * other side street, where cars can only turn right. Left out, it opens at every junction. */
+  breaks?: XY[];
   /** Roundabouts on it: centre and radius. */
   circles?: { at: XY; r: number; name?: string }[];
 }
@@ -96,6 +99,8 @@ export interface PlanRoad {
   line: Poly;
   width: number;
   boulevard: boolean;
+  /** Where a boulevard's median opens for turning traffic; null opens it at every junction. */
+  breaks: Pt[] | null;
 }
 
 export interface PlanNode {

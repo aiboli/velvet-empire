@@ -97,6 +97,8 @@ const darken = (c: number, k: number) => new THREE.Color(c).multiplyScalar(k).ge
 const jitter = (rng: Rng, c: number, k = 0.06) => new THREE.Color(c).multiplyScalar(1 + rng.range(-k, k)).getHex();
 
 const tenementHeight = (n: number) => (n <= 1 ? 4.2 : GROUND + (n - 1) * STOREY);
+/** How high the flat roof of a tenement or a loft is. */
+export const roofHeight = (s: NoirSpec) => (s.type === 'loft' ? s.floors * LOFT_STOREY : tenementHeight(s.floors));
 
 /** Picks the noir archetype and its size for a parcel, from the plan's (city-pop) style. */
 export function planNoir(rng: Rng, style: BuildingStyle, district: string, w: number, d: number, height: number, maxH: number, lite: boolean): NoirSpec {

@@ -17,6 +17,7 @@ import { SkyDome } from '../../render/sky';
 import { daylight } from '../../render/world';
 import { Geo } from '../../render/kit/geo';
 import { planNoir, writeNoirBuilding } from '../../render/noir/buildings';
+import { writeCurio, type Curio } from '../../render/noir/curios';
 import { setNoirFog, setPlainFog } from '../../render/noir/fog';
 import { bakePools, buildCones, clock, noirMaterials, usePools } from '../../render/noir/light';
 import { NoirParts } from '../../render/noir/parts';
@@ -169,7 +170,13 @@ function build() {
 // ---------------------------------------------------------------------------- noir
 
 /** Rows of the noir kit along little streets, each row facing the street in front of it. */
-const NOIR_ROWS = ['tenements', 'tall tenements', 'stoops', 'lofts · sheds', 'far blocks', 'venues · lot', 'street'];
+const NOIR_ROWS = ['tenements', 'tall tenements', 'stoops', 'lofts · sheds', 'far blocks', 'venues · lot', 'street', 'one-offs', 'one-offs', 'one-offs'];
+/** The one-off buildings: row, middle, width and depth. */
+const ONE_OFFS: [Curio, number, number, number, number][] = [
+  ['diner', 7, 1, 11, 6.6], ['cinema', 7, 13, 10, 7], ['gas', 7, 25.5, 11, 7], ['bank', 7, 37, 8, 7],
+  ['mission', 8, -1, 6, 7], ['firehouse', 8, 7.5, 8.6, 7], ['radio', 8, 17, 7, 7], ['smokehouse', 8, 25.5, 6.4, 6.8], ['condemned', 8, 33.5, 6, 6.4], ['vacant', 8, 42.5, 9, 6.4],
+  ['frame', 9, 0, 7.4, 7], ['gasholder', 9, 12, 12, 7.4], ['gasholder', 9, 23.5, 7.4, 7.4], ['firehouse', 9, 31.5, 5.4, 6.6], ['vacant', 9, 38.5, 5.4, 5.6], ['bank', 9, 46, 5.8, 6.6],
+];
 const ROW = 17;
 const COL = 8;
 
@@ -198,6 +205,10 @@ function buildNoir(th: CityTheme) {
   for (let v = 0; v < 6; v++) put(v, 4, planNoir(rng, v === 5 ? 'warehouse' : 'walkup', districts[v], 6.2, 6.2, 8 + v * 3, 60, true));
   p.at(null);
 
+  for (const [kind, row, x, w, d] of ONE_OFFS) {
+    p.at(m.makeTranslation(x, 0, row * ROW + 3.2 - d / 2));
+    writeCurio(p, rng, { kind, w, d, maxH: 40, district: 'cannery', lite: false });
+  }
   // Street lamps on the kerb in front of every row, their arms over the road.
   for (let row = 0; row < NOIR_ROWS.length; row++) {
     for (let col = 0; col < 6; col += 2) {

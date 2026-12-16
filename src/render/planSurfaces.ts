@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import type { CityTheme } from '../config/cities';
-import { add, difference, dist, inPoly, intersection, lerp, mul, norm, offset, right, segInside, segOutside, shapes, sub, type Shape } from '../plan/geom';
+import { add, band, circle, difference, dist, inPoly, intersection, lerp, mul, norm, offset, outers, right, segInside, segOutside, shapes, sub, union, type Shape } from '../plan/geom';
 import type { CityPlan, PlanBlock, Poly, Pt } from '../plan/types';
 import { Geo } from './kit/geo';
 import { BASE_Y } from './layout';
 import { SURF } from './noir/surface';
 import { buildFootpaths } from '../plan/footpaths';
-import { CROSSWALK_HALF_DEPTH, getMedianSpans, junctionMouth } from '../plan/streets';
+import { CROSSWALK_HALF_DEPTH, getMedianRuns, getMedianSpans, junctionMouth, MEDIAN_WIDTH } from '../plan/streets';
 
 /**
  * The flat parts of a city, written straight from its plan: ground, roads and their markings,
@@ -377,6 +377,17 @@ function paintRustport(g: Geo, plan: CityPlan, th: CityTheme, isNear: (p: Pt) =>
     strip(paint, sub(c.stop, half), add(c.stop, inner), 0.32, 0.052, white);
     ends.set(e.id * 2 + Number(e.b === c.node), dist(c.center, plan.nodes[c.node].p) + CROSSWALK_HALF_DEPTH + 0.45);
   }
+  // The boulevard's median: one kerbed island per unbroken run, rounded at the ends.
+  const nose = MEDIAN_WIDTH / 2;
+  for (const run of getMedianRuns(plan)) {
+    const core = [...run], n = run.length;
+    core[0] = add(run[0], mul(norm(sub(run[1], run[0])), nose));
+    core[n - 1] = add(run[n - 1], mul(norm(sub(run[n - 2], run[n - 1])), nose));
+    const island = outers(union([...band([core], MEDIAN_WIDTH), circle(core[0], nose, 14), circle(core[n - 1], nose, 14)]));
+    for (const poly of island) walls(g.surf(SURF.kerb), poly, 0, 0.2, th.stone!);
+    fillPolys(g, island, 0.2, th.stone!);
+    fillPolys(g.surf(SURF.grass), offset(island, -0.2), 0.21, th.park);
+  }
   for (const e of plan.edges) {
     const a = plan.nodes[e.a].p, b = plan.nodes[e.b].p;
     const d = norm(sub(b, a)), r = right(d);
@@ -390,8 +401,6 @@ function paintRustport(g: Geo, plan: CityPlan, th: CityTheme, isNear: (p: Pt) =>
     }
     if (plan.roads[e.road].boulevard) {
       for (const [l, h] of getMedianSpans(plan, e)) {
-        bar(g.surf(SURF.kerb), at(l), at(h), 2.35, 0, 0.2, th.stone!);
-        strip(g.surf(SURF.grass), at(l + 0.15), at(h - 0.15), 1.96, 0.21, th.park);
         for (const side of [-1, 1]) strip(g.surf(SURF.paint), at(l, 1.45 * side), at(h, 1.45 * side), 0.14, 0.05, th.roadLine);
       }
       continue;

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Rng } from '../../sim/rng';
 import type { UV4 } from '../kit/geo';
+import { CURIO_SIGNS_H, curioCell, paintCurioSigns, type CurioSign } from './curioSigns';
 import { BLADES, PAINTED, SHOPS } from './shops';
 import { MURAL_H, MURAL_TOP, MURAL_W, muralLeft, paintTradeMurals } from './tradeMurals';
 
@@ -554,7 +555,9 @@ export function windowAtlas() {
 
 // ------------------------------------------------------------------------------- sign atlas
 
-const SIGN_H = 1152;
+/** Shops, names, neon, blades and murals fill the top; the one-off buildings' signs the rest. */
+const CURIO_TOP = 1152;
+const SIGN_H = CURIO_TOP + CURIO_SIGNS_H;
 const BLOCK = '"Oswald", "Bebas Neue", "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
 
 /** Shop name boards (256×64), by index in SHOPS. */
@@ -575,6 +578,10 @@ export function bladeUV(i: number): UV4 {
 }
 export function muralUV(i: number): UV4 {
   return px(muralLeft(i), MURAL_TOP, MURAL_W, MURAL_H, SIGN_H);
+}
+export function curioUV(key: CurioSign): UV4 {
+  const [x, y, w, h] = curioCell(key);
+  return px(x, CURIO_TOP + y, w, h, SIGN_H);
 }
 
 /** Every distinct neon word in the shop list, plus OPEN. */
@@ -678,6 +685,7 @@ export function signAtlas() {
     letters.forEach((ch, j) => neonText(g, ch, x + 32, y + 14 + step * (j + 0.5), 44, Math.min(40, step), b.color));
   });
   paintTradeMurals(g, rng);
+  paintCurioSigns(g, CURIO_TOP, rng, neonText);
   signs = { map: texture(c) };
   return signs;
 }

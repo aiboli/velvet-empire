@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { CityDef, CityTheme, TreeKind } from '../config/cities';
 import { getPlan } from '../plan/build';
 import { buildFootpaths } from '../plan/footpaths';
-import { getMedianSpans } from '../plan/streets';
+import { getMedianRuns, medianTrees } from '../plan/streets';
 import { add, bbox, dist, dot, inPoly, lineLength, mul, norm, offset, pointAlong, right, sub } from '../plan/geom';
 import type { CityPlan, PlanLot, Poly, Pt } from '../plan/types';
 import { Rng } from '../sim/rng';
@@ -14,12 +14,15 @@ import { buildSurfaces, inArea } from './planSurfaces';
 import { box, cone, cyl, glows, makeLeaseSign, makeTape, merge, plain, vcMat, xf } from './props';
 import { Traffic } from './traffic';
 import { Fleet } from './fleet';
-import { planNoir, writeNoirBuilding } from './noir/buildings';
+import { planNoir, roofHeight, writeNoirBuilding } from './noir/buildings';
+import { billboard, writeCurio } from './noir/curios';
+import { planCurios } from './noir/curioSites';
 import { dockCargo, dockCrane, monument, towerClock } from './noir/harbour';
 import { bakePools, buildCones, harbourWater, noirMaterials, type PoolMaps } from './noir/light';
 import { NoirParts } from './noir/parts';
 import { writeLamp } from './noir/street';
 import { noirLot } from './noir/venues';
+import { SURF } from './noir/surface';
 import { buildLandmarks, type LandmarkView } from './noir/landmarks';
 import { dressStreets } from './noir/roadDetails';
 
@@ -127,13 +130,16 @@ export function buildCity(def: CityDef): CityView {
     return t;
   };
   const hotels: Pt[] = [];
-  for (const p of plan.parcels) {
+  const headroom = (p: Pt) => Math.min(viewHeightCap(p.x, p.y, lotPts), 60);
+  const curios = sites ? planCurios(plan, sites.blocks, headroom) : null;
+  const ads: { p: Pt; ad: number }[] = [];
+  for (const [index, p] of plan.parcels.entries()) {
     const dt = themeOf(p.district);
     const w = p.w * rng.range(0.88, 1);
     const d = p.d * rng.range(0.86, 1);
     let h = rng.range(dt.heights[0], dt.heights[1]) * (1 + (1 - p.far) * 0.3) * (p.lite ? 0.85 : 1);
     if (!p.lite && rng.chance(dt.tallChance * (0.4 + (1 - p.far) * 1.5))) h = rng.range(dt.tallHeights[0], dt.tallHeights[1]);
-    const cap = Math.min(viewHeightCap(p.c.x, p.c.y, lotPts), 60);
+    const cap = headroom(p.c);
     const spec = planBuilding(rng, dt, w, d, Math.max(FLOOR, h), Math.max(FLOOR + 0.5, cap), p.lite);
     // Keep the facade on the street line when the building is shallower than its plot.
     const c = add(p.c, mul(p.f, (p.d - d) / 2));
@@ -152,13 +158,27 @@ export function buildCity(def: CityDef): CityView {
         m.setPosition(c.x - p.f.x * recess / 2, BASE_Y, c.y - p.f.y * recess / 2);
       }
       // Consume the same seeded choices on replaced parcels so the rest of town stays put.
-      if (sites?.blocks.has(p.block)) {
-        writeNoirBuilding(new NoirParts(), rng, design);
-        continue;
-      }
+      const curio = curios?.get(index);
+      if (curio !== undefined || sites?.blocks.has(p.block)) writeNoirBuilding(new NoirParts(), rng, design);
+      if (curio === null || sites?.blocks.has(p.block)) continue;
       const start = np.solid.pos.length;
-      np.at(m);
-      writeNoirBuilding(np, rng, design);
+      if (curio) {
+        np.at(_place.makeTranslation(curio.c.x, BASE_Y, curio.c.y).multiply(_turn.makeRotationY(facing(curio.f))));
+        writeCurio(np, new Rng(th.seed * 31 + index), curio);
+      } else {
+        np.at(m);
+        writeNoirBuilding(np, rng, design);
+        // Here and there an advertisement over the roof line, on a front the camera looks at.
+        const roof = roofHeight(design), wide = Math.min(design.w - 0.3, 6.2);
+        if (curios && !p.lite && design.type !== 'shed' && !design.commercial && wide > 4.2 && p.f.y > 0.2 && roof + 1.1 + wide / 2 < design.maxH
+          && inPoly(p.c, plan.zone) && !ads.some(q => dist(q.p, p.c) < 30)) {
+          // Never the same one as on the nearest roof.
+          const next = ads.reduce<{ p: Pt; ad: number } | null>((a, b) => (a && dist(a.p, p.c) < dist(b.p, p.c) ? a : b), null);
+          const ad = next ? next.ad + 1 : 0;
+          ads.push({ p: p.c, ad });
+          billboard(np, new Rng(th.seed * 37 + index), wide, design.d / 2 - 0.4, roof, 0.95, ad);
+        }
+      }
       np.at(null);
       if (sites && !p.lite) ranges.push([start, np.solid.pos.length]);
     } else {
@@ -214,16 +234,13 @@ export function buildCity(def: CityDef): CityView {
   }
 
   // Boulevard trees on the median.
-  for (const e of plan.edges) {
-    const road = plan.roads[e.road];
-    if (!road.boulevard) continue;
+  if (np) plantMedian(np, plan, new Rng(th.seed + 61), near, tree);
+  else for (const e of plan.edges) {
+    if (!plan.roads[e.road].boulevard) continue;
     const A = plan.nodes[e.a].p;
     const B = plan.nodes[e.b].p;
     const d = norm(sub(B, A));
-    if (noir) {
-      for (const [lo, hi] of getMedianSpans(plan, e))
-        for (let s = lo + 1.6; s < hi - 1.2; s += 7.5) tree(add(A, mul(d, s)), rng.range(0.9, 1.15));
-    } else for (let s = 6; s < e.len - 6; s += 7.5) tree(add(A, mul(d, s)), rng.range(0.9, 1.15));
+    for (let s = 6; s < e.len - 6; s += 7.5) tree(add(A, mul(d, s)), rng.range(0.9, 1.15));
   }
 
   // Trees along the river walk.
@@ -665,6 +682,48 @@ function addLamps(root: THREE.Group, th: CityTheme, spots: { x: number; z: numbe
   });
   poles.castShadow = true;
   root.add(poles, heads);
+}
+
+const darken = (c: number, k: number) => new THREE.Color(c).multiplyScalar(k).getHex();
+
+/** A boulevard's median: an avenue of London planes in a single row, their crowns nearly closing
+ * over it, with clipped hedges and beds of flowers between the trunks. */
+function plantMedian(np: NoirParts, plan: CityPlan, rng: Rng, near: Poly, tree: (p: Pt, s: number, kind: TreeKind) => void) {
+  const g = np.solid;
+  const EARTH = 0x3a2c20, HEDGE = [0x2c4426, 0x334d2b, 0x263c22];
+  for (const run of getMedianRuns(plan)) {
+    const spots = medianTrees(run);
+    spots.forEach((s, i) => {
+      const { p } = pointAlong(run, s);
+      tree(p, rng.range(0.8, 0.94), 'plane');
+      if (!inPoly(p, near)) return;
+      np.at(xf(p.x, 0.2, p.y));
+      g.surf(SURF.gravel).prism(0, 0, 0, 0.07, 0.5, 8, EARTH);
+      const next = spots[i + 1];
+      if (next === undefined) return;
+      // The planting between this tree and the next, cut in two where the boulevard bends.
+      const bed = rng.next(), color = rng.pick(HEDGE), petals = rng.pick([0x9c3a34, 0xb98a3c, 0xb8a68c, 0x7d4a63]);
+      for (const [from, to] of [[s + 0.85, (s + next) / 2], [(s + next) / 2, next - 0.85]]) {
+        const a = pointAlong(run, from).p, b = pointAlong(run, to).p;
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, half = dist(a, b) / 2;
+        np.at(xf(mid.x, 0.2, mid.y, -Math.atan2(b.y - a.y, b.x - a.x)));
+        if (bed < 0.68) {
+          g.surf(SURF.grass).box(-half, 0, -0.36, half, 0.56, 0.36, color);
+          g.box(-half, 0.56, -0.3, half, 0.62, 0.3, darken(color, 1.16));
+        } else if (bed < 0.9) {
+          g.surf(SURF.gravel).box(-half, 0, -0.52, half, 0.06, 0.52, EARTH);
+          g.surf(SURF.plain);
+          for (let x = -half + 0.2; x < half - 0.1; x += 0.36) for (const z of [-0.3, 0, 0.3]) {
+            const h = rng.range(0.16, 0.3), k = rng.range(-0.06, 0.06);
+            g.cone(x + k, z + k, 0.05, h, 0.15, 5, color);
+            g.cone(x + k, z + k, 0.02 + h * 0.7, h * 0.6, 0.085, 5, petals);
+          }
+        }
+      }
+    });
+  }
+  g.surf(SURF.plain);
+  np.at(null);
 }
 
 function addTrees(root: THREE.Group, th: CityTheme, spots: TreeSpot[], rng: Rng) {

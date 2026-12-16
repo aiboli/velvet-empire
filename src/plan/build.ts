@@ -126,9 +126,9 @@ export function buildPlan(id: string, def: CityPlanDef, seed: number): CityPlan 
 
   // ---- roads
   const roads: PlanRoad[] = [];
-  const addRoad = (kind: RoadKind, name: string | null, line: Poly, width: number, boulevard = false) =>
-    roads.push({ id: roads.length, kind, name, line, width, boulevard });
-  for (const r of def.roads) for (const piece of clipLine(fromXY(r.line), sea)) addRoad('avenue', r.name, piece, r.width, !!r.boulevard);
+  const addRoad = (kind: RoadKind, name: string | null, line: Poly, width: number, boulevard = false, breaks: Pt[] | null = null) =>
+    roads.push({ id: roads.length, kind, name, line, width, boulevard, breaks });
+  for (const r of def.roads) for (const piece of clipLine(fromXY(r.line), sea)) addRoad('avenue', r.name, piece, r.width, !!r.boulevard, r.breaks ? fromXY(r.breaks) : null);
   const avenues = roads.map((r) => r.line);
   // Streets stop at water, the railway, parks, quays and squares (avenues go over or through).
   const barriers = [...sea, ...(river?.banks ?? []), ...(rail?.bed ?? []), ...def.areas.map((a) => fromXY(a.poly)), ...extraAreas.map((a) => a.poly)];
