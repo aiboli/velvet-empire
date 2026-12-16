@@ -4,9 +4,11 @@ import { Rng } from '../../sim/rng';
 import type { V3 } from '../kit/geo';
 import { tags } from './light';
 import { Face, NoirParts, beam, para } from './parts';
+import { scrapSize, type ScrapId } from './scrapArt';
 import { SURF } from './surface';
 import { BLADES, INTERIOR, PAINTED, SHOPS, neonHours, type ShopDef } from './shops';
 import { DOOR, WIN, bladeUV, boardUV, doorUV, factoryUV, homeUV, muralUV, neonIndex, neonUV, officeUV, paintedUV, shopUV } from './textures';
+import { roofWashing } from './washing';
 
 /**
  * The noir building kit (Rustport): soot-dark brick tenements with cast-iron shopfronts, zig-zag
@@ -355,7 +357,8 @@ export function roofClutter(c: Ctx, x0: number, z0: number, x1: number, z1: numb
     g.box(x1 - 0.56, y, lz - 0.03, x1 - 0.5, y + 1.6, lz + 0.03, STEEL);
     g.box(x0 + 0.53, y + 1.55, lz - 0.01, x1 - 0.53, y + 1.57, lz + 0.01, 0x8a8a8a);
     for (let s = x0 + 0.8; s < x1 - 0.9; s += rng.range(0.45, 0.7)) {
-      g.box(s, y + 1.0, lz - 0.01, s + rng.range(0.25, 0.4), y + 1.56, lz + 0.01, rng.pick([0xd8d0c0, 0x8a3a3a, 0x3a5a7a, 0xc8b890, 0x5a6a4a]));
+      const w = rng.range(0.25, 0.4) * 1.5, id = rng.pick<ScrapId>(['vest', 'johns', 'work', 'towel', 'trousers']), [pw, ph] = scrapSize(id);
+      c.p.scrap.hang(id, [s, y + 1.56, lz], [s + w, y + 1.56, lz], (w * ph) / pw, { swing: 0.08, cols: 2 });
     }
   }
   if (tower && room > 5.5 && w > 4 && d > 4.4) {
@@ -504,6 +507,7 @@ function tenement(c: Ctx): number {
   const levels: number[] = [];
   for (let f = 1; f < n; f++) levels.push(G + (f - 1) * STOREY);
 
+  const taken: [number, number][] = [];
   // Ground floor: shops, or a front door.
   const shopFloor = !c.stoop && w >= 4 && rng.chance(c.shops);
   if (shopFloor) {
@@ -515,8 +519,9 @@ function tenement(c: Ctx): number {
     } else shopfront(c, front, x0, x1, G, pick());
     // A neon blade on the corner of some.
     if (c.fine && n >= 3 && rng.chance(0.18)) {
-      const seed = rng.next();
-      bladeSign(c, front, rng.chance(0.5) ? x0 + 0.35 : x1 - 0.35, G + 0.4, G + Math.min(4.6, (n - 1) * STOREY - 0.4), rng.int(0, BLADES.length - 1), seed, [18.2 + seed * 0.5, rng.pick([1, 2, 3, 6])]);
+      const seed = rng.next(), s = rng.chance(0.5) ? x0 + 0.35 : x1 - 0.35;
+      taken.push([s - 0.5, s + 0.5]);
+      bladeSign(c, front, s, G + 0.4, G + Math.min(4.6, (n - 1) * STOREY - 0.4), rng.int(0, BLADES.length - 1), seed, [18.2 + seed * 0.5, rng.pick([1, 2, 3, 6])]);
     }
   } else entrance(c, front, x0, x1, nb, bw, ww);
 
@@ -531,6 +536,7 @@ function tenement(c: Ctx): number {
     const i0 = rng.int(0, Math.max(0, nb - 2));
     const span = Math.min(nb, 2);
     fireEscape(c, front, x0 + bw * i0 + 0.15, x0 + bw * (i0 + span) - 0.15, levels);
+    taken.push([x0 + bw * i0, x0 + bw * (i0 + span)]);
   }
 
   // The back: plainer windows, a back door, often a fire escape.
@@ -546,7 +552,15 @@ function tenement(c: Ctx): number {
       homeWindow({ ...c, fine: false }, back, x0 + bbw * (i + 0.5), y, Math.min(0.95, bbw * 0.5));
     }
   }
-  if (c.fine && n >= 3 && rng.chance(0.35)) fireEscape(c, back, x0 + 0.3, x0 + Math.min(w - 0.3, 3.6), levels);
+  const escape = c.fine && n >= 3 && rng.chance(0.35);
+  if (escape) fireEscape(c, back, x0 + 0.3, x0 + Math.min(w - 0.3, 3.6), levels);
+  if (c.fine) {
+    p.facade('+z', w, H, z1, { floors: levels, bays: nb, pane: ww, gap: [2.79, 3.67], shop: shopFloor, taken });
+    p.facade('-z', w, H, z0, { floors: levels, bays: nbb, pane: Math.min(0.95, bbw * 0.5), gap: [2.79, 3.67], door: [x0 + 0.4, x0 + 1.3], taken: escape ? [[x0 + 0.2, x0 + Math.min(w - 0.2, 3.7)]] : [] });
+    // Bare brick under the sills past the back door, and over the ground floor windows.
+    p.bare('yard', back.side, x0 + 1.5, x1 - 0.12, 0.08, 0.95, z0 - 0.005, true);
+    if (n > 1) p.bare('yard', back.side, x0 + (escape ? 3.8 : 0.15), x1 - 0.15, 3.12, G + 0.64, z0 - 0.005, true);
+  }
 
   // Side walls: party walls mostly; light-well windows on some.
   let mural: Mural | undefined;
@@ -567,6 +581,9 @@ function tenement(c: Ctx): number {
     const room = c.maxH - H - 0.2;
     roofClutter(c, x0 + 0.25, z0 + 0.25, x1 - 0.25, z1 - 0.25, H + 0.04, room, rng.chance(0.4));
     top = Math.max(top, Math.min(c.maxH, H + room));
+    // Washing day, from its own dice: the rest of town is built from these.
+    const own = new Rng(Math.round(w * 977 + d * 5381 + n));
+    if (room > 2.3 && n < 7 && d > 4.5 && own.chance(0.42)) roofWashing(p, own, x0 + 0.55, x1 - 0.55, z1 - 1.15, H + 0.04);
   }
   return top;
 }
@@ -682,6 +699,13 @@ function loft(c: Ctx): number {
     // Rust streaks and a drainpipe.
     f2(front, g, x1 - 0.45, x1 - 0.33, 0, H, 0.16, 0.28, 0x2a2a2e);
   }
+  if (c.fine) {
+    const floors = Array.from({ length: n - 1 }, (_, i) => (i + 1) * LOFT_STOREY);
+    p.facade('+z', w, H, z1, { floors, bays: nb, pane: bw - 0.9, gap: [3.3, 4.42], dock: 1.6 });
+    p.facade('-z', w, H, z0, { floors, bays: nb, pane: bw - 0.9, gap: [3.3, 4.42] });
+  }
+  // Bare brick under the back windows, between the piers.
+  if (c.fine) for (let i = 0; i < nb; i++) p.bare('yard', back.side, x0 + bw * i + 0.24, x0 + bw * (i + 1) - 0.24, 0.06, 0.61, z0 - 0.005, true);
   // The painted name.
   bareSides(c, rng.chance(0.78) ? tradeMural(c, H) : undefined);
   if (w >= 7) p.board(front.side, x0 + 0.5, x1 - 0.5, H - 1.35, H - 0.35, front.plane + 0.17, paintedUV(rng.int(0, PAINTED.length - 1)), tags.none);
@@ -762,7 +786,10 @@ function shed(c: Ctx): number {
   p.pane(front.side, pd, pd + 0.95, 0.02, 2.2, z1 + 0.06, doorUV(DOOR.steel), tags.none);
   if (c.fine) {
     for (const [a, b] of [[x0 + 0.15, rc - rw / 2 - 0.3], [pd + 1.1, x1 - 0.15]]) p.bare('tin', front.side, a, b, 0.4, 2.7, z1 + 0.05);
-    bareSides(c, undefined, 0.05);
+    bareSides(c, undefined, 0.05, false);
+    p.bare('yard', '-z', x0 + 0.12, x1 - 0.12, 0.3, 2.9, z0 - 0.005);
+    p.facade('+z', w, He, z1, { floors: [], bays: 1, pane: 0, gap: [0, 0] });
+    p.facade('-z', w, He, z0, { floors: [], bays: 1, pane: 0, gap: [0, 0] });
   }
   if (w >= 8) p.board(front.side, x0 + 0.6, x1 - 0.6, He - 0.95 + rise * 0.1, He - 0.2 + rise * 0.1, z1 + 0.07, paintedUV(rng.int(0, PAINTED.length - 1)), tags.none);
   // Floodlight over the door.
@@ -855,11 +882,11 @@ function tradeMural(c: Ctx, top: number): Mural | undefined {
 }
 
 /** The foot of both side walls, up to any mural, is bare (`out` past the ribs of a tin one). */
-function bareSides(c: Ctx, mural?: Mural, out = 0.005) {
+function bareSides(c: Ctx, mural?: Mural, out = 0.005, brick = true) {
   if (!c.fine) return;
   for (const side of [1, -1]) {
     const top = Math.min(2.9, mural?.side === side ? mural.foot - 0.15 : Infinity);
-    if (top > 1.9) c.p.bare('side', side === 1 ? '+x' : '-x', -c.d / 2 + 0.35, c.d / 2 - 0.35, 0.5, top, side * (c.w / 2 + out));
+    if (top > 1.9) c.p.bare('side', side === 1 ? '+x' : '-x', -c.d / 2 + 0.35, c.d / 2 - 0.35, 0.5, top, side * (c.w / 2 + out), brick);
   }
 }
 
@@ -884,6 +911,8 @@ function commercialBlock(c: Ctx) {
   const shop = hotel ? SHOPS.find(s => s.id === 'hotel')! : rng.pick(SHOPS.filter(s => ['diner', 'bar', 'cafe', 'pharmacy', 'billiards'].includes(s.id)));
   shopfront(c, front, -x, x, GROUND, shop);
   const faces = [front, new Face('-z', -z), new Face('-x', -x), new Face('+x', x)];
+  // Nothing but stone at street level round the sides and the back.
+  for (const f of faces.slice(1)) p.bare('yard', f.side, -(f.side === '-z' ? x : z) + 0.12, (f.side === '-z' ? x : z) - 0.12, 0.25, 2.95, f.plane + f.sign * 0.005);
   for (const f of faces) {
     const span = f.side.endsWith('z') ? w : d;
     const bays = Math.max(2, Math.floor(span / 1.66));
@@ -920,6 +949,9 @@ function commercialBlock(c: Ctx) {
     bladeSign(c, front, x - 0.26, 3.83, Math.min(10, h - 0.2), seed > 0.6 ? 1 : 0, seed, [18.25, 6]);
     if (floors > 2) fireEscape(c, faces[1], -x + 0.3, Math.min(x - 0.3, -x + 3.5), Array.from({ length: floors - 1 }, (_, i) => GROUND + i * STOREY));
   }
+  const levels = Array.from({ length: floors - 1 }, (_, i) => GROUND + i * STOREY), bays = Math.max(2, Math.floor(w / 1.66));
+  p.facade('+z', w, h, z, { floors: levels, bays, pane: (w / bays) * 0.62, gap: [2.62, 3.4], shop: true, taken: hotel ? [[x - 0.8, x]] : [] });
+  p.facade('-z', w, h, -z, { floors: levels, bays, pane: (w / bays) * 0.62, gap: [2.62, 3.4], taken: hotel && floors > 2 ? [[-x + 0.2, Math.min(x - 0.2, -x + 3.6)]] : [] });
   roofEdge(c, -x, -z, x, z, h, 0.52);
   if (!tower || h + 3.6 > c.maxH) {
     roofClutter(c, -x + 0.25, -z + 0.25, x - 0.25, z - 0.25, h + 0.04, c.maxH - h - 0.2, false);

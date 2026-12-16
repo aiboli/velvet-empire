@@ -6,10 +6,10 @@ import type { CityPlan, Poly, Pt } from '../../plan/types';
 import { Rng } from '../../sim/rng';
 import { BASE_Y } from '../layout';
 import type { Surfaces } from '../planSurfaces';
-import { billSize } from './billArt';
+import { billSize, isPainted } from './billArt';
 import { fixtureSize, type Fixture } from './frontages';
 import { tags } from './light';
-import { para, type BareWall, type NoirParts } from './parts';
+import { para, type NoirParts } from './parts';
 import { SURF } from './surface';
 import { billUV } from './textures';
 
@@ -18,6 +18,9 @@ import { billUV } from './textures';
  * set back from the footway, on lamp posts, on the newsstands, and on whatever bare wall the
  * buildings left at street level (closed shutters, sides of houses, tin sheds, hoardings). Nothing
  * stands on the walking line, and the choice is seeded, so the town is the same every time.
+ *
+ * Round the corners and down the alleys behind the blocks it's the small, wide ones instead:
+ * trades, neighbours' messages, and paint straight on the brick (`pasteAlleys`).
  */
 
 const IRON = 0x232a2c, TEAL = 0x1d4846, BRASS = 0xa88348, WOOD = 0x5c4030, PLANK = 0x7a5a3e, CORK = 0x9a7a52, WARM = 0xffc27a;
@@ -31,14 +34,20 @@ class Dealer {
   private readonly seen: { id: BillId; p: Pt }[] = [];
   constructor(private readonly rng: Rng) {}
 
+  near(id: BillId, p: Pt, apart: number) {
+    return this.seen.some(s => s.id === id && dist(s.p, p) < apart);
+  }
   pick(shapes: readonly BillShape[], p: Pt, apart: number, district?: string): BillId {
-    const near = (id: BillId) => this.seen.some(s => s.id === id && dist(s.p, p) < apart);
-    const pool = BILL_IDS.filter(id => shapes.includes(BILLS[id].shape) && !PLACARDS.includes(id));
-    const free = pool.filter(id => !near(id));
-    const id = this.rng.weighted(free.length ? free : pool, b =>
-      (district && BILLS[b].near?.includes(district) ? 3 : 1) / (1 + (this.dealt.get(b) ?? 0)) ** 2);
+    const id = this.choose(shapes, p, apart, district);
     this.note(id, p);
     return id;
+  }
+  /** The same, for one that may turn out not to fit: `note` it once it's up. */
+  choose(shapes: readonly BillShape[], p: Pt, apart: number, district?: string, painted = false): BillId {
+    const pool = BILL_IDS.filter(id => shapes.includes(BILLS[id].shape) && !PLACARDS.includes(id) && !REPLIES.includes(id) && isPainted(id) === painted);
+    const free = pool.filter(id => !this.near(id, p, apart));
+    return this.rng.weighted(free.length ? free : pool, b =>
+      (district && BILLS[b].near?.includes(district) ? 3 : 1) / (1 + (this.dealt.get(b) ?? 0)) ** 2);
   }
   note(id: BillId, p: Pt) {
     this.dealt.set(id, (this.dealt.get(id) ?? 0) + 1);
@@ -207,16 +216,22 @@ export function writeStands(p: NoirParts, plan: CityPlan, kerbs: Surfaces['kerbs
   return stands.map(s => s.c);
 }
 
+/** Whether a point is inside a building (its plot, near enough). */
+function inBuilding(plan: CityPlan) {
+  const plots = plan.parcels.map(q => ({ c: q.c, r: rect(q.c, right(q.f), q.w, q.d), reach: Math.hypot(q.w, q.d) / 2 }));
+  return (q: Pt) => plots.some(x => dist(x.c, q) < x.reach && inPoly(q, x.r));
+}
+
 /** Fly posters on the bare walls the buildings noted: a run of the same one, or whatever was to hand. */
 export function pasteWalls(p: NoirParts, plan: CityPlan) {
   const rng = new Rng(6121), dealer = new Dealer(rng);
   for (const b of p.bills) dealer.note(b.id, at(b.at.x, b.at.z));
-  const plots = plan.parcels.map(q => ({ c: q.c, r: rect(q.c, right(q.f), q.w, q.d), reach: Math.hypot(q.w, q.d) / 2 }));
-  const built = (q: Pt) => plots.some(x => dist(x.c, q) < x.reach && inPoly(q, x.r));
+  const built = inBuilding(plan);
   const toRoad = (q: Pt) => Math.min(...plan.roads.map(r => closestOnLine(q, r.line).d - r.width / 2));
-  const chance: Record<BareWall['kind'], number> = { boards: 1, shutter: 0.95, tin: 0.6, side: 0.7 };
+  const chance = { boards: 1, shutter: 0.95, tin: 0.6, side: 0.7 };
   const groups: Pt[] = [];
   for (const wall of p.walls) {
+    if (wall.kind === 'yard') continue;
     const go = rng.chance(chance[wall.kind]), jig = rng.next();
     const spot = (s: number, off = 0): Pt => at(wall.at.x + wall.u.x * s + wall.n.x * off, wall.at.z + wall.u.z * s + wall.n.z * off);
     const mid = spot(wall.w / 2);
@@ -250,6 +265,105 @@ export function pasteWalls(p: NoirParts, plan: CityPlan) {
       const last = i === n - 1 && n > 2 && rng.chance(0.4);
       if (last) dealer.note('nobills', q);
       p.paste(last ? 'nobills' : id, wall, s, base + rng.range(-0.04, 0.04), last ? size * 0.82 : size, 0.014 + (i % 3) * 0.006, rng.range(-0.035, 0.035));
+    }
+  }
+}
+
+/** Messages that answer each other, so they go up together. */
+const TALK: readonly (readonly BillId[])[] = [['mop', 'hasmop', 'mopback'], ['stolen', 'bike']];
+const PAINTED = BILL_IDS.filter(isPainted);
+/** Those that make no sense without what they answer. */
+const REPLIES: readonly BillId[] = TALK.flatMap(t => t.slice(1));
+
+/**
+ * The small, wide ads: stacked up untidily at the corners of the buildings, dotted along the walls
+ * of the alleys behind the blocks, tucked in under back windows, and now and then painted straight
+ * on the brick. Only where there's room in front to see them, and never over another bill.
+ */
+export function pasteAlleys(p: NoirParts, plan: CityPlan) {
+  const rng = new Rng(6123), dealer = new Dealer(rng), built = inBuilding(plan);
+  for (const b of p.bills) dealer.note(b.id, at(b.at.x, b.at.z));
+  for (const wall of p.walls) {
+    if (wall.kind !== 'yard' && wall.kind !== 'side') continue;
+    // Sides were noted from a little way in; these go right up to the corner.
+    const lip = wall.kind === 'side' ? 0.24 : 0, top = wall.at.y + wall.h, high = wall.at.y > BASE_Y + 2.5;
+    const spot = (s: number, off = 0): Pt => at(wall.at.x + wall.u.x * s + wall.n.x * off, wall.at.z + wall.u.z * s + wall.n.z * off);
+    if (!inPoly(spot(wall.w / 2), plan.zone)) continue;
+    const open = (s: number) => ![0.5, 0.9, 1.4].some(o => built(spot(s, o)));
+    let layer = 0;
+    /** Puts one up with its middle at (s, y), if there's room: `over` how far it may lap over its neighbours. */
+    const put = (id: BillId, s: number, y: number, w: number, over = 0.03): boolean => {
+      const [pw, ph] = billSize(id), h = (w * ph) / pw;
+      if (s - w / 2 < -lip || s + w / 2 > wall.w + lip || y - h / 2 < wall.at.y || y + h / 2 > top || !open(s)) return false;
+      const c = spot(s);
+      for (const b of p.bills) {
+        const dx = b.at.x - c.x, dz = b.at.z - c.y;
+        if (Math.abs(dx) + Math.abs(dz) > 4 || Math.abs(dx * wall.n.x + dz * wall.n.z) > 0.15 || b.n.dot(wall.n) < 0.9) continue;
+        const lap = BILLS[b.id].shape === 'strip' || BILLS[b.id].shape === 'label' ? over : -0.03;
+        if (Math.abs(dx * wall.u.x + dz * wall.u.z) < (b.w + w) / 2 - lap && Math.abs(b.at.y - y) < (b.h + h) / 2 - lap) return false;
+      }
+      const painted = isPainted(id);
+      p.paste(id, wall, s, y, w, painted ? 0.008 : 0.012 + (layer++ % 5) * 0.004, painted ? rng.range(-0.015, 0.015) : rng.range(-0.055, 0.055));
+      dealer.note(id, c);
+      return true;
+    };
+    const wide = () => rng.range(1.5, 1.75), small = () => rng.range(0.82, 0.96);
+
+    // Paint first: it was there before the paper.
+    if (wall.brick && rng.chance(high ? 0.6 : 0.34)) {
+      const strip = wall.w > 2.2 && rng.chance(0.65), k = strip ? 0.3125 : 0.5;
+      const w = Math.min(wall.w - 0.2, (wall.h - 0.08) / k, strip ? rng.range(2.3, 3) : rng.range(1.2, 1.5)), h = w * k;
+      const s = rng.range(w / 2 + 0.1, Math.max(w / 2 + 0.1, wall.w - w / 2 - 0.1));
+      // Nobody paints the same thing twice in one street.
+      const fresh = PAINTED.some(id => BILLS[id].shape === (strip ? 'strip' : 'label') && !dealer.near(id, spot(s), 30));
+      if (fresh) put(dealer.choose([strip ? 'strip' : 'label'], spot(s), 30, wall.district, true), s, Math.min(top - h / 2 - 0.03, wall.at.y + h / 2 + 0.03 + rng.next() * 1.1), w);
+    }
+    if (high) continue;
+
+    // Neighbours talking to each other, side by side and in the right order.
+    if (wall.w > 3.2 && rng.chance(0.5)) {
+      const q = spot(wall.w / 2), talk = TALK.filter(t => !dealer.near(t[1], q, 30));
+      const said = talk.length ? rng.pick(talk) : [], sizes = said.map(small), long = sizes.reduce((a, b) => a + b + 0.05, 0);
+      let x = rng.range(0.1, Math.max(0.1, wall.w - long - 0.1));
+      const y = wall.h > 1.5 ? Math.min(top - 0.35, BASE_Y + rng.range(1.5, 2)) : wall.at.y + wall.h / 2;
+      if (sizes.every((w, i) => open(x + sizes.slice(0, i).reduce((a, b) => a + b, w / 2)))) said.forEach((id, i) => {
+        put(id, x + sizes[i] / 2, y + rng.range(-0.04, 0.04), sizes[i]);
+        x += sizes[i] + 0.05;
+      });
+    }
+
+    // The corners, from eye level down: whatever sticks.
+    for (const end of [0, 1]) {
+      const go = rng.chance(0.62), most = rng.int(2, wall.h > 1.5 ? 5 : 2);
+      const s = (from: number) => (end ? wall.w + lip - from : from - lip);
+      if (!go || wall.w < 0.9 || !open(s(0.5))) continue;
+      let y = Math.min(top - 0.02, BASE_Y + rng.range(1.9, 2.4));
+      for (let i = 0; i < most; i++) {
+        const strip = wall.w > 1.9 && rng.chance(0.42), w = strip ? wide() : small(), h = strip ? w * 0.3125 : w / 2;
+        if (y - h < wall.at.y) break;
+        const from = 0.04 + rng.range(0, 0.14), q = spot(s(from));
+        put(dealer.choose([strip ? 'strip' : 'label'], q, 13, wall.district), s(from + w / 2), y - h / 2, w);
+        // Another beside it, while there's an arm's length to spare.
+        if (!strip && wall.w > 2.3 && rng.chance(0.4)) {
+          const w2 = small();
+          put(dealer.choose(['label'], q, 13, wall.district), s(from + w + 0.03 + w2 / 2), y - h / 2 + rng.range(-0.06, 0.06), w2);
+        }
+        y -= h * rng.range(0.96, 1.2);
+      }
+    }
+
+    // Along the wall.
+    for (let s = rng.range(1.2, 2.4); s < wall.w - 0.5; s += rng.range(1.7, 3.4)) {
+      if (!rng.chance(0.55)) continue;
+      const q = spot(s), y = wall.at.y + wall.h * 0.5 + (wall.h > 1.5 ? rng.range(-0.45, 0.5) : 0);
+      if (rng.chance(0.2)) {
+        // Somebody was paid by the dozen.
+        const id = dealer.choose(['strip'], q, 13, wall.district), w = 1.3;
+        for (let i = 0, n = rng.int(2, 3); i < n; i++) put(id, wall.h > 1.5 ? s : s + i * (w + 0.02), wall.h > 1.5 ? y + (i - 1) * (w * 0.3125 + 0.015) : y, w);
+      } else {
+        const strip = rng.chance(0.6);
+        put(dealer.choose([strip ? 'strip' : 'label'], q, 13, wall.district), s, y, strip ? wide() : small());
+      }
     }
   }
 }

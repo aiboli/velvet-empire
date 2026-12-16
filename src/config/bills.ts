@@ -9,8 +9,11 @@
  * anything away: nobody here knows where Velma went or who has her book.
  */
 
-/** Its size and proportions: a printed poster, a smaller notice, or a scrap of paper. */
-export type BillShape = 'poster' | 'notice' | 'note';
+/**
+ * Its size and proportions: a printed poster, a smaller notice, or a scrap of paper; and the wide,
+ * low ones that go up at the corners and round the back, a strip or a label.
+ */
+export type BillShape = 'poster' | 'notice' | 'note' | 'strip' | 'label';
 
 export interface Bill {
   shape: BillShape;
@@ -68,6 +71,42 @@ export const BILLS = {
   trumpet: bill('note', 'Trumpet for sale', 'Like new. This advertisement was paid for by the neighbours.'),
   thanks: bill('note', 'To V.', 'Thank you for the rent, the doctor and the bail. We’re keeping your chair. There’s no name on it, only lipstick.'),
   swim: bill('note', 'Learn to swim', 'Before you have to. Harbour steps, every morning at six. In this town it’s a practical skill.'),
+
+  // ------------------------------------------------------------------ strips: small trades, and paint on the brick
+  drains: bill('strip', 'Crewe & Crewe, Drains', 'Blocked drains cleared. We have found rings, teeth and one small safe. If it’s yours, call before Thursday. If it isn’t, don’t.'),
+  keys: bill('strip', 'Keys cut', 'While you wait. Any door. We never ask whose, and we’d like the same courtesy.', ['market', 'docks']),
+  movers: bill('strip', 'Midnight Movers', 'One van, no headlights. We can be gone in twenty minutes, and so can you.', ['docks', 'cannery']),
+  papers: bill('strip', 'Papers, all kinds', 'Licences, diplomas, birthdays. Ready the same day. Spelling is extra.', ['market', 'ferry']),
+  boiler: bill('strip', 'To all tenants: the boiler', 'It will be fixed on Monday. Tuesday. Friday. Signed, the management. The management lives somewhere warmer.', ['eastend', 'oldtown']),
+  washer: bill('strip', 'Washing machine for sale', 'Works. Shakes. Has walked as far as the landing. One sock included, and no, I don’t know whose.'),
+  piano: bill('strip', 'Piano lessons', 'Third floor, at the back. Beginners welcome. The second floor has asked me to say that everyone else is more welcome.', ['oldtown', 'eastend']),
+  knives: bill('strip', 'Knives sharpened', 'Scissors too. The cart comes round on Wednesdays and rings a bell. Please walk, don’t run.', ['market', 'cannery']),
+  rats: bill('strip', 'Ferris Pest Control', 'Rats? We know most of them by name. Three generations in the business. So are they.', ['docks', 'cannery', 'mill']),
+  soup: bill('strip', 'Soup at six', 'St. Brigid’s kitchen, by the back door. Nobody asks your name. They only ask if you want more.'),
+  party: bill('strip', 'Yard party, Saturday', 'Bring a chair. Also bring back the chairs from last time.', ['eastend', 'oldtown']),
+  bread: bill('strip', 'Bread at five', 'Back door of the bakery, five in the morning. Full price if you’re on your way to work, half price if you’re on your way home.', ['market', 'mill']),
+  finder: bill('strip', 'Kessler, Private Inquiries', 'We find anybody. Twice this year we’ve been paid more not to.'),
+  ballgames: bill('strip', 'No ball games', 'Painted by the landlord. Somebody has chalked the score underneath: three–two.'),
+  parking: bill('strip', 'No parking', 'Painted by the landlord. Added below, in another hand: “It broke down, Walter.”'),
+  mama: bill('strip', 'Chalked on the wall', '“Mama, I’m at Dot’s.” Underneath, in much neater chalk: “No, you are not.”'),
+
+  // ------------------------------------------------------------------ labels: the people who live there
+  bins: bill('label', 'Bins', 'Thursday. Not Wednesday, Mr. Halloran. We can all see you.'),
+  mop: bill('label', 'Who has my mop?', 'It was by the stairs. Blue handle, sentimental value. Signed, 2B.'),
+  hasmop: bill('label', 'Re: the mop', 'I have the mop. I also have conditions. Signed, 3A.'),
+  mopback: bill('label', 'Re: re: the mop', 'The mop has been returned. It was wet. We won’t be discussing it any further. Signed, everyone.'),
+  asleep: bill('label', 'Quiet, please', 'Night shift asleep here until four. After four, the day shift.'),
+  dog: bill('label', 'Beware of the dog', 'He is fourteen. Please beware of falling over him.'),
+  bell: bill('label', 'Bell broken', 'Shout for Nina. Not that loud. Signed, everybody who isn’t Nina.'),
+  eggs: bill('label', 'Fresh eggs', 'From a roof near here. Please stop asking which roof.'),
+  haircut: bill('label', 'Haircuts, two dollars', 'In my kitchen. One style. Bring a towel and an open mind.'),
+  stolen: bill('label', 'Stolen: red bicycle', 'To whoever took it: it pulls to the left. Mind yourself on the hill.'),
+  bike: bill('label', 'For sale: red bicycle', 'Cheap. Pulls to the left. Buyer must collect tonight.'),
+  hungry: bill('label', 'Do not feed this cat', 'Grey, an ear and a half. He has told all six flats that he’s starving.'),
+  stairs: bill('label', 'The stairs: whose turn?', 'This week, 2A. Last week, 2A. 2A is beginning to see a pattern.'),
+  call: bill('label', 'Call your mother', 'There’s no number on it. You know the number.'),
+  sweethearts: bill('label', 'J + R', 'Chalked inside a heart. The R has been rubbed out and put back at least twice.'),
+  vwashere: bill('label', 'V. was here', 'Stencilled in white paint. Somebody has asked underneath, in pencil: “When?”', ['docks', 'cannery']),
 } satisfies Record<string, Bill>;
 
 export type BillId = keyof typeof BILLS;

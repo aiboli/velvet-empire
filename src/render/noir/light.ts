@@ -152,7 +152,8 @@ export const pools = {
   uPoolGain: { value: 4.1 },
 };
 
-const POOL_GLSL = /* glsl */ `
+/** GLSL: the light of the street at a point (`nStreetLight`), and on a surface there (`nPool`). Needs LIGHT_GLSL and the `pools` uniforms. */
+export const POOL_GLSL = /* glsl */ `
 uniform sampler2D uLampMap;
 uniform sampler2D uNeonMap;
 uniform vec4 uMapBox;

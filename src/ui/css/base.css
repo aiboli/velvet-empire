@@ -380,6 +380,17 @@ kbd {
   opacity: 1;
   visibility: visible;
 }
+.bill-card.wide {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  /* The picture sets the width, and the text wraps under it. */
+  width: min-content;
+  padding: 10px 10px 12px;
+}
+.bill-card.wide p {
+  margin-top: 3px;
+}
 .bill-card canvas {
   flex: none;
   filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));

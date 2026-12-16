@@ -2,8 +2,8 @@
  * Surface texture for the noir kit, drawn in the shader rather than painted into maps. Every
  * vertex of the solid parts and the ground carries a surface kind (Geo.surf), and the pooled
  * material (light.ts) shades it in world space: brick bond and soot-dark mortar, ashlar, clapboard,
- * corrugated iron and its rust, staves and hoops, tar roofing, asphalt with tar snakes, repairs
- * and manholes, paving slabs, kerb stones, setts, gravel, slate, board-formed concrete and worn
+ * corrugated iron and its rust, staves and hoops, tar roofing, asphalt with tar snakes and
+ * repairs, paving slabs, kerb stones, setts, gravel, slate, board-formed concrete and worn
  * road paint. On top of that, weathering that reads at any zoom: grime splashed up the walls,
  * streaks run down from sills and roofs, blotches of damp and soot.
  *
@@ -202,18 +202,8 @@ vec3 nDetail(vec3 col, vec3 P, vec3 N, float kindF) {
     m *= mix(1.0, ph > 0.9 ? 0.74 : 1.16, inside);
     float crack = max(sRun(uv, vec2(0.05, 0.5), 5.0), sRun(uv, vec2(0.5, 0.05), 9.0));
     m *= 1.0 - 0.45 * crack;
-    // A manhole in some 14 m squares.
-    vec2 mc = floor(uv / 14.0);
-    float has = step(0.55, sHash(mc + 3.0));
-    vec2 mp = (fract(uv / 14.0) - 0.5) * 14.0 - (vec2(sHash(mc + 1.0), sHash(mc + 2.0)) - 0.5) * 6.0;
-    float r = length(mp);
-    float lid = (1.0 - smoothstep(0.42, 0.42 + fwidth(r) * 1.5, r)) * has;
-    float bars = step(0.5, fract((mp.x + mp.y) * 4.0));
-    m *= mix(1.0, mix(0.5, 0.72, bars * sKeep(mp * 4.0)), lid);
-    float rim = sLine(r - 0.46, 0.035) * has;
-    m *= 1.0 - 0.4 * rim;
-    nWet *= (1.0 - lid) * (1.0 - 0.58 * crack);
-    nBumpH = inside * 0.4 - crack * 0.6 + rim * 0.5 + grit * (0.22 - 0.18 * film);
+    nWet *= 1.0 - 0.58 * crack;
+    nBumpH = inside * 0.4 - crack * 0.6 + grit * (0.22 - 0.18 * film);
   } else if (kind == 8) {
     // Paving slabs: joints, slab-to-slab tint, a cracked or stained one now and then, gum.
     vec2 c = uv / 1.4;

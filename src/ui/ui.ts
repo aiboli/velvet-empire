@@ -29,6 +29,7 @@ import { wifeName } from './apps/phone';
 import { renderWidgets } from './apps/widgets';
 import { unlockedTracks } from './apps/music';
 import { music } from './music';
+import { loadLook, saveLook, type Look } from '../render/look';
 import { Subtitles, type SubSize } from './subtitles';
 import { CallPlayer } from './calls';
 import { animateReport, chapterCardHtml, reportHtml } from './cards';
@@ -91,7 +92,7 @@ interface ToastSpec {
 const TAB_ACTS = new Set([
   'power', 'prop-tab', 'hr-page', 'hr-back', 'hw-tab', 'phone-filter', 'back', 'cal-today', 'cal-nav', 'cal-goto', 'cal-view',
   'sheet', 'ev-log', 'news-back', 'news-section', 'news-city', 'mail-folder', 'mail-tab', 'mail-back', 'mail-drawer', 'mail-pick-off', 'mail-search-off', 'mail-search-clear', 'mail-to-reply', 'bank-tab', 'bank-filter',
-  'bank-edit', 'bank-new', 'nb-page', 'set-page', 'subs-size', 'help-topic',
+  'bank-edit', 'bank-new', 'nb-page', 'set-page', 'set-look', 'subs-size', 'help-topic',
 ]);
 /** App actions that pick an item (they share one sound). */
 const SELECT_ACTS = new Set(['focus-lot', 'hr-person', 'cal-toggle', 'cal-sel', 'cell', 'ev-sel', 'rel-sel', 'mail-open', 'mail-pick', 'open-inq', 'assign', 'unassign']);
@@ -205,6 +206,7 @@ export class UI {
     relSince: 0,
     setPage: 'language',
     subs: { on: true, size: 'medium' },
+    look: loadLook(),
     mapOn: false,
     xrOpen: false,
   };
@@ -1194,6 +1196,11 @@ export class UI {
         this.subs.set({ size: d.size as SubSize });
         st.subs = this.subs.settings;
         this.calls.setSize(this.subs.settings.size);
+        break;
+      case 'set-look':
+        st.look = d.look as Look;
+        this.world.look = st.look;
+        saveLook(st.look);
         break;
       case 'set-locale':
         if (d.code && d.code !== getLocale()) void setLocale(d.code as LocaleCode);

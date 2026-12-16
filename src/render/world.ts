@@ -27,6 +27,7 @@ import { makeNoirVenue } from './noir/venues';
 import { fogAt } from './noir/weather';
 import { sound, type Loop, type Vec3 } from '../audio/engine';
 import { isMobile } from '../ui/mobile';
+import { LookPass, loadLook, type Look } from './look';
 import { safeBloom } from './safeShading';
 
 /** City sounds are at full loudness this close to the camera, and fade with distance beyond it. */
@@ -134,6 +135,7 @@ export class World {
 
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
+  private lookPass: LookPass;
   private sun = new THREE.DirectionalLight(0xffffff, 2);
   private hemi = new THREE.HemisphereLight(0xbfd7ff, 0x3a3048, 1);
   private views = new Map<string, CityView>();
@@ -217,12 +219,16 @@ export class World {
     this.controls.target.set(0, 0, 6);
 
     this.composer = new EffectComposer(this.renderer);
+    // The look's ink lines are drawn from the scene's depth.
+    for (const target of [this.composer.renderTarget1, this.composer.renderTarget2]) target.depthTexture = new THREE.DepthTexture(target.width, target.height);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     // A high threshold so white facades in the sun don't haze over; neon and lit windows still glow.
     this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.4, 0.35, 0.92);
     safeBloom(this.bloom);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
+    this.lookPass = new LookPass(this.camera, this.bloom, loadLook());
+    this.composer.addPass(this.lookPass);
 
     // The police car always stays in the scene (parked out of sight) so the light count
     // never changes — changing it would force every shader to recompile mid-game.
@@ -291,6 +297,11 @@ export class World {
     window.addEventListener('resize', () => this.resize());
   }
 
+  /** The filter over the whole city (render/look.ts), as picked in Settings. */
+  set look(look: Look) {
+    this.lookPass.look = look;
+  }
+
   // ------------------------------------------------------------------ cities
 
   setCity(cityId: string) {
@@ -315,6 +326,7 @@ export class World {
     // Preserve low-light detail in the brick and roof shadows while rolling off neon highlights.
     this.renderer.toneMapping = noir ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = noir ? 1.18 : 1;
+    this.lookPass.lift = noir ? 1 : 0;
     usePools(v.pools);
     if (!noir) setPlainFog(this.scene.fog as THREE.Fog);
     this.fog = -1;
@@ -605,6 +617,8 @@ export class World {
     const day = daylight(h);
     const night = 1 - day;
     this.nightness = night;
+    this.lookPass.night = night;
+    this.lookPass.time = this.time;
 
     const noir = this.view.theme.kit === 'noir';
     this.sampleSky(h, this.view.theme.sky);

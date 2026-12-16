@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BILLS, type BillId } from '../config/bills';
+import { BILLS, type BillId, type BillShape } from '../config/bills';
 import { t } from '../i18n';
 import type { PostedBill } from '../render/noir/parts';
 import { billSize, drawBill } from '../render/noir/billArt';
@@ -7,7 +7,7 @@ import type { World } from '../render/world';
 import { esc } from './html';
 
 /** How much larger than its atlas cell a bill is drawn, in CSS pixels. */
-const SCALE = 1.25;
+const SCALE: Record<BillShape, number> = { poster: 1.25, notice: 1.25, note: 1.25, strip: 1.15, label: 1.9 };
 /** Room left for the taskbar, and at the other edges. */
 const FOOT = 56, EDGE = 12;
 
@@ -42,6 +42,9 @@ export class BillCard {
       const { title, text } = BILLS[bill.id];
       this.el.innerHTML = `<div><b>${esc(t(title))}</b><p>${esc(t(text))}</p></div>`;
       this.el.prepend(this.sheet(bill.id));
+      // What's wider than it's tall goes over its text, not beside it.
+      const [pw, ph] = billSize(bill.id);
+      this.el.classList.toggle('wide', pw > ph);
       this.shown = bill;
       this.size.viewport = 0;
     }
@@ -49,10 +52,10 @@ export class BillCard {
     // Beside the bill, on whichever side has room; under or over it on a narrow screen.
     this.v.copy(bill.at).project(w.camera);
     const x = (this.v.x * 0.5 + 0.5) * W, y = (-this.v.y * 0.5 + 0.5) * H;
-    const half = (bill.h / 2) * (H / 2) / (Math.tan((w.camera.fov * Math.PI) / 360) * w.camera.position.distanceTo(bill.at));
-    const gap = half + 14, { w: cw, h: ch } = this.size;
-    let left = x + gap, top = y - ch / 2;
-    if (left + cw > W - EDGE) left = x - gap - cw;
+    const px = H / 2 / (Math.tan((w.camera.fov * Math.PI) / 360) * w.camera.position.distanceTo(bill.at));
+    const gap = (bill.h / 2) * px + 14, beside = (Math.max(bill.w, bill.h) / 2) * px + 14, { w: cw, h: ch } = this.size;
+    let left = x + beside, top = y - ch / 2;
+    if (left + cw > W - EDGE) left = x - beside - cw;
     if (left < EDGE) {
       left = x - cw / 2;
       top = y - gap - ch < EDGE ? y + gap : y - gap - ch;
@@ -65,14 +68,14 @@ export class BillCard {
   private sheet(id: BillId): HTMLCanvasElement {
     let c = this.sheets.get(id);
     if (!c) {
-      const [w, h] = billSize(id), k = SCALE * Math.min(3, window.devicePixelRatio || 1);
+      const [w, h] = billSize(id), size = SCALE[BILLS[id].shape], k = size * Math.min(3, window.devicePixelRatio || 1);
       c = document.createElement('canvas');
       c.width = Math.round(w * k);
       c.height = Math.round(h * k);
-      c.style.width = `${w * SCALE}px`;
+      c.style.width = `${w * size}px`;
       const g = c.getContext('2d')!;
       g.scale(k, k);
-      drawBill(g, id);
+      drawBill(g, id, true);
       this.sheets.set(id, c);
     }
     return c;

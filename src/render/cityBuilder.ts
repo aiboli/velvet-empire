@@ -14,7 +14,8 @@ import { buildSurfaces, inArea } from './planSurfaces';
 import { box, cone, cyl, glows, makeLeaseSign, makeTape, merge, plain, vcMat, xf } from './props';
 import { Traffic } from './traffic';
 import { Fleet } from './fleet';
-import { pasteWalls, tagLamps, writeStands } from './noir/billPosting';
+import { Ground, fillAlleys, litterStreets, pipeWalls } from './noir/backstreets';
+import { pasteAlleys, pasteWalls, tagLamps, writeStands } from './noir/billPosting';
 import { planNoir, roofHeight, writeNoirBuilding } from './noir/buildings';
 import { billboard, writeCurio } from './noir/curios';
 import { planCurios } from './noir/curioSites';
@@ -22,6 +23,7 @@ import { writeDockyard } from './noir/dockyard';
 import { monument, towerClock } from './noir/harbour';
 import { bakePools, buildCones, harbourWater, noirMaterials, type PoolMaps } from './noir/light';
 import { NoirParts, type PostedBill } from './noir/parts';
+import { dressFronts, plantPoles, stringAlleys, stringStreets } from './noir/overhead';
 import { writeLamp } from './noir/street';
 import { noirLot } from './noir/venues';
 import { SURF } from './noir/surface';
@@ -186,7 +188,7 @@ export function buildCity(def: CityDef): CityView {
         }
       }
       np.at(null);
-      for (const wall of np.walls) wall.district ??= p.district;
+      for (const wall of [...np.walls, ...np.facades]) wall.district ??= p.district;
       if (sites && !p.lite) ranges.push([start, np.solid.pos.length]);
     } else {
       kit.at(m);
@@ -209,8 +211,9 @@ export function buildCity(def: CityDef): CityView {
   }
 
   // Notice boards and advertising columns, with nothing planted between them and the street.
+  let stands: Pt[] = [];
   if (np && sites) {
-    const stands = writeStands(np, plan, kerbs, fixtures, lampSpots);
+    stands = writeStands(np, plan, kerbs, fixtures, lampSpots);
     const clear = treeSpots.filter(t => !stands.some(s => Math.hypot(s.x - t.x, s.y - t.z) < 3));
     treeSpots.splice(0, treeSpots.length, ...clear);
   }
@@ -303,7 +306,17 @@ export function buildCity(def: CityDef): CityView {
     np.at(null);
     if (sites) {
       pasteWalls(np, plan);
+      pasteAlleys(np, plan);
       tagLamps(np, plan, lampSpots, q => plan.blocks.find(b => inPoly(q, b.poly))?.district);
+      const ground = new Ground(plan, np, fixtures, stands);
+      const posts = [...lampSpots, ...treeSpots].map(s => ({ x: s.x, y: s.z }));
+      posts.push(...plantPoles(np, ground, surf.kerbs, posts));
+      pipeWalls(np, ground);
+      litterStreets(np, ground, { drains: surf.drains, kerbs, spare: surf.kerbs, posts });
+      fillAlleys(np, ground);
+      dressFronts(np, ground);
+      stringStreets(np, ground);
+      stringAlleys(np, ground);
     }
     const meshes = np.meshes();
     root.add(...meshes);

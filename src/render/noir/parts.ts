@@ -3,13 +3,16 @@ import type { BillId } from '../../config/bills';
 import { Geo, type Side, type UV4, type V3 } from '../kit/geo';
 import { billSize } from './billArt';
 import { noirMaterials, litTextureMaterial, tags, type Emitter, type LightTag } from './light';
+import { Scraps } from './scraps';
+import { buildSteam, type SteamSource } from './steam';
 import { billUV, chainLink, signAtlas, windowAtlas } from './textures';
+import { Wires } from './wires';
 
 /**
  * One geometry writer per noir material, so a whole city (or one venue) ends up as a few merged
  * meshes: solid (vertex-coloured brick, stone, iron), windows and doors (the window atlas), signs
- * (the sign atlas), glowing parts (lamps, neon tubes, bulbs), chain-link. Lights that throw light
- * around are recorded as emitters (see light.ts).
+ * (the sign atlas), glowing parts (lamps, neon tubes, bulbs), chain-link, cloth and litter, wires.
+ * Lights that throw light around are recorded as emitters (see light.ts), and steam as its sources.
  *
  * Local space as in the city-pop kit: ground at y = 0, the front faces +z.
  */
@@ -45,10 +48,35 @@ export interface PostedBill extends Flat {
 }
 /**
  * Bare wall at street level that could take bills, `at` its bottom left corner: a closed shop's
- * shutter, the side of a building, tin cladding, or a board fence.
+ * shutter, the side of a building, tin cladding, a board fence, or a piece of wall round the back
+ * that only the small ads go up on.
  */
 export interface BareWall extends Flat {
-  kind: 'shutter' | 'side' | 'tin' | 'boards';
+  kind: 'shutter' | 'side' | 'tin' | 'boards' | 'yard';
+  district?: string;
+  /** Brick, dark enough to paint on. */
+  brick: boolean;
+}
+
+/**
+ * The whole front or back of a building, `at` its left corner on the ground and `h` up to the roof,
+ * with enough about its windows that things can be hung on it later without covering them
+ * (noir/overhead.ts). Distances along it run left to right, seen from in front.
+ */
+export interface Facade extends Flat {
+  side: 'front' | 'back';
+  /** The height of each floor above the ground floor. Its windows are in equal bays, `pane` wide. */
+  floors: readonly number[];
+  bays: number;
+  pane: number;
+  /** The bare band between the heads of one floor's windows and the sills of the next, above the floor. */
+  gap: readonly [number, number];
+  shop: boolean;
+  door?: readonly [number, number];
+  /** Stretches with a fire escape or a blade sign on them. */
+  taken: readonly (readonly [number, number])[];
+  /** How far a loading dock comes out in front of it. */
+  dock?: number;
   district?: string;
 }
 
@@ -59,9 +87,13 @@ export class NoirParts {
   readonly glow = new Geo({ color: true, light: true });
   /** Chain-link: white is galvanised, a brown tint is rust. */
   readonly fence = new Geo({ uv: true, color: true });
+  readonly scrap = new Scraps();
+  readonly wires = new Wires();
   readonly emitters: Emitter[] = [];
+  readonly vapour: SteamSource[] = [];
   readonly bills: PostedBill[] = [];
   readonly walls: BareWall[] = [];
+  readonly facades: Facade[] = [];
   private current: THREE.Matrix4 | null = null;
 
   /** Sets the transform for everything written next. */
@@ -71,6 +103,8 @@ export class NoirParts {
     this.sign.at(m);
     this.glow.at(m);
     this.fence.at(m);
+    this.scrap.at(m);
+    this.wires.at(m);
     this.current = m;
     return this;
   }
@@ -80,6 +114,13 @@ export class NoirParts {
     _v.set(x, y, z);
     if (this.current) _v.applyMatrix4(this.current);
     this.emitters.push({ ...e, x: _v.x, y: _v.y, z: _v.z });
+  }
+
+  /** Steam rising from a local point. */
+  steam(x: number, y: number, z: number, size: number, rise: number, thick: number) {
+    _v.set(x, y, z);
+    if (this.current) _v.applyMatrix4(this.current);
+    this.vapour.push({ x: _v.x, y: _v.y, z: _v.z, size, rise, thick });
   }
 
   /** A window, door or shop window (a cell of the window atlas) on a facade. */
@@ -104,9 +145,18 @@ export class NoirParts {
   }
 
   /** Notes bare wall that bills could be pasted on (noir/billPosting.ts), in the same terms as a board. */
-  bare(kind: BareWall['kind'], side: Side, s0: number, s1: number, y0: number, y1: number, plane: number) {
+  bare(kind: BareWall['kind'], side: Side, s0: number, s1: number, y0: number, y1: number, plane: number, brick = false) {
     const f = new Face(side, plane);
-    this.walls.push({ kind, ...this.flat(f.at(f.right > 0 ? s0 : s1, y0), f.across, f.n, s1 - s0, y1 - y0) });
+    this.walls.push({ kind, brick, ...this.flat(f.at(f.right > 0 ? s0 : s1, y0), f.across, f.n, s1 - s0, y1 - y0) });
+  }
+
+  /** Notes a front (+z) or back (−z) `w` wide and `h` tall, centred on the building; `taken` in local x. */
+  facade(side: '+z' | '-z', w: number, h: number, plane: number, about: Pick<Facade, 'floors' | 'bays' | 'pane' | 'gap'> & { shop?: boolean; taken?: [number, number][]; door?: [number, number]; dock?: number }) {
+    const f = new Face(side, plane), k = f.right, turn = ([a, b]: [number, number]): [number, number] => (k > 0 ? [a + w / 2, b + w / 2] : [w / 2 - b, w / 2 - a]);
+    this.facades.push({
+      ...this.flat(f.at((-k * w) / 2, 0), f.across, f.n, w, h), ...about, shop: !!about.shop, side: k > 0 ? 'front' : 'back',
+      taken: (about.taken ?? []).map(turn), door: about.door && turn(about.door),
+    });
   }
 
   /** Records a bill whose paper has just been drawn, `at` its middle, in local terms. */
@@ -157,6 +207,14 @@ export class NoirParts {
     add(this.sign, p.sign, false, false);
     add(this.glow, m.glow, false, false);
     add(this.fence, p.fence, true, false);
+    if (!this.scrap.empty) {
+      const cloth = this.scrap.mesh();
+      cloth.castShadow = cloth.receiveShadow = shadows;
+      out.push(cloth);
+    }
+    if (!this.wires.empty) out.push(this.wires.mesh());
+    const steam = buildSteam(this.vapour);
+    if (steam) out.push(steam);
     return out;
   }
 }

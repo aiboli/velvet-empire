@@ -103,6 +103,8 @@ export interface Surfaces {
   geo: Geo;
   /** Points on sidewalks for lamps and trees: position, facing the road. */
   kerbs: { p: Pt; out: Pt; block: number }[];
+  /** Drain grates in the gutters: the kerb beside the middle of each, facing the road. */
+  drains: { p: Pt; out: Pt }[];
   /** Quay edges along the water (for cranes and bollards). */
   quayEdges: [Pt, Pt][];
 }
@@ -117,6 +119,7 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
   const GRAVEL = th.gravel ?? POP_GRAVEL;
   const RAILING = th.railing ?? POP_RAILING;
   const kerbs: Surfaces['kerbs'] = [];
+  const drains: Surfaces['drains'] = [];
   const quayEdges: [Pt, Pt][] = [];
   const isNear = (p: Pt) => inPoly(p, near);
 
@@ -231,8 +234,11 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
         const n = right(d);
         const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
         const out = inPoly(add(mid, mul(n, 0.2)), b.poly) ? mul(n, -1) : n;
-        if (th.kit === 'noir' && isNear(mid) && inArea(add(mid, mul(out, 0.35)), plan.roadArea))
-          gutter(g, p, q, out, (i + b.id) % 3 === 0);
+        if (th.kit === 'noir' && isNear(mid) && inArea(add(mid, mul(out, 0.35)), plan.roadArea)) {
+          const drain = (i + b.id) % 3 === 0 && L > 7;
+          gutter(g, p, q, out, drain);
+          if (drain) drains.push({ p: add(p, mul(d, L * 0.42 + 0.42)), out });
+        }
         for (let s = 2; s < L - 2; s += 3.5) kerbs.push({ p: add(add(p, mul(d, s)), mul(out, -0.55)), out, block: b.id });
       }
     }
@@ -276,7 +282,7 @@ export function buildSurfaces(plan: CityPlan, th: CityTheme, near: Poly): Surfac
     }
   }
 
-  return { geo: g, kerbs, quayEdges };
+  return { geo: g, kerbs, drains, quayEdges };
 }
 
 function paintPop(g: Geo, plan: CityPlan, th: CityTheme, isNear: (p: Pt) => boolean) {
@@ -424,7 +430,7 @@ function gutter(g: Geo, p: Pt, q: Pt, out: Pt, drain: boolean) {
   const length = dist(p, q);
   strip(g.surf(SURF.kerb), at(0.1, 0.17), at(length - 0.1, 0.17), 0.34, 0.033, 0x484545);
   strip(g.surf(SURF.plain), at(0.1, 0.065), at(length - 0.1, 0.065), 0.095, 0.04, 0x191f24);
-  if (drain && length > 7) {
+  if (drain) {
     const s = length * 0.42;
     strip(g, at(s, 0.24), at(s + 0.84, 0.24), 0.42, 0.045, 0x13171c);
     for (let i = 0; i < 7; i++) {

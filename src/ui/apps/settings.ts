@@ -9,6 +9,11 @@ import type { SubSize } from '../subtitles';
 import type { Bus } from '../../config/sounds';
 import { sound, soundCoverage } from '../../audio/engine';
 import { music } from '../music';
+import { LOOKS, type Look } from '../../render/look';
+import filmPic from '../looks/film.webp';
+import inkedPic from '../looks/inked.webp';
+import postcardPic from '../looks/postcard.webp';
+import pulpPic from '../looks/pulp.webp';
 
 /** Share of the game's text translated into `code` (from `npm run i18n -- check`), or null if unknown. */
 function coverage(code: string): number | null {
@@ -18,7 +23,7 @@ function coverage(code: string): number | null {
   return s.total > 0 && done !== undefined ? done / s.total : null;
 }
 
-/** VelvetOS Settings — the display language, sound, captions for your thoughts, and an About page. */
+/** VelvetOS Settings — the display language, the city's look, sound, captions for your thoughts, and an About page. */
 export function renderSettings({ ui }: Ctx): string {
   const nav = (id: UIState['setPage'], icon: string, label: string) =>
     `<button class="st-nav${ui.setPage === id ? ' on' : ''}"${act('set-page', { p: id })}>${icon}<span>${label}</span></button>`;
@@ -28,13 +33,14 @@ export function renderSettings({ ui }: Ctx): string {
       <div class="st-search">${I.search}<span>${t('Find a setting')}</span></div>
       <nav>
         ${nav('language', I.globe, t('Time & language'))}
+        ${nav('look', I.brush, t('Personalization'))}
         ${nav('sound', I.volume, t('Sound'))}
         ${nav('captions', I.captions, t('Accessibility'))}
         ${nav('about', I.info, t('About'))}
       </nav>
       <button class="st-help"${act('help', { app: 'settings' })}>${I.help}<span>${t('Get help')}</span></button>
     </aside>
-    <main class="st-main">${ui.setPage === 'about' ? about() : ui.setPage === 'captions' ? captions(ui) : ui.setPage === 'sound' ? soundPage() : language()}</main>
+    <main class="st-main">${ui.setPage === 'about' ? about() : ui.setPage === 'captions' ? captions(ui) : ui.setPage === 'sound' ? soundPage() : ui.setPage === 'look' ? lookPage(ui) : language()}</main>
   </div>`;
 }
 
@@ -70,6 +76,32 @@ function language(): string {
       <div class="st-card st-note">${I.user}<div><b>${t('Names stay as they are')}</b><small>${t('People’s names and client handles are never translated.')}</small></div></div>
       <div class="st-card st-note">${I.info}<div><b>${t('Missing translations show in English')}</b><small>${t('A language that is still being translated mixes in English text until it’s finished.')}</small></div></div>
       <div class="st-card st-note">${I.dollar}<div><b>${t('Money and time')}</b><small>${t('Prices stay in dollars and the clock uses 24-hour time in every language.')}</small></div></div>
+    </section>`;
+}
+
+/** Personalization: the filter over the city (render/look.ts). It changes behind the window straight away. */
+function lookPage(ui: UIState): string {
+  const about: Record<Look, [pic: string, name: string, sub: string]> = {
+    inked: [inkedPic, t('Inked film'), t('Harbor blue shadows, amber light and a fine ink line')],
+    pulp: [pulpPic, t('Dime-store comic'), t('Bold ink, flat colors and dots on cheap paper')],
+    film: [filmPic, t('Harbor film'), t('The same film without the ink')],
+    postcard: [postcardPic, t('Faded postcard'), t('Washed-out dyes on cream paper')],
+  };
+  const card = (id: Look) => {
+    const [pic, name, sub] = about[id], on = ui.look === id;
+    return `<button class="st-look${on ? ' on' : ''}"${act('set-look', { look: id })} aria-pressed="${on}">
+      <img src="${pic}" alt="" width="384" height="216"/>
+      <span class="st-look-t"><span class="st-radio"></span><span><b>${name}</b><small>${sub}</small></span></span>
+    </button>`;
+  };
+  return `<h1 class="st-h1">${t('Personalization')}<span>›</span>${t('City look')}</h1>
+    <section class="st-group">
+      <div class="st-card st-head">${I.brush}<div><b>${t('The city outside your window')}</b><small>${t('A filter over the streets, day and night. Apps and the paper map stay as they are.')}</small></div></div>
+      <div class="st-looks">${LOOKS.map(card).join('')}</div>
+    </section>
+    <section class="st-group">
+      <h3>${t('Good to know')}</h3>
+      <div class="st-card st-note">${I.info}<div><b>${t('Saved on this computer')}</b><small>${t('Like the display language, these settings aren’t part of your save.')}</small></div></div>
     </section>`;
 }
 

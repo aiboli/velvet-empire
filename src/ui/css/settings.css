@@ -278,6 +278,55 @@
   color: #2b2100;
 }
 
+/* Personalization › City look */
+.st-looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.st-look {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  background: #fbfbfb;
+  color: inherit;
+  text-align: left;
+}
+.st-look:hover {
+  background: #f6f6f6;
+}
+.st-look.on {
+  border-color: var(--st-accent);
+  box-shadow: 0 0 0 1px var(--st-accent);
+}
+.st-look img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.st-look-t {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px 14px;
+}
+.st-look.on .st-radio {
+  border: 5px solid var(--st-accent);
+}
+.st-look b {
+  display: block;
+  font-weight: 600;
+}
+.st-look small {
+  display: block;
+  font-size: 12px;
+  color: #5d5d5d;
+}
+
 /* Accessibility › Captions */
 .st-grow {
   flex: 1;

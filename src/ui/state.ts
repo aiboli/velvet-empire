@@ -1,5 +1,6 @@
 import type { Game } from '../sim/game';
 import type { MailTab, NewsCategory } from '../sim/types';
+import type { Look } from '../render/look';
 import type { SubPrefs } from './subtitles';
 
 /** Windowed "apps" on the VelvetOS desktop. */
@@ -133,9 +134,11 @@ export interface UIState {
   relSince: number;
 
   // Settings
-  setPage: 'language' | 'sound' | 'captions' | 'about';
+  setPage: 'language' | 'look' | 'sound' | 'captions' | 'about';
   /** Subtitle preferences (a device setting; the Subtitles player owns and saves them). */
   subs: SubPrefs;
+  /** The filter over the city (a device setting, see render/look.ts). */
+  look: Look;
 
   /** The paper City plan is showing instead of the streets. */
   mapOn: boolean;

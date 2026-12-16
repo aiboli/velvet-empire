@@ -1588,7 +1588,7 @@ export const HELP: Record<AppId, AppHelp> = {
 
   // ================================================================== Settings
   settings: {
-    intro: `VelvetOS settings: the display language, sound, and the captions that show your thoughts.`,
+    intro: `VelvetOS settings: the display language, the city’s look, sound, and the captions that show your thoughts.`,
     sections: [
       {
         title: 'Language',
@@ -1611,6 +1611,18 @@ export const HELP: Record<AppId, AppHelp> = {
             id: 'names',
             title: 'Names',
             text: `People's names and client handles stay exactly as they are in every language.`,
+          },
+        ],
+      },
+      {
+        title: 'Personalization',
+        topics: [
+          {
+            id: 'look',
+            title: 'City look',
+            sel: '.st-looks',
+            where: 'Personalization page.',
+            text: `Choose the filter over the city: <b>Inked film</b> (the usual one), <b>Dime-store comic</b>, <b>Harbor film</b> or <b>Faded postcard</b>. The streets change straight away. It’s only how the city looks — nothing in the game plays differently. Like the language, it’s remembered on this computer, not in your save.`,
           },
         ],
       },

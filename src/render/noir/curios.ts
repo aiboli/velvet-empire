@@ -267,7 +267,9 @@ function cinema(s: Site): number {
     for (let a = -z + 0.2; a < fz - 1; a += 2.1) f.box(g, a, a + 0.42, 0, H - 0.6, 0, 0.1, shade(c.wall, 0.85));
     g.surf(SURF.plain);
     p.pane(f.side, -z + 0.9, -z + 1.9, 0.05, 2.2, f.plane + f.sign * 0.015, doorUV(DOOR.steel), tags.none);
+    for (let a = -z + 2.75; a + 1.6 < fz - 0.3; a += 2.1) p.bare('yard', f.side, a, a + 1.6, 0.3, 2.8, f.plane + f.sign * 0.005, true);
   }
+  p.bare('yard', '-z', -x + 0.12, x - 0.12, 0.3, 2.9, -z - 0.005, true);
   // The front steps up to a central fin.
   g.surf(SURF.concrete).box(-x, 0, fz - 0.3, x, H + 0.2, fz, plaster);
   g.box(-x * 0.62, H + 0.2, fz - 0.45, x * 0.62, H + 0.85, fz, plaster);
@@ -439,6 +441,7 @@ function firehouse(s: Site): number {
   for (const f of [new Face('-z', -z), new Face('+x', x), new Face('-x', -x)]) {
     const a0 = f.side === '-z' ? -x : -z, len = f.side === '-z' ? x * 2 : fz + z, n = Math.max(2, Math.round(len / 2.1));
     for (let i = 0; i < n; i++) homeWindow({ ...c, fine: false }, f, a0 + (len * (i + 0.5)) / n, 4.0, 0.85);
+    p.bare('yard', f.side, a0 + 0.12, a0 + len - 0.12, 0.62, 3.2, f.plane + f.sign * 0.005, true);
   }
   cornice(c, front, -x, x, H, 0x4a2a22, true);
   roofEdge(c, -x, -z, x, fz, H, 0.6);
@@ -867,6 +870,10 @@ function condemned(s: Site): number {
       f.box(g, cx - hw - 0.06, cx + hw + 0.06, y + 1.7, y + 2.15, 0, 0.018, CHAR);
     }
     f.box(g, cx - hw - 0.09, cx + hw + 0.09, y - 0.13, y, 0, 0.13, c.trim);
+  }
+  for (const f of [new Face('-z', -z), new Face('+x', x), new Face('-x', -x)]) {
+    const [a, b] = f.side === '-z' ? [-x, x] : [-z, fz];
+    p.bare('yard', f.side, a + 0.12, b - 0.12, 0.3, 2.9, f.plane + f.sign * 0.005, true);
   }
   // The ground floor: a dead shop, its door planked over, the notice on it.
   front.box(g, -x, x, GROUND - 0.14, GROUND + 0.1, 0, 0.12, c.trim);

@@ -10,32 +10,32 @@ import { Rng } from '../../sim/rng';
  */
 
 /** Size of each shape in the atlas, in pixels. */
-const SIZE: Record<BillShape, readonly [number, number]> = { poster: [128, 192], notice: [128, 160], note: [128, 128] };
+const SIZE: Record<BillShape, readonly [number, number]> = { poster: [128, 192], notice: [128, 160], note: [128, 128], strip: [256, 80], label: [128, 64] };
 export const billSize = (id: BillId) => SIZE[BILLS[id].shape];
 
-/** Where each bill sits in the atlas: rows of eight, posters first. */
+/** Where each bill sits in the atlas: in rows 1024 pixels wide, posters first. */
 const CELLS = new Map<BillId, readonly [number, number, number, number]>();
 let used = 0;
-for (const shape of ['poster', 'notice', 'note'] as const) {
-  const ids = BILL_IDS.filter(id => BILLS[id].shape === shape), [w, h] = SIZE[shape];
-  ids.forEach((id, i) => CELLS.set(id, [(i % 8) * w, used + Math.floor(i / 8) * h, w, h]));
-  used += Math.ceil(ids.length / 8) * h;
+for (const shape of ['poster', 'notice', 'note', 'strip', 'label'] as const) {
+  const ids = BILL_IDS.filter(id => BILLS[id].shape === shape), [w, h] = SIZE[shape], row = 1024 / w;
+  ids.forEach((id, i) => CELLS.set(id, [(i % row) * w, used + Math.floor(i / row) * h, w, h]));
+  used += Math.ceil(ids.length / row) * h;
 }
 export const billCell = (id: BillId) => CELLS.get(id)!;
 export const BILLS_H = used;
 
-const SANS = '"Oswald", "Bebas Neue", "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
-const SERIF = 'Georgia, "Times New Roman", serif';
+export const SANS = '"Oswald", "Bebas Neue", "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
+export const SERIF = 'Georgia, "Times New Roman", serif';
 const TYPED = '"Courier New", Courier, monospace';
-const HAND = '"Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive';
+export const HAND = '"Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive';
 const SCRIPT = '"Brush Script MT", "Segoe Script", "Snell Roundhand", cursive';
 
 const INK = '#211b1a', CREAM = '#e6d7b0', PAPER = '#dcd3bb', RED = '#8f2a20', NAVY = '#22395a', TEAL = '#24504c', GOLD = '#cf9c3f';
 
 type P = readonly [number, number];
 
-/** A pen for one bill, in its own pixels. */
-class Pen {
+/** A pen for one bill (or anything else printed), in its own pixels. */
+export class Pen {
   constructor(readonly g: CanvasRenderingContext2D, readonly w: number, readonly h: number, readonly rng: Rng) {}
 
   rect(c: string, x: number, y: number, w: number, h: number) {
@@ -138,8 +138,31 @@ function herald(p: Pen, lines: readonly [string, number, number][]) {
   p.frame(INK, 4, 1.5);
 }
 
+/** A bicycle seen from the side, its wheels `r` across their middles. */
+function bicycle(p: Pen, x: number, y: number, r: number, c: string) {
+  for (const s of [-1, 1]) p.ring(INK, x + s * r * 1.45, y, r, r * 0.16);
+  const a: P = [x - r * 1.45, y], b: P = [x - r * 0.1, y], seat: P = [x - r * 0.5, y - r * 1.25], bars: P = [x + r * 1.05, y - r * 1.35];
+  p.stroke(c, r * 0.24, [a, b, seat, a]);
+  p.stroke(c, r * 0.24, [seat, [x + r * 0.95, y - r * 1.1], b]);
+  p.stroke(c, r * 0.24, [[x + r * 1.45, y], bars]);
+  p.stroke(INK, r * 0.2, [[bars[0] - r * 0.35, bars[1] - r * 0.1], [bars[0] + r * 0.2, bars[1]]]);
+  p.stroke(INK, r * 0.3, [[seat[0] - r * 0.3, seat[1] - r * 0.1], [seat[0] + r * 0.25, seat[1] - r * 0.1]]);
+}
+
+/** A mop, its head at (x, y). */
+function mop(p: Pen, x: number, y: number, tilt: number) {
+  p.g.save();
+  p.g.translate(x, y);
+  p.g.rotate(tilt);
+  p.rect('#3f6f9c', -1.6, -46, 3.2, 42);
+  p.rect('#6a5844', -7, -6, 14, 5);
+  for (let i = 0; i < 7; i++) p.stroke(i % 2 ? '#cfc6ae' : '#f0ead6', 3.2, [[-6 + i * 2, -1], [-10 + i * 3.4, 10 + (i % 3) * 2]]);
+  p.g.restore();
+}
+
 interface Art {
-  paper: string;
+  /** What it's printed on; none for paint or chalk straight on the wall. */
+  paper?: string;
   /** 0 fresh from the press … 1 a winter outside. */
   wear: number;
   /** Corners torn off: 0 top left, then clockwise. */
@@ -568,7 +591,290 @@ const ART: Record<BillId, Art> = {
     }
     p.say('before you have to', 113, 15, RED, SERIF, 'italic 700');
   } },
+
+  // ------------------------------------------------------------------ strips
+  drains: { paper: GOLD, wear: 0.4, draw(p) {
+    p.say('DRAINS', 30, 50, INK, SANS, '700', 88, 156);
+    p.say('we find things', 63, 18, RED, SERIF, 'italic 700', 88, 150);
+    // A pipe, and what came out of it.
+    p.rect('#4a5558', 184, 10, 22, 34);
+    p.rect('#4a5558', 184, 30, 46, 20);
+    p.rect('#2f383a', 226, 25, 8, 30);
+    p.rect('#2f383a', 180, 8, 30, 7);
+    p.disc('#35606a', 241, 48, 4, 6);
+    p.ring('#f0dca0', 238, 66, 5, 2.4);
+    p.shape('#ffffff', [[235, 60], [241, 60], [238, 64]]);
+  } },
+  keys: { paper: '#8c2c22', wear: 0.35, draw(p) {
+    p.ring('#f0e2b8', 32, 40, 15, 8);
+    p.rect('#f0e2b8', 46, 36, 50, 8);
+    p.rect('#f0e2b8', 76, 42, 6, 14);
+    p.rect('#f0e2b8', 88, 42, 6, 10);
+    p.say('KEYS CUT', 31, 44, '#f0e2b8', SANS, '700', 176, 140);
+    p.say('ANY DOOR', 62, 20, GOLD, SANS, '700', 176, 140);
+  } },
+  movers: { paper: '#1c2740', wear: 0.3, draw(p) {
+    p.disc('#ece0b4', 232, 18, 10);
+    p.disc('#1c2740', 227, 15, 9);
+    p.rect('#0e1422', 0, 66, 256, 14);
+    p.rect('#c9b98e', 160, 26, 48, 36);
+    p.shape('#c9b98e', [[208, 36], [224, 38], [232, 50], [232, 62], [208, 62]]);
+    p.shape('#1c2740', [[212, 40], [221, 41], [227, 50], [212, 50]]);
+    for (const x of [174, 220]) {
+      p.disc('#0a0d16', x, 63, 8);
+      p.disc('#8a8064', x, 63, 3);
+    }
+    for (const y of [34, 44, 54]) p.rect('#8a93a8', 142 - (y % 4) * 2, y, 12, 2);
+    p.say('MOVING?', 26, 38, '#ece0b4', SANS, '700', 72, 124);
+    p.say('TONIGHT?', 54, 24, GOLD, SANS, '700', 72, 124);
+  } },
+  papers: { paper: '#e6e4d8', wear: 0.5, draw(p) {
+    p.say('PAPERS', 29, 46, INK, SANS, '700', 78, 136);
+    p.say('ALL KINDS', 62, 22, RED, SANS, '700', 78, 136);
+    p.rect('#c9d2c0', 166, 9, 76, 48);
+    p.g.strokeStyle = '#51704f';
+    p.g.lineWidth = 2;
+    p.g.strokeRect(169, 12, 70, 42);
+    p.say('DIPLOMER', 23, 13, '#2c4a38', SERIF, '700', 204, 62);
+    for (const y of [32, 38]) p.rect('#7f8f7c', 178, y, 52, 1.6);
+    p.disc(RED, 228, 46, 6);
+    p.say('555-0142', 69, 14, INK, TYPED, '700', 204, 76);
+  } },
+  boiler: { paper: PAPER, wear: 0.4, torn: [1], draw(p) {
+    p.say('BOILER FIXED ON', 21, 27, INK, TYPED, '700', 122, 210);
+    ['MONDAY', 'TUESDAY', 'FRIDAY'].forEach((s, i) => {
+      const x = 48 + i * 80;
+      p.say(s, 47, 20, INK, SANS, '700', x, 68);
+      p.stroke(RED, 3, [[x - 33, 52 - i * 2], [x + 33, 42 + i * 3]]);
+    });
+    p.scrawl('soon', 128, 67, 18, '#2a3a8c', -0.04);
+  } },
+  washer: { paper: '#dfe6e2', wear: 0.2, draw(p) {
+    p.rect('#f7f7f0', 12, 9, 52, 62);
+    p.g.strokeStyle = '#5a6468';
+    p.g.lineWidth = 2;
+    p.g.strokeRect(12, 9, 52, 62);
+    p.rect('#5a6468', 12, 20, 52, 2);
+    for (const x of [20, 28]) p.disc('#5a6468', x, 15, 2.4);
+    p.disc('#5a6468', 38, 46, 19);
+    p.disc('#9cc0c8', 38, 46, 15);
+    p.shape(RED, [[34, 35], [42, 35], [42, 47], [52, 51], [50, 57], [35, 54]]);
+    // It shakes.
+    for (const [x, k] of [[7, -1], [70, 1]]) for (const y of [24, 40, 56]) p.stroke('#5a6468', 1.8, [[x, y - 5], [x + k * 2.4, y], [x, y + 5]]);
+    p.say('WASHER FOR SALE', 27, 30, '#1d3a44', SANS, '700', 164, 168);
+    p.say('works. shakes. 1 sock.', 58, 18, RED, HAND, '700', 164, 168);
+  } },
+  piano: { paper: '#e8dcc0', wear: 0.3, draw(p) {
+    p.say('PIANO LESSONS', 21, 32, '#3c1c24', SERIF, '700', 128, 236);
+    p.rect('#1a1616', 0, 41, 256, 39);
+    for (let i = 0; i < 16; i++) p.rect('#f6f0de', i * 16 + 0.8, 43, 14.4, 37);
+    for (let i = 0; i < 15; i++) if (![2, 6, 9, 13].includes(i)) p.rect('#1a1616', i * 16 + 11, 43, 10, 20);
+    p.rect(RED, 6 * 16 + 0.8, 43, 14.4, 37);
+    p.say('!', 63, 22, '#f6f0de', SANS, '700', 104, 12);
+  } },
+  knives: { paper: TEAL, wear: 0.35, draw(p) {
+    p.shape('#dfe4de', [[14, 40], [108, 26], [112, 40], [108, 47], [60, 48]]);
+    p.shape('#f4f6f0', [[14, 40], [60, 48], [108, 47], [110, 43]]);
+    p.rect('#7a4a2c', 110, 27, 34, 17);
+    for (const x of [118, 127, 136]) p.disc(GOLD, x, 35.5, 2);
+    p.stroke('#f0e2b8', 1.8, [[20, 20], [24, 28]]);
+    p.stroke('#f0e2b8', 1.8, [[10, 24], [17, 31]]);
+    p.say('KNIVES', 24, 34, '#f0e2b8', SANS, '700', 202, 96);
+    p.say('SHARPENED', 48, 21, '#f0e2b8', SANS, '700', 202, 96);
+    p.say('listen for the bell', 66, 15, GOLD, SERIF, 'italic 400', 128, 220);
+  } },
+  rats: { paper: '#d9cfa8', wear: 0.5, torn: [3], draw(p) {
+    p.say('RATS?', 33, 54, RED, SANS, '700', 66, 112);
+    p.say('we know them', 66, 16, INK, SERIF, 'italic 700', 70, 108);
+    // He has been to the barber.
+    const c = '#3d3836';
+    p.disc(c, 180, 46, 32, 18);
+    p.shape(c, [[202, 34], [236, 46], [234, 52], [204, 60]]);
+    for (const [x, y] of [[204, 30], [196, 28]]) p.disc(c, x, y, 7);
+    p.disc('#c98a86', 204, 30, 4);
+    p.disc('#ffffff', 218, 43, 2.8);
+    p.disc(INK, 219, 43, 1.5);
+    p.disc('#c98a86', 237, 48, 3);
+    p.stroke('#b5807c', 3.4, [[150, 52], [136, 60], [130, 48], [122, 54]]);
+    for (const x of [166, 178, 196]) p.rect(c, x, 60, 5, 8);
+    for (const y of [-3, 2, 7]) p.stroke('#cfc6ae', 1, [[231, 50], [248, 48 + y]]);
+    hat(p, 199, 24, 34, INK, RED);
+  } },
+  soup: { paper: '#c9702e', wear: 0.25, draw(p) {
+    p.say('SOUP AT 6', 30, 46, '#f6e8c4', SANS, '700', 90, 158);
+    p.say('back door. come as you are.', 62, 18, '#3a1c14', SERIF, 'italic 700', 90, 162);
+    p.shape('#f2e9d4', [[182, 40], [246, 40], [236, 62], [226, 68], [202, 68], [192, 62]]);
+    p.disc('#f2e9d4', 214, 40, 33, 6);
+    p.disc('#8c3a1c', 214, 40, 28, 4);
+    for (const x of [202, 214, 226]) p.stroke('rgba(246,232,196,0.85)', 2.6, [[x, 32], [x - 4, 25], [x + 4, 18], [x, 11]]);
+  } },
+  party: { paper: '#e9dcb4', wear: 0.15, draw(p) {
+    p.stroke(INK, 1.4, [[0, 5], [64, 13], [128, 15], [192, 13], [256, 5]]);
+    for (let i = 0; i < 13; i++) {
+      const x = 8 + i * 20, y = 5 + 10 * Math.sin((x / 256) * Math.PI);
+      p.shape([RED, '#2f6d6a', GOLD, NAVY][i % 4], [[x - 7, y], [x + 7, y], [x, y + 14]]);
+    }
+    p.say('YARD PARTY', 43, 33, RED, SANS, '700', 104, 176);
+    p.say('SATURDAY · BRING A CHAIR', 67, 16, INK, SANS, '700', 104, 186);
+    for (const [a, b, c, d] of [[212, 34, 4, 38], [212, 52, 26, 5], [234, 52, 4, 22], [212, 34, 4, 20]]) p.rect('#7a4a2c', a, b, c, d);
+    p.rect('#7a4a2c', 206, 34, 4, 20);
+    p.rect('#7a4a2c', 206, 36, 10, 4);
+  } },
+  bread: { paper: '#efe2bd', wear: 0.25, draw(p) {
+    p.disc('#8a4f22', 52, 43, 42, 21);
+    p.disc('#b9752f', 52, 39, 39, 17);
+    for (const x of [30, 48, 66]) p.stroke('#f0d8a0', 4, [[x, 48], [x + 10, 29]]);
+    p.say('BREAD', 27, 42, '#5a2e14', SERIF, '700', 174, 140);
+    p.say('5 A.M. · BACK DOOR', 60, 21, RED, SANS, '700', 174, 144);
+  } },
+  finder: { paper: '#191719', wear: 0.3, draw(p) {
+    p.ring(GOLD, 38, 34, 21, 5);
+    p.stroke(GOLD, 8, [[54, 51], [68, 67]]);
+    p.disc('#efe6cc', 38, 34, 15, 9);
+    p.disc('#35606a', 38, 34, 7);
+    p.disc(INK, 38, 34, 3.4);
+    p.say('WE FIND PEOPLE', 27, 34, '#efe6cc', SANS, '700', 162, 166);
+    p.say('KESSLER · private inquiries', 57, 17, GOLD, SERIF, 'italic 700', 162, 166);
+    p.frame(GOLD, 4, 1.4);
+  } },
+  ballgames: { wear: 0.5, draw(p) {
+    p.say('NO BALL GAMES', 27, 45, '#e4dcc6', SANS, '700', 128, 246);
+    p.scrawl('3 – 2', 178, 63, 24, '#f2c9c0', -0.05);
+    for (let i = 0; i < 4; i++) p.stroke('#f2c9c0', 2.2, [[54 + i * 7, 54], [52 + i * 7, 70]]);
+    p.stroke('#f2c9c0', 2.2, [[48, 67], [80, 57]]);
+  } },
+  parking: { wear: 0.45, draw(p) {
+    p.say('NO PARKING', 28, 50, '#e8e2d0', SANS, '700', 128, 246);
+    p.scrawl('it broke down, Walter', 128, 65, 19, '#f0cf6a', -0.02, 196);
+  } },
+  mama: { wear: 0.35, draw(p) {
+    p.say('MAMA, I’M AT DOT’S', 26, 30, '#efe9da', HAND, '700', 128, 244);
+    p.say('no, you are not.', 62, 19, '#f0b8c4', SCRIPT, '400', 164, 150);
+    p.stroke('#f0b8c4', 2, [[112, 72], [216, 71]]);
+  } },
+
+  // ------------------------------------------------------------------ labels
+  bins: { paper: '#d3d8c4', wear: 0.35, draw(p) {
+    p.rect('#4a5a52', 12, 20, 26, 34);
+    p.rect('#37443e', 9, 14, 32, 6);
+    p.rect('#37443e', 20, 10, 10, 4);
+    for (const x of [18, 25, 32]) p.rect('#37443e', x, 25, 2, 24);
+    p.say('BINS:', 20, 24, INK, SANS, '700', 84, 76);
+    p.say('THURSDAY', 45, 22, RED, SANS, '700', 84, 78);
+  } },
+  mop: { paper: '#eee6cc', wear: 0.1, draw(p) {
+    mop(p, 106, 48, 0.2);
+    p.say('WHO HAS', 20, 19, INK, HAND, '700', 50, 84);
+    p.say('MY MOP?', 44, 21, RED, HAND, '700', 50, 84);
+  } },
+  hasmop: { paper: '#cfe0e4', wear: 0.1, draw(p) {
+    p.say('I HAVE', 18, 19, '#22395a', HAND, '700', 62, 108);
+    p.say('THE MOP.', 42, 23, '#22395a', HAND, '700', 64, 114);
+    p.stroke('#22395a', 2, [[24, 57], [104, 55]]);
+  } },
+  mopback: { paper: '#ecd2c4', wear: 0.1, draw(p) {
+    mop(p, 20, 46, -0.2);
+    for (const [x, y] of [[10, 60], [22, 61], [33, 58]]) p.disc('#3f6f9c', x, y, 2, 2.8);
+    p.say('RETURNED.', 22, 20, INK, HAND, '700', 80, 86);
+    p.say('WET.', 46, 23, '#3f6f9c', HAND, '700', 80, 80);
+  } },
+  asleep: { paper: '#26304a', wear: 0.2, draw(p) {
+    p.disc('#ece0b4', 24, 30, 15);
+    p.disc('#26304a', 31, 25, 13);
+    p.say('QUIET', 21, 27, '#ece0b4', SANS, '700', 84, 76);
+    p.say('night shift asleep', 46, 15, '#ece0b4', SERIF, 'italic 400', 82, 82);
+  } },
+  dog: { paper: '#c8372a', wear: 0.4, draw(p) {
+    p.say('BEWARE', 18, 26, '#f4ead0', SANS, '700', 64, 114);
+    p.say('OF THE DOG', 38, 18, '#f4ead0', SANS, '700', 64, 114);
+    p.rect('#f4ead0', 8, 48, 112, 13);
+    p.scrawl('he is asleep', 64, 55, 12, '#2a3a8c', -0.02);
+  } },
+  bell: { paper: '#e6dfc6', wear: 0.25, draw(p) {
+    p.disc('#8a8064', 20, 32, 12);
+    p.disc('#2c2824', 20, 32, 5);
+    p.stroke(RED, 4, [[8, 20], [32, 44]]);
+    p.say('BELL BROKEN', 19, 18, INK, SANS, '700', 80, 84);
+    p.say('SHOUT', 43, 26, RED, HAND, '700', 80, 84);
+  } },
+  eggs: { paper: '#d9b75c', wear: 0.2, draw(p) {
+    for (const [x, c] of [[18, '#f7efe0'], [34, '#e4c3a0'], [50, '#f7efe0']] as const) p.disc(c, x, 26, 8, 11);
+    p.shape('#6a4226', [[6, 32], [62, 32], [56, 50], [12, 50]]);
+    for (const y of [38, 44]) p.rect('#8a5a34', 10, y, 48, 1.6);
+    p.say('EGGS', 24, 30, '#4a2414', SANS, '700', 94, 56);
+    p.say('ring twice', 48, 13, '#4a2414', SERIF, 'italic 700', 94, 58);
+  } },
+  haircut: { paper: '#e4e6da', wear: 0.2, draw(p) {
+    for (const s of [-1, 1]) {
+      p.ring(RED, 18, 32 + s * 12, 6.5, 3.4);
+      p.stroke('#5a6468', 4, [[23, 32 + s * 8], [48, 32 - s * 9]]);
+    }
+    p.say('HAIRCUTS', 20, 21, INK, SANS, '700', 88, 72);
+    p.say('$2', 45, 28, RED, SANS, '700', 88, 70);
+  } },
+  stolen: { paper: '#ece6d4', wear: 0.2, draw(p) {
+    p.say('STOLEN', 14, 23, RED, SANS, '700', 64, 110);
+    bicycle(p, 62, 48, 10, RED);
+  } },
+  bike: { paper: '#bcd0b4', wear: 0.05, draw(p) {
+    bicycle(p, 34, 36, 11, RED);
+    p.say('FOR', 18, 20, INK, HAND, '700', 98, 50);
+    p.say('SALE', 43, 22, INK, HAND, '700', 98, 52);
+  } },
+  hungry: { paper: '#e8e0c4', wear: 0.2, draw(p) {
+    cat(p, 24, 30, 0.82, true);
+    p.say('DO NOT', 20, 22, RED, SANS, '700', 88, 70);
+    p.say('FEED HIM', 44, 22, RED, SANS, '700', 88, 72);
+  } },
+  stairs: { paper: '#d4c9a6', wear: 0.3, draw(p) {
+    p.shape('#4e4438', [[8, 56], [8, 46], [18, 46], [18, 36], [28, 36], [28, 26], [38, 26], [38, 16], [48, 16], [48, 56]]);
+    p.say('STAIRS:', 20, 19, INK, SANS, '700', 88, 70);
+    p.say('2A', 43, 25, RED, HAND, '700', 69, 34);
+    p.say('again', 48, 12, '#2a3a8c', HAND, '700', 107, 34);
+  } },
+  call: { paper: '#efe9dc', wear: 0.1, draw(p) {
+    p.say('CALL YOUR', 20, 22, '#22395a', SANS, '700', 64, 112);
+    p.say('MOTHER', 45, 30, RED, SANS, '700', 64, 112);
+  } },
+  sweethearts: { wear: 0.35, draw(p) {
+    const c = '#f3dcd8';
+    p.g.strokeStyle = c;
+    p.g.lineWidth = 3.4;
+    p.g.beginPath();
+    p.g.moveTo(64, 60);
+    p.g.bezierCurveTo(4, 34, 20, -6, 64, 14);
+    p.g.bezierCurveTo(108, -6, 124, 34, 64, 60);
+    p.g.stroke();
+    p.say('J + R', 30, 26, c, HAND, '700', 64, 62);
+    // Put back more firmly each time.
+    p.say('R', 30, 28, '#f0a8a8', HAND, '700', 83, 30);
+  } },
+  vwashere: { wear: 0.4, draw(p) {
+    p.say('V. WAS HERE', 22, 30, '#ebe4d2', SANS, '700', 64, 120);
+    p.scrawl('when?', 88, 49, 17, '#f0cf6a', -0.08);
+  } },
 };
+
+/** Painted or chalked on the wall, rather than printed on something stuck to it. */
+export const isPainted = (id: BillId) => !ART[id].paper;
+
+/** Weather and bricks have had some of the paint. */
+function flake(g: CanvasRenderingContext2D, w: number, h: number, wear: number, rng: Rng) {
+  g.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < wear * w * 1.5; i++) g.fillRect(rng.range(0, w), rng.range(0, h), rng.range(0.6, 3.2), rng.range(0.5, 1.8));
+}
+
+/** Brickwork behind what's there already, for the close-up of something painted on it. */
+function bricks(g: CanvasRenderingContext2D, w: number, h: number, rng: Rng) {
+  g.globalCompositeOperation = 'destination-over';
+  for (let y = 0, row = 0; y < h; y += 9, row++) for (let x = row % 2 ? -11 : 0; x < w; x += 22) {
+    const k = rng.range(0.82, 1.1);
+    g.fillStyle = `rgb(${104 * k},${50 * k},${40 * k})`;
+    g.fillRect(x, y, 20.8, 7.8);
+  }
+  g.fillStyle = '#332522';
+  g.fillRect(0, 0, w, h);
+}
 
 /** A sheet of paper with rough edges, and any torn corners missing. */
 function sheet(w: number, h: number, rng: Rng, torn: readonly number[]): P[] {
@@ -596,29 +902,42 @@ function sheet(w: number, h: number, rng: Rng, torn: readonly number[]): P[] {
   return out;
 }
 
-/** Paints a bill with its top left corner at the context's origin, in its atlas pixels. */
-export function drawBill(g: CanvasRenderingContext2D, id: BillId) {
+/**
+ * Paints a bill with its top left corner at the context's origin, in its atlas pixels. What's
+ * painted straight on a wall has nothing behind it, unless `wall` asks for some brick.
+ */
+export function drawBill(g: CanvasRenderingContext2D, id: BillId, wall = false) {
   const art = ART[id], [w, h] = billSize(id);
   const rng = new Rng(5200 + BILL_IDS.indexOf(id) * 17);
   g.save();
   g.beginPath();
-  for (const [x, y] of sheet(w, h, rng, art.torn ?? [])) g.lineTo(x, y);
+  if (art.paper) for (const [x, y] of sheet(w, h, rng, art.torn ?? [])) g.lineTo(x, y);
+  else g.rect(0, 0, w, h);
   g.clip();
-  g.fillStyle = art.paper;
-  g.fillRect(0, 0, w, h);
+  if (art.paper) {
+    g.fillStyle = art.paper;
+    g.fillRect(0, 0, w, h);
+  }
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.lineCap = g.lineJoin = 'round';
   art.draw(new Pen(g, w, h, rng));
 
-  // Folds, paste showing through, rain, and the grime that rises off a street.
   const k = art.wear;
-  g.fillStyle = `rgba(255,250,235,${0.1 + k * 0.1})`;
-  g.fillRect(0, Math.round(h * 0.5) - 1, w, 1);
-  g.fillRect(Math.round(w * 0.5) - 1, 0, 1, h);
-  g.fillStyle = `rgba(20,16,14,${0.1 + k * 0.12})`;
-  g.fillRect(0, Math.round(h * 0.5), w, 1);
-  g.fillRect(Math.round(w * 0.5), 0, 1, h);
+  if (!art.paper) {
+    flake(g, w, h, k, rng);
+    if (wall) bricks(g, w, h, rng);
+    g.restore();
+    return;
+  }
+  // Folds (a label is too small to have been folded), paste showing through, rain, and the grime
+  // that rises off a street.
+  const shape = BILLS[id].shape, across = shape === 'label' ? [] : shape === 'strip' ? [1 / 3, 2 / 3] : [0.5], down = h > 100 ? [0.5] : [];
+  for (const [tint, d] of [[`rgba(255,250,235,${0.1 + k * 0.1})`, -1], [`rgba(20,16,14,${0.1 + k * 0.12})`, 0]] as const) {
+    g.fillStyle = tint;
+    for (const a of down) g.fillRect(0, Math.round(h * a) + d, w, 1);
+    for (const a of across) g.fillRect(Math.round(w * a) + d, 0, 1, h);
+  }
   for (let i = 0; i < k * 9; i++) {
     g.fillStyle = `rgba(74,52,30,${rng.range(0.05, 0.14)})`;
     g.beginPath();
