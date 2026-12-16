@@ -94,8 +94,8 @@ function freight(p: NoirParts) {
 }
 
 // Parked stake-bed lorry. Recessed radiator, split windscreen, wood rails and steel hubs.
-function lorry(g: Geo) {
-  const paint = 0x49706b, glass = 0x24323c;
+export function lorry(g: Geo, paint = 0x49706b) {
+  const glass = 0x24323c;
   g.box(0.36, 0.48, -1.8, 6.09, 0.86, 0.12, IRON);
   g.box(0.5, 0.8, -1.59, 1.84, 1.59, -0.1, paint);
   g.box(0.45, 0.86, -1.47, 0.51, 1.54, -0.22, IRON);

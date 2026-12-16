@@ -22,6 +22,11 @@ export function isMobile(): boolean {
   return document.documentElement.classList.contains('m-ui');
 }
 
+/** Whether the phone is on its side. */
+export function isSideways(): boolean {
+  return document.documentElement.classList.contains('m-land');
+}
+
 /** Calls `fn` whenever mobile mode turns on or off, or the phone turns between portrait and landscape. */
 export function onMobileChange(fn: () => void) {
   listeners.push(fn);

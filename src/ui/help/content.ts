@@ -411,7 +411,7 @@ export const HELP: Record<AppId, AppHelp> = {
             id: 'folders',
             title: 'Folders',
             sel: '.gm-f',
-            text: `<b>Inbox</b> holds everything; <b>Awaiting reply</b> lists every email that still needs a decision; <b>Starred</b> and <b>Sent</b> (your replies) are what they sound like. <b>Labels</b> filter by kind: Story, Staff, Bank, Hirewire.`,
+            text: `<b>Inbox</b> holds everything you haven't archived; <b>Awaiting reply</b> lists every email that still needs a decision; <b>Starred</b> and <b>Sent</b> (your replies) are what they sound like; <b>All mail</b> has the archived ones too. <b>Labels</b> filter by kind: Story, Staff, Bank, Hirewire. On a phone, the ☰ button opens them.`,
           },
           {
             id: 'tabs',
@@ -438,6 +438,23 @@ export const HELP: Record<AppId, AppHelp> = {
             title: 'Star',
             sel: '.gm-star',
             text: `Mark an email to find it later under Starred.`,
+          },
+          {
+            id: 'archive',
+            title: 'Archive',
+            text: `Takes an email out of the Inbox without deleting it: it stays in <b>All mail</b>, and <b>Undo</b> brings it straight back. An archived email that needs an answer still counts under Awaiting reply, and its deadline still runs.`,
+          },
+          {
+            id: 'search',
+            title: 'Search',
+            sel: '.gm-search, .gmm-pill',
+            text: `Looks through every email's sender, subject and text, archived ones included. Press <b>Esc</b> or the ✕ to go back to the list.`,
+          },
+          {
+            id: 'touch',
+            title: 'Vmail on a phone',
+            where: 'When you play on a touch screen.',
+            text: `<ul><li><b>Swipe an email right</b> to archive it, <b>left</b> to mark it read or unread.</li><li><b>Hold an email</b>, or tap its round picture, to select several at once.</li><li><b>Swipe right inside an email</b> to go back to the list.</li><li><b>Swipe in from the left edge</b> to open the folders.</li><li>The <b>Reply</b> button opens the oldest email waiting for your answer.</li></ul>`,
           },
           {
             id: 'compose',

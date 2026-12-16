@@ -7,6 +7,7 @@
   background: #fff;
   color: #1f1f1f;
   font-family: 'Aptos', 'Calibri', var(--font);
+  container-type: inline-size;
 }
 .xl-tabs-top {
   flex: none;
@@ -354,4 +355,32 @@
   height: 10px;
   margin-left: -2px;
   background: #fff;
+}
+
+/* A narrow window: the menu and the ribbon scroll sideways instead of squeezing. */
+@container (max-width: 760px) {
+  .xl-tabs-top,
+  .xl-ribbon {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .xl-tabs-top > *,
+  .xl-ribbon > .xl-grp {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+/* Rows tall enough for a finger. */
+.m-ui .xl-tabs-top span {
+  padding: 10px 11px 11px;
+}
+.m-ui .xl-grid td {
+  height: 32px;
+}
+.m-ui .xl-fbar {
+  height: 34px;
+}
+.m-ui .xl-sheets button {
+  min-height: 38px;
+  padding: 0 18px;
 }

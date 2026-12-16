@@ -261,6 +261,8 @@ export interface MailMessage {
   labels: string[];
   read: boolean;
   starred: boolean;
+  /** Put away by the player: out of the Inbox, still in All mail (and in Awaiting reply, if it is). */
+  archived?: boolean;
   /** Decision options — answering is how story choices are made. */
   /** `t` = index of the reply in the story template (conditional replies may be filtered out). */
   replies?: { label: Text; text: Text; t?: number }[];

@@ -454,3 +454,71 @@
     display: none;
   }
 }
+/* A phone's width: the slider gets a row of its own, the full width of the card. */
+@container (max-width: 480px) {
+  .st-vol {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .st-vol .st-grow {
+    flex: 1 1 50%;
+  }
+  .st-vol .st-range {
+    order: 3;
+    flex: 1 1 100%;
+    height: 32px;
+    touch-action: pan-y;
+  }
+}
+
+/* A phone held upright: the pages are a strip of tabs along the top. */
+.m-ui:not(.m-land) .st {
+  flex-direction: column;
+}
+.m-ui:not(.m-land) .st-side {
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.m-ui:not(.m-land) .st-user,
+.m-ui:not(.m-land) .st-search {
+  display: none;
+}
+.m-ui:not(.m-land) .st-side nav {
+  display: flex;
+  gap: 4px;
+}
+.m-ui:not(.m-land) .st-nav {
+  flex: none;
+  width: auto;
+  height: 40px;
+  gap: 7px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.m-ui:not(.m-land) .st-nav span {
+  display: inline;
+}
+.m-ui:not(.m-land) .st-nav.on::before {
+  left: 12px;
+  right: 12px;
+  top: auto;
+  bottom: 2px;
+  width: auto;
+  height: 3px;
+}
+.m-ui:not(.m-land) .st-help {
+  flex: none;
+  min-height: 40px;
+  margin: 0 0 0 auto;
+}
+.m-ui:not(.m-land) .st-main {
+  padding: 12px 14px 24px;
+}
+.m-ui:not(.m-land) .st-h1 {
+  font-size: 22px;
+}

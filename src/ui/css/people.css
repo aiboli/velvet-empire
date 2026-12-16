@@ -819,3 +819,104 @@
 .hcm-table tr.drv td:first-child {
   box-shadow: inset 3px 0 0 #f2b705;
 }
+
+/* A phone's width: the menu is a strip of tabs under the header, and each table row is a card. */
+@container (max-width: 560px) {
+  .hcm-main {
+    flex-direction: column;
+  }
+  .hcm-nav {
+    width: auto;
+    flex-direction: row;
+    gap: 0;
+    padding: 0 6px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid #e3e7ef;
+    scrollbar-width: none;
+  }
+  .hcm-org,
+  .hcm-nav-f,
+  .hcm-nav button .ic {
+    display: none;
+  }
+  .hcm-nav button {
+    flex: 1 0 auto;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 0;
+    white-space: nowrap;
+  }
+  .hcm-nav button span {
+    display: inline;
+    flex: none;
+  }
+  .hcm-nav em {
+    display: inline-block;
+  }
+  .hcm-nav button.on {
+    background: none;
+    box-shadow: inset 0 -3px 0 var(--hcm);
+  }
+  .hcm-page {
+    padding: 14px 14px 24px;
+  }
+  .hcm-crumbs {
+    display: none;
+  }
+  .hcm-h1 h1 {
+    font-size: 20px;
+  }
+  .hcm-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hcm-card.flush {
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+  .hcm-table,
+  .hcm-table tbody {
+    display: block;
+  }
+  .hcm-table thead {
+    display: none;
+  }
+  .hcm-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+    margin-bottom: 10px;
+    padding: 14px;
+    border: 1px solid #e3e7ef;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .hcm-table tbody tr td,
+  .hcm-table tbody tr td.num {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .hcm-table td:first-child {
+    grid-column: 1 / -1;
+  }
+  .hcm-table td[data-l]::before {
+    content: attr(data-l);
+    display: block;
+    margin-bottom: 3px;
+    color: #6b7590;
+    font-size: 11px;
+  }
+  .hcm-table tr.drv {
+    border-left: 3px solid #f2b705;
+  }
+  .hcm-table tr.drv td:first-child {
+    box-shadow: none;
+  }
+  .hcm-who {
+    white-space: normal;
+  }
+}

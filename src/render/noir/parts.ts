@@ -21,7 +21,7 @@ export function partMaterials() {
     shared = {
       win: litTextureMaterial(w.map, w.lit, 'noir-win', { gain: 1.45 }),
       sign: litTextureMaterial(s.map, s.map, 'noir-sign', { gain: 1.25, alphaTest: 0.35, side: THREE.DoubleSide }),
-      fence: new THREE.MeshStandardMaterial({ map: chainLink(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.4 }),
+      fence: new THREE.MeshStandardMaterial({ map: chainLink(), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.4 }),
     };
   }
   return shared;
@@ -34,7 +34,8 @@ export class NoirParts {
   readonly win = new Geo({ uv: true, light: true });
   readonly sign = new Geo({ uv: true, light: true });
   readonly glow = new Geo({ color: true, light: true });
-  readonly fence = new Geo({ uv: true });
+  /** Chain-link: white is galvanised, a brown tint is rust. */
+  readonly fence = new Geo({ uv: true, color: true });
   readonly emitters: Emitter[] = [];
   private current: THREE.Matrix4 | null = null;
 

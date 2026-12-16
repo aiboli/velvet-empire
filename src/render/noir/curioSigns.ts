@@ -37,6 +37,12 @@ const CELLS = {
   pelican: [512, 1120, 128, 384],
   onair: [640, 1120, 256, 64],
   gas: [640, 1184, 256, 64],
+  port: [0, 1312, 512, 96],
+  sorrel: [0, 1408, 512, 96],
+  berth: [640, 1248, 384, 96],
+  trespass: [640, 1344, 192, 128],
+  flammable: [832, 1344, 192, 128],
+  ship: [640, 1472, 384, 32],
 } as const;
 
 export type CurioSign = keyof typeof CELLS;
@@ -304,4 +310,19 @@ export function paintCurioSigns(g: CanvasRenderingContext2D, top: number, rng: R
     fill('#233a5c', 36, 66, 56, 6);
     fill('#233a5c', 48, 50, 32, 18);
   });
+
+  // The port (dockyard.ts): enamel gate signs, stencilled notices, a ship's name on her stern.
+  board('port', 'PORT OF RUSTPORT', '#1d3a3c', '#ecd9a8');
+  board('sorrel', 'SORREL & SONS · STEVEDORES', '#2a2018', '#d8a850', SERIF);
+  board('berth', 'BERTH 3 · GENERAL CARGO', '#4a241c', '#e8d6b0');
+  const notice = (key: CurioSign, head: string, bg: string, lines: [string, number, number][]) => cell(key, (w, h) => {
+    fill('#e4dcc4', 0, 0, w, h);
+    fill(bg, 6, 6, w - 12, 42);
+    text(head, w / 2, 29, w - 32, 34, '#f2ead2');
+    for (const [s, y, size] of lines) text(s, w / 2, y, w - 24, size, '#1c1a1a');
+    weather(w, h);
+  });
+  notice('trespass', 'PRIVATE', '#1f2a38', [['NO TRESPASSING', 72, 30], ['DOGS ON PATROL', 104, 24]]);
+  notice('flammable', 'DANGER', '#9c2c20', [['FLAMMABLE', 72, 34], ['NO SMOKING', 104, 26]]);
+  cell('ship', (w, h) => text('CORMORANT · RUSTPORT', w / 2, h / 2 + 2, w - 12, 28, '#d8d0bc', SERIF));
 }

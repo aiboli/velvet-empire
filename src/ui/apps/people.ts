@@ -123,12 +123,12 @@ function directory(game: Game, cityId: string): string {
       const [st, cls] = hrStatus(game, c);
       return `<tr id="hr-${c.id}"${act('hr-person', { id: c.id })}>
         <td><div class="hcm-who"><span class="hcm-av" style="--h:${hashHue(c.name)}">${esc(initials(c.name))}</span><span><b>${esc(c.name)}${c.celeb ? ` <em class="hcm-star" title="${esc(t('Celebrity hire'))}">★ ${t('Celebrity')}</em>` : ''}</b><small>${empId(c.id)}</small></span></div></td>
-        <td>${position(c)}</td>
-        <td>${v ? esc(v.name) : '—'}</td>
-        <td><span class="hcm-pill ${cls}">${st}</span></td>
-        <td data-help="morale">${meter(c.morale, c.morale < 35 ? 'ni' : c.morale < 55 ? 'dv' : 'me')}<small>${engagement(c.morale)}</small></td>
-        <td data-help="energy">${meter(c.energy, c.energy < BALANCE.exhaustedEnergy ? 'ni' : 'cap')}<small>${Math.round(c.energy)}%</small></td>
-        <td class="num">${pct(c.cut)}</td>
+        <td data-l="${esc(t('Position'))}">${position(c)}</td>
+        <td data-l="${esc(t('Location'))}">${v ? esc(v.name) : '—'}</td>
+        <td data-l="${esc(t('Status'))}"><span class="hcm-pill ${cls}">${st}</span></td>
+        <td data-l="${esc(t('Engagement'))}" data-help="morale">${meter(c.morale, c.morale < 35 ? 'ni' : c.morale < 55 ? 'dv' : 'me')}<small>${engagement(c.morale)}</small></td>
+        <td data-l="${esc(t('Capacity'))}" data-help="energy">${meter(c.energy, c.energy < BALANCE.exhaustedEnergy ? 'ni' : 'cap')}<small>${Math.round(c.energy)}%</small></td>
+        <td data-l="${esc(t('Commission'))}" class="num">${pct(c.cut)}</td>
       </tr>`;
     })
     .join('');
@@ -260,9 +260,9 @@ function dispatch(game: Game, cityId: string): string {
       const by = r.taxi || (backLeg && r.back === 'taxi') ? `${I.car}${t('Taxi')}` : esc(d?.name ?? t('Former driver'));
       return `<tr>
         <td><b>${fmtTime(b.start - b.ride!.minutes)}</b><small class="hcm-sub">${esc(t('client {from}–{to}', { from: fmtTime(b.start), to: fmtTime(b.end) }))}</small></td>
-        <td>${esc(c?.name ?? '—')}</td>
-        <td>${esc(from?.name ?? '—')} → ${esc(to?.name ?? '—')}<small class="hcm-sub">${esc(t('{m} min each way', { m: b.ride!.minutes }))}</small></td>
-        <td>${by}</td>
+        <td data-l="${esc(t('Consultant'))}">${esc(c?.name ?? '—')}</td>
+        <td data-l="${esc(t('Route'))}">${esc(from?.name ?? '—')} → ${esc(to?.name ?? '—')}<small class="hcm-sub">${esc(t('{m} min each way', { m: b.ride!.minutes }))}</small></td>
+        <td data-l="${esc(t('Driver'))}">${by}</td>
         <td><span class="hcm-pill ${cls}">${st}</span></td>
       </tr>`;
     })
@@ -287,11 +287,11 @@ function opsStaff(game: Game, ui: UIState, cityId: string): string {
     .map(
       (x) => `<tr id="st-${x.id}" class="${x.role === 'driver' ? 'drv' : ''}">
         <td><div class="hcm-who"><span class="hcm-av sq">${STAFF_GLYPH[x.role]}</span><span><b>${esc(x.name)}</b><small>${empId(x.id)}</small></span></div></td>
-        <td>${t(STAFF_TITLES[x.role])}<small class="hcm-sub">${esc(roleName(x.role))}</small></td>
-        <td>${staffPlace(game, x)}</td>
-        <td>${meter(x.skill, 'cap')}<small>${x.skill}/100</small></td>
-        <td class="num">${fmtMoney(x.wage)}</td>
-        <td>${esc(t('Day {day}', { day: x.hiredDay }))}</td>
+        <td data-l="${esc(t('Job title'))}">${t(STAFF_TITLES[x.role])}<small class="hcm-sub">${esc(roleName(x.role))}</small></td>
+        <td data-l="${esc(t('Location'))}">${staffPlace(game, x)}</td>
+        <td data-l="${esc(t('Competency'))}">${meter(x.skill, 'cap')}<small>${x.skill}/100</small></td>
+        <td data-l="${esc(t('Daily comp.'))}" class="num">${fmtMoney(x.wage)}</td>
+        <td data-l="${esc(t('Start date'))}">${esc(t('Day {day}', { day: x.hiredDay }))}</td>
         <td class="num">${confirmBtn(ui, `fire-staff-${x.id}`, esc(t('Terminate')), 'fire-staff', { id: x.id }, 'hcm-btn danger sm', esc(t('Confirm')))}</td>
       </tr>`,
     )
@@ -337,7 +337,7 @@ function compliance(game: Game, cityId: string): string {
       const crack = s.modifiers.some((m) => m.cityId === id && m.kind === 'police' && m.until > s.minute);
       const lvl = c.heat >= BALANCE.raidHeatThreshold ? 'crit' : c.heat >= 50 ? 'warn' : c.heat >= 25 ? 'info' : 'ok';
       const status = `${c.layLow ? t('Reduced operations') : t('Normal operations')}${crack ? ` · ${t('Elevated enforcement')}` : ''}`;
-      return `<tr><td><b>${esc(cityName(id))}</b></td><td>${meter(c.heat, 'heat')}</td><td class="num">${Math.round(c.heat)}</td><td><span class="hcm-pill ${lvl}">${esc(heatLabel(c.heat))}</span></td><td>${esc(status)}</td></tr>`;
+      return `<tr><td><b>${esc(cityName(id))}</b></td><td data-l="${esc(t('Exposure'))}">${meter(c.heat, 'heat')}</td><td data-l="${esc(t('Index'))}" class="num">${Math.round(c.heat)}</td><td data-l="${esc(t('Level'))}"><span class="hcm-pill ${lvl}">${esc(heatLabel(c.heat))}</span></td><td data-l="${esc(t('Status'))}">${esc(status)}</td></tr>`;
     })
     .join('');
   return `<div class="hcm-page">

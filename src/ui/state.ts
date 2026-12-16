@@ -84,10 +84,18 @@ export interface UIState {
   newsCity: 'all' | 'city';
 
   // Vmail
-  /** 'inbox' | 'waiting' | 'starred' | 'sent' | 'label:<name>' */
+  /** 'inbox' | 'waiting' | 'starred' | 'sent' | 'all' | 'label:<name>' */
   mailFolder: string;
   mailTab: MailTab;
   mailSel: number | null;
+  /** What's typed in the search box; null when not searching. */
+  mailQ: string | null;
+  /** The folders are out (a phone keeps them in a drawer). */
+  mailDrawer: boolean;
+  /** Emails ticked in the list. */
+  mailPick: number[];
+  /** The note at the bottom after archiving, with what its Undo takes back. */
+  mailSnack: { text: string; ids: number[]; archived: boolean } | null;
 
   // Liberty Crest Bank
   bankTab: 'accounts' | 'transfer' | 'security';

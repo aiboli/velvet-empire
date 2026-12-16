@@ -12,6 +12,7 @@ import type { FavorState } from '../../sim/types';
 import { dayOf, fmtMoney, fmtTime } from '../../util/format';
 import { act, confirmBtn, esc } from '../html';
 import { I } from '../icons';
+import { isMobile, isSideways } from '../mobile';
 import type { Ctx, UIState } from '../state';
 
 /**
@@ -27,14 +28,26 @@ import type { Ctx, UIState } from '../state';
  * proportions (the canvas keeps the box's aspect ratio), so text stays crisp and readable.
  * Names sit on the outside of the ring and arrows bow through the open middle, so labels and
  * lines don't fight for the same space.
+ *
+ * On a phone held upright the box is taller than it is wide (TALL): names go above or below
+ * people instead of beside them, and only names are written on the map. The rest is a tap away.
  */
 
-const W = 1000;
-const H = 620;
-const CX = 500;
-const CY = 312;
-const RX = 272;
-const RY = 190;
+interface Box {
+  W: number;
+  H: number;
+  /** Where you are. */
+  CX: number;
+  CY: number;
+  /** The ring's radii. */
+  RX: number;
+  RY: number;
+  tall?: boolean;
+}
+const WIDE: Box = { W: 1000, H: 620, CX: 500, CY: 312, RX: 272, RY: 190 };
+const TALL: Box = { W: 600, H: 650, CX: 300, CY: 320, RX: 214, RY: 232, tall: true };
+/** The box the map is being drawn in (set at the start of each render). */
+let box = WIDE;
 /** Arrows between two people stay at least this far from you in the middle. */
 const CLEAR_YOU = 92;
 /** Arrow labels keep clear of: you (radius), anyone's avatar (radius), each other (half box). */
@@ -48,8 +61,8 @@ const TRIM_YOU = 42;
 const TIE_COLOR = { friendly: '#5fd394', neutral: '#a3abc2', hostile: '#ff7a6b' } as const;
 
 const stamp = (m: number) => t('Day {day} · {time}', { day: dayOf(m), time: fmtTime(m) });
-const pctX = (x: number) => `${((x / W) * 100).toFixed(2)}%`;
-const pctY = (y: number) => `${((y / H) * 100).toFixed(2)}%`;
+const pctX = (x: number) => `${((x / box.W) * 100).toFixed(2)}%`;
+const pctY = (y: number) => `${((y / box.H) * 100).toFixed(2)}%`;
 
 /** Someone's name as shown: a real name as is, a label (“Wife”) translated, then any emoji. */
 export function personName(p: Person): string {
@@ -98,7 +111,7 @@ interface Pt {
 
 const spot = (p: Person): Pt => {
   const a = (p.angle * Math.PI) / 180;
-  return { x: CX + Math.sin(a) * RX, y: CY - Math.cos(a) * RY };
+  return { x: box.CX + Math.sin(a) * box.RX, y: box.CY - Math.cos(a) * box.RY };
 };
 
 function toward(a: Pt, b: Pt, d: number): Pt {
@@ -111,6 +124,7 @@ const f = (n: number) => n.toFixed(1);
 /** Which side of the avatar a name goes: always away from you, so names stay out of the middle. */
 function side(angle: number): string {
   const a = ((angle % 360) + 360) % 360;
+  if (box.tall) return a < 60 || a >= 300 ? 'lab-top' : 'lab-bottom';
   if (a < 22.5 || a >= 337.5) return 'lab-top';
   if (a < 157.5) return 'lab-right';
   if (a < 202.5) return 'lab-bottom';
@@ -123,8 +137,8 @@ function side(angle: number): string {
  */
 function tieCurve(a: Pt, b: Pt): { d: string; at: (t: number) => Pt } {
   const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  let dx = CX - m.x;
-  let dy = CY - m.y;
+  let dx = box.CX - m.x;
+  let dy = box.CY - m.y;
   const l = Math.hypot(dx, dy);
   // The curve's midpoint moves half the bend: keep it CLEAR_YOU away from the centre.
   let bend = Math.min(0.2 * Math.hypot(b.x - a.x, b.y - a.y), Math.max(0, (l - CLEAR_YOU) * 2));
@@ -152,7 +166,7 @@ function labelSpot(at: (t: number) => Pt, avatars: Pt[], taken: Pt[]): Pt {
   for (const t of [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.73]) {
     const p = at(t);
     let hits = 0;
-    if (Math.hypot(p.x - CX, p.y - CY) < LABEL_CLEAR_YOU) hits += 2;
+    if (Math.hypot(p.x - box.CX, p.y - box.CY) < LABEL_CLEAR_YOU) hits += 2;
     for (const q of avatars) if (Math.hypot(p.x - q.x, p.y - q.y) < LABEL_CLEAR_AV) hits++;
     for (const q of taken) if (Math.abs(p.x - q.x) < LABEL_HALF.x * 2 && Math.abs(p.y - q.y) < LABEL_HALF.y * 2) hits++;
     if (hits < bestHits) {
@@ -168,6 +182,7 @@ function labelSpot(at: (t: number) => Pt, avatars: Pt[], taken: Pt[]): Pt {
 // ------------------------------------------------------------------ app
 
 export function renderRelations({ game, ui }: Ctx): string {
+  box = isMobile() && !isSideways() ? TALL : WIDE;
   const r = game.state.relations;
   const people = metPeople(game);
   const ties = knownTies(game);
@@ -185,7 +200,7 @@ export function renderRelations({ game, ui }: Ctx): string {
   const dimP = (id: string) => (sel && !near.has(id) ? ' dim' : '');
   const touches = (x: Tie) => !sel || x.from === sel || x.to === sel;
 
-  const you: Pt = { x: CX, y: CY };
+  const you: Pt = { x: box.CX, y: box.CY };
   const markers = (Object.keys(TIE_COLOR) as (keyof typeof TIE_COLOR)[])
     .map(
       (k) =>
@@ -245,20 +260,20 @@ export function renderRelations({ game, ui }: Ctx): string {
     })
     .join('');
 
-  const youNode = `<button class="rel-node rel-you lab-bottom${sel ? ' dim-soft' : ''}" style="left:${pctX(CX)};top:${pctY(CY)}"${act('rel-sel', { id: '' })} title="${esc(t('You'))}">
+  const youNode = `<button class="rel-node rel-you lab-bottom${sel ? ' dim-soft' : ''}" style="left:${pctX(box.CX)};top:${pctY(box.CY)}"${act('rel-sel', { id: '' })} title="${esc(t('You'))}">
       <span class="rel-av">${I.logo}</span><span class="rel-lab"><span class="rel-nm">${t('You')}</span></span>
     </button>`;
 
   const empty = people.length
     ? ''
-    : `<p class="rel-empty" style="top:${pctY(CY + 110)}">${t('Nobody yet. People join your map once you’ve dealt with them.')}</p>`;
+    : `<p class="rel-empty" style="top:${pctY(box.CY + 110)}">${t('Nobody yet. People join your map once you’ve dealt with them.')}</p>`;
 
-  return `<div class="rel"><div class="rel-in">
+  return `<div class="rel${box.tall ? ' tall' : ''}"><div class="rel-in">
     <div class="rel-stage">
       <div class="rel-canvas">
-        <svg class="rel-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+        <svg class="rel-svg" viewBox="0 0 ${box.W} ${box.H}" aria-hidden="true">
           <defs>${markers}</defs>
-          <rect class="rel-bg" width="${W}" height="${H}"${act('rel-sel', { id: '' })}/>
+          <rect class="rel-bg" width="${box.W}" height="${box.H}"${act('rel-sel', { id: '' })}/>
           ${spokes}${tieLines.join('')}
         </svg>
         ${tieChips.join('')}${youNode}${nodes}${empty}

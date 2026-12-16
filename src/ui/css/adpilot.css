@@ -335,3 +335,94 @@
     display: none;
   }
 }
+
+/* A phone's width: a campaign is a card — its name and switch on top, the numbers under it. */
+@container (max-width: 560px) {
+  .ap-top {
+    padding: 0 14px;
+    gap: 6px;
+  }
+  .ap-logo em,
+  .ap-top > span.ap-ico,
+  .ap-acct {
+    display: none;
+  }
+  .ap-body {
+    padding: 14px 12px 24px;
+  }
+  .ap-h1 {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ap-tabs {
+    flex: 1 1 100%;
+  }
+  .ap-tabs > * {
+    flex: 1;
+    text-align: center;
+  }
+  .ap-table-wrap {
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+  .ap-table,
+  .ap-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .ap-table thead {
+    display: none;
+  }
+  .ap-table tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 8px;
+    margin-bottom: 10px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  .ap-table tr.on {
+    box-shadow:
+      inset 3px 0 0 #1877f2,
+      0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  .ap-table tr td,
+  .ap-table tr td.num,
+  .ap-table tr.on td,
+  .ap-table tr.free td {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    white-space: normal;
+  }
+  .ap-table td:nth-child(1) {
+    grid-area: 1 / 4;
+    justify-self: end;
+    align-self: center;
+  }
+  .ap-table td:nth-child(2) {
+    grid-area: 1 / 1 / 2 / 4;
+  }
+  .ap-table td:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .ap-table td:nth-child(3) small {
+    display: inline;
+    margin-left: 6px;
+  }
+  .ap-table td[data-l]::before {
+    content: attr(data-l);
+    display: block;
+    margin-bottom: 2px;
+    color: #65676b;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  .ap-table td[data-l] small {
+    display: none;
+  }
+}

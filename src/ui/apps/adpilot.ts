@@ -113,13 +113,13 @@ function paidRow(game: Game, cityId: string, p: PlatformDef, sources: RateSource
     <td>${toggle(on, 'ad', { platform: p.id }, { disabled: !on && locked, title: tip, cls: 'ap-tgl' })}</td>
     <td><div class="ap-camp"><span class="ap-dot" style="background:${p.color}"></span><div><b>${esc(platformName(p.id))}</b><small>${esc(t(p.kind))}</small></div></div></td>
     <td><span class="ap-del ${delivery[1]}">${esc(delivery[0])}</span>${delivery[2] ? `<small>${esc(delivery[2])}</small>` : ''}</td>
-    <td class="num">${fmtMoney(cost)}<small>${t('Daily')}</small></td>
-    <td class="num">~${results.toFixed(1)}<small>${on ? t('Inquiries/day') : t('Est. inquiries/day')}</small></td>
-    <td class="num">${results > 0 ? fmtMoney(cost / results) : '—'}<small>${t('Per inquiry')}</small></td>
-    <td>${esc(audience)}</td>
-    <td><span class="ap-lv ${spamC}">${esc(spam)}</span></td>
-    <td><span class="ap-lv ${riskC}">${esc(risk)}</span></td>
-    <td class="num">+${p.heatPerDay}<small>${t('per day')}</small></td>
+    <td class="num" data-l="${esc(t('Budget'))}">${fmtMoney(cost)}<small>${t('Daily')}</small></td>
+    <td class="num" data-l="${esc(t('Results'))}">~${results.toFixed(1)}<small>${on ? t('Inquiries/day') : t('Est. inquiries/day')}</small></td>
+    <td class="num" data-l="${esc(t('Cost per result'))}">${results > 0 ? fmtMoney(cost / results) : '—'}<small>${t('Per inquiry')}</small></td>
+    <td data-l="${esc(t('Audience'))}">${esc(audience)}</td>
+    <td data-l="${esc(t('Spam rate'))}"><span class="ap-lv ${spamC}">${esc(spam)}</span></td>
+    <td data-l="${esc(t('Sting risk'))}"><span class="ap-lv ${riskC}">${esc(risk)}</span></td>
+    <td class="num" data-l="${esc(t('Heat'))}">+${p.heatPerDay}<small>${t('per day')}</small></td>
   </tr>`;
 }
 
@@ -132,12 +132,12 @@ function freeRow(id: string, sources: RateSource[]): string {
     <td><span class="ap-always" title="${esc(t('Free source — always on'))}">${t('Auto')}</span></td>
     <td><div class="ap-camp"><span class="ap-dot" style="background:${p.color}"></span><div><b>${esc(platformName(id))}</b><small>${esc(t('{kind} · organic', { kind: t(p.kind) }))}</small></div></div></td>
     <td><span class="ap-del ${live ? 'on' : 'off'}">${live ? t('Active') : t('No traffic')}</span></td>
-    <td class="num">—<small>${t('Free')}</small></td>
-    <td class="num">~${live.toFixed(1)}<small>${t('Inquiries/day')}</small></td>
-    <td class="num">$0</td>
-    <td>${t('Local')}</td>
-    <td><span class="ap-lv ${spamC}">${esc(spam)}</span></td>
-    <td><span class="ap-lv ${riskC}">${esc(risk)}</span></td>
-    <td class="num">—</td>
+    <td class="num" data-l="${esc(t('Budget'))}">—<small>${t('Free')}</small></td>
+    <td class="num" data-l="${esc(t('Results'))}">~${live.toFixed(1)}<small>${t('Inquiries/day')}</small></td>
+    <td class="num" data-l="${esc(t('Cost per result'))}">$0</td>
+    <td data-l="${esc(t('Audience'))}">${t('Local')}</td>
+    <td data-l="${esc(t('Spam rate'))}"><span class="ap-lv ${spamC}">${esc(spam)}</span></td>
+    <td data-l="${esc(t('Sting risk'))}"><span class="ap-lv ${riskC}">${esc(risk)}</span></td>
+    <td class="num" data-l="${esc(t('Heat'))}">—</td>
   </tr>`;
 }

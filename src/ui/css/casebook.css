@@ -578,3 +578,32 @@
   text-transform: uppercase;
   opacity: 0.7;
 }
+
+/* A phone held upright: the pages are a strip of tabs along the top. */
+.m-ui:not(.m-land) .nb {
+  flex-direction: column;
+}
+.m-ui:not(.m-land) .nb-side {
+  width: auto;
+  flex-direction: row;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-right: 0;
+  border-bottom: 1px solid #ededeb;
+  scrollbar-width: none;
+}
+.m-ui:not(.m-land) :is(.nb-ws, .nb-search, .nb-sec, .nb-side-f) {
+  display: none;
+}
+.m-ui:not(.m-land) .nb-nav {
+  flex: none;
+  width: auto;
+  height: 38px;
+  gap: 5px;
+  padding: 0 13px 0 9px;
+  border-radius: 19px;
+}
+.m-ui:not(.m-land) .nb-nav span:not(.nb-emoji) {
+  display: inline;
+}

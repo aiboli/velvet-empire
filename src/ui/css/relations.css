@@ -896,3 +896,42 @@
     border-left: 0;
   }
 }
+
+/* An upright phone (the TALL box in relations.ts): names above and below people, and nothing else written on the map. */
+.rel.tall .rel-canvas {
+  width: min(100cqw, 92.3cqh);
+  aspect-ratio: 600 / 650;
+}
+.rel.tall .rel-node {
+  --av: clamp(38px, 11.5cqw, 52px);
+}
+.rel.tall .rel-you {
+  --av: clamp(46px, 14cqw, 62px);
+}
+.rel.tall .rel-lab {
+  max-width: 116px;
+}
+.rel.tall .rel-nm {
+  font-size: 12px;
+}
+.rel.tall :is(.rel-chip, .rel-rl, .rel-lab .rel-pill) {
+  display: none;
+}
+.rel.tall .rel-new {
+  right: -12px;
+}
+/* The name is small: a bigger invisible circle catches the finger. */
+.rel.tall .rel-node > .rel-av::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+.rel.tall .rel-side {
+  max-height: 44%;
+  padding: 14px 16px 22px;
+}
+.m-ui .rel-help {
+  width: 36px;
+  height: 36px;
+}

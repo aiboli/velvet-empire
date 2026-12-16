@@ -3,7 +3,7 @@ import type { CityDef, CityTheme, TreeKind } from '../config/cities';
 import { getPlan } from '../plan/build';
 import { buildFootpaths } from '../plan/footpaths';
 import { getMedianRuns, medianTrees } from '../plan/streets';
-import { add, bbox, dist, dot, inPoly, lineLength, mul, norm, offset, pointAlong, right, sub } from '../plan/geom';
+import { add, bbox, dist, inPoly, lineLength, mul, norm, offset, pointAlong, right, sub } from '../plan/geom';
 import type { CityPlan, PlanLot, Poly, Pt } from '../plan/types';
 import { Rng } from '../sim/rng';
 import { FLOOR, planBuilding, writeBuilding } from './kit/buildings';
@@ -17,7 +17,8 @@ import { Fleet } from './fleet';
 import { planNoir, roofHeight, writeNoirBuilding } from './noir/buildings';
 import { billboard, writeCurio } from './noir/curios';
 import { planCurios } from './noir/curioSites';
-import { dockCargo, dockCrane, monument, towerClock } from './noir/harbour';
+import { writeDockyard } from './noir/dockyard';
+import { monument, towerClock } from './noir/harbour';
 import { bakePools, buildCones, harbourWater, noirMaterials, type PoolMaps } from './noir/light';
 import { NoirParts } from './noir/parts';
 import { writeLamp } from './noir/street';
@@ -267,7 +268,7 @@ export function buildCity(def: CityDef): CityView {
 
   // The harbour, the beach, the station.
   const quayStart = np?.solid.pos.length ?? 0;
-  if (th.water === 'harbor') harbour(parts, plan, surf.quayEdges, rng, th, np);
+  if (th.water === 'harbor') harbour(parts, plan, surf.quayEdges, rng, th, np, headroom);
   if (sites && np && np.solid.pos.length > quayStart) ranges.push([quayStart, np.solid.pos.length]);
   if (th.water === 'beach') beach(parts, plan, rng, tree);
   station(parts, plan, noir);
@@ -364,8 +365,7 @@ function bakeCityPools(np: NoirParts): PoolMaps | null {
 }
 
 /** Containers on the quays, cranes over the water, a ferry and yachts offshore. */
-function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][], rng: Rng, th: CityTheme, np: NoirParts | null) {
-  const noir = th.kit === 'noir';
+function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][], rng: Rng, th: CityTheme, np: NoirParts | null, cap: (p: Pt) => number) {
   // Cranes along the longest stretches of quay, reaching out over the water.
   const runs = edges.map(([a, b]) => ({ a, b, l: dist(a, b) })).sort((p, q) => q.l - p.l);
   const craneSites: Pt[] = [];
@@ -380,43 +380,36 @@ function harbour(parts: THREE.BufferGeometry[], plan: CityPlan, edges: [Pt, Pt][
     for (let s = 14; s < l - 10 && craneSites.length < 3; s += 36)
       craneSites.push(add(add(a, mul(dir, s)), mul(out, -5)));
   }
+  // Rustport's quay is laid out by hand: the yard, its gates and gear, and the ships lying off it.
+  if (np) {
+    writeDockyard(np, craneSites, th.crane ?? 0x863e2b, th.containers ?? PASTEL_CONTAINERS, cap);
+    return;
+  }
   for (const b of plan.blocks) {
     if (b.kind !== 'quay') continue;
-    const inner = offset([b.poly], np ? -3.9 : -3);
+    const inner = offset([b.poly], -3);
     const bb = bbox(b.poly);
     const long = longestEdge(b.poly);
     const ry = Math.atan2(-long.y, long.x);
     const n = Math.round(b.area / 70);
-    const stacks: Pt[] = [];
     for (let i = 0, tries = 0; i < n && tries < n * 10; tries++) {
       const p = { x: rng.range(bb.x0, bb.x1), y: rng.range(bb.y0, bb.y1) };
-      if (!inner.some((q) => inPoly(p, q)) || plan.landmarks.some(l => l.kind === 'quay'
-          ? Math.abs(l.at.x - p.x) < 10.8 && Math.abs(l.at.y - p.y) < 7.4
-          : dist(l.at, p) < 9)) continue;
-      if (np && craneSites.some(q => dist(q, p) < 7.4)) continue;
-      if (np && stacks.some(q => Math.abs(dot(sub(p, q), long)) < 6.35 && Math.abs(dot(sub(p, q), right(long))) < 2.8)) continue;
-      stacks.push(p);
+      if (!inner.some((q) => inPoly(p, q)) || plan.landmarks.some(l => dist(l.at, p) < 9)) continue;
       const stack = rng.int(1, 3);
       const c = rng.pick(th.containers ?? PASTEL_CONTAINERS);
-      if (np) dockCargo(np, p, ry, stack, c);
-      else for (let s = 0; s < stack; s++) parts.push(box(6, 2.5, 2.4, c, xf(p.x, BASE_Y + 1.25 + s * 2.5, p.y, ry)));
+      for (let s = 0; s < stack; s++) parts.push(box(6, 2.5, 2.4, c, xf(p.x, BASE_Y + 1.25 + s * 2.5, p.y, ry)));
       i++;
     }
   }
   if (!quay || !craneSites.length) return;
   const { mid, dir, out } = quay;
-  for (const at of craneSites) {
-    if (np) dockCrane(np, at, facingOf(out), th.crane ?? 0x863e2b);
-    else crane(parts, at, facingOf(out), th);
-  }
+  for (const at of craneSites) crane(parts, at, facingOf(out), th);
   // A ferry and yachts moored off the main quay.
   const base = add(mid, mul(out, 20));
-  ferry(parts, base, Math.atan2(-dir.y, dir.x), noir);
+  ferry(parts, base, Math.atan2(-dir.y, dir.x));
   for (let i = -2; i <= 2; i++) {
     const p = add(add(mid, mul(dir, i * 21 + rng.range(-4, 4))), mul(out, 9 + rng.range(-1, 1.5)));
-    const pier = plan.landmarks.find(l => l.kind === 'quay');
-    if (pier && Math.abs(p.x - pier.at.x) < 6.8) p.x = pier.at.x + Math.sign(p.x - pier.at.x || 1) * 6.8;
-    yacht(parts, p, Math.atan2(-dir.y, dir.x), rng, noir);
+    yacht(parts, p, Math.atan2(-dir.y, dir.x), rng);
   }
 }
 
@@ -438,7 +431,6 @@ function longestEdge(poly: Poly): Pt {
 /** A harbour crane at p, its jib pointing along local +z (rotated by ry). */
 function crane(parts: THREE.BufferGeometry[], p: Pt, ry: number, th: CityTheme) {
   const col = th.crane ?? 0xff6f61;
-  const noir = th.kit === 'noir';
   const m = (x: number, y: number, z: number) => {
     const v = new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
     return { x: p.x + v.x, y, z: p.y + v.z };
@@ -455,14 +447,13 @@ function crane(parts: THREE.BufferGeometry[], p: Pt, ry: number, th: CityTheme) 
   const top = m(0, 16.6, 0);
   parts.push(box(7.4, 1.4, 5, col, xf(top.x, top.y, top.z, ry)));
   const jib = m(0, 17.8, 8);
-  parts.push(box(2, 1.2, 30, noir ? new THREE.Color(col).multiplyScalar(0.8).getHex() : 0xffffff, xf(jib.x, jib.y, jib.z, ry)));
+  parts.push(box(2, 1.2, 30, 0xffffff, xf(jib.x, jib.y, jib.z, ry)));
   const cab = m(0, 18.2, -4);
-  parts.push(box(2.4, 2, 2.4, noir ? 0x2a2e34 : 0x2f6fde, xf(cab.x, cab.y, cab.z, ry)));
+  parts.push(box(2.4, 2, 2.4, 0x2f6fde, xf(cab.x, cab.y, cab.z, ry)));
 }
 
-function ferry(parts: THREE.BufferGeometry[], p: Pt, ry: number, noir: boolean) {
-  // Noir: a black hull with a red boot-top, cream upperworks, a black funnel.
-  const [hull, band, boot, upper, stripe, funnel] = noir ? [0x23262c, 0xc8c0b0, 0x7a2a20, 0xd8d0c0, 0x2a2e34, 0x16161a] : [0xf7f7f7, 0x2f6fde, 0xd64545, 0xffffff, 0x2b4f9e, 0xff6f61];
+function ferry(parts: THREE.BufferGeometry[], p: Pt, ry: number) {
+  const [hull, band, boot, upper, stripe, funnel] = [0xf7f7f7, 0x2f6fde, 0xd64545, 0xffffff, 0x2b4f9e, 0xff6f61];
   const at = (x: number, y: number, z = 0) => {
     const v = new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
     return xf(p.x + v.x, y, p.y + v.z, ry);
@@ -478,16 +469,14 @@ function ferry(parts: THREE.BufferGeometry[], p: Pt, ry: number, noir: boolean) 
   );
 }
 
-function yacht(parts: THREE.BufferGeometry[], p: Pt, ry: number, rng: Rng, noir: boolean) {
-  const hull = noir ? rng.pick([0x2a2e34, 0x3a2a24, 0x2f3a34]) : 0xffffff;
-  const cabin = noir ? 0xc8c0b0 : 0xf4f4f4;
+function yacht(parts: THREE.BufferGeometry[], p: Pt, ry: number, rng: Rng) {
   const at = (x: number, y: number) => {
     const v = new THREE.Vector3(x, y, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
     return xf(p.x + v.x, y, p.y + v.z, ry);
   };
-  parts.push(box(6, 1.1, 2.2, hull, at(0, 0)), box(6.05, 0.25, 2.25, rng.pick(noir ? [0x7a2a20, 0xc8b890, 0x2a3550] : [0x2f6fde, 0x18a999, 0xff6f91]), at(0, 0.35)));
-  parts.push(box(2.6, 0.9, 1.6, cabin, at(-0.4, 1.0)), box(2.62, 0.35, 1.62, noir ? 0x26262c : 0x2b4f9e, at(-0.4, 1.15)));
-  if (rng.chance(0.6)) parts.push(cyl(0.06, 0.06, 7, 4, noir ? 0x8a8478 : 0xffffff, at(0.6, 4.0)));
+  parts.push(box(6, 1.1, 2.2, 0xffffff, at(0, 0)), box(6.05, 0.25, 2.25, rng.pick([0x2f6fde, 0x18a999, 0xff6f91]), at(0, 0.35)));
+  parts.push(box(2.6, 0.9, 1.6, 0xf4f4f4, at(-0.4, 1.0)), box(2.62, 0.35, 1.62, 0x2b4f9e, at(-0.4, 1.15)));
+  if (rng.chance(0.6)) parts.push(cyl(0.06, 0.06, 7, 4, 0xffffff, at(0.6, 4.0)));
 }
 
 /** Sand, umbrellas and palms on beach areas, and a promenade railing. */

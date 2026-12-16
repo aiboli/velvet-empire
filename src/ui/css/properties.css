@@ -465,3 +465,42 @@
     display: none;
   }
 }
+
+/* A phone's width: the title bar already says Keyring, so the header is the two tabs. */
+@container (max-width: 560px) {
+  .kr-top {
+    gap: 6px;
+    height: 50px;
+    padding: 0 8px 0 12px;
+  }
+  .kr-logo b,
+  .kr-sp {
+    display: none;
+  }
+  .kr-tabs {
+    flex: 1;
+    min-width: 0;
+    gap: 0;
+  }
+  .kr-tabs button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .kr-top .kr-help {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    font-size: 0;
+  }
+  .kr-top .kr-help .ic {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+}

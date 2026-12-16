@@ -689,42 +689,694 @@ button.gm-ico:hover {
   width: 16px;
   height: 16px;
 }
+/* Search, and the note after archiving. */
+.gm-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1f1f1f;
+  font: inherit;
+}
+.gm-search input::placeholder {
+  color: #444746;
+}
+.gm-search:focus-within {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.4);
+}
+.gm-tab {
+  white-space: nowrap;
+}
+.gm-snack {
+  position: absolute;
+  z-index: 8;
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 48px;
+  padding: 0 8px 0 18px;
+  border-radius: 8px;
+  background: #303134;
+  color: #f1f3f4;
+  font-size: 14px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  animation: gm-snack 0.22s ease both;
+}
+.gm-snack button {
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: #a8c7fa;
+  font: 600 14px var(--font);
+}
+@keyframes gm-snack {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
 @container (max-width: 900px) {
-  .gm-side {
+  .gm:not(.m) .gm-side {
     width: 72px;
   }
-  .gm-compose span,
-  .gm-f span,
-  .gm-f b,
-  .gm-side-h {
+  .gm:not(.m) .gm-compose span,
+  .gm:not(.m) .gm-f span,
+  .gm:not(.m) .gm-f b,
+  .gm:not(.m) .gm-side-h {
     display: none;
   }
-  .gm-compose {
+  .gm:not(.m) .gm-compose {
     padding: 0 16px;
   }
-  .gm-f {
+  .gm:not(.m) .gm-f {
     padding-left: 26px;
   }
-  .gm-logo {
+  .gm:not(.m) .gm-logo {
     width: auto;
   }
-  .gm-flags {
+  .gm:not(.m) .gm-flags {
     display: none;
   }
-  .gm-from {
+  .gm:not(.m) .gm-from {
     width: 130px;
   }
 }
 @container (max-width: 640px) {
-  .gm-search {
+  .gm:not(.m) .gm-search {
     display: none;
   }
-  .gm-thread {
+  .gm:not(.m) .gm-thread {
     padding-left: 24px;
   }
-  .gm-msg-h,
-  .gm-subject {
+  .gm:not(.m) .gm-msg-h,
+  .gm:not(.m) .gm-subject {
     margin-left: 0;
     padding-left: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- on a phone
+ * phoneMail in apps/mail.ts; the gestures are in mailTouch.ts. The list and its header, the
+ * drawer and the open email are layers, so going back finds the list where it was left. */
+.gm.m {
+  --head: 64px;
+  --ease: cubic-bezier(0.2, 0.85, 0.25, 1);
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gm.m.tabbed {
+  --head: 108px;
+}
+.gm.m .gm-page {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.28s var(--ease);
+}
+.gm.m.reading .gm-page {
+  transform: translateX(-24%);
+}
+.gm.m .gm-ico {
+  width: 44px;
+  height: 44px;
+}
+/* A finger leaves no hover behind: only what's being pressed lights up. */
+.gm.m :is(.gm-ico, .gm-f:not(.on), .gm-tab, .gm-star):hover {
+  background: transparent;
+}
+.gm.m :is(.gm-ico, .gm-f, .gm-star):active {
+  background: rgba(68, 71, 70, 0.12);
+}
+.gm.m .gm-ico .ic {
+  width: 22px;
+  height: 22px;
+}
+
+/* Search and tabs: the search slides away as you read down, the tabs stay. */
+.gmm-head {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  background: #fff;
+  transition: transform 0.22s var(--ease);
+}
+.gm-down .gm.m:not(.picking) .gmm-head {
+  transform: translateY(-64px);
+}
+.gm-down .gm.m.tabbed .gmm-head {
+  box-shadow: 0 1px 4px rgba(60, 64, 67, 0.2);
+}
+.gmm-bar {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 12px;
+}
+.gmm-pill {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 8px 0 2px;
+  border-radius: 24px;
+  background: #e9eef6;
+}
+.gmm-pill input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1f1f1f;
+  /* 16px: anything smaller and Safari zooms the page in to type. */
+  font: 400 16px var(--font);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.gmm-pill input::placeholder {
+  color: #444746;
+}
+.gmm-bar.pick {
+  background: #d3e3fd;
+}
+.gmm-bar.pick b {
+  margin-left: 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.gm.m .gm-tabs {
+  position: relative;
+  height: 44px;
+}
+.gm.m .gm-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+.gm.m .gm-tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gm.m .gm-tab em {
+  flex: none;
+  min-width: 20px;
+  margin: 0;
+  padding: 0 6px;
+  text-align: center;
+  line-height: 20px;
+  font-weight: 600;
+}
+/* One line under the tabs, sliding to the one that's open. */
+.gm.m .gm-tabs::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: calc(100% / 3);
+  height: 3px;
+  background: linear-gradient(currentColor, currentColor) center / 64% 100% no-repeat;
+  color: var(--gm-blue);
+  transform: translateX(calc(var(--i) * 100%));
+  transition:
+    transform 0.26s var(--ease),
+    color 0.26s;
+}
+.gm.m .gm-tabs:has(.promotions.on)::after {
+  color: #188038;
+}
+.gm.m .gm-tabs:has(.updates.on)::after {
+  color: #e37400;
+}
+
+/* The list */
+.gm.m .gm-rows {
+  position: absolute;
+  inset: 0;
+  padding-top: var(--head);
+  overflow-x: hidden;
+  touch-action: pan-y;
+}
+.gmm-view {
+  min-height: 100%;
+  padding-bottom: 88px;
+  box-sizing: border-box;
+  animation: gmm-fade 0.18s ease both;
+}
+@keyframes gmm-fade {
+  from {
+    opacity: 0;
+  }
+}
+.gmm-title {
+  margin: 0;
+  padding: 6px 16px 8px;
+  font: 500 13px var(--font);
+  color: #444746;
+}
+.gm.m .gm-row {
+  position: relative;
+  display: block;
+  height: auto;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #fff;
+  touch-action: pan-y;
+}
+.gm.m .gm-row:hover {
+  box-shadow: none;
+}
+.gmm-in {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: 10px 4px 10px 0;
+  background: #fff;
+  color: #444746;
+}
+.gm-row:active .gmm-in {
+  background: #f2f5f9;
+}
+.gm-row.on .gmm-in {
+  background: #e8f0fe;
+}
+.gmm-av {
+  flex: none;
+  padding: 2px 12px 8px 14px;
+  border: 0;
+  background: transparent;
+}
+.gmm-av .ic {
+  width: 20px;
+  height: 20px;
+}
+.gm-row.on .gm-av {
+  background: var(--gm-blue);
+}
+.gmm-txt {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.gmm-txt > div:not(.gm-flags) {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.gm.m .gm-from {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+.gm.m .gm-date {
+  width: auto;
+}
+.gm.m .gm-snip {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gm.m .unread .gm-from,
+.gm.m .unread .gm-subj,
+.gm.m .unread .gm-date {
+  font-weight: 700;
+  color: #1f1f1f;
+}
+.gm.m .gm-flags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+.gm.m .gm-flags .gm-label {
+  margin: 0;
+  line-height: 20px;
+}
+.gm.m .gm-row .gm-star {
+  align-self: center;
+  width: 44px;
+  height: 44px;
+}
+.gm.m .gm-star .ic {
+  width: 21px;
+  height: 21px;
+}
+/* What a swipe will do, under the row: green to archive, blue for read and unread. */
+.gmm-under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  background: #9aa0a6;
+  color: #fff;
+  visibility: hidden;
+  transition: background 0.15s;
+}
+.gm-row[data-dir] .gmm-under {
+  visibility: visible;
+}
+.gm-row.past[data-dir='r'] .gmm-under {
+  background: #188038;
+}
+.gm-row.past[data-dir='l'] .gmm-under {
+  background: var(--gm-blue);
+}
+.gmm-under span {
+  display: none;
+  transition: transform 0.16s ease;
+}
+.gm-row[data-dir='r'] .gmm-under .r {
+  display: block;
+}
+.gm-row[data-dir='l'] .gmm-under .l {
+  display: block;
+  margin-left: auto;
+}
+.gm-row.past .gmm-under span {
+  transform: scale(1.2);
+}
+.gmm-under .ic {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.gmm-ideas {
+  padding: 10px 16px;
+}
+.gmm-ideas h4 {
+  margin: 0 0 12px;
+  font: 500 13px var(--font);
+  color: #444746;
+}
+.gmm-ideas > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.gmm-ideas button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #c4c7c5;
+  border-radius: 20px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 500 14px var(--font);
+}
+.gmm-ideas .ic {
+  width: 18px;
+  height: 18px;
+}
+
+/* Where Compose would be: the next email waiting for your answer. */
+.gmm-fab {
+  position: absolute;
+  z-index: 3;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 18px;
+  background: #c2e7ff;
+  color: #001d35;
+  font: 600 15px var(--font);
+  box-shadow: 0 2px 8px rgba(60, 64, 67, 0.35);
+}
+.gmm-fab:active {
+  background: #a8dbfb;
+}
+.gmm-fab .ic {
+  width: 22px;
+  height: 22px;
+}
+.gmm-fab span {
+  max-width: 120px;
+  margin-left: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width 0.22s var(--ease),
+    margin 0.22s var(--ease);
+}
+.gm-down .gmm-fab span {
+  max-width: 0;
+  margin-left: 0;
+}
+.gmm-fab em {
+  min-width: 22px;
+  margin-left: 8px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: #c5221f;
+  color: #fff;
+  font: 700 12px/22px var(--font);
+  text-align: center;
+}
+.gm.m .gm-snack {
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  justify-content: space-between;
+}
+
+/* The drawer */
+.gmm-scrim {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+  touch-action: pan-y;
+}
+.gm.m .gm-side {
+  position: absolute;
+  z-index: 6;
+  inset: 0 auto 0 0;
+  width: min(300px, 82%);
+  padding: 8px 10px 20px 0;
+  box-sizing: border-box;
+  background: #f6f8fc;
+  border-radius: 0 18px 18px 0;
+  transform: translateX(-102%);
+  visibility: hidden;
+  transition:
+    transform 0.28s var(--ease),
+    visibility 0s 0.28s;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.gm.m[data-held] .gm-side {
+  visibility: visible;
+}
+.gm.m.drawer .gm-side {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.28s var(--ease);
+}
+.gm.m.drawer .gmm-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+.gm.m .gm-logo {
+  width: auto;
+  height: 52px;
+  padding-left: 20px;
+}
+.gm.m .gm-f {
+  height: 48px;
+  border-radius: 0 24px 24px 0;
+  font-size: 15px;
+}
+.gm.m .gm-f .ic {
+  width: 21px;
+  height: 21px;
+}
+.gm.m .gm-side hr {
+  margin: 8px 0 8px 24px;
+  border: 0;
+  border-top: 1px solid #dde1e7;
+}
+
+/* An open email */
+.gm.m .gm-read {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background: #fff;
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.14);
+  animation: gmm-in 0.28s var(--ease) both;
+  touch-action: pan-y;
+}
+.gm.m[data-held] .gm-read {
+  animation: none;
+}
+@keyframes gmm-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+.gm.m .gm-tool {
+  height: 52px;
+  padding: 0 4px;
+}
+/* Nothing scrolls under the toolbar without a line to say so. */
+.gm.m .gm-read .gm-tool {
+  border-bottom: 1px solid #eef0f3;
+}
+.gm.m .gm-thread {
+  position: relative;
+  padding: 0 16px 24px;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.gmm-subj {
+  display: flex;
+  align-items: flex-start;
+  margin: 10px -12px 14px 0;
+}
+.gmm-subj h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 400 23px/1.3 var(--font-d);
+  color: #1f1f1f;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.gmm-subj .gm-star {
+  width: 44px;
+  height: 36px;
+}
+.gm.m .gm-msg-h {
+  align-items: center;
+  margin-left: 0;
+}
+.gm.m .gm-who b {
+  margin-right: 8px;
+  font-size: 15px;
+}
+.gm.m .gm-who small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm.m .gm-body {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.gm.m .gm-pay {
+  flex-wrap: wrap;
+}
+.gm.m .gm-paybtn {
+  width: 100%;
+  height: 46px;
+  border-radius: 23px;
+  font-size: 15px;
+}
+/* Sits at the bottom of the screen while the replies are further down; they slide up over it. */
+.gmm-jump {
+  position: sticky;
+  z-index: 1;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 50px;
+  margin-bottom: -50px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--gm-blue);
+  color: #fff;
+  font: 400 14px var(--font);
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(11, 87, 208, 0.35);
+}
+/* Sideways there's little height to spare: a button in the corner instead of a bar. */
+.m-land .gmm-jump {
+  width: max-content;
+  margin-left: auto;
+}
+.gmm-jump span {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+.gmm-jump b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.gmm-jump small {
+  font-size: 12.5px;
+  opacity: 0.9;
+}
+.gmm-jump .ic {
+  width: 20px;
+  height: 20px;
+}
+.gm.m .gm-smart {
+  position: relative;
+  z-index: 2;
+  margin: 0 -16px;
+  padding: 14px 16px 4px;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 -8px 0 #fff;
+}
+.gm.m .gm-chips {
+  flex-direction: column;
+}
+.gm.m .gm-chip {
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-color: #c4c7c5;
+  border-radius: 24px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm.m,
+  .gm.m * {
+    animation: none !important;
+    transition: none !important;
   }
 }

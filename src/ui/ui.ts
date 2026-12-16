@@ -46,6 +46,7 @@ import { CityMap } from './cityMap';
 import { StreetLabels } from './streetLabels';
 import { getPlan } from '../plan/build';
 import type { Pt } from '../plan/types';
+import { bindMailTouch, slideMailAway } from './mailTouch';
 import { isMobile } from './mobile';
 
 interface DialogButton {
@@ -88,19 +89,22 @@ interface ToastSpec {
 /** App actions that switch a tab, page or view (they share one sound). */
 const TAB_ACTS = new Set([
   'power', 'prop-tab', 'hr-page', 'hr-back', 'hw-tab', 'phone-filter', 'back', 'cal-today', 'cal-nav', 'cal-goto', 'cal-view',
-  'sheet', 'ev-log', 'news-back', 'news-section', 'news-city', 'mail-folder', 'mail-tab', 'mail-back', 'bank-tab', 'bank-filter',
+  'sheet', 'ev-log', 'news-back', 'news-section', 'news-city', 'mail-folder', 'mail-tab', 'mail-back', 'mail-drawer', 'mail-pick-off', 'mail-search-off', 'mail-search-clear', 'mail-to-reply', 'bank-tab', 'bank-filter',
   'bank-edit', 'bank-new', 'nb-page', 'set-page', 'subs-size', 'help-topic',
 ]);
 /** App actions that pick an item (they share one sound). */
-const SELECT_ACTS = new Set(['focus-lot', 'hr-person', 'cal-toggle', 'cal-sel', 'cell', 'ev-sel', 'rel-sel', 'mail-open', 'open-inq', 'assign', 'unassign']);
+const SELECT_ACTS = new Set(['focus-lot', 'hr-person', 'cal-toggle', 'cal-sel', 'cell', 'ev-sel', 'rel-sel', 'mail-open', 'mail-pick', 'open-inq', 'assign', 'unassign']);
 /** What a volume slider in Settings plays while you drag it, to hear the level. */
 const VOLUME_PREVIEW: Partial<Record<Bus | 'master', SoundId>> = { master: 'notify.info', ui: 'ui.click', alerts: 'notify.info', world: 'city.payout' };
 
-/** Patches `el`'s children to match `html`, keeping focus, scroll and hover state. */
+/**
+ * Patches `el`'s children to match `html`, keeping focus, scroll and hover state. What a finger is
+ * dragging (`data-held`, see mailTouch.ts) stays as it is until it's let go.
+ */
 function patch(el: HTMLElement, html: string) {
   const next = el.cloneNode(false) as HTMLElement;
   next.innerHTML = html;
-  morphdom(el, next, { childrenOnly: true, onBeforeElUpdated: (from, to) => !from.isEqualNode(to) });
+  morphdom(el, next, { childrenOnly: true, onBeforeElUpdated: (from, to) => from.dataset?.held === undefined && !from.isEqualNode(to) });
 }
 
 interface Clip {
@@ -134,6 +138,9 @@ function reveal(el: Element, stop: Element) {
     return;
   }
 }
+
+/** App menus that turn into a sideways-scrolling strip of tabs on a phone. */
+const TAB_STRIPS = '.hcm-nav, .nb-side, .st-side, .nh-nav, .ev-tree';
 
 /**
  * The VelvetOS shell: desktop, taskbar, windows, flyouts, toasts and dialogs.
@@ -173,6 +180,10 @@ export class UI {
     mailFolder: 'inbox',
     mailTab: 'primary',
     mailSel: null,
+    mailQ: null,
+    mailDrawer: false,
+    mailPick: [],
+    mailSnack: null,
     bankTab: 'accounts',
     bankFilter: 'all',
     bankPayee: '',
@@ -242,6 +253,9 @@ export class UI {
   private bannerTimer = 0;
   private threadKeys = new WeakMap<Element, string>();
   private calKeys = new WeakMap<Element, string>();
+  private snackTimer = 0;
+  /** The mailbox view last drawn: a new one starts at its top. */
+  private mailView = '';
   private lastThread: { id: number; handle: string } | null = null;
   /** The toast showing her latest text, while it is up. */
   private wifeToast: HTMLElement | null = null;
@@ -410,14 +424,21 @@ export class UI {
       const toast = el.closest<HTMLElement>('.toast');
       if (toast) this.dismissToast(toast);
       if (el.closest('#dialog')) this.closeDialog();
-      this.acting = true;
-      try {
-        this.act(el.dataset.act!, el.dataset);
-      } finally {
-        this.acting = false;
+      this.run(el.dataset.act!, el.dataset, plays);
+      // On a phone many apps' menus are a strip of tabs that scrolls sideways: bring the tapped one fully into view.
+      const strip = isMobile() && el.closest<HTMLElement>(TAB_STRIPS);
+      if (strip && strip.scrollWidth > strip.clientWidth) {
+        const a = el.getBoundingClientRect();
+        const b = strip.getBoundingClientRect();
+        strip.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: 'smooth' });
       }
-      if (sound.plays === plays) sound.play('ui.click');
-      this.syncHold();
+    });
+    // Vmail's swipes end in the same actions as its buttons.
+    bindMailTouch(this.el.windows, (name, data) => this.run(name, data));
+    // Tapping the search box on a phone opens the search page (the tap itself brings the keyboard up).
+    this.root.addEventListener('focusin', (e) => {
+      if ((e.target as HTMLElement).dataset?.input !== 'mail-q' || !isMobile() || this.st.mailQ !== null) return;
+      Object.assign(this.st, { mailQ: '', mailPick: [] });
       this.dirty = true;
     });
 
@@ -466,9 +487,10 @@ export class UI {
 
     this.root.addEventListener('input', (e) => {
       const el = e.target as HTMLInputElement;
-      const typed = ['start-q', 'bank-amt', 'bank-memo', 'help-q'].includes(el.dataset.input ?? '');
+      const typed = ['start-q', 'mail-q', 'bank-amt', 'bank-memo', 'help-q'].includes(el.dataset.input ?? '');
       if (typed) sound.play('ui.type');
       if (el.dataset.input === 'start-q') this.st.startQuery = el.value;
+      else if (el.dataset.input === 'mail-q') Object.assign(this.st, { mailQ: el.value || (isMobile() ? '' : null), mailSel: null });
       else if (el.dataset.input === 'speed') this.setSpeed(Number(el.value));
       else if (el.dataset.input === 'bank-amt') this.st.bankAmt = el.value;
       else if (el.dataset.input === 'bank-memo') this.st.bankMemo = el.value;
@@ -532,6 +554,14 @@ export class UI {
       }
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+        const box = e.target as HTMLInputElement;
+        if (box.dataset.input === 'mail-q' && !e.isComposing && (e.key === 'Enter' || e.key === 'Escape')) {
+          // Enter puts the phone's keyboard away; Esc leaves the search.
+          if (e.key === 'Escape') this.st.mailQ = null;
+          box.blur();
+          this.dirty = true;
+          return;
+        }
         if (e.key === 'Escape' && this.st.flyout) {
           sound.play(this.st.flyout === 'start' ? 'os.start.close' : 'os.flyout.close');
           this.st.flyout = null;
@@ -588,6 +618,34 @@ export class UI {
   }
 
   // ---------------------------------------------------------------- actions
+
+  /** Runs a player's action, with its own sound or the plain click. */
+  private run(name: string, data: DOMStringMap, plays = sound.plays) {
+    this.acting = true;
+    try {
+      this.act(name, data);
+    } finally {
+      this.acting = false;
+    }
+    if (sound.plays === plays) sound.play('ui.click');
+    this.syncHold();
+    this.dirty = true;
+  }
+
+  /** Back to the list; on a phone the email slides away first. */
+  private closeMail() {
+    const done = () => {
+      this.st.mailSel = null;
+      this.dirty = true;
+    };
+    if (!isMobile() || !slideMailAway(this.wm.body('mail'), done)) done();
+  }
+
+  /** The emails an action is for: the one it names, or those ticked. */
+  private mailsFor(id: number) {
+    const ids = Number.isFinite(id) ? [id] : this.st.mailPick;
+    return (this.game.state.mail ?? []).filter((m) => ids.includes(m.id));
+  }
 
   private result(error: string | undefined, onOk?: () => void) {
     if (error) this.toast({ app: 'system', name: 'VelvetOS', title: t('That didn’t work'), body: error, tone: 'warn', sound: 'ui.error' });
@@ -913,25 +971,84 @@ export class UI {
         break;
       // ---- Vmail
       case 'mail-folder':
-        st.mailFolder = d.f!;
-        st.mailSel = null;
+        Object.assign(st, { mailFolder: d.f!, mailSel: null, mailQ: null, mailDrawer: false, mailPick: [] });
         break;
       case 'mail-tab':
-        st.mailTab = d.t as UIState['mailTab'];
-        st.mailFolder = 'inbox';
-        st.mailSel = null;
+        Object.assign(st, { mailTab: d.t, mailFolder: 'inbox', mailSel: null, mailQ: null, mailDrawer: false, mailPick: [] });
         break;
+      case 'mail-drawer':
+        st.mailDrawer = d.on === '1';
+        break;
+      case 'mail-search-off':
+        st.mailQ = null;
+        (document.activeElement as HTMLElement | null)?.blur?.();
+        break;
+      case 'mail-search-clear':
+        st.mailQ = '';
+        this.wm.body('mail')?.querySelector<HTMLElement>('[data-input="mail-q"]')?.focus();
+        break;
+      case 'mail-pick':
+        st.mailPick = st.mailPick.includes(n('id')) ? st.mailPick.filter((x) => x !== n('id')) : [...st.mailPick, n('id')];
+        break;
+      case 'mail-pick-off':
+        st.mailPick = [];
+        break;
+      case 'mail-archive': {
+        const to = d.to !== '0';
+        const list = this.mailsFor(n('id')).filter((m) => !!m.archived !== to);
+        for (const m of list) m.archived = to;
+        if (list.length) {
+          const text = to ? t('{n} archived', { n: list.length }) : t('{n} moved to Inbox', { n: list.length });
+          st.mailSnack = { text, ids: list.map((m) => m.id), archived: to };
+          clearTimeout(this.snackTimer);
+          this.snackTimer = window.setTimeout(() => {
+            st.mailSnack = null;
+            this.dirty = true;
+          }, 5000);
+        }
+        st.mailPick = [];
+        if (st.mailSel !== null && st.mailSel === n('id')) this.closeMail();
+        break;
+      }
+      case 'mail-undo':
+        for (const m of s.mail ?? []) if (st.mailSnack?.ids.includes(m.id)) m.archived = !st.mailSnack.archived;
+        st.mailSnack = null;
+        break;
+      case 'mail-read': {
+        for (const m of this.mailsFor(n('id'))) m.read = d.to === '1';
+        st.mailPick = [];
+        // Marking the open email unread puts it back in the list, as mail apps do.
+        if (d.to === '0' && st.mailSel !== null && st.mailSel === n('id')) this.closeMail();
+        break;
+      }
+      case 'mail-star-picked': {
+        const list = this.mailsFor(NaN);
+        const on = list.some((m) => !m.starred);
+        for (const m of list) m.starred = on;
+        st.mailPick = [];
+        sound.play(on ? 'ui.toggle.on' : 'ui.toggle.off');
+        break;
+      }
+      case 'mail-to-reply': {
+        const body = this.wm.body('mail');
+        const at = body?.querySelector<HTMLElement>('.gm-smart');
+        body?.querySelector('.gm-thread')?.scrollTo({ top: at ? at.offsetTop - 12 : 0, behavior: 'smooth' });
+        break;
+      }
       case 'mail-open': {
         const m = s.mail?.find((x) => x.id === n('id'));
         this.wm.open('mail');
         if (m) {
           m.read = true;
-          st.mailSel = m.id;
+          Object.assign(st, { mailSel: m.id, mailDrawer: false, mailPick: [] });
+          (document.activeElement as HTMLElement | null)?.blur?.();
         }
         break;
       }
       case 'mail-back':
-        st.mailSel = null;
+        // A swipe has already slid it away.
+        if (d.now) st.mailSel = null;
+        else this.closeMail();
         break;
       case 'mail-star': {
         const m = s.mail?.find((x) => x.id === n('id'));
@@ -1764,6 +1881,12 @@ export class UI {
       if (ns) ns.scrollTop = 0;
       this.newsToTop = false;
     }
+    const rows = this.wm.body('mail')?.querySelector<HTMLElement>('.gm.m .gm-rows');
+    if (rows && rows.dataset.view !== this.mailView) {
+      this.mailView = rows.dataset.view ?? '';
+      rows.scrollTop = 0;
+      rows.closest('.win-body')?.classList.remove('gm-down');
+    }
     if (this.helpScrollTo && this.st.help) {
       const host = this.wm.body(this.st.help);
       const t = host?.querySelector(`.hp #hpt-${this.helpScrollTo}`);
@@ -2044,9 +2167,46 @@ export class UI {
     d.addEventListener('mouseenter', () => clearTimeout(Number(d.dataset.timer)));
     d.addEventListener('mouseleave', () => this.armToast(d, 2500));
     this.el.toasts.appendChild(d);
-    while (this.el.toasts.children.length > 4) this.el.toasts.firstElementChild?.remove();
+    while (this.el.toasts.children.length > (isMobile() ? 2 : 4)) this.el.toasts.firstElementChild?.remove();
+    if (isMobile()) this.flickable(d);
     this.armToast(d, o.achievement ? 6000 : 5200);
     return d;
+  }
+
+  /** On a phone a notification is flicked away: it follows the finger upwards. */
+  private flickable(d: HTMLElement) {
+    let y: number | null = null;
+    let up = 0;
+    d.addEventListener('pointerdown', (e) => {
+      y = e.clientY;
+      up = 0;
+      clearTimeout(Number(d.dataset.timer));
+    });
+    d.addEventListener('pointermove', (e) => {
+      if (y === null) return;
+      up = Math.min(0, e.clientY - y);
+      // Only once it moves: a captured tap would never reach the close button.
+      if (up < -6 && !d.hasPointerCapture(e.pointerId)) d.setPointerCapture(e.pointerId);
+      d.style.transition = 'none';
+      d.style.transform = `translateY(${up}px)`;
+    });
+    const end = () => {
+      if (y === null) return;
+      y = null;
+      d.removeAttribute('style');
+      if (up < -18) this.dismissToast(d);
+      else this.armToast(d, 2500);
+    };
+    d.addEventListener('pointerup', end);
+    d.addEventListener('pointercancel', end);
+    // The click after a flick isn't a tap on it.
+    d.addEventListener(
+      'click',
+      (e) => {
+        if (up < -6) e.stopPropagation();
+      },
+      true,
+    );
   }
 
   private armToast(d: HTMLElement, ms: number) {

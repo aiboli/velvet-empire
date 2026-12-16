@@ -282,14 +282,48 @@
     grid-template-columns: 90px 1fr;
   }
 }
-/* A phone's width: the tree goes on top, as a short scrolling strip. */
-@container (max-width: 480px) {
+/* A phone's width: the logs are tabs on top, and the list keeps what tells events apart (the rest is in the details). */
+@container (max-width: 560px) {
   .ev-main {
     flex-direction: column;
   }
   .ev-tree {
+    display: flex;
     width: auto;
-    max-height: 92px;
-    overflow-y: auto;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ev-node {
+    display: none;
+  }
+  .ev-leaf,
+  .ev-leaf.sel {
+    flex: 1 0 auto;
+    justify-content: center;
+    width: auto;
+    min-height: 40px;
+    padding: 0 14px;
+    outline: 0;
+    font-size: 13px;
+  }
+  .ev-leaf.sel {
+    box-shadow: inset 0 -2px 0 #2b7cd3;
+  }
+  .ev-table {
+    font-size: 13px;
+  }
+  .ev-table th:nth-child(4),
+  .ev-table td:nth-child(4),
+  .ev-table th:nth-child(5),
+  .ev-table td:nth-child(5) {
+    display: none;
+  }
+  .ev-table th {
+    padding: 6px 8px;
+  }
+  .ev-table td {
+    height: 38px;
+    padding: 0 8px;
   }
 }

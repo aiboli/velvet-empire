@@ -182,9 +182,9 @@ html.m-ui body {
   margin: 0;
 }
 .m-ui .tb-speed button {
-  min-width: 28px;
-  height: 34px;
-  padding: 0 3px;
+  min-width: 27px;
+  height: 36px;
+  padding: 0 2px;
 }
 .m-ui .tb-tray {
   height: 42px;
@@ -196,8 +196,12 @@ html.m-ui body {
 }
 .m-ui .tb-clock {
   height: 42px;
-  gap: 4px;
-  padding: 0 4px;
+  gap: 5px;
+  padding: 0 9px 0 4px;
+}
+.m-ui .tb-bell i {
+  top: -9px;
+  right: -8px;
 }
 /* On its side there's one row: the tray stays put at the right, the apps scroll between. */
 .m-ui.m-land .taskbar {
@@ -242,13 +246,107 @@ html.m-ui body {
 .m-ui .fly-notes {
   gap: 8px;
 }
+/* Notifications and a ringing call come down from the top, like any phone's: the bottom of the
+   screen is where the buttons are. A notification is flicked away upwards. */
 .m-ui .toasts {
+  top: calc(6px + var(--safe-t));
   left: calc(8px + var(--safe-l));
-  right: calc(8px + var(--safe-r));
+  right: calc(8px + var(--safe-r)) !important;
+  bottom: auto;
   width: auto;
-  bottom: calc(var(--tb-h) + 8px);
+  flex-direction: column-reverse;
+}
+.m-ui .toast {
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  touch-action: none;
+  animation-name: toast-drop;
+}
+.m-ui .toast.ach {
+  border-radius: 40px;
+}
+@keyframes toast-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-110%);
+  }
+}
+.m-ui .toast.out {
+  transform: translateY(-110%);
+}
+.m-ui .t-b {
+  margin-top: 4px;
+}
+.m-ui .t-b p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.m-ui .t-x {
+  opacity: 1;
+}
+.m-ui .call[data-phase='ring'] {
+  top: calc(6px + var(--safe-t));
+  bottom: auto;
+  flex-direction: column;
+  width: calc(100vw - 16px);
+  transform: translate(-50%, -20px);
+}
+.m-ui .call[data-phase='ring'].in {
+  transform: translate(-50%, 0);
+}
+.m-ui .call[data-phase='ring'] .call-card {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 22px;
+  background: rgba(16, 14, 36, 0.92);
+}
+.m-ui .call[data-phase='ring'] .call-who {
+  flex: 1;
+}
+.m-ui .call-btn {
+  min-height: 40px;
+}
+.m-ui:has(.call[data-phase='ring'].in) .toasts {
+  top: calc(76px + var(--safe-t));
 }
 .m-ui.m-land .toasts {
   left: auto;
   width: min(380px, calc(100% - 16px));
+}
+
+/* Small phones: the tray's top row gives up space before it gives up the clock. */
+@media (max-width: 385px) {
+  .m-ui .taskbar {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  .m-ui .tb-speed button {
+    min-width: 24px;
+    padding: 0;
+  }
+  .m-ui .tb-tray {
+    gap: 5px;
+    padding: 0 4px;
+  }
+  .m-ui .tb-clock {
+    gap: 3px;
+    padding: 0 7px 0 2px;
+  }
+  .m-ui .tb-clock small {
+    font-size: 11px;
+  }
+}
+/* The smallest: heat and reputation are still in Quick settings, one tap on the icons away. */
+@media (max-width: 345px) {
+  .m-ui .tb-qs b {
+    display: none;
+  }
+  .m-ui .tb-tray {
+    gap: 3px;
+    padding: 0 3px;
+  }
 }

@@ -142,6 +142,8 @@ export function renderCells({ game, ui }: Ctx): string {
   const cols = `<col style="width:40px"><col style="width:${ui.cellSheet === 'pl' ? 180 : 190}px">${Array.from({ length: nCols - 1 }, (_, i) =>
     `<col style="width:${ui.cellSheet === 'summary' && i === 1 ? 300 : 108}px">`,
   ).join('')}`;
+  // A fixed width keeps the columns their size in a narrow window, so the sheet scrolls instead of squeezing.
+  const gridW = 40 + (ui.cellSheet === 'pl' ? 180 : 190) + (nCols - 1) * 108 + (ui.cellSheet === 'summary' ? 300 - 108 : 0);
   const formula = selCell.f ?? (selCell.n !== undefined ? String(Math.round(selCell.n)) : selCell.t);
   const sheet = (id: UIState['cellSheet'], label: string) => `<button class="${ui.cellSheet === id ? 'on' : ''}"${act('sheet', { s: id })}>${esc(label)}</button>`;
   const menu = [t('File'), t('Home'), t('Insert'), t('Page Layout'), t('Formulas'), t('Data'), t('Review'), t('View')];
@@ -166,7 +168,7 @@ export function renderCells({ game, ui }: Ctx): string {
       <div class="xl-grp"><div class="xl-big"><b class="xl-sigma">Σ</b><span>${t('AutoSum')}</span></div><label>${t('Editing')}</label></div>
     </div>
     <div class="xl-fbar"><span class="xl-name">${esc(ui.cellSel)}</span><span class="xl-fx">${I.x}${I.check}<i>fx</i></span><span class="xl-formula">${esc(formula)}</span></div>
-    <div class="xl-grid-wrap"><table class="xl-grid"><colgroup>${cols}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table></div>
+    <div class="xl-grid-wrap"><table class="xl-grid" style="width:${gridW}px"><colgroup>${cols}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table></div>
     <div class="xl-sheets"><span class="xl-nav">${I.chevL}${I.chevR}</span>${sheet('pl', t('P&L'))}${sheet('summary', t('Summary'))}<span class="xl-add">${I.plus}</span></div>
     <div class="xl-status"><span>${t('Ready')}</span><span class="xl-sp"></span>${
       selCell.n !== undefined ? `<span>${esc(t('Sum: {amount}', { amount: `$${Math.round(selCell.n).toLocaleString('en-US')}` }))}</span>` : ''
