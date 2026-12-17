@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>城市散步 · Velvet Empire</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/css/base.css" />
+    <link rel="stylesheet" href="/src/dev/walk/walk.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="hud">
+      <i id="dot"></i>
+      <div id="where"><b></b><span></span></div>
+      <canvas id="mini"></canvas>
+      <div id="keys">WASD 走动　Shift 快走　右键 看远处　Esc 菜单</div>
+      <div id="stick"><i></i></div>
+      <button id="menu" aria-label="菜单">☰</button>
+    </div>
+    <div id="cards"></div>
+    <form id="panel">
+      <div class="card">
+        <h1><small>VELVET EMPIRE</small>城市散步</h1>
+        <div class="cols">
+          <section>
+            <label>城市<select id="city"></select></label>
+            <label>从哪里开始<select id="place"></select></label>
+            <label>时间<output id="clock"></output><input id="hour" type="range" min="0" max="24" step="0.1" /></label>
+            <label>时间流动<select id="flow"><option value="0">停在这一刻</option><option value="1" selected>慢慢走（1 分钟 = 1 小时）</option><option value="6">快进（10 秒 = 1 小时）</option></select></label>
+            <label>雾<output id="haze"></output><input id="fog" type="range" min="0" max="1" step="0.01" /></label>
+            <label>滤镜<select id="look"></select></label>
+            <label class="check"><input id="venues" type="checkbox" checked />空地上开着你的店</label>
+            <label class="check"><input id="mute" type="checkbox" />静音</label>
+          </section>
+          <section>
+            <canvas id="map"></canvas>
+            <p>点地图，走到那条街上。</p>
+          </section>
+        </div>
+        <dl class="mouse">
+          <div><dt>W A S D</dt><dd>走动</dd></div>
+          <div><dt>鼠标</dt><dd>转头</dd></div>
+          <div><dt>Shift</dt><dd>快走</dd></div>
+          <div><dt>右键 / Z</dt><dd>看远处</dd></div>
+          <div><dt>[ ]</dt><dd>调时间</dd></div>
+          <div><dt>F</dt><dd>起雾 / 散雾</dd></div>
+          <div><dt>L</dt><dd>换滤镜</dd></div>
+          <div><dt>H</dt><dd>隐藏界面</dd></div>
+        </dl>
+        <dl class="touch">
+          <div><dt>左手拖动</dt><dd>走动，拖远是快走</dd></div>
+          <div><dt>右手拖动</dt><dd>转头</dd></div>
+        </dl>
+        <button id="go" type="submit" disabled>正在搭建城市…</button>
+      </div>
+    </form>
+    <script type="module" src="/src/dev/walk/main.ts"></script>
+  </body>
+</html>

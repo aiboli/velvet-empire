@@ -336,8 +336,9 @@ function footbridge({ p, g }: Stage) {
   g.surf(SURF.plain);
   for (const s of [-1, 1]) {
     const gx = x + s * half, at = (k: number, yy: number): V3 => [gx, yy, north - 0.85 + (south - north + 1.7) * k];
-    for (const yy of [deck, y + 1.15]) beam(g, at(0, yy), at(1, yy), 0.11, GREEN);
-    const n = 9;
+    const n = 9, end = s > 0 ? 1 / n : 0;
+    beam(g, at(0, deck), at(1, deck), 0.11, GREEN);
+    beam(g, at(end, y + 1.15), at(1 - end, y + 1.15), 0.11, GREEN);
     for (let i = 0; i < n; i++) {
       // Open where the stairs come up.
       if (s > 0 && (i === 0 || i === n - 1)) continue;

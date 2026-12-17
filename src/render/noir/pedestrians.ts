@@ -120,6 +120,7 @@ export class PedestrianBatch {
       return mesh;
     };
     this.body = batch(jacket(dock), 1, true);
+    this.body.name = 'Rustport • people';
     this.heads = batch(head(dock), 1, true);
     const leg = plain(), shoe = plain(), sleeve = plain(), glove = plain();
     leg.box(-0.073, -1.023, -0.076, 0.073, 0.04, 0.076, dock ? 0x384252 : 0x39363a, true);

@@ -132,6 +132,8 @@ export class World {
   paused = false;
   /** Light the city at this hour instead of the game clock's (the ending's dusk). */
   timeOverride: number | null = null;
+  /** Someone out walking with the camera in their eyes (see `stroll`). */
+  private stroller: THREE.Object3D | null = null;
 
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
@@ -424,6 +426,23 @@ export class World {
 
   // ----------------------------------------------------------------- camera
 
+  /**
+   * Hands the camera to someone on foot in the streets: the walk tool (dev/walk), not the game.
+   * Cars and people mind them as they mind a guest. From here on the tool moves the camera, and
+   * keeps `controls.target` near it for the shadows and the traffic.
+   */
+  stroll(who: THREE.Object3D) {
+    this.stroller = who;
+    this.controls.enabled = false;
+    this.camera.near = 0.12;
+    this.camera.updateProjectionMatrix();
+    this.lookPass.onFoot = true;
+    const sc = this.sun.shadow.camera;
+    sc.left = sc.bottom = -64;
+    sc.right = sc.top = 64;
+    sc.updateProjectionMatrix();
+  }
+
   /** The ending: the camera lets go of the player and drifts slowly round the city. */
   cinematic(on: boolean) {
     this.clearHover();
@@ -678,6 +697,8 @@ export class World {
       this.bloom.strength = 0.04 + 0.46 * night;
       this.bloom.radius = 0.35;
     }
+    // A lit window an arm's length away would white out half the view.
+    if (this.stroller) this.bloom.strength *= 0.55;
     glows.apply(night);
     kitNight(night);
 
@@ -710,7 +731,7 @@ export class World {
     this.priorityCars.length = 0;
     if (this.policeRun) this.priorityCars.push(this.police.group);
     this.view.fleet.collectVehicles(this.priorityCars);
-    this.view.traffic.update(dt, h, this.priorityCars, this.controls.target, this.walkers);
+    this.view.traffic.update(dt, h, this.priorityCars, this.controls.target, this.stroller ? [...this.walkers, { obj: this.stroller }] : this.walkers);
     this.payouts.update(dt, night);
 
     if (this.focusTarget) {
@@ -741,7 +762,7 @@ export class World {
         this.flight = null;
         this.controls.enabled = true;
       }
-    } else {
+    } else if (!this.stroller) {
       const c = this.clampToZone(t.x, t.z);
       if (c.x !== t.x || c.y !== t.z) {
         this.camera.position.x += c.x - t.x;
@@ -753,7 +774,7 @@ export class World {
     // Shadows follow the camera round the city.
     this.sun.position.add(t);
     this.sun.target.position.copy(t);
-    if (!this.flight && !this.cine) this.controls.update();
+    if (!this.flight && !this.cine && !this.stroller) this.controls.update();
   }
 
   /** Advances a lot's payout pulse; returns how strongly it flashes (1 → 0). */

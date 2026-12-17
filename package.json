@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "story-map": "vite --open /tools/story-map.html",
+    "walk": "vite --open /tools/walk.html",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

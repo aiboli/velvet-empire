@@ -113,20 +113,31 @@ float ink(vec3 c, float lit, float folds) {
   float z = away(vUv);
   float l = away(vUv - vec2(t.x, 0.0)), r = away(vUv + vec2(t.x, 0.0));
   float d = away(vUv - vec2(0.0, t.y)), u = away(vUv + vec2(0.0, t.y));
+#ifdef ON_FOOT
+  // Down in the street the road and the walls run off into the distance, every pixel a good way
+  // behind the last. One over the depth runs straight across anything flat, so only a bend in it
+  // counts: a sharp one where something further off shows behind, a slight one at a corner.
+  float across = 2.0 - z / l - z / r, upright = 2.0 - z / d - z / u;
+  float gap = max(across, upright);
+  gap = z * gap / max(1.0 - gap, 0.02);
+  float edge = smoothstep(0.0, 1.0, (gap - 0.02 * z - 0.12) / (0.02 * z + 0.4)) * (1.0 - smoothstep(90.0, 220.0, z));
+  float fold = smoothstep(0.0016, 0.006, abs(across) + abs(upright)) * (1.0 - smoothstep(14.0, 45.0, z));
+#else
   // Where something nearer stands in front of something further off.
   float edge = smoothstep(0.0, 1.0, (max(max(l, r), max(d, u)) - z * 1.02 - 0.25) / (0.02 * z + 0.5));
   edge *= 1.0 - smoothstep(150.0, 330.0, z);
   // And close up, where one surface turns into another: the slope of the depth changes.
   float fold = smoothstep(0.0011, 0.0035, (abs(l + r - 2.0 * z) + abs(d + u - 2.0 * z)) / z);
   fold *= 1.0 - smoothstep(60.0, 130.0, z);
+#endif
   float line = max(edge, fold * folds);
   line *= 1.0 - 0.85 * lit * smoothstep(0.3, 0.65, top(c));
   if (line * uNight > 0.01 && top(c) > 0.22) {
     // A bulb on a string: bright, with nothing beside it.
     vec2 w = t * 5.0;
-    float across = min(away(vUv + vec2(w.x, 0.0)), away(vUv - vec2(w.x, 0.0)));
+    float beside = min(away(vUv + vec2(w.x, 0.0)), away(vUv - vec2(w.x, 0.0)));
     float along = min(away(vUv + vec2(0.0, w.y)), away(vUv - vec2(0.0, w.y)));
-    line *= 1.0 - step(0.05 * z + 0.3, max(across, along) - z) * smoothstep(0.22, 0.45, top(c)) * uNight;
+    line *= 1.0 - step(0.05 * z + 0.3, max(beside, along) - z) * smoothstep(0.22, 0.45, top(c)) * uNight;
   }
   return line;
 }
@@ -234,7 +245,14 @@ export class LookPass extends Pass {
   }
 
   set look(look: Look) {
-    this.material.defines = { LOOK: LOOKS.indexOf(look) };
+    this.material.defines = { ...this.material.defines, LOOK: LOOKS.indexOf(look) };
+    this.material.needsUpdate = true;
+  }
+
+  /** Drawn from eye level in the street (the walk tool), not from above. */
+  set onFoot(on: boolean) {
+    const { ON_FOOT: _, ...rest } = this.material.defines;
+    this.material.defines = on ? { ...rest, ON_FOOT: 1 } : rest;
     this.material.needsUpdate = true;
   }
 

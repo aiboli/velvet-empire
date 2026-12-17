@@ -155,6 +155,7 @@ npm run test:home          # the wife chat (Home sub-plot) checks
 npm run test:music         # soundtrack unlock checks
 npm run stress:rides       # ride invariants over thousands of bookings (seeds 1–8, 25 days)
 npm run story-map          # dev tool: the story map (see below)
+npm run walk               # dev tool: a walk through the city (see below)
 ```
 
 ### Story map (dev tool)
@@ -195,6 +196,27 @@ districts that don't share a corner or a lot that doesn't fit on a street front.
 streamline, glass tower, walk-up, villa, harbour shed), the four venue models and the trees, in any
 city's palette and at any hour. **New variants** rerolls them; **Export .glb** saves the whole set
 as a glTF binary for use in other tools. Not part of `npm run build`.
+
+### City walk (dev tool)
+
+**/tools/walk.html** on the dev server (or `npm run walk`) lets you walk through any of the four
+cities in the first person. It runs the game's own renderer, traffic, light and street sound at eye
+level, so whatever is added to the city shows up there too; it doesn't read or write saves. The
+panel (Chinese) picks the city, where to start, the hour and how fast it passes, the fog and the
+filter, and whether venues stand on the lots; click its map to go to a street.
+
+| | |
+|---|---|
+| **W A S D** / arrows, **Shift** | Walk, hurry |
+| Mouse | Look round (drag where the pointer can't be locked) |
+| Right mouse / **Z** | Look at something far off |
+| **[** **]**, **F**, **L** | Half an hour back or on, fog, next filter |
+| **H**, **Esc** | Hide the display, back to the panel |
+
+On a touch screen the left thumb walks and the right one looks. Look at a poster from nearby to read
+it. Walls, fences, people and cars stop you, and stairs take you up to the station platform and over
+the footbridge. In the console, `walk.stand({ at: [x, z], toward: [x, z] })` puts you anywhere.
+Not part of `npm run build`.
 
 ## Controls
 
@@ -300,12 +322,14 @@ src/
                  and the camera's dive into the laptop (titleScreen.ts)
   dev/cityKit/   The city kit showroom (tools/city-kit.html)
   dev/cityPlan/  The city plan viewer (tools/city-plan.html)
+  dev/walk/      The city walk (tools/walk.html): what's solid, your feet, the map, places to start
   dev/storyMap/  The story map dev tool: model.ts reads the story config into a graph and lints it,
                  layout.ts places it, live.ts reads a save, main.ts draws the page
 tools/simulate.ts  Balance simulator that plays the real rules with a scripted manager
 tools/story-map.html  Entry page of the story map (dev server only)
 tools/city-kit.html   Entry page of the city kit showroom (dev server only)
 tools/city-plan.html  Entry page of the city plan viewer (dev server only)
+tools/walk.html       Entry page of the city walk (dev server only)
 tools/i18n.ts      Localization tool: extract, check, export / import for translators
 docs/GAME_DESIGN.md  Current rules, where each lives, and open design questions
 docs/LOCALIZATION.md How localization works and the rules for player-facing text
