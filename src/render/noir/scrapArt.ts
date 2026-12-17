@@ -137,7 +137,8 @@ const banner = (bg: string, art: Art, dirt = 1): Entry => [512, 88, p => {
   worn(p, dirt);
   for (const x of [9, p.w - 9]) for (const y of [10, p.h - 12]) p.disc('#8c8674', x, y, 4);
 }];
-const across = (bg: string, art: Art): Entry => [512, 112, p => {
+/** (Two fit side by side in the atlas.) */
+const across = (bg: string, art: Art): Entry => [510, 112, p => {
   p.rect(bg, 0, 0, p.w, p.h);
   art(p);
   worn(p);
@@ -442,6 +443,31 @@ const CELLS = {
     p.say('HARBOUR REGATTA', 40, 52, '#eadfbe', SANS, '700', 256, 440);
     p.rect('#b5382c', 110, 72, 292, 30);
     p.say('POSTPONED: FOG', 88, 24, '#f2e6c6', SANS, '700', 256, 270);
+  }),
+  picnic: across('#86302a', p => {
+    p.say('LOCAL 9 PICNIC', 42, 56, '#eadfbe', SANS, '700', 256, 420);
+    p.say('SUNDAY. BRING YOUR OWN SANDWICH.', 88, 23, '#e0b04e', SANS, '700', 256, 400);
+  }),
+  cleanstreets: across('#d8cfb6', p => {
+    p.rect(NAVY, 0, 0, p.w, 9);
+    p.say('CLEAN STREETS, SAFE NIGHTS', 47, 42, NAVY, SANS, '700', 256, 450);
+    p.say('paid for by friends of Dale Purdy', 88, 24, RED, HAND, '700', 256, 380);
+  }),
+  dance: across('#2c3a54', p => {
+    p.say('SEAMEN’S BALL TONIGHT', 42, 50, '#ecdfba', SERIF, '700', 256, 440);
+    p.say('SHOES REQUIRED', 88, 24, '#d9a944', SANS, '700', 256, 300);
+  }),
+  champions: across('#a8772c', p => {
+    p.say('CHAMPIONS, ONCE', 42, 56, '#2a1d16', SANS, '700', 256, 430);
+    p.say('ASK ANYBODY. THEY’LL TELL YOU.', 88, 22, '#f2e6c6', SANS, '700', 256, 390);
+  }),
+  clams: across('#2f5f66', p => {
+    p.say('CLAM SUPPER FRIDAY', 42, 52, '#eadfbe', SANS, '700', 256, 440);
+    p.say('WHILE THE CLAMS LAST', 88, 23, '#e6bb5c', SANS, '700', 256, 340);
+  }),
+  party: across('#d3c4a2', p => {
+    p.say('STREET PARTY SATURDAY', 42, 48, RED, SANS, '700', 256, 440);
+    p.say('the police are also invited', 88, 25, INK, HAND, '700', 256, 340);
   }),
 
   // Names hung over the alleys.

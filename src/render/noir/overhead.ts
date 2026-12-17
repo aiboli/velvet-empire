@@ -17,7 +17,7 @@ import { ROPE, pegOut } from './washing';
  * Everything above head height: on the fronts, trade signs on brackets, banners, bed sheets with
  * something to say, flags and rugs; from front to front over the street, cables, pennants, strings
  * of bulbs and the odd banner; and across the alleys, the washing, with the alley's name hung at
- * its mouth. Signs and cloth keep to the bare wall between the windows, and nothing is strung over
+ * its mouth. Nobody hangs their shirts over the traffic: washing stays inside its own block. Signs and cloth keep to the bare wall between the windows, and nothing is strung over
  * the player's plots. Seeded, like the rest of the town.
  */
 
@@ -27,6 +27,8 @@ const FRONT_BANNERS: readonly ScrapId[] = ['closing', 'torent', 'management', 'o
 const LINEN: readonly ScrapId[] = ['strike', 'welcome', 'hear', 'marry', 'heat'];
 const FLAGS: readonly ScrapId[] = ['city', 'union', 'saint', 'ferry', 'signal', 'faded'];
 const TRADES: readonly ScrapId[] = ['pawn', 'cobbler', 'tailor', 'dentist', 'locks', 'eyes', 'fish', 'mug', 'licence', 'clock'];
+/** Over the side streets. */
+const SIDE_BANNERS: readonly ScrapId[] = ['picnic', 'cleanstreets', 'dance', 'champions', 'clams', 'party'];
 const ALLEYS: readonly ScrapId[] = ['cooper', 'tar', 'eel', 'rope', 'milk', 'noexit', 'widow', 'nine'];
 const HOME: Partial<Record<ScrapId, readonly string[]>> = { local: ['docks', 'cannery'], cannery: ['cannery'], union: ['docks', 'cannery', 'mill'], ferry: ['ferry'], fish: ['docks', 'cannery', 'ferry'], pawn: ['docks', 'market'], purdy: ['oldtown', 'market'] };
 
@@ -225,6 +227,7 @@ function marketLights(p: NoirParts, ground: Ground, rng: Rng) {
 export function stringStreets(p: NoirParts, ground: Ground, round: Round) {
   const { plan, hung } = ground, rng = new Rng(6141 + round.seed), spans: Span[] = [], first = p.emitters.length;
   const lots = plan.lots.map(l => rect(l.c, right(l.f), LOT_SIZE + 3, LOT_SIZE + 3));
+  const clear = (a: Pt, b: Pt, mid: Pt) => !(lots.some(l => segInside(a, b, l).length) || (plan.rail && closestOnLine(mid, plan.rail.line).d < 9) || plan.landmarks.some(l => dist(l.at, mid) < 8));
   if (!round.seed) marketLights(p, ground, rng);
 
   for (const house of ground.houses) {
@@ -239,7 +242,7 @@ export function stringStreets(p: NoirParts, ground: Ground, round: Round) {
       const b = add(a, mul(wall.n, hit.gap)), mid = lerp(a, b, 0.5);
       const there = hit.side === 'front' ? hit.house.front.taken : hit.side === 'back' ? hit.house.back.taken : [];
       if (there.some(([x, y]) => hit.s > x - 0.3 && hit.s < y + 0.3)) continue;
-      if (lots.some(l => segInside(a, b, l).length) || (plan.rail && closestOnLine(mid, plan.rail.line).d < 9) || plan.landmarks.some(l => dist(l.at, mid) < 8)) continue;
+      if (!clear(a, b, mid)) continue;
       spans.push({ a, b, mid, y: Math.min(house.h, hit.house.h) - 0.75, long: hit.gap });
     }
   }
@@ -250,6 +253,14 @@ export function stringStreets(p: NoirParts, ground: Ground, round: Round) {
   const order = spans.map(s => ({ s, k: rng.next() + (festive(s.mid) ? -2 : 0) })).sort((x, y) => x.k - y.k).map(x => x.s);
   const overhead: ScrapId[] = round.seed ? [] : ['feast', 'rustport', 'regatta'];
   const near = (q: Pt, kind: string | null, d: number) => hung.some(h => (!kind || h.kind === kind) && dist(h.q, q) < d);
+  /** Cloth on a wire already hung, held out flat by cords from its lower corners. */
+  const banner = (id: ScrapId, A: V3, B: V3, on: (t: number) => V3, long: number, sag: number) => {
+    const w = Math.min(5.4, long - 4), h = (w * scrapSize(id)[1]) / scrapSize(id)[0], t = w / 2 / long;
+    const l = on(0.5 - t), r = on(0.5 + t), drop = 0.16;
+    p.scrap.hang(id, [l[0], l[1] - drop, l[2]], [r[0], r[1] - drop, r[2]], h, { swing: 0.12, cols: 7, rows: 2, fold: 0.07, both: true }, sag * 0.3);
+    for (const q of [l, r]) p.wires.line([q, [q[0], q[1] - drop, q[2]]], 0.03, ROPE);
+    for (const [q, e] of [[l, A], [r, B]] as const) p.wires.line([[q[0], q[1] - drop - h, q[2]], [(q[0] + e[0]) / 2, q[1] - h * 0.55, (q[2] + e[2]) / 2], e], 0.025, ROPE);
+  };
   for (const { a, b, mid, y, long } of order) {
     const party = festive(mid), roll = rng.next();
     if (near(mid, null, party ? 3.4 : 6.5) || (!party && roll < 0.12) || over(a, b)) continue;
@@ -261,13 +272,8 @@ export function stringStreets(p: NoirParts, ground: Ground, round: Round) {
     const sag = long * (kind === 'cable' ? 0.045 : 0.07), on = p.wires.sag(A, B, sag, 0.04);
     if (kind === 'lights') bulbs(p, rng, on, long, party ? rng.chance(0.45) : rng.chance(0.2));
     else if (kind === 'pennants') pennants(p, rng, on, long);
-    else if (kind === 'banner') {
-      const id = overhead.splice(party ? 0 : rng.int(0, overhead.length - 1), 1)[0], w = Math.min(5.4, long - 4), h = (w * scrapSize(id)[1]) / scrapSize(id)[0], t = w / 2 / long;
-      const l = on(0.5 - t), r = on(0.5 + t), drop = 0.16;
-      p.scrap.hang(id, [l[0], l[1] - drop, l[2]], [r[0], r[1] - drop, r[2]], h, { swing: 0.12, cols: 7, rows: 2, fold: 0.07, both: true }, sag * 0.3);
-      for (const q of [l, r]) p.wires.line([q, [q[0], q[1] - drop, q[2]]], 0.03, ROPE);
-      for (const [q, e, out] of [[l, A, 0], [r, B, 0]] as const) p.wires.line([[q[0], q[1] - drop - h + out, q[2]], [(q[0] + e[0]) / 2, q[1] - h * 0.55, (q[2] + e[2]) / 2], e], 0.025, ROPE);
-    } else {
+    else if (kind === 'banner') banner(overhead.splice(party ? 0 : rng.int(0, overhead.length - 1), 1)[0], A, B, on, long, sag);
+    else {
       // Two or three cables side by side, and what ends up on them.
       const across = right(n);
       for (let i = 1, m = rng.int(2, 3); i < m; i++) {
@@ -277,6 +283,35 @@ export function stringStreets(p: NoirParts, ground: Ground, round: Round) {
       if (roll > 0.86) boots(p, on(rng.range(0.35, 0.65)), across);
       else if (roll > 0.7) for (let i = 0, c = rng.range(0.15, 0.7); i < rng.int(2, 5); i++, c += rng.range(0.025, 0.05)) gull(p, on(c), across, rng);
     }
+  }
+  // The side streets, corner to corner: bulbs, pennants and banners, from dice of their own.
+  const own = new Rng(6143 + round.seed), sides: Span[] = [];
+  /** The one that's up in the fewest places, and not in this part of town. */
+  const spare = (q: Pt) => {
+    const up = (id: ScrapId) => hung.filter(h => h.banner === id), free = SIDE_BANNERS.filter(id => up(id).every(h => dist(h.q, q) > 80));
+    return free.sort((x, y) => up(x).length - up(y).length)[0] ?? null;
+  };
+  for (const house of ground.houses) {
+    if (!round.has(house.c) || house.h < 6.4) continue;
+    for (const side of ['left', 'right', 'back'] as const) {
+      const wall = house.walls[side];
+      for (const s of [0.3, wall.w / 2, wall.w - 0.3]) {
+        const a = add(wall.at, mul(wall.u, s)), hit = ground.opposite(a, wall.n, 27, 0.6);
+        if (!hit || hit.side === 'front' || hit.house.block === house.block || hit.gap < 6 || hit.house.h < 6.4 || (hit.house.outer && !round.seed)) continue;
+        const b = add(a, mul(wall.n, hit.gap)), mid = lerp(a, b, 0.5);
+        if (clear(a, b, mid) && !over(a, b)) sides.push({ a, b, mid, y: Math.min(house.h, hit.house.h) - 0.75, long: hit.gap });
+      }
+    }
+  }
+  for (const { a, b, mid, y, long } of sides.map(s => ({ s, k: own.next() })).sort((x, y) => x.k - y.k).map(x => x.s)) {
+    if (near(mid, null, 7.5)) continue;
+    const n = norm(sub(b, a)), high = Math.min(y, own.range(7, 7.9)), roll = own.next();
+    const id = long > 8 && long < 22 && !near(mid, 'banner', 34) ? spare(mid) : null;
+    const A = bracket(p, a, n, high), B = bracket(p, b, mul(n, -1), high + own.range(-0.3, 0.2)), sag = long * 0.07, on = p.wires.sag(A, B, sag, 0.04);
+    hung.push(id ? { q: mid, kind: 'banner', banner: id } : { q: mid, kind: roll < 0.6 ? 'lights' : 'pennants' });
+    if (id) banner(id, A, B, on, long, sag);
+    else if (roll < 0.6) bulbs(p, own, on, long, own.chance(0.35));
+    else pennants(p, own, on, long);
   }
   // The shops' light goes over these in the pool maps, so their hours win where the two meet.
   p.emitters.unshift(...p.emitters.splice(first));
@@ -426,7 +461,7 @@ export function stringAlleys(p: NoirParts, ground: Ground, round: Round) {
       for (let s = rng.range(0.6, 1.6); s < wall.w - 0.5; s += rng.range(1.6, 3)) {
         if (!rng.chance(0.62)) continue;
         const a = add(wall.at, mul(wall.u, s)), hit = ground.opposite(a, wall.n, 12, 0.7);
-        if (!hit || hit.side === 'front' || hit.gap < 1.5) continue;
+        if (!hit || hit.side === 'front' || hit.gap < 1.5 || hit.house.block !== house.block) continue;
         const top = Math.min(house.h, hit.house.h) - 0.7, b = add(a, mul(wall.n, hit.gap)), floors = [4.9, 7.9, 10.9, 13.9].filter(y => y < top);
         for (const floor of floors) {
           if (!rng.chance(0.62)) continue;

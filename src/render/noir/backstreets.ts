@@ -55,7 +55,7 @@ export interface House {
 export class Ground {
   readonly houses: House[] = [];
   /** What's strung across the streets, and the washing across the alleys, so far. */
-  readonly hung: { q: Pt; kind: string }[] = [];
+  readonly hung: { q: Pt; kind: string; banner?: ScrapId }[] = [];
   readonly washing: V3[] = [];
   private readonly solid: { r: Poly; c: Pt; reach: number; house: boolean }[] = [];
 
