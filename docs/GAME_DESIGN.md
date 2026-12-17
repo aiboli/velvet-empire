@@ -11,7 +11,7 @@ something *works*, update its help topic too.
 ## Core loop
 
 1. **Inquiries arrive** as chats on the Phone (more in the evening, more on Fri/Sat). A client
-   waits 3–6 game hours for an answer (36–72 s at 1×), never past 10 minutes before the
+   waits 3–6 game hours for an answer (54–108 s at 1×), never past 10 minutes before the
    requested start, which is 2.5–8 hours ahead. After an ID or deposit reply they wait at
    least another 45 minutes (`config/game.ts`: `inquiryLifetime`, `leadTime`, `replyGraceMinutes`).
 2. **Screen** each one: read the profile and message, optionally verify ID or ask for a
@@ -24,7 +24,7 @@ something *works*, update its help topic too.
 5. **Grow**: reinvest in venues, people, ads and new cities while managing heat, reputation
    and morale.
 
-Time: 1 real second = 5 game minutes at 1× (a day ≈ 4.8 min); speeds 1/2/4/8×.
+Time: 3 real seconds = 10 game minutes at 1× (a day ≈ 7.2 min); speeds 1/2/4/8×.
 Day 1 is a Friday at 15:00. Daily costs are charged at midnight; morale, cleaning, hiring
 pools, autosave and the closing report run at 06:00; random events at 09:00; heat raids at 21:00; news stories
 drop at random between 07:00 and 22:00.

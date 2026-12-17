@@ -9,8 +9,8 @@ export const SAVE_VERSION = 1;
 
 export const BALANCE = {
   // ---- time ----
-  /** Game minutes that pass per real second at 1x speed (a day = 288s at 1x). */
-  minutesPerSecond: 5,
+  /** Game minutes that pass per real second at 1x speed (a day = 432s at 1x). */
+  minutesPerSecond: 10 / 3,
   speeds: [0, 1, 2, 4, 8],
   /** New games start on Day 1 at 15:00. */
   startMinute: 15 * 60,
@@ -31,7 +31,7 @@ export const BALANCE = {
 
   // ---- inquiries ----
   maxOpenInquiriesPerCity: 10,
-  /** Game minutes an unanswered inquiry stays open (3–6h ≈ 36–72 real seconds at 1×). */
+  /** Game minutes an unanswered inquiry stays open (3–6h ≈ 54–108 real seconds at 1×). */
   inquiryLifetime: [180, 360],
   /** Minutes between an inquiry arriving and the requested start time. */
   leadTime: [150, 480],
