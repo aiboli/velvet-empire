@@ -6,11 +6,12 @@
 import { SAVE_KEY } from '../../config/game';
 import { CHAPTERS, ENDINGS, type Cond } from '../../config/plot';
 import { STORY } from '../../config/story';
-import { BEATS } from '../../config/home';
+import type { HomeBeat } from '../../config/home';
 import { CALLS } from '../../config/calls';
 import { CROSSROADS } from '../../config/endings';
 import { TRACKS } from '../../config/music';
 import { FAVORS } from '../../config/favors';
+import { chatOfBeat, chatState } from '../../sim/chats';
 import type { Game } from '../../sim/game';
 import { evalCond } from '../../sim/plot';
 import type { GameState } from '../../sim/types';
@@ -110,7 +111,7 @@ export function statusOf(live: Live, n: StoryNode): NodeStatus {
       return { status: 'locked', note: n.when ? 'Waiting for its trigger' : 'Sent by another event' };
     }
     case 'beat': {
-      const h = s.home;
+      const h = chatState(s, chatOfBeat(n.key));
       const queued = h?.queue.find((q) => q.key === n.key);
       if (queued) return { status: 'queued', note: `Starts ${when(queued.at)} (when she’s awake)`, at: queued.at };
       if (h?.started.includes(n.key)) {
@@ -118,7 +119,7 @@ export function statusOf(live: Live, n: StoryNode): NodeStatus {
         const a = h.answers[n.key];
         if (a === undefined) return { status: 'done', note: 'Started' };
         if (a === -1) return { status: 'done', note: 'You never answered' };
-        return { status: 'done', note: `Answered #${a} “${BEATS.find((b) => b.id === n.key)?.replies?.[a]?.label ?? '?'}”` };
+        return { status: 'done', note: `Answered #${a} “${(n.src as HomeBeat).replies?.[a]?.label ?? '?'}”` };
       }
       if (n.when && holds(live, n.when)) return { status: 'ready', note: 'Trigger holds — starts when she’s awake and free' };
       return { status: 'locked', note: n.when ? 'Waiting for its trigger' : 'Started by another event' };

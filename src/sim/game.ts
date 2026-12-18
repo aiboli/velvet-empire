@@ -25,7 +25,7 @@ import { ensureRelations, tickRelations } from './relations';
 import { askFavor, ensureFavors, perkActive, tickFavors, usePermit, nameOf } from './favors';
 import { buildReport, markDay } from './report';
 import { saveGame } from './save';
-import type { ClientType, Companion, DayReport, GameState, LogKind, ModifierKind, PendingChoice, Staff, StaffRole, Venue } from './types';
+import type { ChatId, ClientType, Companion, DayReport, GameState, LogKind, ModifierKind, PendingChoice, Staff, StaffRole, Venue } from './types';
 
 export type GameEvent =
   | { type: 'tick' }
@@ -41,7 +41,7 @@ export type GameEvent =
   | { type: 'news'; id: number }
   | { type: 'mail'; id: number }
   /** A message from your wife landed in the Home chat. */
-  | { type: 'text'; id: number }
+  | { type: 'text'; who: ChatId; id: number }
   | { type: 'tx'; id: number }
   | { type: 'dayEnd'; report: DayReport }
   | { type: 'chapter'; id: string }
@@ -852,9 +852,14 @@ export class Game {
     return replyToMail(this, mailId, index);
   }
 
-  /** Answer your wife's question with one of the offered replies (Home chat). */
+  /** Answer your wife's question, or Ruby's, with one of the offered replies. */
+  answerChat(who: ChatId, index: number): ActionResult {
+    return answerHome(this, index, who);
+  }
+
+  /** Answer your wife. */
   answerWife(index: number): ActionResult {
-    return answerHome(this, index);
+    return this.answerChat('wife', index);
   }
 
   /** Start › Power › Walk away: the ending you can take any time. */

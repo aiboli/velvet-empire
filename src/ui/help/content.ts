@@ -5,6 +5,7 @@ import { PLATFORMS } from '../../config/platforms';
 import { SCREENING } from '../../config/screening';
 import { DRIVING, STAFF_ROLES } from '../../config/staff';
 import { WIFE } from '../../config/home';
+import { RUBY } from '../../config/ruby';
 import { FAMILY } from '../../config/family';
 import { VENUE_TYPES } from '../../config/venues';
 import { fmtMoney, pct } from '../../util/format';
@@ -152,6 +153,8 @@ export const HELP_PARAMS: Params = {
   latePenalty: DRIVING.latePenalty,
   late50: pct(Math.min(DRIVING.lateMax, Math.max(DRIVING.lateMin, DRIVING.lateBase - 50 * DRIVING.latePerSkill))),
   taxiLate: pct(DRIVING.taxiLate),
+  rubyFrom: String(RUBY.awakeFrom).padStart(2, '0'),
+  rubyTo: String(RUBY.awakeTo).padStart(2, '0'),
   wifeFrom: String(WIFE.awakeFrom).padStart(2, '0'),
   wifeTo: WIFE.awakeTo,
   wifeReply: WIFE.replyHours,
@@ -211,6 +214,13 @@ export const HELP: Record<AppId, AppHelp> = {
             text: `Your wife's chat is always pinned first. She texts while she's awake ({wifeFrom}:00–{wifeTo}:00) about home and her day — and she thinks you still work at {coverCompany}. When she asks you something, possible answers appear above the keyboard; tap one to send it. What you say, and whether you answer at all, shapes her side of the story: wait too long (usually {wifeReply} hours) and she notices. As with clients, the clock stops while you read her messages, unless she's typing.`,
           },
           {
+            id: 'ruby',
+            title: 'Ruby',
+            sel: '.pin.ruby',
+            where: 'Pinned next to your wife, once she has written.',
+            text: `Ruby texts from a number of her own, under a cover name. She works nights, so expect her from {rubyFrom}:00 until {rubyTo}:00, never while she's with a client. Tap one of the answers above the keyboard to reply: how you treat her moves her trust in you. If she leaves, the chat stays but nobody writes back.`,
+          },
+          {
             id: 'wife-money',
             title: 'Money for home',
             sel: '.wf-compose',
@@ -220,7 +230,7 @@ export const HELP: Record<AppId, AppHelp> = {
           {
             id: 'regulars',
             title: 'Regular clients (pinned)',
-            sel: '.pin:not(.wife)',
+            sel: '.pin:not(.wife):not(.ruby)',
             where: 'Pinned at the top of the inbox when a regular writes.',
             text: `Clients who loved a visit can become regulars and are pinned at the top. Regulars are always who they say they are and your front desk is never wrong about them — book with confidence. A city keeps up to 25.`,
           },

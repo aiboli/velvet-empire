@@ -131,6 +131,18 @@ export const BEATS: HomeBeat[] = [
     noReply: { effects: [suspicion(2)] },
   },
   {
+    // Ruby has it (config/ruby.ts `ruby-coat`). The truth is the one answer that costs nothing.
+    id: 'coat',
+    when: { all: [{ day: 3, hour: 8 }, { not: { day: 7 } }] },
+    texts: ['Where’s your grey coat? It’s freezing out there 🥶', 'I haven’t seen it in weeks.'],
+    replies: [
+      { label: 'At the office', text: 'It’s at the office. I keep forgetting it.', answer: ['Bring it home before it evolves 🧫'], effects: [suspicion(2)] },
+      { label: 'Dry cleaner’s', text: 'It’s at the dry cleaner’s.', answer: ['We have a dry cleaner? 🤨'], effects: [suspicion(4)] },
+      { label: 'Gave it away', text: 'I gave it to someone who was cold.', answer: ['That’s the man I married ❤️', 'It was your only good one, though 😂'] },
+    ],
+    noReply: { answer: ['Wear a scarf at least.'], effects: [suspicion(2)] },
+  },
+  {
     id: 'raid-news',
     when: { busts: 1 },
     texts: ['Did you see the news?? The police raided some place here in {city} 😳', 'So glad you work somewhere boring lol'],

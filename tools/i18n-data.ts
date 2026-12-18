@@ -11,6 +11,7 @@ import { CROSSROADS, DEFAULT_FATES, EPIGRAPHS, ROUTES, WIFE_CODA, type Fate } fr
 import { PROMOS, STORY, type StoryEffect } from '../src/config/story';
 import { AUTHORS, CONVENTIONS, NEWS_TEMPLATES, ODD_NEWS, OPERATIONS } from '../src/config/news';
 import { BEATS, CHATTER, type HomeBeat } from '../src/config/home';
+import { RUBY_BEATS } from '../src/config/ruby';
 import { BILLERS, EXTRAS, FAMILY, FAMILY_BEATS, FAMILY_MAIL, HEALTH_CHATTER } from '../src/config/family';
 import { THOUGHTS } from '../src/config/thoughts';
 import { CALLS } from '../src/config/calls';
@@ -119,15 +120,20 @@ export function collectData(add: Add) {
     if (tr.hint) add(tr.hint, 'story', `config/music.ts ${tr.id}.hint`, 'Under a locked song in the music player: what unlocks it.');
   }
 
-  // ---- Home: the chat with your wife (config/home.ts)
+  // ---- The chats: your wife's (config/home.ts) and Ruby's (config/ruby.ts)
   const HER0 = 'Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}).';
   const ME0 = 'Your text message to your wife. You’re keeping up the cover story that you still work in tech.';
   const MONEY = ' Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name).';
-  const beats: [HomeBeat, string, string][] = [...BEATS.map((b): [HomeBeat, string, string] => [b, 'config/home.ts', '']), ...FAMILY_BEATS.map((b): [HomeBeat, string, string] => [b, 'config/family.ts', MONEY])];
+  const RUBY0 = 'Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets.';
+  const MERUBY0 = 'Your text message to Ruby, who works for you: short and dry too.';
+  const beats: [HomeBeat, string, string][] = [
+    ...RUBY_BEATS.map((b): [HomeBeat, string, string] => [b, 'config/ruby.ts', '']),
+    ...BEATS.map((b): [HomeBeat, string, string] => [b, 'config/home.ts', '']), ...FAMILY_BEATS.map((b): [HomeBeat, string, string] => [b, 'config/family.ts', MONEY])];
   for (const [b, file, extra] of beats) {
     const ref = `${file} ${b.id}`;
-    const HER = `${HER0}${extra}`;
-    const ME = `${ME0}${extra}`;
+    const ruby = file === 'config/ruby.ts';
+    const HER = ruby ? RUBY0 : `${HER0}${extra}`;
+    const ME = ruby ? MERUBY0 : `${ME0}${extra}`;
     for (const [i, x] of b.texts.entries()) add(x, 'story', `${ref}.texts[${i}]`, HER);
     for (const [i, r] of (b.replies ?? []).entries()) {
       add(r.label, 'story', `${ref}.replies[${i}].label`, `Keyboard suggestion for your answer: two or three words.${extra}`);

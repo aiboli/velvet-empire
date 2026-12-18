@@ -6,7 +6,7 @@ import { CityAmbience } from '../audio/ambience';
 import { TRACK_BY_ID } from '../config/music';
 import { VENUE_TYPES } from '../config/venues';
 import type { Game, GameEvent } from '../sim/game';
-import type { DayReport, LogKind } from '../sim/types';
+import type { ChatId, DayReport, LogKind } from '../sim/types';
 import { deleteSave, loadGame } from '../sim/save';
 import type { ScreenPos, World } from '../render/world';
 import { dayOf, fmtMoney, fmtTime, hashHue } from '../util/format';
@@ -24,8 +24,9 @@ import { TIES } from '../config/relationships';
 import { CALL_BY_ID } from '../config/calls';
 import { WIFE } from '../config/home';
 import { payeeList } from '../sim/bank';
+import { chatState } from '../sim/chats';
 import { homeTyping, markHomeSeen } from '../sim/home';
-import { wifeName } from './apps/phone';
+import { chatName } from './apps/phone';
 import { renderWidgets } from './apps/widgets';
 import { unlockedTracks } from './apps/music';
 import { music } from './music';
@@ -161,7 +162,7 @@ export class UI {
     phoneFilter: 'all',
     inquiryId: null,
     assigning: false,
-    wifeOpen: false,
+    chatOpen: null,
     phoneBanner: null,
     calView: 'day',
     calDay: null,
@@ -263,7 +264,7 @@ export class UI {
   private mailView = '';
   private lastThread: { id: number; handle: string } | null = null;
   /** The toast showing her latest text, while it is up. */
-  private wifeToast: HTMLElement | null = null;
+  private chatToast: Partial<Record<ChatId, HTMLElement>> = {};
   private saveInfo = '';
   private focusStart = false;
   private newsToTop = false;
@@ -606,7 +607,7 @@ export class UI {
           this.st.flyout = null;
         } else {
           if (this.st.assigning) this.st.assigning = false;
-          else if (this.st.wifeOpen) this.st.wifeOpen = false;
+          else if (this.st.chatOpen) this.st.chatOpen = null;
           else if (this.st.inquiryId !== null) this.st.inquiryId = null;
           else if (this.st.calSel !== null) this.st.calSel = null;
           else return;
@@ -850,23 +851,23 @@ export class UI {
         inq.seen = true;
         st.inquiryId = inq.id;
         st.assigning = false;
-        st.wifeOpen = false;
+        st.chatOpen = null;
         break;
       }
-      case 'open-wife':
+      case 'open-chat':
         this.wm.open('phone');
         st.phoneBanner = null;
         st.inquiryId = null;
         st.assigning = false;
-        st.wifeOpen = true;
+        st.chatOpen = d.who as ChatId;
         break;
-      case 'wife-reply':
-        this.result(g.answerWife(n('i')), () => sound.play('phone.send'));
+      case 'chat-reply':
+        this.result(g.answerChat(d.who as ChatId, n('i')), () => sound.play('phone.send'));
         break;
       case 'back':
         st.inquiryId = null;
         st.assigning = false;
-        st.wifeOpen = false;
+        st.chatOpen = null;
         break;
       case 'verify':
         this.result(g.verifyInquiry(n('id')), () => sound.play('phone.send'));
@@ -1445,7 +1446,7 @@ export class UI {
         this.onMail(e.id);
         break;
       case 'text':
-        this.onText(e.id);
+        this.onText(e.who, e.id);
         break;
       case 'tx':
         this.dirty = true;
@@ -1511,7 +1512,7 @@ export class UI {
     const full = inquiryText(inq);
     const text = full.length > 90 ? `${full.slice(0, 88)}…` : full;
     if (this.wm.isVisible('phone')) {
-      if (this.st.inquiryId !== null || this.st.wifeOpen) this.phoneBanner({ id: inq.id, handle: clientName(inq), text });
+      if (this.st.inquiryId !== null || this.st.chatOpen) this.phoneBanner({ id: inq.id, handle: clientName(inq), text });
       sound.play('phone.banner');
       return;
     }
@@ -1531,26 +1532,26 @@ export class UI {
     }
   }
 
-  /** A text from your wife: a banner on the phone (unless her chat is open), or a toast when the phone is hidden. */
-  private onText(id: number) {
+  /** A text from your wife or Ruby: a banner on the phone (unless that chat is open), or a toast when the phone is hidden. */
+  private onText(chat: ChatId, id: number) {
     this.dirty = true;
-    const m = this.game.state.home?.thread.find((x) => x.id === id);
+    const m = chatState(this.game.state, chat)?.thread.find((x) => x.id === id);
     if (!m) return;
     const full = tx(m.text);
     const text = full.length > 90 ? `${full.slice(0, 88)}…` : full;
-    const who = wifeName();
-    sound.play('phone.wife');
+    const who = chatName(this.game, chat);
+    sound.play(chat === 'wife' ? 'phone.wife' : 'phone.message');
     if (this.wm.isVisible('phone')) {
-      if (!this.st.wifeOpen) this.phoneBanner({ id: 0, handle: who, text, wife: true });
+      if (this.st.chatOpen !== chat) this.phoneBanner({ id: 0, handle: who, text, chat });
       return;
     }
     // She often sends a few messages in a row: one toast that shows the newest.
-    const wt = this.wifeToast;
-    if (wt && wt.isConnected && !wt.classList.contains('out')) {
-      wt.querySelector('.t-b p')!.textContent = text;
-      this.armToast(wt, 6000);
+    const ct = this.chatToast[chat];
+    if (ct && ct.isConnected && !ct.classList.contains('out')) {
+      ct.querySelector('.t-b p')!.textContent = text;
+      this.armToast(ct, 6000);
     } else {
-      this.wifeToast = this.toast({ app: 'phone', name: t('Messages'), title: who, body: text, act: 'open-wife', data: {}, sound: null });
+      this.chatToast[chat] = this.toast({ app: 'phone', name: t('Messages'), title: who, body: text, act: 'open-chat', data: { who: chat }, sound: null });
     }
   }
 
@@ -1681,7 +1682,7 @@ export class UI {
     Object.assign(this.st, {
       inquiryId: null,
       assigning: false,
-      wifeOpen: false,
+      chatOpen: null,
       focusLot: null,
       confirm: null,
       flyout: null,
@@ -1733,7 +1734,7 @@ export class UI {
   /** The player has a client's conversation open on screen. */
   private get reading(): boolean {
     if (!this.wm.isVisible('phone')) return false;
-    if (this.st.wifeOpen) return !homeTyping(this.game);
+    if (this.st.chatOpen) return !homeTyping(this.game, this.st.chatOpen);
     const id = this.st.inquiryId;
     if (id === null) return false;
     const inq = this.game.state.inquiries.find((i) => i.id === id);
@@ -1822,7 +1823,7 @@ export class UI {
       if (this.wm.isVisible('phone')) open.seen = true;
       this.lastThread = { id: open.id, handle: open.handle };
     } else this.lastThread = null;
-    if (st.wifeOpen && this.wm.isVisible('phone')) markHomeSeen(this.game);
+    if (st.chatOpen && this.wm.isVisible('phone')) markHomeSeen(this.game, st.chatOpen);
 
     // Help belongs to its window: closing the window closes the help.
     if (st.help && !this.wm.isOpen(st.help)) this.closeHelp();

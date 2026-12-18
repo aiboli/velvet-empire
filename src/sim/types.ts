@@ -371,7 +371,10 @@ export interface DayReport {
   record: boolean;
 }
 
-/** One message in the Home chat. */
+/** Whose chat on the phone: your wife's, or Ruby's. */
+export type ChatId = 'wife' | 'ruby';
+
+/** One message in a chat (your wife's, or Ruby's). */
 export interface HomeText {
   id: number;
   minute: number;
@@ -589,6 +592,8 @@ export interface GameState {
   vars?: Record<string, number>;
   /** The Home sub-plot: the pinned chat with your wife. Absent in old saves. */
   home?: HomeState;
+  /** The other chats on your phone, which work just like your wife's. */
+  chats?: Partial<Record<Exclude<ChatId, 'wife'>, HomeState>>;
   /** The family's money: her weekly asks, the household bills (config/family.ts). Absent in old saves. */
   family?: FamilyState;
   /** Soundtrack tracks unlocked so far, in unlock order (config/music.ts). Absent in old saves. */

@@ -91,6 +91,32 @@ export const CALLS: Call[] = [
     missed: { effects: [suspicion(4)] },
   },
   {
+    // You said you'd only talk on the phone (config/story.ts `calloway`).
+    id: 'calloway-coffee',
+    from: 'calloway',
+    when: { all: [{ flag: 'phoned-calloway' }, { day: 4, hour: 9 }] },
+    lines: [
+      'Calloway. I’m at the café, talking to an empty chair.',
+      'Same terms Velma had. Keep it discreet, keep it adult, and keep it off my desk.',
+      'She kept notes, your Velma. If any of her papers turn up, they come to me. Unread.',
+    ],
+    choices: [
+      {
+        label: 'Same terms',
+        say: 'Same terms. You won’t know I’m here.',
+        reply: ['That’s the part I don’t like.', 'Enjoy your breakfast, whoever you are.'],
+        effects: [{ kind: 'trust', who: 'calloway', amount: 4 }, { kind: 'modifier', mod: 'police', mult: 0.9, days: 3, label: '☕ Calloway looks away' }],
+      },
+      {
+        label: 'What papers?',
+        say: 'What papers would those be?',
+        reply: ['The kind I’m asking about only once.'],
+        effects: [{ kind: 'trust', who: 'calloway', amount: -3 }, { kind: 'modifier', mod: 'police', mult: 0.9, days: 3, label: '☕ Calloway looks away' }],
+      },
+    ],
+    silence: { reply: ['A shy one. Velma never was.'], effects: [{ kind: 'trust', who: 'calloway', amount: -4 }] },
+  },
+  {
     id: 'sorrel-understanding',
     from: 'sorrel',
     when: { all: [{ chapter: 'ch2' }, { hoursInChapter: 10 }, { not: { flag: 'sorrel-resolved' } }] },

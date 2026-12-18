@@ -32,7 +32,7 @@ city plan (`src/config/plans/`), so they always match.
 
 | App | Looks like | What it does |
 |---|---|---|
-| Phone | iPhone Messages | Client inquiries as chats — read, ask for ID or a deposit, accept or decline. Your wife's chat is always pinned on top: she thinks you still work in tech, and every Friday she asks for the household money (see **Home** below). People in the story also phone you (see **Phone calls** below) |
+| Phone | iPhone Messages | Client inquiries as chats — read, ask for ID or a deposit, accept or decline. Your wife's chat is always pinned on top: she thinks you still work in tech, and every Friday she asks for the household money (see **Home** below). Ruby texts too, under a cover name. People in the story also phone you (see **Phone calls** below) |
 | Vmail | Gmail | The story arrives by email; you decide by choosing a reply. Staff requests and the household bills arrive here too |
 | Casebook | A notes workspace | The main story: chapter (with its line from the theme song), objectives, the people in it and how far they trust you, every decision; the Crossroads and your last day; and the gallery of every ending, with *Watch again* |
 | Relationships | A graph view | A map of everyone in your story: you in the middle, each person's line coloured by their trust in you and labelled with what they are to you, arrows for how they're connected to each other. People appear once you've dealt with them; click one for their profile and your history together. People who trust you do you **favors** — a police tip-off, a story killed, a loan, a lease pushed through — for trust, money or an IOU they'll call in later |
@@ -270,6 +270,7 @@ src/
     calls.ts       Phone calls: who calls, when, what they say and what you can answer (demo content)
     story.ts       Story emails: triggers, reply decisions, payment requests (demo story)
     home.ts        The Home sub-plot: your wife's texts, story beats and small talk (demo content)
+    ruby.ts        Ruby's texts: her own chat on your phone
     family.ts      The family's money: her weekly ask, extras, the household bills and their notices, her health (draft content)
     thoughts.ts    Your thoughts: subtitle lines and what starts each one (demo content)
     relationships.ts  The Relationships map: who's on it, what they are to you, how they're connected (demo content)
@@ -287,7 +288,8 @@ src/
     news.ts        News stories: publishing, effects, celebrity candidates
     mail.ts        Vmail: delivering story emails, replies, deadlines, payment requests, staff requests
     plot.ts        Story progress: conditions, effects, objectives, chapter changes, endings, trust, journal
-    home.ts        The wife chat: typing, questions and deadlines, story beats, small talk
+    home.ts        The chats with your wife and Ruby: typing, questions and deadlines, story beats, small talk
+    chats.ts       Whose chat a beat belongs to, and where its thread is saved
     family.ts      The family's money: paydays, what she's waiting for, bill notices and cut-offs, her health
     thoughts.ts    Your thoughts: when each plays (once per save), delayed ones, old-save catch-up
     calls.ts       Phone calls: when they ring (one at a time), the answer and what it does

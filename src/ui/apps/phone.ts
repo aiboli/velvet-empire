@@ -1,12 +1,14 @@
 import { BALANCE, TIERS } from '../../config/game';
 import { WIFE } from '../../config/home';
+import { RUBY } from '../../config/ruby';
 import { HINT_TEXT } from '../../config/text';
 import { t, tx } from '../../i18n';
-import { homeUnread } from '../../sim/home';
+import { CHAT_IDS, chatState } from '../../sim/chats';
+import { chatsUnread, homeUnread } from '../../sim/home';
 import { autoAssignCompanion, canCheck } from '../../sim/inquiries';
 import { effectiveClass, planBooking, rideCost } from '../../sim/schedule';
 import type { Game } from '../../sim/game';
-import type { HomeAsk, HomeText, Inquiry } from '../../sim/types';
+import type { ChatId, HomeAsk, HomeText, Inquiry } from '../../sim/types';
 import { dayOf, fmtDuration, fmtMoney, fmtTime, hashHue, initials, pct } from '../../util/format';
 import { act, avatar, esc } from '../html';
 import { I } from '../icons';
@@ -21,7 +23,7 @@ import { cityName, clientName, durLabel, durShort, inquiryText, platformName, qu
  */
 export function renderPhone({ game, ui }: Ctx): string {
   const inq = ui.inquiryId !== null ? game.state.inquiries.find((i) => i.id === ui.inquiryId) : undefined;
-  const screen = ui.wifeOpen ? homeThread(game) : inq ? thread(game, inq) + (ui.assigning ? assignSheet(game, inq) : '') : list(game, ui);
+  const screen = ui.chatOpen ? chatThread(game, ui.chatOpen) : inq ? thread(game, inq) + (ui.assigning ? assignSheet(game, inq) : '') : list(game, ui);
   return `<div class="iph" data-drag>
     <span class="iph-side s1"></span><span class="iph-side s2"></span><span class="iph-side s3"></span><span class="iph-side s4"></span>
     <div class="iph-screen">
@@ -89,7 +91,7 @@ function list(game: Game, ui: UIState): string {
   const all = s.inquiries.filter((i) => inCity(i.cityId)).sort((a, b) => b.createdAt - a.createdAt || b.id - a.id);
   const pinned = all.filter((i) => i.regular);
   const rest = all.filter((i) => !i.regular);
-  const unread = all.filter((i) => !i.seen).length + homeUnread(game);
+  const unread = all.filter((i) => !i.seen).length + chatsUnread(game);
   const seg = (label: string, v: UIState['phoneFilter']) =>
     `<button class="${ui.phoneFilter === v ? 'on' : ''}"${act('phone-filter', { f: v })}>${esc(label)}</button>`;
   const empty = `<div class="ml-empty"><b>${t('No Messages')}</b><p>${esc(quietReason(game, cityId))}</p></div>`;
@@ -98,7 +100,7 @@ function list(game: Game, ui: UIState): string {
       <h1 class="ios-large">${t('Messages')}</h1>
       <div class="ios-search">${I.search}<span>${t('Search')}</span></div>
       <div class="ios-seg">${seg(t('All Cities'), 'all')}${seg(cityName(cityId), 'city')}</div>
-      <div class="pins">${wifePin(game)}${pinned.map(pin).join('')}</div>
+      <div class="pins">${CHAT_IDS.map((who) => chatPin(game, who)).join('')}${pinned.map(pin).join('')}</div>
       ${rest.length ? `<ul class="ml">${rest.map((i) => row(game, i, ui.phoneFilter === 'all')).join('')}</ul>` : pinned.length ? '' : empty}
     </div>`;
 }
@@ -277,50 +279,57 @@ function compose(game: Game, i: Inquiry): string {
 
 
 // ---------------------------------------------------------------------------
-// Home: the chat with your wife (pinned, always)
+// The chats with people you know: your wife (pinned, always) and Ruby (once she has written)
 // ---------------------------------------------------------------------------
 
-/** How she's saved in your contacts, e.g. "Wife ❤️". */
-export const wifeName = () => `${t(WIFE.contact)} ${WIFE.emoji}`;
-
-function wifeAvatar(size: 'sm' | 'lg' | 'hero'): string {
-  const initial = t(WIFE.contact).trim().charAt(0).toUpperCase();
-  return `<span class="ios-av ${size} wife" style="--h:${WIFE.hue}">${esc(initial)}</span>`;
+/** How she's saved in your contacts: “Wife ❤️”, and “R. Plumbing 🔧” once Ruby has told you what to call her. */
+export function chatName(game: Game, who: ChatId): string {
+  if (who === 'wife') return `${t(WIFE.contact)} ${WIFE.emoji}`;
+  const h = chatState(game.state, 'ruby');
+  const told = h && h.answers['ruby-hello'] !== undefined && (!h.outbox.length || h.thread.length > 6);
+  return told ? `${t(RUBY.contact)} ${RUBY.emoji}` : RUBY.unnamed;
 }
 
-/** Her pinned chat, iOS style: a big photo, a blue dot when unread, and her newest message (or "typing") above it. */
-function wifePin(game: Game): string {
-  const h = game.state.home;
-  const unread = homeUnread(game);
+function chatAvatar(who: ChatId, size: 'sm' | 'lg' | 'hero'): string {
+  const initial = who === 'wife' ? t(WIFE.contact).trim().charAt(0).toUpperCase() : 'R';
+  return `<span class="ios-av ${size} ${who}" style="--h:${(who === 'wife' ? WIFE : RUBY).hue}">${esc(initial)}</span>`;
+}
+
+/** A pinned chat, iOS style: a big photo, a blue dot when unread, and the newest message (or "typing") above it. */
+function chatPin(game: Game, who: ChatId): string {
+  const h = chatState(game.state, who);
+  if (who !== 'wife' && !h?.thread.length) return '';
+  const unread = homeUnread(game, who);
   const last = h?.thread.at(-1);
   const preview = h?.outbox.length
     ? '<span class="pin-say typing"><i></i><i></i><i></i></span>'
     : unread && last
       ? `<span class="pin-say">${esc(tx(last.text))}</span>`
       : '';
-  return `<button class="pin wife${unread ? ' unread' : ''}" id="wife-pin"${act('open-wife')} title="${esc(t('Pinned'))}">${preview}${wifeAvatar('lg')}<span>${esc(wifeName())}</span></button>`;
+  return `<button class="pin ${who}${unread ? ' unread' : ''}" id="${who}-pin"${act('open-chat', { who })} title="${esc(t('Pinned'))}">${preview}${chatAvatar(who, 'lg')}<span>${esc(chatName(game, who))}</span></button>`;
 }
 
 /** A time label between messages, like Messages: "Today 08:12", "Yesterday 21:40", "Day 3 · 09:05". */
-function homeStamp(game: Game, m: number): string {
+function chatStamp(game: Game, m: number): string {
   const d = dayOf(m);
   if (d === game.day) return t('Today {time}', { time: fmtTime(m) });
   if (d === game.day - 1) return t('Yesterday {time}', { time: fmtTime(m) });
   return t('Day {day} · {time}', { day: d, time: fmtTime(m) });
 }
 
-function homeThread(game: Game): string {
+function chatThread(game: Game, who: ChatId): string {
   const s = game.state;
-  const h = s.home!;
+  const h = chatState(s, who)!;
+  const name = chatName(game, who);
   const others = s.inquiries.filter((x) => !x.seen).length;
   const typing = h.outbox.length > 0;
   const ask: HomeAsk | undefined = h.ask?.until !== undefined ? h.ask : undefined;
   const parts: string[] = [
-    `<div class="wf-card">${wifeAvatar('hero')}<b>${esc(wifeName())}</b><span class="wf-sub">${t('Text Message')}</span></div>`,
+    `<div class="wf-card">${chatAvatar(who, 'hero')}<b>${esc(name)}</b><span class="wf-sub">${t('Text Message')}</span></div>`,
   ];
   let prev: HomeText | undefined;
   h.thread.forEach((m, i) => {
-    if (!prev || m.minute - prev.minute >= 60 || dayOf(m.minute) !== dayOf(prev.minute)) parts.push(`<div class="th-sys">${esc(homeStamp(game, m.minute))}</div>`);
+    if (!prev || m.minute - prev.minute >= 60 || dayOf(m.minute) !== dayOf(prev.minute)) parts.push(`<div class="th-sys">${esc(chatStamp(game, m.minute))}</div>`);
     // Like Messages, only the last bubble of a run from the same person has a tail.
     const next = h.thread[i + 1];
     const cont = next ? next.from === m.from && next.minute - m.minute < 60 : typing && m.from === 'her';
@@ -343,18 +352,18 @@ function homeThread(game: Game): string {
       : `<span class="th-exp ${urgency(left)}" title="${esc(t('She’s waiting for your answer'))}">${I.clock}${fmtDuration(left)}</span>`;
   return `<div class="ios-nav th-nav">
       <button class="ios-back"${act('back')} title="${esc(t('Back (Esc)'))}">${I.chevL}${others ? `<span class="ios-count">${others}</span>` : ''}</button>
-      <div class="th-who">${wifeAvatar('sm')}<span>${esc(wifeName())}</span></div>
+      <div class="th-who">${chatAvatar(who, 'sm')}<span>${esc(name)}</span></div>
       <span class="th-navr">${exp}${helpBtn()}</span>
     </div>
-    <div class="ios-scroll th-scroll wf-thread" data-tid="wife" data-n="${parts.length}">${parts.join('')}</div>
-    ${homeCompose(typing ? undefined : ask)}
+    <div class="ios-scroll th-scroll wf-thread" data-tid="${who}" data-n="${parts.length}">${parts.join('')}</div>
+    ${chatCompose(who, typing ? undefined : ask)}
     <div class="th-paused${paused ? ' on' : ''}" aria-hidden="${paused ? 'false' : 'true'}">${I.pause}<span>${t('Time is paused while you read')}</span></div>`;
 }
 
 /** The keyboard's suggestion bar holds your possible answers when she asks something. */
-function homeCompose(ask: HomeAsk | undefined): string {
+function chatCompose(who: ChatId, ask: HomeAsk | undefined): string {
   const bar = ask
-    ? `<div class="qt">${ask.replies.map((r, i) => `<button class="qt-s"${act('wife-reply', { i })} title="${esc(tx(r.text))}">${esc(tx(r.label))}</button>`).join('')}</div>`
+    ? `<div class="qt">${ask.replies.map((r, i) => `<button class="qt-s"${act('chat-reply', { who, i })} title="${esc(tx(r.text))}">${esc(tx(r.label))}</button>`).join('')}</div>`
     : '';
   const hint = ask ? t('Tap a suggestion to answer') : t('When she asks you something, possible answers appear here');
   return `<div class="ios-compose wf-compose">${bar}<div class="im-row"><span class="im-plus">${I.plus}</span><span class="im-field" title="${esc(hint)}">${t('Text Message')}</span></div></div>`;
@@ -414,7 +423,7 @@ function assignSheet(game: Game, i: Inquiry): string {
 function banner(ui: UIState): string {
   const b = ui.phoneBanner;
   if (!b) return '';
-  return `<div class="ios-banner${b.wife ? ' wife' : ''}" id="ib-${b.id}"${b.wife ? act('open-wife') : b.id > 0 ? act('open-inq', { id: b.id }) : ''}>
+  return `<div class="ios-banner${b.chat ? ` ${b.chat}` : ''}" id="ib-${b.chat ?? b.id}"${b.chat ? act('open-chat', { who: b.chat }) : b.id > 0 ? act('open-inq', { id: b.id }) : ''}>
     <span class="ib-ico">${I.bubble}</span>
     <div class="ib-main"><div class="ib-top"><span>${t('MESSAGES')}</span><span>${t('now')}</span></div><b>${esc(b.handle)}</b><p>${esc(b.text)}</p></div>
   </div>`;

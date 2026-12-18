@@ -1,16 +1,20 @@
 import { CITIES, START_CITY } from '../config/cities';
 import { BEATS, CHATTER, WIFE, type HomeBeat } from '../config/home';
 import { FAMILY_BEATS, HEALTH_CHATTER, KID } from '../config/family';
+import { RUBY, RUBY_BEATS } from '../config/ruby';
 import { msg, t, type Params } from '../i18n';
 import { clamp, fmtMoney } from '../util/format';
+import { CHAT_IDS, chatState } from './chats';
 import { applyEffects, evalCond } from './plot';
 import { WIFE_CONTACT, meet } from './relations';
 import { nextFamilyBeat, owedHome, sendHome } from './family';
 import type { Game } from './game';
-import type { HomeAsk, HomeState, HomeText } from './types';
+import type { ChatId, HomeAsk, HomeState, HomeText } from './types';
 
 /**
- * The Home sub-plot: the chat with your wife, pinned in Messages (content in config/home.ts).
+ * The chats on your phone with people who text as themselves: your wife (the Home sub-plot, content in
+ * config/home.ts) and Ruby (config/ruby.ts). Your wife's also carries small talk and the family's
+ * money; otherwise the two work alike.
  *
  * She types her messages one after another — each lands a few game minutes after the previous
  * one. A question waits for your answer until its deadline; then the beat's `noReply` branch
@@ -18,17 +22,38 @@ import type { HomeAsk, HomeState, HomeText } from './types';
  */
 
 /** Story beats, and the family's (config/family.ts — started by sim/family.ts, and they can repeat). */
-const BEAT_BY_ID = new Map([...BEATS, ...FAMILY_BEATS].map((b) => [b.id, b]));
+const BEAT_BY_ID = new Map([...BEATS, ...FAMILY_BEATS, ...RUBY_BEATS].map((b) => [b.id, b]));
 
-/** Creates the chat on a new game, or on a save from before it existed. */
+/** The hours each of them texts, how long they wait, how much of the thread is kept. */
+const SETTINGS = { wife: WIFE, ruby: RUBY };
+
+const emptyChat = (): HomeState => ({ thread: [], started: [], queue: [], outbox: [], answers: {}, seen: 0, lastTalk: -1e9, recent: [] });
+
+/** Creates the chats on a new game, or on a save from before they existed. */
 export function ensureHome(game: Game) {
-  game.state.home ??= { thread: [], started: [], queue: [], outbox: [], answers: {}, seen: 0, lastTalk: -1e9, recent: [] };
+  const s = game.state;
+  s.home ??= emptyChat();
+  (s.chats ??= {}).ruby ??= emptyChat();
 }
 
 /** Values for the placeholders in her texts and your replies. */
 const vars = (): Params => ({ company: WIFE.company, city: msg(CITIES[START_CITY].name), kid: KID.name });
 
-export const isAwake = (game: Game) => game.hour >= WIFE.awakeFrom && game.hour < WIFE.awakeTo;
+export function isAwake(game: Game, who: ChatId = 'wife') {
+  const { awakeFrom: from, awakeTo: to } = SETTINGS[who];
+  return from < to ? game.hour >= from && game.hour < to : game.hour >= from || game.hour < to;
+}
+
+/** Ruby, as one of your companions — as long as she works for you. */
+const ruby = (game: Game) => game.state.companions.find((c) => c.storyId === 'ruby');
+
+/** Free to start a conversation: awake, and in Ruby's case not with a client or in a cell. */
+function canText(game: Game, who: ChatId) {
+  if (!isAwake(game, who)) return false;
+  if (who === 'wife') return true;
+  const c = ruby(game);
+  return !!c && c.unavailableReason !== 'detained' && !game.state.bookings.some((b) => b.status === 'active' && b.companionId === c.id);
+}
 
 /** She's typing, or waiting for your answer. */
 const busy = (h: HomeState) => h.outbox.length > 0 || !!h.ask;
@@ -36,13 +61,14 @@ const busy = (h: HomeState) => h.outbox.length > 0 || !!h.ask;
 /** Game minutes she takes to type a message (by its length in the source text). */
 const typingTime = (src: string) => clamp(Math.round(1 + src.length / 30), 1, 4);
 
-function trim(h: HomeState) {
-  if (h.thread.length > WIFE.keep) h.thread.splice(0, h.thread.length - WIFE.keep);
+function trim(h: HomeState, who: ChatId) {
+  const { keep } = SETTINGS[who];
+  if (h.thread.length > keep) h.thread.splice(0, h.thread.length - keep);
 }
 
 /** Queues her messages after whatever she's still typing. The last one carries `ask`. */
-function say(game: Game, texts: string[], ask?: HomeAsk, pause = 0, p: Params = vars()) {
-  const h = game.state.home!;
+function say(game: Game, who: ChatId, texts: string[], ask?: HomeAsk, pause = 0, p: Params = vars()) {
+  const h = chatState(game.state, who)!;
   let at = Math.max(game.state.minute, h.outbox.at(-1)?.at ?? 0) + pause;
   texts.forEach((src, i) => {
     at += typingTime(src);
@@ -57,8 +83,8 @@ function say(game: Game, texts: string[], ask?: HomeAsk, pause = 0, p: Params = 
  * She starts a beat. Family beats bring amounts (`params`, in dollars) and the money they're
  * about (`fam`, a FamilyAsk id) — what “Send” in her chat pays.
  */
-function startBeat(game: Game, b: HomeBeat, opt: { params?: Record<string, number>; fam?: number } = {}) {
-  const h = game.state.home!;
+function startBeat(game: Game, who: ChatId, b: HomeBeat, opt: { params?: Record<string, number>; fam?: number } = {}) {
+  const h = chatState(game.state, who)!;
   if (!h.started.includes(b.id)) h.started.push(b.id);
   h.lastTalk = game.state.minute;
   // Replies with an `if` are only offered when their condition holds right now.
@@ -67,56 +93,77 @@ function startBeat(game: Game, b: HomeBeat, opt: { params?: Record<string, numbe
     .map((r, i) => ({ r, i }))
     .filter(({ r }) => !r.if || evalCond(game, r.if))
     .map(({ r, i }) => ({ label: msg(r.label, p), text: msg(r.text, p), t: i }));
-  const ask = replies.length ? { beat: b.id, replies, hours: b.replyHours ?? WIFE.replyHours, ...(opt.fam !== undefined ? { fam: opt.fam } : {}) } : undefined;
-  say(game, b.texts, ask, 0, p);
+  const ask = replies.length ? { beat: b.id, replies, hours: b.replyHours ?? SETTINGS[who].replyHours, ...(opt.fam !== undefined ? { fam: opt.fam } : {}) } : undefined;
+  say(game, who, b.texts, ask, 0, p);
   if (b.onArrive) applyEffects(game, b.onArrive);
 }
 
 /** Every game minute: her messages land, an unanswered question runs out, due follow-ups start. */
 export function tickHome(game: Game) {
-  const h = game.state.home;
+  for (const who of CHAT_IDS) tickChat(game, who);
+}
+
+function tickChat(game: Game, who: ChatId) {
+  const h = chatState(game.state, who);
   if (!h) return;
+  if (who === 'ruby' && !ruby(game)) {
+    // She's gone: what she was typing never arrives, and nothing waits for an answer.
+    if (busy(h) || h.queue.length) {
+      h.outbox = [];
+      h.queue = [];
+      h.ask = undefined;
+      game.changed();
+    }
+    return;
+  }
   const now = game.state.minute;
   while (h.outbox.length && h.outbox[0].at <= now) {
     const o = h.outbox.shift()!;
     const m: HomeText = { id: game.nextId(), minute: now, from: 'her', text: o.text };
     h.thread.push(m);
-    meet(game, WIFE_CONTACT);
+    meet(game, who === 'wife' ? WIFE_CONTACT : who);
     if (o.ask) h.ask = { ...o.ask, until: now + o.ask.hours * 60 };
-    trim(h);
-    game.emit({ type: 'text', id: m.id });
+    trim(h, who);
+    game.emit({ type: 'text', who, id: m.id });
     game.changed();
   }
-  if (h.ask?.until !== undefined && h.ask.until <= now) noAnswer(game);
-  if (h.queue.length && !busy(h) && isAwake(game)) {
+  if (h.ask?.until !== undefined && h.ask.until <= now) noAnswer(game, who);
+  if (h.queue.length && !busy(h) && canText(game, who)) {
     const due = h.queue.filter((q) => q.at <= now).sort((a, z) => a.at - z.at)[0];
     if (due) {
       h.queue = h.queue.filter((q) => q !== due);
       const b = BEAT_BY_ID.get(due.key);
-      if (b) startBeat(game, b);
-      else if (import.meta.env?.DEV) console.warn(`Home chat: no beat “${due.key}” in config/home.ts`);
+      if (b) startBeat(game, who, b);
+      else if (import.meta.env?.DEV) console.warn(`Chats: no beat “${due.key}” in config/home.ts or config/ruby.ts`);
     }
   }
 }
 
-/** Hourly: start the first story beat whose condition holds — otherwise, now and then, small talk. */
+/** Hourly: each of them starts the first story beat whose condition holds. */
 export function hourlyHome(game: Game) {
-  const h = game.state.home;
-  if (!h || busy(h) || !isAwake(game)) return;
+  nextBeat(game, 'ruby', RUBY_BEATS);
+  if (!nextBeat(game, 'wife', BEATS)) hourlyWife(game);
+}
+
+/** Starts the first beat that's due. True when she has something to say, or can't talk right now. */
+function nextBeat(game: Game, who: ChatId, beats: readonly HomeBeat[]): boolean {
+  const h = chatState(game.state, who);
+  if (!h || busy(h) || !canText(game, who)) return true;
+  if (game.state.minute - h.lastTalk < SETTINGS[who].beatGapMinutes) return true;
+  const b = beats.find((x) => x.when && !h.started.includes(x.id) && !h.queue.some((q) => q.key === x.id) && evalCond(game, x.when));
+  if (b) startBeat(game, who, b);
+  return !!b;
+}
+
+/** Nothing new in your wife's story: the family's money — otherwise, now and then, small talk. */
+function hourlyWife(game: Game) {
+  const h = game.state.home!;
   const now = game.state.minute;
-  if (now - h.lastTalk < WIFE.beatGapMinutes) return;
-  for (const b of BEATS) {
-    if (!b.when || h.started.includes(b.id) || h.queue.some((q) => q.key === b.id)) continue;
-    if (evalCond(game, b.when)) {
-      startBeat(game, b);
-      return;
-    }
-  }
-  // Then whatever's going on with the family's money (sim/family.ts).
+  // Whatever's going on with the family's money (sim/family.ts).
   const fam = nextFamilyBeat(game);
   const fb = fam && BEAT_BY_ID.get(fam.key);
   if (fam && fb) {
-    startBeat(game, fb, { params: fam.params, fam: fam.ask });
+    startBeat(game, 'wife', fb, { params: fam.params, fam: fam.ask });
     return;
   }
   if (fam && import.meta.env?.DEV) console.warn(`Home chat: no beat “${fam.key}” in config/family.ts`);
@@ -128,12 +175,12 @@ export function hourlyHome(game: Game) {
   const keep = Math.min(8, CHATTER.length - 1);
   h.recent = keep > 0 ? [...h.recent, i].slice(-keep) : [];
   h.lastTalk = now;
-  say(game, i < CHATTER.length ? CHATTER[i] : HEALTH_CHATTER[i - CHATTER.length].texts);
+  say(game, 'wife', i < CHATTER.length ? CHATTER[i] : HEALTH_CHATTER[i - CHATTER.length].texts);
 }
 
 /** You answer her question with one of the offered replies. Returns a (translated) error, or undefined. */
-export function answerHome(game: Game, index: number): string | undefined {
-  const h = game.state.home;
+export function answerHome(game: Game, index: number, who: ChatId = 'wife'): string | undefined {
+  const h = chatState(game.state, who);
   const ask = h?.ask;
   if (!h || !ask || ask.until === undefined) return t('She isn’t waiting for an answer.');
   const r = ask.replies[index];
@@ -150,39 +197,42 @@ export function answerHome(game: Game, index: number): string | undefined {
   h.seen = Math.max(h.seen, m.id);
   h.answers[ask.beat] = r.t;
   h.lastTalk = now;
-  trim(h);
+  trim(h, who);
   if (amount > 0) sendHome(game, amount);
   // She reads it, then types her answer.
-  if (def?.answer?.length) say(game, def.answer, undefined, 1);
+  if (def?.answer?.length) say(game, who, def.answer, undefined, 1);
   if (def?.effects) applyEffects(game, def.effects.filter((e) => e.kind !== 'sendHome'));
   game.changed();
   return undefined;
 }
 
 /** The deadline passed without an answer. */
-function noAnswer(game: Game) {
-  const h = game.state.home!;
+function noAnswer(game: Game, who: ChatId) {
+  const h = chatState(game.state, who)!;
   const ask = h.ask!;
   h.ask = undefined;
   h.answers[ask.beat] = -1;
   const no = BEAT_BY_ID.get(ask.beat)?.noReply;
-  if (no?.answer?.length) say(game, no.answer);
+  if (no?.answer?.length) say(game, who, no.answer);
   if (no?.effects) applyEffects(game, no.effects);
   game.changed();
 }
 
 /** Her messages you haven't seen yet. */
-export function homeUnread(game: Game): number {
-  const h = game.state.home;
+export function homeUnread(game: Game, who: ChatId = 'wife'): number {
+  const h = chatState(game.state, who);
   return h ? h.thread.filter((m) => m.from === 'her' && m.id > h.seen).length : 0;
 }
 
 /** She's typing right now. */
-export const homeTyping = (game: Game) => !!game.state.home?.outbox.length;
+export const homeTyping = (game: Game, who: ChatId = 'wife') => !!chatState(game.state, who)?.outbox.length;
+
+/** Messages you haven't seen yet, in all the chats. */
+export const chatsUnread = (game: Game) => CHAT_IDS.reduce((sum, who) => sum + homeUnread(game, who), 0);
 
 /** The chat is on screen: everything in it has been seen. */
-export function markHomeSeen(game: Game) {
-  const h = game.state.home;
+export function markHomeSeen(game: Game, who: ChatId = 'wife') {
+  const h = chatState(game.state, who);
   const last = h?.thread.at(-1);
   if (h && last && last.id > h.seen) h.seen = last.id;
 }

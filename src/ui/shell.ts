@@ -1,5 +1,5 @@
 import { BALANCE } from '../config/game';
-import { homeUnread } from '../sim/home';
+import { chatsUnread } from '../sim/home';
 import { CITIES, CITY_ORDER } from '../config/cities';
 import { TRACK_BY_ID } from '../config/music';
 import { enText, t, tx, type Text } from '../i18n';
@@ -108,7 +108,7 @@ export function taskbarLeft({ game, ui }: Ctx): string {
 export function taskbarCenter({ game, ui }: Ctx, wm: WindowManager): string {
   const s = game.state;
   const active = wm.activeId();
-  const unread = s.inquiries.filter((i) => !i.seen && i.pendingAction !== 'auto').length + homeUnread(game);
+  const unread = s.inquiries.filter((i) => !i.seen && i.pendingAction !== 'auto').length + chatsUnread(game);
   const elsewhere = s.inquiries.filter((i) => i.cityId !== s.currentCityId).length;
   // Pinned apps, plus unpinned ones (Settings) while they're open.
   const apps = ALL_APPS.filter((id) => APP_ORDER.includes(id) || wm.isOpen(id)).map((id) => {

@@ -1318,5 +1318,6 @@
   "{n} moved to Inbox": "已将 {n} 封移至收件箱",
   "{amount} · by {when}": "{amount} · 截止{when}",
   "No open requests. Bills and requests arrive by email.": "没有待处理请求。账单和请求会通过邮件发送。",
-  "Send": "转账"
+  "Send": "转账",
+  "R. Plumbing": "R. 水管维修"
 }

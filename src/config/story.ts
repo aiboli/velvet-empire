@@ -136,11 +136,11 @@ export const STORY: StoryMail[] = [
     attachments: ['keys.jpg', 'Unit-4B-lease.pdf'],
     body: `Darling,
 
-You came to me for a loan. I don't lend, sweetheart. Lending is a business for sharks, and you'll meet one soon enough. I give.
+You called me for a loan. I don't lend, sweetheart. Lending is a business for sharks, and you'll meet one soon enough. I give.
 
-So: by the time you read this I'll be on a beach with a very large drink, and the business is yours. The lease on Unit 4B, 14 Dockside Row, and Ruby. Be good to her, she's the best I ever had. Make it through your first night and she'll hand you something of mine. Keep it somewhere dry.
+So: by the time you read this I'll be on a beach with a very large drink, and the business is yours. The lease on Unit 4B, 14 Dockside Row, and Ruby. Be good to her, she's the best I ever had. She put in a word for you. Don't ask her why, she'll lie. Make it through your first night and she'll hand you something of mine. Keep it somewhere dry.
 
-I had your name painted on the sign before you'd even said yes. Don't fuss, it's only paint. The salt will have it rusting by spring; in Rustport everything does.
+I had your name painted on the sign before you'd even said yes. Well, a name. The real one is nobody's business down here. Don't fuss, it's only paint. The salt will have it rusting by spring; in Rustport everything does.
 
 A few things I learned the hard way:
 • Screen every client. The ones who push you to spell out prices are usually wearing a badge.
@@ -149,7 +149,9 @@ A few things I learned the hard way:
 
 One more thing. A man called Sorrel may write to you about some money of mine. Be polite to him.
 
-Your mother would have hated all this. She'd also have done it, in your shoes. Kiss {kid} for me, and don't give your wife my love. She'd only ask why I was writing.
+I've never seen your face, darling. Keep it that way. It's the most valuable thing you own.
+
+Kiss {kid} for me, and don't give your wife my love. She'd only ask why I was writing.
 
 Welcome to Rustport. Stay for the weather.
 
@@ -340,6 +342,9 @@ We will speak again soon.
 A. Sorrel`,
   },
   {
+    // Three ways to come to terms with her, and who has seen your face afterwards (docs/STORY_RUSTPORT.md,
+    // section 1b): go yourself (`seen-calloway`, for good), send Ruby (she remembers Ruby instead), or
+    // only by phone (config/calls.ts `calloway-coffee`). It's never spelled out as a choice about that.
     key: 'calloway',
     from: 'calloway',
     subject: 'Coffee?',
@@ -360,10 +365,34 @@ Rustport PD, Vice`,
         text: 'I’ll be there at nine.',
         effects: [
           { kind: 'flag', flag: 'met-calloway' },
+          { kind: 'flag', flag: 'seen-calloway' },
           { kind: 'trust', who: 'calloway', amount: 20 },
           { kind: 'heat', amount: -6 },
-          { kind: 'journal', text: 'You had coffee with Detective Calloway. She seemed relieved, and asked twice whether Velma had left you any papers.' },
-          { kind: 'email', key: 'calloway-after', delayHours: 18 },
+          { kind: 'journal', text: 'You agreed to have coffee with Detective Calloway, in person.' },
+        ],
+      },
+      {
+        label: 'Send Ruby',
+        text: 'I can’t make it. My colleague Ruby will be there at nine.',
+        if: { works: 'ruby' },
+        effects: [
+          { kind: 'flag', flag: 'met-calloway' },
+          { kind: 'flag', flag: 'sent-ruby-calloway' },
+          { kind: 'trust', who: 'calloway', amount: 10 },
+          { kind: 'trust', who: 'ruby', amount: -6 },
+          { kind: 'heat', amount: -4 },
+          { kind: 'journal', text: 'You sent Ruby to have coffee with Detective Calloway in your place.' },
+        ],
+      },
+      {
+        label: 'Only by phone',
+        text: 'I don’t do breakfast. Call me at nine instead.',
+        effects: [
+          { kind: 'flag', flag: 'met-calloway' },
+          { kind: 'flag', flag: 'phoned-calloway' },
+          { kind: 'trust', who: 'calloway', amount: 4 },
+          { kind: 'heat', amount: -2 },
+          { kind: 'journal', text: 'You told Detective Calloway you’d talk, but only on the phone.' },
         ],
       },
       {
@@ -393,10 +422,27 @@ Rustport PD, Vice`,
     from: 'calloway',
     subject: 'Re: Coffee?',
     labels: S,
+    when: { all: [{ flag: 'seen-calloway' }, { day: 4, hour: 11 }] },
     onArrive: [{ kind: 'modifier', mod: 'police', mult: 0.75, days: 4, label: '☕ Calloway looks away' }],
     body: `Good talk.
 
 Keep it discreet, keep it adult, and keep it off my desk, and my colleagues will find other neighbourhoods to patrol for a while.
+
+One more thing. Velma kept notes; she was that kind of woman. If any of her papers turn up, they're evidence. Bring them to me, and don't read them.
+
+R.C.`,
+  },
+  {
+    // You sent Ruby instead.
+    key: 'calloway-after-ruby',
+    from: 'calloway',
+    subject: 'Re: Coffee?',
+    labels: S,
+    when: { all: [{ flag: 'sent-ruby-calloway' }, { day: 4, hour: 11 }] },
+    onArrive: [{ kind: 'modifier', mod: 'police', mult: 0.82, days: 4, label: '☕ Calloway looks away' }],
+    body: `I had coffee with your colleague. She told me nothing, very politely, and took two sugars for the road.
+
+Same terms Velma had. Keep it discreet, keep it adult, and keep it off my desk, and my colleagues will find other neighbourhoods to patrol for a while. I'd know her anywhere now. I still wouldn't know you.
 
 One more thing. Velma kept notes; she was that kind of woman. If any of her papers turn up, they're evidence. Bring them to me, and don't read them.
 

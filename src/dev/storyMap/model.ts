@@ -1,7 +1,7 @@
 /**
  * Story map model: reads every scripted storyline from config and works out what triggers what.
  *
- * Nodes are the things that happen (chapters, endings, story emails, the wife's chat beats,
+ * Nodes are the things that happen (chapters, endings, story emails, the beats of your wife's chat and Ruby's,
  * your thoughts, soundtrack unlocks, favors people do for you). Edges say why one leads to another:
  *   next       a chapter moves on to the next chapter or an ending
  *   sends      an effect sends an email, starts a chat beat or plays a thought (a reply, a payment…)
@@ -15,6 +15,7 @@ import { CHARACTERS, CHAPTERS, ENDINGS, type Chapter, type Cond, type Ending } f
 import { SENDERS, STORY, STORY_PAYEES, type StoryEffect, type StoryMail } from '../../config/story';
 import { BEATS, type HomeBeat } from '../../config/home';
 import { FAMILY_BEATS, FAMILY_MAIL, FIRST_FLARE_CALL } from '../../config/family';
+import { RUBY_BEATS } from '../../config/ruby';
 import { TRACKS, type Track } from '../../config/music';
 import { THOUGHTS, type Thought } from '../../config/thoughts';
 import { CALLS, type Call } from '../../config/calls';
@@ -22,6 +23,7 @@ import { CROSSROADS, FATE_RULES } from '../../config/endings';
 import { CONTACTS, TIES } from '../../config/relationships';
 import { FAVORS, FAVOR_MAILS, FAVOR_RULES, type Favor } from '../../config/favors';
 import { CITIES, START_CITY } from '../../config/cities';
+import { chatOfBeat } from '../../sim/chats';
 import { GOALS } from '../../sim/events';
 import { fmtMoney } from '../../util/format';
 
@@ -30,7 +32,7 @@ export type Lane = 'main' | 'side' | 'home' | 'thoughts' | 'calls' | 'favors' | 
 export const LANES: { id: Lane; name: string; hint: string }[] = [
   { id: 'main', name: 'Main story', hint: 'Chapters, endings and story emails' },
   { id: 'side', name: 'Side plots', hint: 'Story emails labelled “Side plot”' },
-  { id: 'home', name: 'Home · wife', hint: 'Beats of the pinned chat with your wife' },
+  { id: 'home', name: 'Texts · wife, Ruby', hint: 'Beats of the two pinned chats: your wife’s and Ruby’s' },
   { id: 'thoughts', name: 'Thoughts', hint: 'What you think to yourself, shown as subtitles' },
   { id: 'calls', name: 'Calls', hint: 'Phone calls: their lines as subtitles, then a timed answer' },
   { id: 'favors', name: 'Favors', hint: 'What people on your Relationships map will do for you, and what it costs' },
@@ -105,7 +107,10 @@ const range = (atLeast?: number, below?: number) =>
 const short = (s: string, n = 46) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 const MAIL_BY_KEY = new Map(STORY.map((m) => [m.key, m]));
-const BEAT_BY_ID = new Map([...BEATS, ...FAMILY_BEATS].map((b) => [b.id, b]));
+const ALL_BEATS: readonly HomeBeat[] = [...BEATS, ...FAMILY_BEATS, ...RUBY_BEATS];
+const BEAT_BY_ID = new Map(ALL_BEATS.map((b) => [b.id, b]));
+/** Whose chat a beat is in, for labels. */
+const beatOf = (id: string) => (chatOfBeat(id) === 'ruby' ? 'Ruby beat' : 'wife beat');
 /** Started by the family's money system (sim/family.ts), not by a trigger or an effect. */
 const FAMILY_STARTED = new Set([...FAMILY_BEATS.map((b) => `beat:${b.id}`), ...FAMILY_MAIL.map((m) => `mail:${m.key}`), `call:${FIRST_FLARE_CALL}`]);
 const THOUGHT_BY_ID = new Map(THOUGHTS.map((x) => [x.id, x]));
@@ -142,7 +147,7 @@ export function describeLeaf(c: Cond): string {
   if ('hired' in c) return `employs a ${c.hired}`;
   if ('var' in c) return `${c.var} ${range(c.atLeast, c.below)}`;
   if ('met' in c) return `met ${c.met === 'wife' ? 'your wife' : who(c.met)}`;
-  if ('texted' in c) return `wife beat “${c.texted}” started`;
+  if ('texted' in c) return `${beatOf(c.texted)} “${c.texted}” started`;
   if ('family' in c) return `at home: ${c.family}`;
   if ('works' in c) return `${who(c.works)} still works for you`;
   if ('called' in c) {
@@ -152,10 +157,10 @@ export function describeLeaf(c: Cond): string {
     return `answered call “${c.called}” with #${c.choice}${label ? ` “${label}”` : ''}`;
   }
   if ('answered' in c) {
-    if (c.choice === undefined) return `answered wife beat “${c.answered}”`;
-    if (c.choice === -1) return `never answered wife beat “${c.answered}”`;
+    if (c.choice === undefined) return `answered ${beatOf(c.answered)} “${c.answered}”`;
+    if (c.choice === -1) return `never answered ${beatOf(c.answered)} “${c.answered}”`;
     const label = BEAT_BY_ID.get(c.answered)?.replies?.[c.choice]?.label;
-    return `answered wife beat “${c.answered}” with #${c.choice}${label ? ` “${label}”` : ''}`;
+    return `answered ${beatOf(c.answered)} “${c.answered}” with #${c.choice}${label ? ` “${label}”` : ''}`;
   }
   return JSON.stringify(c);
 }
@@ -200,7 +205,7 @@ export function describeEffect(e: StoryEffect): string {
     case 'var':
       return `📈 ${e.name} ${e.amount >= 0 ? '+' : ''}${e.amount}`;
     case 'text':
-      return `💬 start wife beat “${e.key}”${e.delayHours ? ` after ${e.delayHours} h` : ' now'}`;
+      return `💬 start ${beatOf(e.key)} “${e.key}”${e.delayHours ? ` after ${e.delayHours} h` : ' now'}`;
     case 'think':
       return `💭 think “${e.key}”${e.delayHours ? ` after ${e.delayHours} h` : ' now'}`;
     case 'call':
@@ -259,8 +264,9 @@ export function buildGraph(): StoryGraph {
       `${m.body} ${(m.replies ?? []).map((r) => `${r.label} ${r.text}`).join(' ')}`,
     );
   }
-  for (const b of [...BEATS, ...FAMILY_BEATS]) {
+  for (const b of ALL_BEATS) {
     const family = FAMILY_STARTED.has(`beat:${b.id}`);
+    const ruby = chatOfBeat(b.id) === 'ruby';
     add(
       {
         id: `beat:${b.id}`,
@@ -268,9 +274,9 @@ export function buildGraph(): StoryGraph {
         key: b.id,
         lane: 'home',
         title: short(b.texts[0] ?? b.id, 40),
-        sub: `Wife · ${b.id}${family ? ' · family money' : ''}`,
+        sub: `${ruby ? 'Ruby' : 'Wife'} · ${b.id}${family ? ' · family money' : ''}`,
         when: b.when,
-        file: family ? 'config/family.ts' : 'config/home.ts',
+        file: ruby ? 'config/ruby.ts' : family ? 'config/family.ts' : 'config/home.ts',
         src: b,
       },
       `${b.texts.join(' ')} ${(b.replies ?? []).map((r) => `${r.label} ${r.text}`).join(' ')}`,
@@ -318,7 +324,7 @@ export function buildGraph(): StoryGraph {
         else issues.push({ level: 'error', text: `${node} (${ctx}) sends email “${e.key}”, which doesn’t exist.`, node });
       } else if (e.kind === 'text') {
         if (BEAT_BY_ID.has(e.key)) edge(node, `beat:${e.key}`, 'sends', `${ctx}${e.delayHours ? ` · +${e.delayHours} h` : ''}`);
-        else issues.push({ level: 'error', text: `${node} (${ctx}) starts wife beat “${e.key}”, which doesn’t exist.`, node });
+        else issues.push({ level: 'error', text: `${node} (${ctx}) starts a chat beat “${e.key}”, which doesn’t exist.`, node });
       } else if (e.kind === 'think') {
         if (THOUGHT_BY_ID.has(e.key)) edge(node, `thought:${e.key}`, 'sends', `${ctx}${e.delayHours ? ` · +${e.delayHours} h` : ''}`);
         else issues.push({ level: 'error', text: `${node} (${ctx}) plays thought “${e.key}”, which doesn’t exist.`, node });
@@ -346,7 +352,7 @@ export function buildGraph(): StoryGraph {
       if (!STORY_PAYEES[m.payment.payee]) issues.push({ level: 'error', text: `Email “${m.key}” asks for payment to “${m.payment.payee}”, who isn’t in STORY_PAYEES.`, node: id });
     }
   }
-  for (const b of [...BEATS, ...FAMILY_BEATS]) {
+  for (const b of ALL_BEATS) {
     const id = `beat:${b.id}`;
     effects(id, 'starts', b.onArrive);
     b.replies?.forEach((r, i) => effects(id, `reply #${i} “${r.label}”`, r.effects));
@@ -453,7 +459,7 @@ export function buildGraph(): StoryGraph {
     reads([`mail:${m.key}`], 'trigger', m.when);
     m.replies?.forEach((r, i) => reads([`mail:${m.key}`], `reply #${i} offered if`, r.if, 'offers'));
   }
-  for (const b of [...BEATS, ...FAMILY_BEATS]) {
+  for (const b of ALL_BEATS) {
     reads([`beat:${b.id}`], 'trigger', b.when);
     b.replies?.forEach((r, i) => reads([`beat:${b.id}`], `reply #${i} offered if`, r.if, 'offers'));
   }
@@ -528,7 +534,7 @@ export function buildGraph(): StoryGraph {
   const sent = new Set(edges.filter((e) => e.kind === 'sends').map((e) => e.to));
   for (const n of nodes) {
     if ((n.kind === 'mail' || n.kind === 'beat' || n.kind === 'thought' || n.kind === 'call') && !n.when && !sent.has(n.id) && !FAMILY_STARTED.has(n.id)) {
-      const what = n.kind === 'mail' ? 'Email' : n.kind === 'beat' ? 'Wife beat' : n.kind === 'call' ? 'Call' : 'Thought';
+      const what = n.kind === 'mail' ? 'Email' : n.kind === 'beat' ? (chatOfBeat(n.key) === 'ruby' ? 'Ruby beat' : 'Wife beat') : n.kind === 'call' ? 'Call' : 'Thought';
       issues.push({ level: 'warn', text: `${what} “${n.key}” has no trigger and nothing sends it — it never happens.`, node: n.id });
     }
   }

@@ -14,6 +14,7 @@ import { effectCity, endModifiers, grantPerk, reopenVenues } from './favors';
 import { spawnReferrals } from './inquiries';
 import { familyCond, owedHome, sendHome } from './family';
 import type { Game } from './game';
+import { chatOfBeat, chatState } from './chats';
 import type { Companion, GameState, JournalEntry, MailMessage } from './types';
 
 const CHAPTER_BY_ID = new Map(CHAPTERS.map((c) => [c.id, c]));
@@ -65,9 +66,9 @@ export function evalCond(game: Game, c: Cond): boolean {
     return (c.atLeast === undefined || v >= c.atLeast) && (c.below === undefined || v < c.below);
   }
   if ('met' in c) return s.relations?.met[c.met] !== undefined;
-  if ('texted' in c) return !!s.home?.started.includes(c.texted);
+  if ('texted' in c) return !!chatState(s, chatOfBeat(c.texted))?.started.includes(c.texted);
   if ('answered' in c) {
-    const a = s.home?.answers[c.answered];
+    const a = chatState(s, chatOfBeat(c.answered))?.answers[c.answered];
     return a !== undefined && (c.choice === undefined || a === c.choice);
   }
   if ('called' in c) {
@@ -116,9 +117,9 @@ export function scheduleEmail(game: Game, key: string, delayHours: number) {
   (s.mailQueue ??= []).push({ key, at: s.minute + Math.round(delayHours * 60) });
 }
 
-/** Queues a Home chat beat (each beat happens at most once). It starts when due and she's awake. */
+/** Queues a beat in your wife's chat or Ruby's (each beat happens at most once). It starts when due and she's awake. */
 export function scheduleText(game: Game, key: string, delayHours: number) {
-  const h = game.state.home;
+  const h = chatState(game.state, chatOfBeat(key));
   if (!h || h.started.includes(key) || h.queue.some((q) => q.key === key)) return;
   h.queue.push({ key, at: game.state.minute + Math.round(delayHours * 60) });
 }
@@ -224,6 +225,12 @@ export function ensurePlot(game: Game) {
       const ruby = s.companions.find((x) => x.name === 'Ruby' && x.hiredDay === 1 && x.cityId === START_CITY);
       if (ruby) ruby.storyId = 'ruby';
     }
+    // Calloway's coffee used to have three answers: “Send Ruby” and “Only by phone” now sit between
+    // them, and whoever met her before that went in person.
+    const coffee = mailByKey(s, 'calloway');
+    if (coffee?.replies?.length === 3 && (coffee.replies[1].t ?? 1) === 1) coffee.replies.forEach((r, i) => (r.t = [0, 3, 4][i]));
+    const flags = (s.flags ??= []);
+    if (flags.includes('met-calloway') && !['seen-calloway', 'sent-ruby-calloway', 'phoned-calloway'].some((x) => flags.includes(x))) flags.push('seen-calloway');
     tickMusic(game, true);
     return;
   }

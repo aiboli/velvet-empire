@@ -12,6 +12,8 @@ import './storyMap.css';
 import { CHAPTERS, type Chapter, type Cond, type Ending } from '../../config/plot';
 import { MAIL, PROMOS, STORY_PAYEES, type StoryEffect, type StoryMail } from '../../config/story';
 import { CHATTER, WIFE, type HomeBeat } from '../../config/home';
+import { RUBY } from '../../config/ruby';
+import { chatOfBeat, chatState } from '../../sim/chats';
 import type { Track } from '../../config/music';
 import type { Thought } from '../../config/thoughts';
 import { CALL_RULES, type Call } from '../../config/calls';
@@ -40,10 +42,10 @@ const st = {
 };
 
 const ICON: Record<StoryNode['kind'], string> = { chapter: '📖', ending: '🏁', mail: '✉️', beat: '💬', thought: '💭', call: '📞', track: '🎵', favor: '🤝' };
-const KIND_NAME: Record<StoryNode['kind'], string> = { chapter: 'Chapter', ending: 'Ending', mail: 'Story email', beat: 'Wife beat', thought: 'Thought', call: 'Call', track: 'Song', favor: 'Favor' };
+const KIND_NAME: Record<StoryNode['kind'], string> = { chapter: 'Chapter', ending: 'Ending', mail: 'Story email', beat: 'Text beat', thought: 'Thought', call: 'Call', track: 'Song', favor: 'Favor' };
 const EDGE: Record<EdgeKind, { name: string; color: string; hint: string }> = {
   next: { name: 'next', color: '#ff5c93', hint: 'A chapter moves on to the next chapter or an ending' },
-  sends: { name: 'sends', color: '#5b9bff', hint: 'An effect sends an email, starts a wife beat or plays a thought (reply, payment, chapter start…)' },
+  sends: { name: 'sends', color: '#5b9bff', hint: 'An effect sends an email, starts a chat beat or plays a thought (reply, payment, chapter start…)' },
   requires: { name: 'requires', color: '#f5a524', hint: 'The trigger reads what this sets: a flag, a variable, a reply, a payment…' },
   gate: { name: 'gate', color: '#9aa3b5', hint: 'The trigger waits for a chapter (during it, or once it’s done)' },
   objective: { name: 'objective', color: '#3ccf7a', hint: 'Counts towards a chapter objective, which opens what comes next' },
@@ -503,7 +505,8 @@ function kindDetail(n: StoryNode): string {
     }
     case 'beat': {
       const b = n.src as HomeBeat;
-      const ans = s?.home?.answers[b.id];
+      const who = chatOfBeat(b.id);
+      const ans = s && chatState(s, who)?.answers[b.id];
       const replies = (b.replies ?? [])
         .map(
           (r, i) => `<div class="sm-reply${ans === i ? ' chosen' : ''}"><b>#${i} “${esc(r.label)}”</b>${ans === i ? ' <em>your choice</em>' : ''}<q>${esc(r.text)}</q>
@@ -512,7 +515,7 @@ function kindDetail(n: StoryNode): string {
         .join('');
       return `${sec('She texts', `<p class="sm-her">${b.texts.map(esc).join('<br>')}</p>`)}
         ${b.onArrive?.length ? sec('When it starts', fxHtml(b.onArrive)) : ''}
-        ${b.replies?.length ? sec(`Your answers · she waits ${b.replyHours ?? WIFE.replyHours} h`, replies) : ''}
+        ${b.replies?.length ? sec(`Your answers · she waits ${b.replyHours ?? (who === 'ruby' ? RUBY : WIFE).replyHours} h`, replies) : ''}
         ${b.noReply ? sec(`No answer${ans === -1 ? ' <em>what happened</em>' : ''}`, `${b.noReply.answer?.length ? `<p class="sm-her">${b.noReply.answer.map(esc).join('<br>')}</p>` : ''}${fxHtml(b.noReply.effects)}`) : ''}`;
     }
     case 'chapter': {

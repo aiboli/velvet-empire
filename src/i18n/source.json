@@ -3,7 +3,7 @@
     "source": "“{title}” is in your library now. Click to play it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1618"
+      "src/ui/ui.ts:1619"
     ],
     "args": [
       "title"
@@ -79,8 +79,8 @@
     "source": "{amount} due by the end of Day {day}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:403",
-      "src/ui/apps/relations.ts:440"
+      "src/ui/apps/relations.ts:408",
+      "src/ui/apps/relations.ts:445"
     ],
     "args": [
       "amount",
@@ -165,7 +165,7 @@
     "source": "{bond} · {trust}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:95"
+      "src/ui/apps/relations.ts:100"
     ],
     "args": [
       "bond",
@@ -188,7 +188,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/cityMap.ts:568",
-      "src/ui/ui.ts:2124"
+      "src/ui/ui.ts:2125"
     ],
     "args": [
       "busy",
@@ -211,7 +211,7 @@
     "source": "{city} · via {platform}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:193"
+      "src/ui/apps/phone.ts:195"
     ],
     "args": [
       "city",
@@ -222,7 +222,7 @@
     "source": "{client} with {name} · {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:903"
+      "src/ui/ui.ts:904"
     ],
     "args": [
       "client",
@@ -278,7 +278,7 @@
     "source": "{driver} drives them to {venue} · {m} min each way",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:385"
+      "src/ui/apps/phone.ts:394"
     ],
     "args": [
       "driver",
@@ -290,7 +290,7 @@
     "source": "{favor}: needs trust {n}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:343"
+      "src/ui/apps/relations.ts:348"
     ],
     "args": [
       "favor",
@@ -313,10 +313,10 @@
     "source": "{from} → {label} → {to}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:236",
-      "src/ui/apps/relations.ts:307",
-      "src/ui/apps/relations.ts:475",
-      "src/ui/ui.ts:1601"
+      "src/ui/apps/relations.ts:241",
+      "src/ui/apps/relations.ts:312",
+      "src/ui/apps/relations.ts:480",
+      "src/ui/ui.ts:1602"
     ],
     "args": [
       "from",
@@ -339,7 +339,7 @@
     "source": "{game} runs on this desktop. You manage a discreet companionship business — start small in {city} and build an empire across four cities.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2361"
+      "src/ui/ui.ts:2362"
     ],
     "args": [
       "city",
@@ -404,8 +404,8 @@
     "source": "{m}m",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:255",
-      "src/ui/apps/phone.ts:266",
+      "src/ui/apps/phone.ts:257",
+      "src/ui/apps/phone.ts:268",
       "src/util/format.ts:40"
     ],
     "args": [
@@ -439,7 +439,7 @@
     "source": "{n, plural, one {# message} other {# messages}}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:386"
+      "src/ui/apps/relations.ts:391"
     ],
     "args": [
       "n"
@@ -469,7 +469,7 @@
     "source": "{n, plural, one {# new message} other {# new messages}}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1522"
+      "src/ui/ui.ts:1523"
     ],
     "args": [
       "n"
@@ -499,7 +499,7 @@
     "source": "{n, plural, one {# previous visit} other {# previous visits}} · saved in your contacts",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:169"
+      "src/ui/apps/phone.ts:171"
     ],
     "args": [
       "n"
@@ -509,7 +509,7 @@
     "source": "{n, plural, one {# provider reference} other {# provider references}}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:179"
+      "src/ui/apps/phone.ts:181"
     ],
     "args": [
       "n"
@@ -572,7 +572,7 @@
     "source": "{n, plural, one {A favor you can ask for} other {# favors you can ask for}}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:249"
+      "src/ui/apps/relations.ts:254"
     ],
     "args": [
       "n"
@@ -582,7 +582,7 @@
     "source": "{n, plural, one {connection} other {connections}}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:316"
+      "src/ui/apps/relations.ts:321"
     ],
     "args": [
       "n"
@@ -592,7 +592,7 @@
     "source": "{n, plural, one {favor ready} other {favors ready}}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:317"
+      "src/ui/apps/relations.ts:322"
     ],
     "args": [
       "n"
@@ -602,7 +602,7 @@
     "source": "{n, plural, one {person} other {people}}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:315"
+      "src/ui/apps/relations.ts:320"
     ],
     "args": [
       "n"
@@ -612,7 +612,7 @@
     "source": "{n} archived",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1008"
+      "src/ui/ui.ts:1009"
     ],
     "args": [
       "n"
@@ -712,7 +712,7 @@
     "source": "{n} moved to Inbox",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1008"
+      "src/ui/ui.ts:1009"
     ],
     "args": [
       "n"
@@ -788,7 +788,7 @@
     "source": "{n} unread",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:96"
+      "src/ui/apps/phone.ts:98"
     ],
     "args": [
       "n"
@@ -919,7 +919,7 @@
     "source": "{name} is screening this client…",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:149"
+      "src/ui/apps/phone.ts:151"
     ],
     "args": [
       "name"
@@ -929,7 +929,7 @@
     "source": "{name} won’t like it: trust −{n}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:476"
+      "src/ui/apps/relations.ts:481"
     ],
     "args": [
       "n",
@@ -1163,7 +1163,7 @@
     "source": "<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2381"
+      "src/ui/ui.ts:2382"
     ],
     "args": []
   },
@@ -1215,7 +1215,7 @@
     "source": "100% complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2409"
+      "src/ui/ui.ts:2410"
     ],
     "args": []
   },
@@ -1271,7 +1271,7 @@
     "source": "A {tier} client may find {venue} too modest",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:388"
+      "src/ui/apps/phone.ts:397"
     ],
     "args": [
       "tier",
@@ -1306,7 +1306,7 @@
     "source": "A map of everyone in your story: who trusts you, who you owe, and how they’re connected to each other. People appear once you’ve dealt with them.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2366"
+      "src/ui/ui.ts:2367"
     ],
     "args": []
   },
@@ -1350,7 +1350,7 @@
     "source": "Accept & book",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:273",
+      "src/ui/apps/phone.ts:275",
       "ui/help/content.ts phone.accept.title"
     ],
     "args": [],
@@ -1380,7 +1380,7 @@
     "source": "Account {n, plural, one {# day} other {# days}} old",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:65"
+      "src/ui/apps/phone.ts:67"
     ],
     "args": [
       "n"
@@ -1390,7 +1390,7 @@
     "source": "Account {n, plural, one {# month} other {# months}} old",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:66"
+      "src/ui/apps/phone.ts:68"
     ],
     "args": [
       "n"
@@ -1400,7 +1400,7 @@
     "source": "Account {n} years old",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:67"
+      "src/ui/apps/phone.ts:69"
     ],
     "args": [
       "n"
@@ -1410,7 +1410,7 @@
     "source": "Account created today",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:64"
+      "src/ui/apps/phone.ts:66"
     ],
     "args": []
   },
@@ -1447,7 +1447,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:50",
-      "src/ui/ui.ts:2177"
+      "src/ui/ui.ts:2178"
     ],
     "args": []
   },
@@ -1545,7 +1545,7 @@
     "source": "Advertise. Cheap boards bring volume — and trouble.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2373"
+      "src/ui/ui.ts:2374"
     ],
     "args": []
   },
@@ -1593,7 +1593,7 @@
     "source": "Again from {when}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:489"
+      "src/ui/apps/relations.ts:494"
     ],
     "args": [
       "when"
@@ -1683,7 +1683,7 @@
     "source": "All Cities",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:100"
+      "src/ui/apps/phone.ts:102"
     ],
     "args": []
   },
@@ -1727,7 +1727,7 @@
     "domain": "ui",
     "refs": [
       "src/config/plot.ts:223",
-      "src/ui/apps/relations.ts:322"
+      "src/ui/apps/relations.ts:327"
     ],
     "args": []
   },
@@ -1761,7 +1761,7 @@
     "source": "Amounts show what the house keeps after each companion’s cut.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:409"
+      "src/ui/apps/phone.ts:418"
     ],
     "args": []
   },
@@ -1793,7 +1793,7 @@
     "source": "Answered",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:398"
+      "src/ui/apps/relations.ts:403"
     ],
     "args": []
   },
@@ -1847,7 +1847,7 @@
     "source": "Arrows between them · how they get on",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:324"
+      "src/ui/apps/relations.ts:329"
     ],
     "args": []
   },
@@ -1855,7 +1855,7 @@
     "source": "Ask",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:481"
+      "src/ui/apps/relations.ts:486"
     ],
     "args": []
   },
@@ -1863,7 +1863,7 @@
     "source": "Ask {name}?",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:481"
+      "src/ui/apps/relations.ts:486"
     ],
     "args": [
       "name"
@@ -1873,7 +1873,7 @@
     "source": "Ask for {share} up front. Time-wasters vanish, and if someone still no-shows you keep it.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:263"
+      "src/ui/apps/phone.ts:265"
     ],
     "args": [
       "share"
@@ -1883,7 +1883,7 @@
     "source": "Ask for ID and a provider reference. Exposes most stings and dangerous clients — but some genuine clients find it intrusive and leave.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:252"
+      "src/ui/apps/phone.ts:254"
     ],
     "args": []
   },
@@ -1911,7 +1911,7 @@
     "source": "At odds",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:325"
+      "src/ui/apps/relations.ts:330"
     ],
     "args": []
   },
@@ -1995,7 +1995,7 @@
     "source": "Autosave · Day {day}, {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1331"
+      "src/ui/ui.ts:1332"
     ],
     "args": [
       "day",
@@ -2024,7 +2024,7 @@
     "source": "AVAILABLE",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:406"
+      "src/ui/apps/phone.ts:415"
     ],
     "args": []
   },
@@ -2069,8 +2069,8 @@
     "source": "Back (Esc)",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:158",
-      "src/ui/apps/phone.ts:345"
+      "src/ui/apps/phone.ts:160",
+      "src/ui/apps/phone.ts:354"
     ],
     "args": []
   },
@@ -2178,7 +2178,7 @@
     "source": "Begin",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2337"
+      "src/ui/ui.ts:2338"
     ],
     "args": []
   },
@@ -2226,7 +2226,7 @@
     "source": "Book {client}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:403"
+      "src/ui/apps/phone.ts:412"
     ],
     "args": [
       "client"
@@ -2253,7 +2253,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:60",
-      "src/ui/ui.ts:902"
+      "src/ui/ui.ts:903"
     ],
     "args": []
   },
@@ -2261,7 +2261,7 @@
     "source": "Booking request",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:187",
+      "src/ui/apps/phone.ts:189",
       "ui/help/content.ts phone.request.title"
     ],
     "args": [],
@@ -2289,7 +2289,7 @@
     "source": "Breaking · {section}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1634"
+      "src/ui/ui.ts:1635"
     ],
     "args": [
       "section"
@@ -2307,7 +2307,7 @@
     "source": "Browser storage is unavailable.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1245"
+      "src/ui/ui.ts:1246"
     ],
     "args": []
   },
@@ -2331,7 +2331,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/news.ts:12",
-      "src/ui/apps/relations.ts:325",
+      "src/ui/apps/relations.ts:330",
       "config/news.ts AUTHORS.Business"
     ],
     "args": [],
@@ -2412,8 +2412,8 @@
       "src/ui/help/pane.ts:40",
       "src/ui/shell.ts:59",
       "src/ui/shell.ts:60",
-      "src/ui/ui.ts:901",
-      "src/ui/ui.ts:2369"
+      "src/ui/ui.ts:902",
+      "src/ui/ui.ts:2370"
     ],
     "args": []
   },
@@ -2476,10 +2476,10 @@
     "domain": "ui",
     "refs": [
       "src/title/titleScreen.ts:189",
-      "src/ui/apps/phone.ts:403",
+      "src/ui/apps/phone.ts:412",
       "src/ui/ending.ts:259",
       "src/ui/help/pane.ts:121",
-      "src/ui/ui.ts:1268"
+      "src/ui/ui.ts:1269"
     ],
     "args": []
   },
@@ -2639,7 +2639,7 @@
     "source": "certain",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:201"
+      "src/ui/apps/phone.ts:203"
     ],
     "args": []
   },
@@ -2648,7 +2648,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/casebook.ts:67",
-      "src/ui/ui.ts:2331"
+      "src/ui/ui.ts:2332"
     ],
     "args": []
   },
@@ -2973,7 +2973,7 @@
     "source": "Clients message you — you can’t message first",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:96"
+      "src/ui/apps/phone.ts:98"
     ],
     "args": []
   },
@@ -2997,7 +2997,7 @@
     "source": "Clients text you. Most are genuine — some are time-wasters, aggressive, or undercover cops. Read the profile, ask for ID or a deposit, then accept or decline. The clock stops while you read a conversation.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2363"
+      "src/ui/ui.ts:2364"
     ],
     "args": []
   },
@@ -3043,7 +3043,7 @@
     "refs": [
       "src/ui/apps/properties.ts:100",
       "src/ui/cityMap.ts:568",
-      "src/ui/ui.ts:2124"
+      "src/ui/ui.ts:2125"
     ],
     "args": []
   },
@@ -3218,7 +3218,7 @@
     "source": "Confident",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:70"
+      "src/ui/apps/phone.ts:72"
     ],
     "args": []
   },
@@ -3292,7 +3292,7 @@
     "source": "Connections",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:374"
+      "src/ui/apps/relations.ts:379"
     ],
     "args": []
   },
@@ -3365,7 +3365,7 @@
     "source": "Couldn’t save",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1244"
+      "src/ui/ui.ts:1245"
     ],
     "args": []
   },
@@ -3516,8 +3516,8 @@
       "src/ui/apps/bank.ts:49",
       "src/ui/apps/bank.ts:93",
       "src/ui/apps/casebook.ts:15",
-      "src/ui/apps/phone.ts:309",
-      "src/ui/apps/relations.ts:63"
+      "src/ui/apps/phone.ts:317",
+      "src/ui/apps/relations.ts:65"
     ],
     "args": [
       "day",
@@ -3561,7 +3561,7 @@
     "source": "Day {day} closing report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2308"
+      "src/ui/ui.ts:2309"
     ],
     "args": [
       "day"
@@ -3602,7 +3602,7 @@
     "source": "Days in business: {days} · Clients served: {served} · House income: {income} · Police busts: {busts}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2414"
+      "src/ui/ui.ts:2415"
     ],
     "args": [
       "busts",
@@ -3660,7 +3660,7 @@
     "source": "Decline",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:272",
+      "src/ui/apps/phone.ts:274",
       "src/ui/calls.ts:223",
       "ui/help/content.ts phone.decline.title"
     ],
@@ -3673,7 +3673,7 @@
     "source": "Decline this inquiry",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:181"
+      "src/ui/apps/phone.ts:183"
     ],
     "args": []
   },
@@ -3681,7 +3681,7 @@
     "source": "Declined inquiries are destroyed immediately — no paper trail, nothing to restore.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1323"
+      "src/ui/ui.ts:1324"
     ],
     "args": []
   },
@@ -3697,7 +3697,7 @@
     "source": "Delivered",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:333"
+      "src/ui/apps/phone.ts:342"
     ],
     "args": []
   },
@@ -3705,7 +3705,7 @@
     "source": "Delivered {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:212"
+      "src/ui/apps/phone.ts:214"
     ],
     "args": [
       "time"
@@ -3741,7 +3741,7 @@
     "source": "Deposit · Received",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:236"
+      "src/ui/apps/phone.ts:238"
     ],
     "args": []
   },
@@ -3749,7 +3749,7 @@
     "source": "Deposit {amount}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:266"
+      "src/ui/apps/phone.ts:268"
     ],
     "args": [
       "amount"
@@ -3759,7 +3759,7 @@
     "source": "Deposit ✓",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:116"
+      "src/ui/apps/phone.ts:118"
     ],
     "args": []
   },
@@ -3832,7 +3832,7 @@
     "source": "didn’t hear back in time and moved on.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1813"
+      "src/ui/ui.ts:1814"
     ],
     "args": []
   },
@@ -3881,7 +3881,7 @@
     "source": "Dismiss",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2178"
+      "src/ui/ui.ts:2179"
     ],
     "args": []
   },
@@ -3952,7 +3952,7 @@
     "source": "Doorman",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:144"
+      "src/ui/apps/phone.ts:146"
     ],
     "args": []
   },
@@ -4020,7 +4020,7 @@
     "source": "Each city is its own desktop. Expand to bigger cities with bigger risks.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2375"
+      "src/ui/ui.ts:2376"
     ],
     "args": []
   },
@@ -4142,7 +4142,7 @@
     "domain": "ui",
     "refs": [
       "src/config/plot.ts:227",
-      "src/ui/apps/relations.ts:322"
+      "src/ui/apps/relations.ts:327"
     ],
     "args": []
   },
@@ -4293,7 +4293,7 @@
     "source": "Every booking in a column per companion. See who is busy, who is off, and what is coming up.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2369"
+      "src/ui/ui.ts:2370"
     ],
     "args": []
   },
@@ -4389,7 +4389,7 @@
     "source": "Exhausted — the client will notice",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:387"
+      "src/ui/apps/phone.ts:396"
     ],
     "args": []
   },
@@ -4444,7 +4444,7 @@
     "source": "Expires in {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:120"
+      "src/ui/apps/phone.ts:122"
     ],
     "args": [
       "time"
@@ -4487,7 +4487,7 @@
     "source": "Fairly sure",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:70"
+      "src/ui/apps/phone.ts:72"
     ],
     "args": []
   },
@@ -4495,7 +4495,7 @@
     "source": "Family",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:322"
+      "src/ui/apps/relations.ts:327"
     ],
     "args": []
   },
@@ -4625,7 +4625,7 @@
     "refs": [
       "src/ui/cityMap.ts:505",
       "src/ui/cityMap.ts:571",
-      "src/ui/ui.ts:2120"
+      "src/ui/ui.ts:2121"
     ],
     "args": []
   },
@@ -4685,7 +4685,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/adpilot.ts:135",
-      "src/ui/apps/relations.ts:430"
+      "src/ui/apps/relations.ts:435"
     ],
     "args": []
   },
@@ -4745,7 +4745,7 @@
     "domain": "ui",
     "refs": [
       "src/config/plot.ts:224",
-      "src/ui/apps/relations.ts:322"
+      "src/ui/apps/relations.ts:327"
     ],
     "args": []
   },
@@ -4762,7 +4762,7 @@
     "source": "From {name}, until {when}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:531"
+      "src/ui/apps/relations.ts:536"
     ],
     "args": [
       "name",
@@ -4783,7 +4783,7 @@
     "source": "front desk",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:206"
+      "src/ui/apps/phone.ts:208"
     ],
     "args": []
   },
@@ -4791,7 +4791,7 @@
     "source": "Front desk",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:149"
+      "src/ui/apps/phone.ts:151"
     ],
     "args": []
   },
@@ -4799,7 +4799,7 @@
     "source": "Front Desk",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:142"
+      "src/ui/apps/phone.ts:144"
     ],
     "args": []
   },
@@ -4831,7 +4831,7 @@
     "source": "Front desk is screening this client…",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:73"
+      "src/ui/apps/phone.ts:75"
     ],
     "args": []
   },
@@ -4875,7 +4875,7 @@
     "source": "Game saved",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1244"
+      "src/ui/ui.ts:1245"
     ],
     "args": []
   },
@@ -4900,7 +4900,7 @@
     "source": "Get along",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:325"
+      "src/ui/apps/relations.ts:330"
     ],
     "args": []
   },
@@ -4917,7 +4917,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:206",
-      "src/ui/ui.ts:2296"
+      "src/ui/ui.ts:2297"
     ],
     "args": []
   },
@@ -5158,7 +5158,7 @@
       "src/ui/apps/cells.ts:154",
       "src/ui/apps/music.ts:69",
       "src/ui/apps/people.ts:92",
-      "src/ui/apps/relations.ts:281"
+      "src/ui/apps/relations.ts:286"
     ],
     "args": []
   },
@@ -5174,7 +5174,7 @@
     "source": "Hi again! Quick ID check before we confirm — house rules 🙏",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:218"
+      "src/ui/apps/phone.ts:220"
     ],
     "args": []
   },
@@ -5198,7 +5198,7 @@
     "source": "Hi! Before we confirm, could you send a photo ID and a reference from another provider? Safety first 🙏",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:219"
+      "src/ui/apps/phone.ts:221"
     ],
     "args": []
   },
@@ -5206,7 +5206,7 @@
     "source": "Hide phone (I)",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:34"
+      "src/ui/apps/phone.ts:36"
     ],
     "args": []
   },
@@ -5313,7 +5313,7 @@
     "source": "History",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:376",
+      "src/ui/apps/relations.ts:381",
       "ui/help/content.ts relations.history.title"
     ],
     "args": [],
@@ -5371,7 +5371,7 @@
     "domain": "ui",
     "refs": [
       "src/config/plot.ts:226",
-      "src/ui/apps/relations.ts:322"
+      "src/ui/apps/relations.ts:327"
     ],
     "args": []
   },
@@ -5445,7 +5445,7 @@
     "source": "ID ✓",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:115"
+      "src/ui/apps/phone.ts:117"
     ],
     "args": []
   },
@@ -5453,7 +5453,7 @@
     "source": "ID ✗",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:115"
+      "src/ui/apps/phone.ts:117"
     ],
     "args": []
   },
@@ -5461,7 +5461,7 @@
     "source": "ID check",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:255",
+      "src/ui/apps/phone.ts:257",
       "ui/help/content.ts phone.verify.title"
     ],
     "args": [],
@@ -5786,9 +5786,9 @@
     "source": "IOU",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:250",
-      "src/ui/apps/relations.ts:429",
-      "src/ui/apps/relations.ts:525"
+      "src/ui/apps/relations.ts:255",
+      "src/ui/apps/relations.ts:434",
+      "src/ui/apps/relations.ts:530"
     ],
     "args": []
   },
@@ -5841,7 +5841,7 @@
     "source": "Just a hunch",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:70"
+      "src/ui/apps/phone.ts:72"
     ],
     "args": []
   },
@@ -5905,7 +5905,7 @@
     "source": "Latest",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:326",
+      "src/ui/apps/relations.ts:331",
       "src/ui/apps/widgets.ts:188",
       "ui/help/content.ts relations.feed.title"
     ],
@@ -5943,7 +5943,7 @@
     "source": "Lay low in {city}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:513"
+      "src/ui/apps/relations.ts:518"
     ],
     "args": [
       "city"
@@ -5953,7 +5953,7 @@
     "source": "Lay low in {city} before then and it’s called off.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:512"
+      "src/ui/apps/relations.ts:517"
     ],
     "args": [
       "city"
@@ -6029,7 +6029,7 @@
     "source": "Lease venues on vacant lots — or click a lot in the city. More rooms means more clients at once.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2370"
+      "src/ui/ui.ts:2371"
     ],
     "args": []
   },
@@ -6045,7 +6045,7 @@
     "source": "Length",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:190"
+      "src/ui/apps/phone.ts:192"
     ],
     "args": []
   },
@@ -6162,7 +6162,7 @@
     "source": "Local news drops through the day. Police operations are announced ahead, celebrities turn up, storms keep clients home — plan around it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2368"
+      "src/ui/ui.ts:2369"
     ],
     "args": []
   },
@@ -6223,7 +6223,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/common.ts:87",
-      "src/ui/ui.ts:2120"
+      "src/ui/ui.ts:2121"
     ],
     "args": [
       "n"
@@ -6424,11 +6424,11 @@
     "source": "Messages",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:31",
-      "src/ui/apps/phone.ts:98",
+      "src/ui/apps/phone.ts:33",
+      "src/ui/apps/phone.ts:100",
       "src/ui/shell.ts:64",
-      "src/ui/ui.ts:1529",
-      "src/ui/ui.ts:1553"
+      "src/ui/ui.ts:1530",
+      "src/ui/ui.ts:1554"
     ],
     "args": []
   },
@@ -6436,7 +6436,7 @@
     "source": "MESSAGES",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:419"
+      "src/ui/apps/phone.ts:428"
     ],
     "args": []
   },
@@ -6468,7 +6468,7 @@
     "source": "Met {when}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:371"
+      "src/ui/apps/relations.ts:376"
     ],
     "args": [
       "when"
@@ -6503,7 +6503,7 @@
     "source": "Missed call",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1570"
+      "src/ui/ui.ts:1571"
     ],
     "args": []
   },
@@ -6789,7 +6789,7 @@
     "source": "Needs trust {need} (now {trust})",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:485"
+      "src/ui/apps/relations.ts:490"
     ],
     "args": [
       "need",
@@ -6825,7 +6825,7 @@
     "domain": "ui",
     "refs": [
       "src/config/plot.ts:225",
-      "src/ui/apps/relations.ts:322"
+      "src/ui/apps/relations.ts:327"
     ],
     "args": []
   },
@@ -6834,9 +6834,9 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/music.ts:150",
-      "src/ui/apps/relations.ts:253",
-      "src/ui/apps/relations.ts:300",
-      "src/ui/apps/relations.ts:308",
+      "src/ui/apps/relations.ts:258",
+      "src/ui/apps/relations.ts:305",
+      "src/ui/apps/relations.ts:313",
       "src/ui/ending.ts:355"
     ],
     "args": []
@@ -6869,7 +6869,7 @@
     "source": "New connection",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1600"
+      "src/ui/ui.ts:1601"
     ],
     "args": []
   },
@@ -6877,7 +6877,7 @@
     "source": "New contact: {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1582"
+      "src/ui/ui.ts:1583"
     ],
     "args": [
       "name"
@@ -6946,7 +6946,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:122",
-      "src/ui/ui.ts:1617"
+      "src/ui/ui.ts:1618"
     ],
     "args": []
   },
@@ -6988,7 +6988,7 @@
     "source": "Next day ›",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2315"
+      "src/ui/ui.ts:2316"
     ],
     "args": []
   },
@@ -7024,7 +7024,7 @@
     "source": "No answer",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:398"
+      "src/ui/apps/relations.ts:403"
     ],
     "args": []
   },
@@ -7073,7 +7073,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/calendar.ts:200",
-      "src/ui/apps/phone.ts:116"
+      "src/ui/apps/phone.ts:118"
     ],
     "args": []
   },
@@ -7113,7 +7113,7 @@
     "source": "No Messages",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:95"
+      "src/ui/apps/phone.ts:97"
     ],
     "args": []
   },
@@ -7121,7 +7121,7 @@
     "source": "No messages yet. She texts during the day.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:335"
+      "src/ui/apps/phone.ts:344"
     ],
     "args": []
   },
@@ -7163,7 +7163,7 @@
     "source": "No online profile to look up — your doorman relayed this.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:172"
+      "src/ui/apps/phone.ts:174"
     ],
     "args": []
   },
@@ -7229,7 +7229,7 @@
     "source": "No save found",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1257"
+      "src/ui/ui.ts:1258"
     ],
     "args": []
   },
@@ -7237,7 +7237,7 @@
     "source": "No save yet",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1331"
+      "src/ui/ui.ts:1332"
     ],
     "args": []
   },
@@ -7296,7 +7296,7 @@
     "source": "No venue here has a free slot.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:819"
+      "src/ui/ui.ts:820"
     ],
     "args": []
   },
@@ -7304,7 +7304,7 @@
     "source": "No venue here has room for more staff.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:829"
+      "src/ui/ui.ts:830"
     ],
     "args": []
   },
@@ -7312,7 +7312,7 @@
     "source": "No verified badge",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:178"
+      "src/ui/apps/phone.ts:180"
     ],
     "args": []
   },
@@ -7361,7 +7361,7 @@
     "source": "Nobody yet. People join your map once you’ve dealt with them.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:269"
+      "src/ui/apps/relations.ts:274"
     ],
     "args": []
   },
@@ -7377,7 +7377,7 @@
     "source": "None that you know of — yet.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:375"
+      "src/ui/apps/relations.ts:380"
     ],
     "args": []
   },
@@ -7427,8 +7427,8 @@
     "source": "Not enough time before the booking",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:253",
-      "src/ui/apps/phone.ts:264"
+      "src/ui/apps/phone.ts:255",
+      "src/ui/apps/phone.ts:266"
     ],
     "args": []
   },
@@ -7496,8 +7496,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/casebook.ts:97",
-      "src/ui/apps/relations.ts:327",
-      "src/ui/apps/relations.ts:390"
+      "src/ui/apps/relations.ts:332",
+      "src/ui/apps/relations.ts:395"
     ],
     "args": []
   },
@@ -7556,7 +7556,7 @@
     "source": "now",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:419",
+      "src/ui/apps/phone.ts:428",
       "src/ui/shell.ts:75"
     ],
     "args": []
@@ -7583,7 +7583,7 @@
     "source": "Objective complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1490"
+      "src/ui/ui.ts:1491"
     ],
     "args": []
   },
@@ -7591,7 +7591,7 @@
     "source": "Objective failed",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1490"
+      "src/ui/ui.ts:1491"
     ],
     "args": []
   },
@@ -7644,7 +7644,7 @@
     "source": "Offer",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:191"
+      "src/ui/apps/phone.ts:193"
     ],
     "args": []
   },
@@ -7652,7 +7652,7 @@
     "source": "OK",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2259"
+      "src/ui/ui.ts:2260"
     ],
     "args": []
   },
@@ -7706,7 +7706,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/music.ts:88",
-      "src/ui/ui.ts:2336"
+      "src/ui/ui.ts:2337"
     ],
     "args": []
   },
@@ -7738,7 +7738,7 @@
     "source": "Open in Vmail",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:461"
+      "src/ui/apps/relations.ts:466"
     ],
     "args": []
   },
@@ -7754,7 +7754,7 @@
     "source": "Open ledger",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2314"
+      "src/ui/ui.ts:2315"
     ],
     "args": []
   },
@@ -7935,7 +7935,7 @@
     "source": "Paid {amount}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:399"
+      "src/ui/apps/relations.ts:404"
     ],
     "args": [
       "amount"
@@ -8038,7 +8038,7 @@
     "source": "Pay, morale, time off, staff and legal. Keep people rested, paid and safe or they quit.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2372"
+      "src/ui/ui.ts:2373"
     ],
     "args": []
   },
@@ -8066,7 +8066,7 @@
     "source": "Payment missed",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:400"
+      "src/ui/apps/relations.ts:405"
     ],
     "args": []
   },
@@ -8096,7 +8096,7 @@
     "source": "Payment withdrawn",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:401"
+      "src/ui/apps/relations.ts:406"
     ],
     "args": []
   },
@@ -8141,7 +8141,7 @@
     "source": "People join your map once you’ve dealt with them: an email, a text, a meeting. Click someone to see more.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:328"
+      "src/ui/apps/relations.ts:333"
     ],
     "args": []
   },
@@ -8238,7 +8238,7 @@
       "src/ui/apps/index.ts:55",
       "src/ui/apps/index.ts:57",
       "src/ui/help/pane.ts:35",
-      "src/ui/ui.ts:1570"
+      "src/ui/ui.ts:1571"
     ],
     "args": []
   },
@@ -8246,7 +8246,7 @@
     "source": "Phone · Messages",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2363"
+      "src/ui/ui.ts:2364"
     ],
     "args": []
   },
@@ -8262,7 +8262,7 @@
     "source": "Pinned",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:301",
+      "src/ui/apps/phone.ts:309",
       "src/ui/shell.ts:200"
     ],
     "args": []
@@ -8556,6 +8556,17 @@
       "rep"
     ]
   },
+  "R. Plumbing": {
+    "source": "R. Plumbing",
+    "domain": "ui",
+    "refs": [
+      "src/config/ruby.ts:22"
+    ],
+    "args": [],
+    "notes": [
+      "How Ruby is saved in the phone: a cover name, as if she were the plumber (her real name must not show). R. is her initial."
+    ]
+  },
   "Raid expected — {name}": {
     "source": "Raid expected — {name}",
     "domain": "ui",
@@ -8570,7 +8581,7 @@
     "source": "Raid on {venue}, {when}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:511"
+      "src/ui/apps/relations.ts:516"
     ],
     "args": [
       "venue",
@@ -8602,7 +8613,7 @@
     "source": "Read {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:333"
+      "src/ui/apps/phone.ts:342"
     ],
     "args": [
       "time"
@@ -8661,7 +8672,7 @@
     "source": "Recruit companions and support staff: receptionists read clients, security protects, cleaners maintain.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2371"
+      "src/ui/ui.ts:2372"
     ],
     "args": []
   },
@@ -8718,8 +8729,8 @@
     "source": "Regular client",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:107",
-      "src/ui/apps/phone.ts:169"
+      "src/ui/apps/phone.ts:109",
+      "src/ui/apps/phone.ts:171"
     ],
     "args": []
   },
@@ -8739,9 +8750,9 @@
       "src/ui/apps/index.ts:91",
       "src/ui/apps/index.ts:93",
       "src/ui/help/pane.ts:38",
-      "src/ui/ui.ts:1581",
-      "src/ui/ui.ts:1599",
-      "src/ui/ui.ts:2366"
+      "src/ui/ui.ts:1582",
+      "src/ui/ui.ts:1600",
+      "src/ui/ui.ts:2367"
     ],
     "args": []
   },
@@ -8854,7 +8865,7 @@
     "source": "Reply sent",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1071"
+      "src/ui/ui.ts:1072"
     ],
     "args": []
   },
@@ -8870,7 +8881,7 @@
     "source": "Report Junk",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:181",
+      "src/ui/apps/phone.ts:183",
       "ui/help/content.ts phone.junk.title"
     ],
     "args": [],
@@ -8916,8 +8927,8 @@
     "source": "Restart",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1267",
-      "src/ui/ui.ts:2418"
+      "src/ui/ui.ts:1268",
+      "src/ui/ui.ts:2419"
     ],
     "args": []
   },
@@ -8933,7 +8944,7 @@
     "source": "Restart and start a new game?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1263"
+      "src/ui/ui.ts:1264"
     ],
     "args": []
   },
@@ -9160,7 +9171,7 @@
     "source": "Saved at {time}, Day {day}.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1245"
+      "src/ui/ui.ts:1246"
     ],
     "args": [
       "day",
@@ -9218,7 +9229,7 @@
       "src/ui/apps/casebook.ts:39",
       "src/ui/apps/hirewire.ts:160",
       "src/ui/apps/music.ts:61",
-      "src/ui/apps/phone.ts:99",
+      "src/ui/apps/phone.ts:101",
       "ui/help/content.ts mail.search.title"
     ],
     "args": [],
@@ -9406,7 +9417,7 @@
     "source": "Settle what you owe first",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:487"
+      "src/ui/apps/relations.ts:492"
     ],
     "args": []
   },
@@ -9422,7 +9433,7 @@
     "source": "She’s waiting for your answer",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:343"
+      "src/ui/apps/phone.ts:352"
     ],
     "args": []
   },
@@ -9438,7 +9449,7 @@
     "source": "Show {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:358"
+      "src/ui/apps/relations.ts:363"
     ],
     "args": [
       "name"
@@ -9465,7 +9476,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:169",
-      "src/ui/ui.ts:1322"
+      "src/ui/ui.ts:1323"
     ],
     "args": []
   },
@@ -9791,7 +9802,7 @@
     "source": "Stay",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1286"
+      "src/ui/ui.ts:1287"
     ],
     "args": []
   },
@@ -9817,7 +9828,7 @@
     "source": "Stop code: {code}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2415"
+      "src/ui/ui.ts:2416"
     ],
     "args": [
       "code"
@@ -9883,7 +9894,7 @@
     "source": "Suggested",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:394"
+      "src/ui/apps/phone.ts:403"
     ],
     "args": []
   },
@@ -10026,7 +10037,7 @@
     "source": "Tap a suggestion to answer",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:359"
+      "src/ui/apps/phone.ts:368"
     ],
     "args": []
   },
@@ -10034,7 +10045,7 @@
     "source": "Tap an app on the taskbar to open it, and again to go back to the city · drag the city with one finger to pan, two fingers to pinch-zoom and turn · pinch out all the way for the City plan",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2380"
+      "src/ui/ui.ts:2381"
     ],
     "args": []
   },
@@ -10058,7 +10069,7 @@
     "source": "Task view",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2375"
+      "src/ui/ui.ts:2376"
     ],
     "args": []
   },
@@ -10149,9 +10160,9 @@
     "source": "Text Message",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:142",
-      "src/ui/apps/phone.ts:319",
-      "src/ui/apps/phone.ts:360"
+      "src/ui/apps/phone.ts:144",
+      "src/ui/apps/phone.ts:328",
+      "src/ui/apps/phone.ts:369"
     ],
     "args": []
   },
@@ -10159,7 +10170,7 @@
     "source": "That didn’t work",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:658"
+      "src/ui/ui.ts:659"
     ],
     "args": []
   },
@@ -10167,7 +10178,7 @@
     "source": "That one’s ours. Undercover. Walk away.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:202"
+      "src/ui/apps/phone.ts:204"
     ],
     "args": []
   },
@@ -10226,7 +10237,7 @@
     "source": "The clock is paused while you read. She’ll stop waiting in {time}.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:342"
+      "src/ui/apps/phone.ts:351"
     ],
     "args": [
       "time"
@@ -10236,7 +10247,7 @@
     "source": "The clock is paused while you read. They’ll move on if you don’t answer in {time}.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:155"
+      "src/ui/apps/phone.ts:157"
     ],
     "args": [
       "time"
@@ -10322,7 +10333,7 @@
     "source": "The shredder is empty.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1323"
+      "src/ui/ui.ts:1324"
     ],
     "args": []
   },
@@ -10330,7 +10341,7 @@
     "source": "The story arrives by email. Some messages ask you to decide — reply to choose. Staff requests land here too.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2364"
+      "src/ui/ui.ts:2365"
     ],
     "args": []
   },
@@ -10386,7 +10397,7 @@
     "source": "They’ll ask for something in return soon.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:442"
+      "src/ui/apps/relations.ts:447"
     ],
     "args": []
   },
@@ -10394,7 +10405,7 @@
     "source": "They’ll move on if you don’t answer",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:156"
+      "src/ui/apps/phone.ts:158"
     ],
     "args": []
   },
@@ -10402,7 +10413,7 @@
     "source": "They’ve called it in. Answer in Vmail.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:441"
+      "src/ui/apps/relations.ts:446"
     ],
     "args": []
   },
@@ -10426,7 +10437,7 @@
     "source": "This sender is not in your contacts.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:175"
+      "src/ui/apps/phone.ts:177"
     ],
     "args": []
   },
@@ -10488,8 +10499,8 @@
     "source": "Time is paused while you read",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:164",
-      "src/ui/apps/phone.ts:351"
+      "src/ui/apps/phone.ts:166",
+      "src/ui/apps/phone.ts:360"
     ],
     "args": []
   },
@@ -10505,7 +10516,7 @@
     "source": "tip-off",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:201"
+      "src/ui/apps/phone.ts:203"
     ],
     "args": []
   },
@@ -10521,8 +10532,8 @@
     "source": "Tips & help (F1)",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:34",
-      "src/ui/apps/phone.ts:53"
+      "src/ui/apps/phone.ts:36",
+      "src/ui/apps/phone.ts:55"
     ],
     "args": []
   },
@@ -10557,7 +10568,7 @@
     "source": "To {name}: “{reply}”",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1071"
+      "src/ui/ui.ts:1072"
     ],
     "args": [
       "name",
@@ -10587,7 +10598,7 @@
     "source": "To hold {time} we take a {share} deposit up front — that’s {amount}. Thanks!",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:231"
+      "src/ui/apps/phone.ts:233"
     ],
     "args": [
       "amount",
@@ -10618,8 +10629,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/common.ts:65",
-      "src/ui/apps/phone.ts:140",
-      "src/ui/apps/phone.ts:307"
+      "src/ui/apps/phone.ts:142",
+      "src/ui/apps/phone.ts:315"
     ],
     "args": [
       "time"
@@ -10639,7 +10650,7 @@
     "source": "Tomorrow at dusk, it’s over. One way or another.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1131"
+      "src/ui/ui.ts:1132"
     ],
     "args": []
   },
@@ -10749,7 +10760,7 @@
     "source": "Trust −{n}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:427"
+      "src/ui/apps/relations.ts:432"
     ],
     "args": [
       "n"
@@ -10759,7 +10770,7 @@
     "source": "Trust in you",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:346",
+      "src/ui/apps/relations.ts:351",
       "ui/help/content.ts relations.trust.title"
     ],
     "args": [],
@@ -10839,7 +10850,7 @@
     "source": "typing…",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:74"
+      "src/ui/apps/phone.ts:76"
     ],
     "args": []
   },
@@ -10847,7 +10858,7 @@
     "source": "UNAVAILABLE",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:407"
+      "src/ui/apps/phone.ts:416"
     ],
     "args": []
   },
@@ -10889,7 +10900,7 @@
     "source": "Until {when}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:531"
+      "src/ui/apps/relations.ts:536"
     ],
     "args": [
       "when"
@@ -10899,7 +10910,7 @@
     "source": "Until {when}.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:465"
+      "src/ui/apps/relations.ts:470"
     ],
     "args": [
       "when"
@@ -10909,7 +10920,7 @@
     "source": "Until it’s settled, you can’t ask for anything else.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:460"
+      "src/ui/apps/relations.ts:465"
     ],
     "args": []
   },
@@ -10991,7 +11002,7 @@
     "source": "VelvetOS Security · Threat report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2268"
+      "src/ui/ui.ts:2269"
     ],
     "args": []
   },
@@ -11023,7 +11034,7 @@
     "source": "Verified badge",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:178"
+      "src/ui/apps/phone.ts:180"
     ],
     "args": []
   },
@@ -11083,9 +11094,9 @@
     "source": "Wait for their reply first",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:250",
-      "src/ui/apps/phone.ts:261",
-      "src/ui/apps/phone.ts:273"
+      "src/ui/apps/phone.ts:252",
+      "src/ui/apps/phone.ts:263",
+      "src/ui/apps/phone.ts:275"
     ],
     "args": []
   },
@@ -11101,7 +11112,7 @@
     "source": "Waiting for your reply",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:406"
+      "src/ui/apps/relations.ts:411"
     ],
     "args": []
   },
@@ -11109,7 +11120,7 @@
     "source": "Waiting…",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:153"
+      "src/ui/apps/phone.ts:155"
     ],
     "args": []
   },
@@ -11117,7 +11128,7 @@
     "source": "Walk away",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1285"
+      "src/ui/ui.ts:1286"
     ],
     "args": []
   },
@@ -11133,7 +11144,7 @@
     "source": "Walk away?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1281"
+      "src/ui/ui.ts:1282"
     ],
     "args": []
   },
@@ -11141,7 +11152,7 @@
     "source": "Walk-in",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:172",
+      "src/ui/apps/phone.ts:174",
       "config/platforms.ts walkin.name"
     ],
     "args": [],
@@ -11185,7 +11196,7 @@
     "source": "Watch the heat in the system tray — when it climbs, <b>lay low</b> from Quick settings. Every morning at 06:00 your <b>closing report</b> pops up; the next day starts when you’re ready.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2377"
+      "src/ui/ui.ts:2378"
     ],
     "args": []
   },
@@ -11242,7 +11253,7 @@
     "source": "Welcome",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2293"
+      "src/ui/ui.ts:2294"
     ],
     "args": []
   },
@@ -11258,7 +11269,7 @@
     "source": "Welcome to VelvetOS",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2361"
+      "src/ui/ui.ts:2362"
     ],
     "args": []
   },
@@ -11282,7 +11293,7 @@
     "source": "What the house keeps",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:391"
+      "src/ui/apps/phone.ts:400"
     ],
     "args": []
   },
@@ -11290,7 +11301,7 @@
     "source": "What the house keeps, after {fuel} of fuel",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:391"
+      "src/ui/apps/phone.ts:400"
     ],
     "args": [
       "fuel"
@@ -11322,7 +11333,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/bank.ts:250",
-      "src/ui/apps/phone.ts:189"
+      "src/ui/apps/phone.ts:191"
     ],
     "args": []
   },
@@ -11330,7 +11341,7 @@
     "source": "When she asks you something, possible answers appear here",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:359"
+      "src/ui/apps/phone.ts:368"
     ],
     "args": []
   },
@@ -11401,7 +11412,7 @@
     "source": "Wipe everything, leave the keys on the desk and take the last train out with {cash}. Your story ends here, and this game with it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1282"
+      "src/ui/ui.ts:1283"
     ],
     "args": [
       "cash"
@@ -11513,8 +11524,8 @@
     "source": "Yesterday {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:140",
-      "src/ui/apps/phone.ts:308"
+      "src/ui/apps/phone.ts:142",
+      "src/ui/apps/phone.ts:316"
     ],
     "args": [
       "time"
@@ -11524,8 +11535,8 @@
     "source": "You",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:263",
-      "src/ui/apps/relations.ts:264",
+      "src/ui/apps/relations.ts:268",
+      "src/ui/apps/relations.ts:269",
       "src/ui/calls.ts:248"
     ],
     "args": []
@@ -11534,7 +11545,7 @@
     "source": "You chose “{reply}”",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:398"
+      "src/ui/apps/relations.ts:403"
     ],
     "args": [
       "reply"
@@ -11570,7 +11581,7 @@
     "source": "You have no companions in this city yet.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/phone.ts:408"
+      "src/ui/apps/phone.ts:417"
     ],
     "args": []
   },
@@ -11578,7 +11589,7 @@
     "source": "You met {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:300"
+      "src/ui/apps/relations.ts:305"
     ],
     "args": [
       "name"
@@ -11618,9 +11629,9 @@
     "source": "You owe {name} a favor",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:250",
-      "src/ui/apps/relations.ts:459",
-      "src/ui/apps/relations.ts:525"
+      "src/ui/apps/relations.ts:255",
+      "src/ui/apps/relations.ts:464",
+      "src/ui/apps/relations.ts:530"
     ],
     "args": [
       "name"
@@ -11630,7 +11641,7 @@
     "source": "You’ll owe them: they’ll ask for something back",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:429"
+      "src/ui/apps/relations.ts:434"
     ],
     "args": []
   },
@@ -11662,7 +11673,7 @@
     "source": "You’re laying low in {city}. It should be called off.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:512"
+      "src/ui/apps/relations.ts:517"
     ],
     "args": [
       "city"
@@ -11699,7 +11710,7 @@
     "source": "Your balance and every transaction. Send money to your team and to people in the story. A red dot means new activity.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2367"
+      "src/ui/ui.ts:2368"
     ],
     "args": []
   },
@@ -11715,7 +11726,7 @@
     "source": "Your books. End three midnights in a row in the red and you’re bankrupt.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2374"
+      "src/ui/ui.ts:2375"
     ],
     "args": []
   },
@@ -11731,7 +11742,7 @@
     "source": "Your current empire and its save will be lost.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1264"
+      "src/ui/ui.ts:1265"
     ],
     "args": []
   },
@@ -11755,7 +11766,7 @@
     "source": "Your empire ran into a problem and needs to restart. We’re just collecting some error info, and then you can start over.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2408"
+      "src/ui/ui.ts:2409"
     ],
     "args": []
   },
@@ -11797,7 +11808,7 @@
     "source": "Your line to someone · how they feel about you",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:320"
+      "src/ui/apps/relations.ts:325"
     ],
     "args": []
   },
@@ -11805,8 +11816,8 @@
     "source": "Your network",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/relations.ts:313",
-      "src/ui/apps/relations.ts:364"
+      "src/ui/apps/relations.ts:318",
+      "src/ui/apps/relations.ts:369"
     ],
     "args": []
   },
@@ -11848,7 +11859,7 @@
     "source": "Your story notebook: the current chapter and its objectives, the people in your story and how far they trust you, and every decision you’ve made.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2365"
+      "src/ui/ui.ts:2366"
     ],
     "args": []
   },
@@ -14976,6 +14987,17 @@
       "Where to find something on screen."
     ]
   },
+  "Pinned next to your wife, once she has written.": {
+    "source": "Pinned next to your wife, once she has written.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts phone.ruby.where"
+    ],
+    "args": [],
+    "notes": [
+      "Where to find something on screen."
+    ]
+  },
   "Play, previous and next": {
     "source": "Play, previous and next",
     "domain": "help",
@@ -15398,6 +15420,31 @@
     "args": [],
     "notes": [
       "Help topic title."
+    ]
+  },
+  "Ruby": {
+    "source": "Ruby",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts phone.ruby.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
+  },
+  "Ruby texts from a number of her own, under a cover name. She works nights, so expect her from {rubyFrom}:00 until {rubyTo}:00, never while she's with a client. Tap one of the answers above the keyboard to reply: how you treat her moves her trust in you. If she leaves, the chat stays but nobody writes back.": {
+    "source": "Ruby texts from a number of her own, under a cover name. She works nights, so expect her from {rubyFrom}:00 until {rubyTo}:00, never while she's with a client. Tap one of the answers above the keyboard to reply: how you treat her moves her trust in you. If she leaves, the chat stays but nobody writes back.",
+    "domain": "help",
+    "refs": [
+      "ui/help/content.ts phone.ruby.text"
+    ],
+    "args": [
+      "rubyFrom",
+      "rubyTo"
+    ],
+    "notes": [
+      "Help text. Keep HTML tags and {placeholders}."
     ]
   },
   "Screening and deciding": {
@@ -17040,6 +17087,39 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "(Careful. It’s habit-forming.)": {
+    "source": "(Careful. It’s habit-forming.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[2].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(Don’t tell her the truth.)": {
+    "source": "(Don’t tell her the truth.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[1].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(Everybody reads it.)": {
+    "source": "(Everybody reads it.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-v.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "(Forwarded to the Countess) — I thought you should see this.": {
     "source": "(Forwarded to the Countess) — I thought you should see this.",
     "domain": "story",
@@ -17049,6 +17129,61 @@
     "args": [],
     "notes": [
       "The reply the player sends."
+    ]
+  },
+  "(I still have your coat.)": {
+    "source": "(I still have your coat.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(She asked my name three times.)": {
+    "source": "(She asked my name three times.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-calloway.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(She said you’d ask.)": {
+    "source": "(She said you’d ask.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[2].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(V said you were quick.)": {
+    "source": "(V said you were quick.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[1].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(You were there.)": {
+    "source": "(You were there.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-mornings.replies[1].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "{city} has started to notice me.": {
@@ -17328,7 +17463,10 @@
     "source": "☕ Calloway looks away",
     "domain": "story",
     "refs": [
-      "config/story.ts calloway-after.onArrive[0]"
+      "config/story.ts calloway-after.onArrive[0]",
+      "config/story.ts calloway-after-ruby.onArrive[0]",
+      "config/calls.ts calloway-coffee.choices[0].effects[1]",
+      "config/calls.ts calloway-coffee.choices[1].effects[1]"
     ],
     "args": [],
     "notes": [
@@ -17605,6 +17743,17 @@
       "Email body: their answer to your favor. Placeholders: {city} {hot} {amount} {dueDay}. Keep the line breaks."
     ]
   },
+  "A shy one. Velma never was.": {
+    "source": "A shy one. Velma never was.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.silence.reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}. The player said nothing."
+    ]
+  },
   "A small favour in return": {
     "source": "A small favour in return",
     "domain": "story",
@@ -17742,6 +17891,17 @@
       "Your text message to your wife. You’re keeping up the cover story that you still work in tech."
     ]
   },
+  "Already done. You’re the plumber.": {
+    "source": "Already done. You’re the plumber.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
   "An HR mistake": {
     "source": "An HR mistake",
     "domain": "story",
@@ -17835,6 +17995,17 @@
       "Email body: their answer to your favor. Placeholders: {city} {hot} {amount} {dueDay}. Keep the line breaks."
     ]
   },
+  "As what?": {
+    "source": "As what?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
   "Ask Detective Calloway for help": {
     "source": "Ask Detective Calloway for help",
     "domain": "story",
@@ -17912,6 +18083,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "At the office": {
+    "source": "At the office",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
   "At war": {
     "source": "At war",
     "domain": "story",
@@ -17987,6 +18169,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
+  "Bad breakfast.": {
+    "source": "Bad breakfast.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-mornings.replies[1].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Bad day. Really bad day.": {
@@ -18118,6 +18311,17 @@
     "args": [],
     "notes": [
       "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
+  "Bring it home before it evolves 🧫": {
+    "source": "Bring it home before it evolves 🧫",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[0].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
     ]
   },
   "Bring nothing you can’t explain. — R. Calloway": {
@@ -18263,6 +18467,17 @@
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
     ]
   },
+  "Calloway never touched her coffee. She looked at me like she’d have to draw me later.": {
+    "source": "Calloway never touched her coffee. She looked at me like she’d have to draw me later.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts seen-calloway.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "Calloway said she’d keep my name out of it. She painted it across the front page instead.": {
     "source": "Calloway said she’d keep my name out of it. She painted it across the front page instead.",
     "domain": "story",
@@ -18294,6 +18509,17 @@
     "args": [],
     "notes": [
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "Calloway. I’m at the café, talking to an empty chair.": {
+    "source": "Calloway. I’m at the café, talking to an empty chair.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "Calloway. Relax, this isn’t a raid. Raids don’t call ahead.": {
@@ -18526,6 +18752,28 @@
     "args": [],
     "notes": [
       "Email subject line."
+    ]
+  },
+  "Cold tonight.": {
+    "source": "Cold tonight.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "Come to terms with Detective Calloway": {
+    "source": "Come to terms with Detective Calloway",
+    "domain": "story",
+    "refs": [
+      "config/plot.ts ch1.c1-calloway"
+    ],
+    "args": [],
+    "notes": [
+      "Story objective (a to-do item)."
     ]
   },
   "Companion at Unit 4B": {
@@ -18769,8 +19017,8 @@
       "Email body: their answer to your favor. Placeholders: {city} {hot} {amount} {dueDay}. Keep the line breaks."
     ]
   },
-  "Darling,\n\nYou came to me for a loan. I don't lend, sweetheart. Lending is a business for sharks, and you'll meet one soon enough. I give.\n\nSo: by the time you read this I'll be on a beach with a very large drink, and the business is yours. The lease on Unit 4B, 14 Dockside Row, and Ruby. Be good to her, she's the best I ever had. Make it through your first night and she'll hand you something of mine. Keep it somewhere dry.\n\nI had your name painted on the sign before you'd even said yes. Don't fuss, it's only paint. The salt will have it rusting by spring; in Rustport everything does.\n\nA few things I learned the hard way:\n• Screen every client. The ones who push you to spell out prices are usually wearing a badge.\n• Watch the heat. When the fog comes in low — vice sweeps in the Herald, patrol cars on the corner — close the curtains until it burns off.\n• Pay people what they're worth. Everybody here arrived broken somehow, and the ones you treat well learn to keep time. Unhappy people walk, and they take your secrets with them.\n\nOne more thing. A man called Sorrel may write to you about some money of mine. Be polite to him.\n\nYour mother would have hated all this. She'd also have done it, in your shoes. Kiss {kid} for me, and don't give your wife my love. She'd only ask why I was writing.\n\nWelcome to Rustport. Stay for the weather.\n\nKisses,\nV.": {
-    "source": "Darling,\n\nYou came to me for a loan. I don't lend, sweetheart. Lending is a business for sharks, and you'll meet one soon enough. I give.\n\nSo: by the time you read this I'll be on a beach with a very large drink, and the business is yours. The lease on Unit 4B, 14 Dockside Row, and Ruby. Be good to her, she's the best I ever had. Make it through your first night and she'll hand you something of mine. Keep it somewhere dry.\n\nI had your name painted on the sign before you'd even said yes. Don't fuss, it's only paint. The salt will have it rusting by spring; in Rustport everything does.\n\nA few things I learned the hard way:\n• Screen every client. The ones who push you to spell out prices are usually wearing a badge.\n• Watch the heat. When the fog comes in low — vice sweeps in the Herald, patrol cars on the corner — close the curtains until it burns off.\n• Pay people what they're worth. Everybody here arrived broken somehow, and the ones you treat well learn to keep time. Unhappy people walk, and they take your secrets with them.\n\nOne more thing. A man called Sorrel may write to you about some money of mine. Be polite to him.\n\nYour mother would have hated all this. She'd also have done it, in your shoes. Kiss {kid} for me, and don't give your wife my love. She'd only ask why I was writing.\n\nWelcome to Rustport. Stay for the weather.\n\nKisses,\nV.",
+  "Darling,\n\nYou called me for a loan. I don't lend, sweetheart. Lending is a business for sharks, and you'll meet one soon enough. I give.\n\nSo: by the time you read this I'll be on a beach with a very large drink, and the business is yours. The lease on Unit 4B, 14 Dockside Row, and Ruby. Be good to her, she's the best I ever had. She put in a word for you. Don't ask her why, she'll lie. Make it through your first night and she'll hand you something of mine. Keep it somewhere dry.\n\nI had your name painted on the sign before you'd even said yes. Well, a name. The real one is nobody's business down here. Don't fuss, it's only paint. The salt will have it rusting by spring; in Rustport everything does.\n\nA few things I learned the hard way:\n• Screen every client. The ones who push you to spell out prices are usually wearing a badge.\n• Watch the heat. When the fog comes in low — vice sweeps in the Herald, patrol cars on the corner — close the curtains until it burns off.\n• Pay people what they're worth. Everybody here arrived broken somehow, and the ones you treat well learn to keep time. Unhappy people walk, and they take your secrets with them.\n\nOne more thing. A man called Sorrel may write to you about some money of mine. Be polite to him.\n\nI've never seen your face, darling. Keep it that way. It's the most valuable thing you own.\n\nKiss {kid} for me, and don't give your wife my love. She'd only ask why I was writing.\n\nWelcome to Rustport. Stay for the weather.\n\nKisses,\nV.": {
+    "source": "Darling,\n\nYou called me for a loan. I don't lend, sweetheart. Lending is a business for sharks, and you'll meet one soon enough. I give.\n\nSo: by the time you read this I'll be on a beach with a very large drink, and the business is yours. The lease on Unit 4B, 14 Dockside Row, and Ruby. Be good to her, she's the best I ever had. She put in a word for you. Don't ask her why, she'll lie. Make it through your first night and she'll hand you something of mine. Keep it somewhere dry.\n\nI had your name painted on the sign before you'd even said yes. Well, a name. The real one is nobody's business down here. Don't fuss, it's only paint. The salt will have it rusting by spring; in Rustport everything does.\n\nA few things I learned the hard way:\n• Screen every client. The ones who push you to spell out prices are usually wearing a badge.\n• Watch the heat. When the fog comes in low — vice sweeps in the Herald, patrol cars on the corner — close the curtains until it burns off.\n• Pay people what they're worth. Everybody here arrived broken somehow, and the ones you treat well learn to keep time. Unhappy people walk, and they take your secrets with them.\n\nOne more thing. A man called Sorrel may write to you about some money of mine. Be polite to him.\n\nI've never seen your face, darling. Keep it that way. It's the most valuable thing you own.\n\nKiss {kid} for me, and don't give your wife my love. She'd only ask why I was writing.\n\nWelcome to Rustport. Stay for the weather.\n\nKisses,\nV.",
     "domain": "story",
     "refs": [
       "config/story.ts prologue.body"
@@ -19087,11 +19335,22 @@
     "source": "Don’t reply",
     "domain": "story",
     "refs": [
-      "config/story.ts calloway.replies[2].label"
+      "config/story.ts calloway.replies[4].label"
     ],
     "args": [],
     "notes": [
       "Short reply button (Gmail smart-reply style)."
+    ]
+  },
+  "Don’t save me as Ruby.": {
+    "source": "Don’t save me as Ruby.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Don’t worry about it.": {
@@ -19138,6 +19397,17 @@
       "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
     ]
   },
+  "Down by the docks there’s a name on the sign. It isn’t mine. Starting tonight, it is.": {
+    "source": "Down by the docks there’s a name on the sign. It isn’t mine. Starting tonight, it is.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts intro.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "Down by the docks, I saw your name, painted on steel, half-rusted frame": {
     "source": "Down by the docks, I saw your name, painted on steel, half-rusted frame",
     "domain": "story",
@@ -19147,17 +19417,6 @@
     "args": [],
     "notes": [
       "A line from the game’s theme song, “Welcome to Rustport” (sung in English), shown as an epigraph. Translate it so it still reads like a song lyric, or keep the English."
-    ]
-  },
-  "Down by the docks, my name’s already on the sign. Velma didn’t wait for a yes.": {
-    "source": "Down by the docks, my name’s already on the sign. Velma didn’t wait for a yes.",
-    "domain": "story",
-    "refs": [
-      "config/thoughts.ts intro.lines[0]"
-    ],
-    "args": [],
-    "notes": [
-      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
   "Dr. Abara called. There’s a new treatment — a trial at Lumen General.": {
@@ -19171,6 +19430,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "Dry cleaner’s": {
+    "source": "Dry cleaner’s",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
   "Empire": {
     "source": "Empire",
     "domain": "story",
@@ -19180,6 +19450,17 @@
     "args": [],
     "notes": [
       "A family of endings, a heading in the gallery of endings (e.g. “Empire”)."
+    ]
+  },
+  "Enjoy your breakfast, whoever you are.": {
+    "source": "Enjoy your breakfast, whoever you are.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.choices[0].reply[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "Even out here I hear things, and what I hear is that you're doing well. Good.\n\nNow everyone will cast their nets: Sorrel, the police, the papers. Every net in that harbour is torn somewhere, darling. The trick is knowing where, and never being the bait.\n\nGrow — a second place, a better name — but settle things with Sorrel one way or another before he settles them for you.\n\nV.": {
@@ -19356,17 +19637,6 @@
     "args": [],
     "notes": [
       "Ending title."
-    ]
-  },
-  "Family friend": {
-    "source": "Family friend",
-    "domain": "story",
-    "refs": [
-      "config/relationships.ts velma.bonds[0]"
-    ],
-    "args": [],
-    "notes": [
-      "What this person is to you right now, a few words on a small label (“Creditor”, “Business partner”)."
     ]
   },
   "Fast-track a lease": {
@@ -19654,6 +19924,17 @@
       "What this person is to you right now, a few words on a small label (“Creditor”, “Business partner”)."
     ]
   },
+  "Gave it away": {
+    "source": "Gave it away",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[2].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
   "Get a closed venue reopened": {
     "source": "Get a closed venue reopened",
     "domain": "story",
@@ -19773,6 +20054,18 @@
     "args": [],
     "notes": [
       "Story objective (a to-do item)."
+    ]
+  },
+  "Go to work, boss.": {
+    "source": "Go to work, boss.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-v.replies[0].answer[1]",
+      "config/ruby.ts ruby-v.replies[1].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Goes to Little Anchors Daycare on weekdays, when the money’s there. Waves at every crane from his car seat.": {
@@ -19910,6 +20203,17 @@
       "Name of lasting help from a favor, a few words."
     ]
   },
+  "Ha.": {
+    "source": "Ha.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[1].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "Had an understanding with": {
     "source": "Had an understanding with",
     "domain": "story",
@@ -19919,6 +20223,17 @@
     "args": [],
     "notes": [
       "Short label on an arrow between two people on the relationships map, read “person A → label → person B”. A few words."
+    ]
+  },
+  "Had your coffee. She paid.": {
+    "source": "Had your coffee. She paid.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-calloway.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Half ({half})": {
@@ -20318,6 +20633,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name). You didn’t answer her."
     ]
   },
+  "I called Velma for a loan. She gave me this instead.": {
+    "source": "I called Velma for a loan. She gave me this instead.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts intro.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "I came for the weather. I stayed for the trouble. Now I’m going home.": {
     "source": "I came for the weather. I stayed for the trouble. Now I’m going home.",
     "domain": "story",
@@ -20327,17 +20653,6 @@
     "args": [],
     "notes": [
       "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
-    ]
-  },
-  "I came to her for a loan. She gave me this instead.": {
-    "source": "I came to her for a loan. She gave me this instead.",
-    "domain": "story",
-    "refs": [
-      "config/thoughts.ts intro.lines[1]"
-    ],
-    "args": [],
-    "notes": [
-      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
   "I can let him wait on the step a while. I can’t let him in.": {
@@ -20384,6 +20699,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "I can’t make it. My colleague Ruby will be there at nine.": {
+    "source": "I can’t make it. My colleague Ruby will be there at nine.",
+    "domain": "story",
+    "refs": [
+      "config/story.ts calloway.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "The reply the player sends."
     ]
   },
   "I can’t this time": {
@@ -20452,6 +20778,28 @@
       "Email body. Keep the line breaks and “• ” bullets."
     ]
   },
+  "I don’t do breakfast. Call me at nine instead.": {
+    "source": "I don’t do breakfast. Call me at nine instead.",
+    "domain": "story",
+    "refs": [
+      "config/story.ts calloway.replies[2].text"
+    ],
+    "args": [],
+    "notes": [
+      "The reply the player sends."
+    ]
+  },
+  "I don’t do Rustport House before noon. Anywhere else, any other time.": {
+    "source": "I don’t do Rustport House before noon. Anywhere else, any other time.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-mornings.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "I don’t inform": {
     "source": "I don’t inform",
     "domain": "story",
@@ -20518,6 +20866,17 @@
       "A line of a farewell letter, typed out on screen."
     ]
   },
+  "I gave it to someone who was cold.": {
+    "source": "I gave it to someone who was cold.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[2].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to your wife. You’re keeping up the cover story that you still work in tech."
+    ]
+  },
   "I got lucky with some investments.": {
     "source": "I got lucky with some investments.",
     "domain": "story",
@@ -20549,6 +20908,17 @@
     "args": [],
     "notes": [
       "Your text message to your wife. You’re keeping up the cover story that you still work in tech. Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "I had coffee with your colleague. She told me nothing, very politely, and took two sugars for the road.\n\nSame terms Velma had. Keep it discreet, keep it adult, and keep it off my desk, and my colleagues will find other neighbourhoods to patrol for a while. I'd know her anywhere now. I still wouldn't know you.\n\nOne more thing. Velma kept notes; she was that kind of woman. If any of her papers turn up, they're evidence. Bring them to me, and don't read them.\n\nR.C.": {
+    "source": "I had coffee with your colleague. She told me nothing, very politely, and took two sugars for the road.\n\nSame terms Velma had. Keep it discreet, keep it adult, and keep it off my desk, and my colleagues will find other neighbourhoods to patrol for a while. I'd know her anywhere now. I still wouldn't know you.\n\nOne more thing. Velma kept notes; she was that kind of woman. If any of her papers turn up, they're evidence. Bring them to me, and don't read them.\n\nR.C.",
+    "domain": "story",
+    "refs": [
+      "config/story.ts calloway-after-ruby.body"
+    ],
+    "args": [],
+    "notes": [
+      "Email body. Keep the line breaks and “• ” bullets."
     ]
   },
   "I have four pills left. So… a few days.": {
@@ -20584,6 +20954,17 @@
     "args": [],
     "notes": [
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "I haven’t seen it in weeks.": {
+    "source": "I haven’t seen it in weeks.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
     ]
   },
   "I hear you're sending flowers to the Countess these days, and she's sending them back. Careful — her gifts all come with invoices, and her fog never quite burns off.\n\nStill: you're in the room now. I never was.\n\nV.\n\n(End of the demo story — the business is yours to keep growing.)": {
@@ -20639,6 +21020,17 @@
     "args": [],
     "notes": [
       "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
+    ]
+  },
+  "I liked your shoes.": {
+    "source": "I liked your shoes.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[2].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "I looked at the account. All of it, back to spring.": {
@@ -20729,6 +21121,39 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "I never told Velma I had a son.": {
+    "source": "I never told Velma I had a son.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts velma-knows.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "I owe you one": {
+    "source": "I owe you one",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-calloway.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "I read her letter again.": {
+    "source": "I read her letter again.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts velma-knows.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "I read the Herald on the beach this morning. The Countess, gone in a week. The arrow flew, darling, and nobody stood in its way. You've made Lumen a free city — and made yourself a very visible person.\n\nEnjoy it. And lock your doors. You came for the weather and stayed for the trouble; I'd have done the same.\n\nV.\n\n(End of the demo story — the business is yours to keep growing.)": {
     "source": "I read the Herald on the beach this morning. The Countess, gone in a week. The arrow flew, darling, and nobody stood in its way. You've made Lumen a free city — and made yourself a very visible person.\n\nEnjoy it. And lock your doors. You came for the weather and stayed for the trouble; I'd have done the same.\n\nV.\n\n(End of the demo story — the business is yours to keep growing.)",
     "domain": "story",
@@ -20738,6 +21163,17 @@
     "args": [],
     "notes": [
       "Email body. Keep the line breaks and “• ” bullets."
+    ]
+  },
+  "I said tired.": {
+    "source": "I said tired.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-calloway.replies[1].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "I saw who she was talking to. Here are the names.": {
@@ -20793,6 +21229,28 @@
     "args": [],
     "notes": [
       "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
+    ]
+  },
+  "I told my wife": {
+    "source": "I told my wife",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[2].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "I told my wife I gave it to someone who was cold.": {
+    "source": "I told my wife I gave it to someone who was cold.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[2].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
     ]
   },
   "I took {kid} out of Little Anchors.": {
@@ -21041,6 +21499,17 @@
     "args": [],
     "notes": [
       "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}. The player said nothing."
+    ]
+  },
+  "I’ll take that as a yes.": {
+    "source": "I’ll take that as a yes.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-mornings.noReply.answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets. You didn’t answer her."
     ]
   },
   "I’ll tell him on Monday. He’s going to run in there.": {
@@ -21378,6 +21847,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "It was your only good one, though 😂": {
+    "source": "It was your only good one, though 😂",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[2].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
   "It’s {amount} this month. Can you send it to joint?": {
     "source": "It’s {amount} this month. Can you send it to joint?",
     "domain": "story",
@@ -21505,6 +21985,39 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "It’s at the dry cleaner’s.": {
+    "source": "It’s at the dry cleaner’s.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to your wife. You’re keeping up the cover story that you still work in tech."
+    ]
+  },
+  "It’s at the office. I keep forgetting it.": {
+    "source": "It’s at the office. I keep forgetting it.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to your wife. You’re keeping up the cover story that you still work in tech."
+    ]
+  },
+  "It’s behind the door in 4B. Whenever you want it.": {
+    "source": "It’s behind the door in 4B. Whenever you want it.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.noReply.answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets. You didn’t answer her."
+    ]
+  },
   "It’s Calloway. The fog over Lumen is lifting, and I want to see who’s still standing when it’s gone.": {
     "source": "It’s Calloway. The fog over Lumen is lifting, and I want to see who’s still standing when it’s gone.",
     "domain": "story",
@@ -21591,6 +22104,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "It’s R.": {
+    "source": "It’s R.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "It’s raining. I stole your hoodie. It’s mine now.": {
@@ -21749,6 +22273,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
     ]
   },
+  "Keep it": {
+    "source": "Keep it",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
   "Keep it quiet. Keep it clean. Keep it far away from home.": {
     "source": "Keep it quiet. Keep it clean. Keep it far away from home.",
     "domain": "story",
@@ -21758,6 +22293,17 @@
     "args": [],
     "notes": [
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "Keep it. It’s cold down there.": {
+    "source": "Keep it. It’s cold down there.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
     ]
   },
   "Keep the lasagne dish.": {
@@ -21824,6 +22370,17 @@
     "args": [],
     "notes": [
       "Subtitle: what the main character says on the phone. One short spoken sentence."
+    ]
+  },
+  "Left you the keys": {
+    "source": "Left you the keys",
+    "domain": "story",
+    "refs": [
+      "config/relationships.ts velma.bonds[0]"
+    ],
+    "args": [],
+    "notes": [
+      "What this person is to you right now, a few words on a small label (“Creditor”, “Business partner”)."
     ]
   },
   "Legacy": {
@@ -22032,17 +22589,6 @@
       "Subtitle: what the main character says on the phone. One short spoken sentence."
     ]
   },
-  "Meet Detective Calloway": {
-    "source": "Meet Detective Calloway",
-    "domain": "story",
-    "refs": [
-      "config/plot.ts ch1.c1-calloway"
-    ],
-    "args": [],
-    "notes": [
-      "Story objective (a to-do item)."
-    ]
-  },
   "Meet her": {
     "source": "Meet her",
     "domain": "story",
@@ -22249,6 +22795,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "My landlady.": {
+    "source": "My landlady.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-v.replies[0].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "My refill is ready at the pharmacy.": {
     "source": "My refill is ready at the pharmacy.",
     "domain": "story",
@@ -22280,6 +22837,28 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "My wife keeps asking where it is.": {
+    "source": "My wife keeps asking where it is.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
+  "My wife’s asking": {
+    "source": "My wife’s asking",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
     ]
   },
   "Names, dates, amounts. Half the harbour is in here, and some of the other half.": {
@@ -22650,6 +23229,19 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "Nobody ever reads a text from the plumber.": {
+    "source": "Nobody ever reads a text from the plumber.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[0].answer[1]",
+      "config/ruby.ts ruby-hello.noReply.answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets.",
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets. You didn’t answer her."
+    ]
+  },
   "Nobody knows her real name. Everybody knows her parties.": {
     "source": "Nobody knows her real name. Everybody knows her parties.",
     "domain": "story",
@@ -22700,6 +23292,28 @@
     "args": [],
     "notes": [
       "Short reply button (Gmail smart-reply style)."
+    ]
+  },
+  "Noted": {
+    "source": "Noted",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-mornings.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "Noted. Not there, not then.": {
+    "source": "Noted. Not there, not then.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-mornings.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
     ]
   },
   "NOTICE OF DEFAULT — 14 Gull Lane": {
@@ -22990,6 +23604,17 @@
       "Your text message to your wife. You’re keeping up the cover story that you still work in tech. Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "One rule.": {
+    "source": "One rule.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-mornings.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "Only {amount} came in.": {
     "source": "Only {amount} came in.",
     "domain": "story",
@@ -23001,6 +23626,17 @@
     ],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "Only by phone": {
+    "source": "Only by phone",
+    "domain": "story",
+    "refs": [
+      "config/story.ts calloway.replies[2].label"
+    ],
+    "args": [],
+    "notes": [
+      "Short reply button (Gmail smart-reply style)."
     ]
   },
   "Our nightlife critic is very impressionable, and I may have impressed her. It's in today's edition. I'm fast.\n\nThat was the last free one.\n\nNina": {
@@ -23276,7 +23912,7 @@
     "source": "Please direct any questions to my attorneys at Whitfield & Associates.",
     "domain": "story",
     "refs": [
-      "config/story.ts calloway.replies[1].text"
+      "config/story.ts calloway.replies[3].text"
     ],
     "args": [],
     "notes": [
@@ -23314,6 +23950,17 @@
     "args": [],
     "notes": [
       "A line of a farewell letter, typed out on screen."
+    ]
+  },
+  "Plumbing.": {
+    "source": "Plumbing.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[0].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Police tip-off": {
@@ -23404,6 +24051,17 @@
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
     ]
   },
+  "Put me down as Plumbing.": {
+    "source": "Put me down as Plumbing.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.noReply.answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets. You didn’t answer her."
+    ]
+  },
   "Quarterly bonus": {
     "source": "Quarterly bonus",
     "domain": "story",
@@ -23436,6 +24094,14 @@
     "notes": [
       "Email subject line."
     ]
+  },
+  "Ran the business for twenty years, then “retired” to a beach. You’ve only ever heard her voice. Still knows everyone.": {
+    "source": "Ran the business for twenty years, then “retired” to a beach. You’ve only ever heard her voice. Still knows everyone.",
+    "domain": "story",
+    "refs": [
+      "config/plot.ts characters.velma.blurb"
+    ],
+    "args": []
   },
   "Re: A favour": {
     "source": "Re: A favour",
@@ -23519,7 +24185,8 @@
     "source": "Re: Coffee?",
     "domain": "story",
     "refs": [
-      "config/story.ts calloway-after.subject"
+      "config/story.ts calloway-after.subject",
+      "config/story.ts calloway-after-ruby.subject"
     ],
     "args": [],
     "notes": [
@@ -23831,6 +24498,50 @@
       "Email body. Keep the line breaks and “• ” bullets."
     ]
   },
+  "Same terms": {
+    "source": "Same terms",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.choices[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Button for what to say on the phone: two to five words. The player has a few seconds to choose."
+    ]
+  },
+  "Same terms Velma had. Keep it discreet, keep it adult, and keep it off my desk.": {
+    "source": "Same terms Velma had. Keep it discreet, keep it adult, and keep it off my desk.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
+  "Same terms. You won’t know I’m here.": {
+    "source": "Same terms. You won’t know I’m here.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.choices[0].say"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: what the main character says on the phone. One short spoken sentence."
+    ]
+  },
+  "Save me as Plumbing.": {
+    "source": "Save me as Plumbing.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[2].answer[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "Saw the money in joint already 🥹": {
     "source": "Saw the money in joint already 🥹",
     "domain": "story",
@@ -23912,6 +24623,17 @@
   },
   "Send her to my lawyers": {
     "source": "Send her to my lawyers",
+    "domain": "story",
+    "refs": [
+      "config/story.ts calloway.replies[3].label"
+    ],
+    "args": [],
+    "notes": [
+      "Short reply button (Gmail smart-reply style)."
+    ]
+  },
+  "Send Ruby": {
+    "source": "Send Ruby",
     "domain": "story",
     "refs": [
       "config/story.ts calloway.replies[1].label"
@@ -24159,6 +24881,17 @@
     ],
     "notes": [
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
+    ]
+  },
+  "She kept notes, your Velma. If any of her papers turn up, they come to me. Unread.": {
+    "source": "She kept notes, your Velma. If any of her papers turn up, they come to me. Unread.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.lines[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "She kept the house, the car and the good knives. She sends a card at Christmas, signed with her maiden name.": {
@@ -24439,6 +25172,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "So you read it.": {
+    "source": "So you read it.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-v.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Sold. Signed. Done. I’m going home.": {
@@ -25043,6 +25787,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "Thank you. I owe you one.": {
+    "source": "Thank you. I owe you one.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-calloway.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
   "Thank you. I’m scared. But thank you.": {
     "source": "Thank you. I’m scared. But thank you.",
     "domain": "story",
@@ -25074,6 +25829,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "Thanks for not asking.": {
+    "source": "Thanks for not asking.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-mornings.replies[0].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Thanks, but I prefer to stay out of the papers.": {
@@ -25164,6 +25930,28 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "That’s the man I married ❤️": {
+    "source": "That’s the man I married ❤️",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[2].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
+  "That’s the part I don’t like.": {
+    "source": "That’s the part I don’t like.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.choices[0].reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "That’s the problem.": {
     "source": "That’s the problem.",
     "domain": "story",
@@ -25184,6 +25972,28 @@
     "args": [],
     "notes": [
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "That’s the truth.": {
+    "source": "That’s the truth.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[2].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "That’s what you said last time.": {
+    "source": "That’s what you said last time.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[0].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "That’s worse.": {
@@ -25217,6 +26027,17 @@
     "args": [],
     "notes": [
       "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
+    ]
+  },
+  "The boring part. Somebody’s two hundred a month.": {
+    "source": "The boring part. Somebody’s two hundred a month.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-v.replies[1].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "The buyer didn’t ask questions. Good buyers never do.": {
@@ -25494,6 +26315,17 @@
       "Email subject line."
     ]
   },
+  "The kind I’m asking about only once.": {
+    "source": "The kind I’m asking about only once.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.choices[1].reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "The last train leaves at 11:52. One bag. {cash}. No forwarding address.": {
     "source": "The last train leaves at 11:52. One bag. {cash}. No forwarding address.",
     "domain": "story",
@@ -25632,6 +26464,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "The plumber": {
+    "source": "The plumber",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
     ]
   },
   "The plumber says {amount} for a new one.": {
@@ -25823,6 +26666,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "Then tell her the truth.": {
+    "source": "Then tell her the truth.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-coat.replies[1].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Then why is there a notice on the door?": {
@@ -26239,6 +27093,17 @@
       "Email body. Keep the line breaks and “• ” bullets."
     ]
   },
+  "Two. It was nine in the morning.": {
+    "source": "Two. It was nine in the morning.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-calloway.replies[0].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "Ugh. Ok. I’ll ask daycare to wait.": {
     "source": "Ugh. Ok. I’ll ask daycare to wait.",
     "domain": "story",
@@ -26452,6 +27317,17 @@
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
+  "Velma says you put in a word for me. Why?": {
+    "source": "Velma says you put in a word for me. Why?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[2].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
   "Velma sends a postcard from a beach that isn’t on any map. It says only: “Stay for the weather.”": {
     "source": "Velma sends a postcard from a beach that isn’t on any map. It says only: “Stay for the weather.”",
     "domain": "story",
@@ -26461,6 +27337,17 @@
     "args": [],
     "notes": [
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
+    ]
+  },
+  "Velma told me to keep my face to myself. That lasted four days.": {
+    "source": "Velma told me to keep my face to myself. That lasted four days.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts seen-calloway.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
   "Velma used to say death knocks twice in Rustport before he lets himself in.": {
@@ -26507,8 +27394,8 @@
       "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
     ]
   },
-  "Velma’s best, by Velma’s own account. Knows the regulars, the back stairs and more than she lets on.": {
-    "source": "Velma’s best, by Velma’s own account. Knows the regulars, the back stairs and more than she lets on.",
+  "Velma’s best, by Velma’s own account. Put in a word for you, and changes the subject when you ask why. Knows the regulars, the back stairs and more than she lets on.": {
+    "source": "Velma’s best, by Velma’s own account. Put in a word for you, and changes the subject when you ask why. Knows the regulars, the back stairs and more than she lets on.",
     "domain": "story",
     "refs": [
       "config/plot.ts characters.ruby.blurb"
@@ -26704,6 +27591,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "We have a dry cleaner? 🤨": {
+    "source": "We have a dry cleaner? 🤨",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.replies[1].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
   "We haven't received this month's payment for 14 Gull Lane.\n\nAmount now due: {amount} (including a late fee of {fee})\nPlease pay by the end of Day {dueDay} to bring your loan up to date.\n\nIf you're having trouble making payments, don't wait. Our homeowner support line is open every day: 1-800-555-0142.": {
     "source": "We haven't received this month's payment for 14 Gull Lane.\n\nAmount now due: {amount} (including a late fee of {fee})\nPlease pay by the end of Day {dueDay} to bring your loan up to date.\n\nIf you're having trouble making payments, don't wait. Our homeowner support line is open every day: 1-800-555-0142.",
     "domain": "story",
@@ -26794,6 +27692,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name). You didn’t answer her."
     ]
   },
+  "Wear a scarf at least.": {
+    "source": "Wear a scarf at least.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.noReply.answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). You didn’t answer her."
+    ]
+  },
   "Welcome to Business Advantage Checking": {
     "source": "Welcome to Business Advantage Checking",
     "domain": "story",
@@ -26816,6 +27725,39 @@
       "Email body. Keep the line breaks and “• ” bullets."
     ]
   },
+  "What did she want to know?": {
+    "source": "What did she want to know?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-calloway.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
+  "What did she want?": {
+    "source": "What did she want?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-calloway.replies[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "What do I save you as?": {
+    "source": "What do I save you as?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
   "What is this?": {
     "source": "What is this?",
     "domain": "story",
@@ -26825,6 +27767,61 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "What papers would those be?": {
+    "source": "What papers would those be?",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.choices[1].say"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: what the main character says on the phone. One short spoken sentence."
+    ]
+  },
+  "What papers?": {
+    "source": "What papers?",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-coffee.choices[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Button for what to say on the phone: two to five words. The player has a few seconds to choose."
+    ]
+  },
+  "What was V to you?": {
+    "source": "What was V to you?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-v.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "What was Velma to you?": {
+    "source": "What was Velma to you?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-v.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
+  "What you look like.": {
+    "source": "What you look like.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-calloway.replies[1].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Whatever you said to HR, thank you.": {
@@ -26895,6 +27892,28 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "Where’s your grey coat? It’s freezing out there 🥶": {
+    "source": "Where’s your grey coat? It’s freezing out there 🥶",
+    "domain": "story",
+    "refs": [
+      "config/home.ts coat.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
+  "Which part did you read?": {
+    "source": "Which part did you read?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-v.replies[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
   "Who is Ruby?": {
     "source": "Who is Ruby?",
     "domain": "story",
@@ -26926,6 +27945,30 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
+  "Why me?": {
+    "source": "Why me?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-hello.replies[2].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "Why not?": {
+    "source": "Why not?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-mornings.replies[1].label",
+      "config/ruby.ts ruby-mornings.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words.",
+      "Your text message to Ruby, who works for you: short and dry too."
     ]
   },
   "Why would {company} cancel your insurance??": {
@@ -27094,6 +28137,17 @@
       "Line in the Casebook’s “Story so far”."
     ]
   },
+  "You agreed to have coffee with Detective Calloway, in person.": {
+    "source": "You agreed to have coffee with Detective Calloway, in person.",
+    "domain": "story",
+    "refs": [
+      "config/story.ts calloway.replies[0].effects[4]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
+    ]
+  },
   "You agreed to help Calloway build a case against the Countess.": {
     "source": "You agreed to help Calloway build a case against the Countess.",
     "domain": "story",
@@ -27170,6 +28224,14 @@
     "notes": [
       "Line in the Casebook’s “Story so far”."
     ]
+  },
+  "You called Velma Rousseau for a loan. She gave you her business instead: one apartment down by the docks, one companion, a name for you already painted on the sign. Then she left for a beach, and left you everything else.": {
+    "source": "You called Velma Rousseau for a loan. She gave you her business instead: one apartment down by the docks, one companion, a name for you already painted on the sign. Then she left for a beach, and left you everything else.",
+    "domain": "story",
+    "refs": [
+      "config/plot.ts ch1.blurb"
+    ],
+    "args": []
   },
   "You chose this": {
     "source": "You chose this",
@@ -27334,7 +28396,7 @@
     "source": "You had coffee with Detective Calloway. She seemed relieved, and asked twice whether Velma had left you any papers.",
     "domain": "story",
     "refs": [
-      "config/story.ts calloway.replies[0].effects[3]"
+      "config/thoughts.ts seen-calloway.onPlay[0]"
     ],
     "args": [],
     "notes": [
@@ -27356,7 +28418,7 @@
     "source": "You ignored Detective Calloway. She noticed.",
     "domain": "story",
     "refs": [
-      "config/story.ts calloway.replies[2].effects[3]"
+      "config/story.ts calloway.replies[4].effects[3]"
     ],
     "args": [],
     "notes": [
@@ -27618,6 +28680,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "You said you read some of it. Which part?": {
+    "source": "You said you read some of it. Which part?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-v.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
   "You said you’d be home by nine": {
     "source": "You said you’d be home by nine",
     "domain": "story",
@@ -27633,7 +28706,18 @@
     "source": "You sent Detective Calloway to your lawyers.",
     "domain": "story",
     "refs": [
-      "config/story.ts calloway.replies[1].effects[3]"
+      "config/story.ts calloway.replies[3].effects[3]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
+    ]
+  },
+  "You sent Ruby to have coffee with Detective Calloway in your place.": {
+    "source": "You sent Ruby to have coffee with Detective Calloway in your place.",
+    "domain": "story",
+    "refs": [
+      "config/story.ts calloway.replies[1].effects[5]"
     ],
     "args": [],
     "notes": [
@@ -27695,6 +28779,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "You told Detective Calloway you’d talk, but only on the phone.": {
+    "source": "You told Detective Calloway you’d talk, but only on the phone.",
+    "domain": "story",
+    "refs": [
+      "config/story.ts calloway.replies[2].effects[4]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
     ]
   },
   "You told her everything at the kitchen table. She listened to all of it, poured two glasses and said: “Bring the ledger home. Your bookkeeping is a disgrace.”": {
@@ -27819,14 +28914,6 @@
     "notes": [
       "Line in the Casebook’s “Story so far”."
     ]
-  },
-  "You went to Velma Rousseau for a loan. She gave you her business instead: one apartment down by the docks, one companion, your name already painted on the sign. Then she left for a beach, and left you everything else.": {
-    "source": "You went to Velma Rousseau for a loan. She gave you her business instead: one apartment down by the docks, one companion, your name already painted on the sign. Then she left for a beach, and left you everything else.",
-    "domain": "story",
-    "refs": [
-      "config/plot.ts ch1.blurb"
-    ],
-    "args": []
   },
   "You wiped everything, left the keys on the desk and took the last train out with what you could carry. No goodbyes, no forwarding address, no ledger with your name in it.": {
     "source": "You wiped everything, left the keys on the desk and took the last train out with what you could carry. No goodbyes, no forwarding address, no ledger with your name in it.",
@@ -28099,14 +29186,6 @@
       "Email subject line of a household bill or a notice about one."
     ]
   },
-  "Your mother’s oldest friend. Ran the business for twenty years, then “retired” to a beach. Still knows everyone.": {
-    "source": "Your mother’s oldest friend. Ran the business for twenty years, then “retired” to a beach. Still knows everyone.",
-    "domain": "story",
-    "refs": [
-      "config/plot.ts characters.velma.blurb"
-    ],
-    "args": []
-  },
   "Your name keeps coming up in my squad room. The arrow’s already flown; I’m deciding who stands in its way.": {
     "source": "Your name keeps coming up in my squad room. The arrow’s already flown; I’m deciding who stands in its way.",
     "domain": "story",
@@ -28184,8 +29263,8 @@
       "A text message on a phone nobody answers anymore."
     ]
   },
-  "Your predecessor · an old family friend": {
-    "source": "Your predecessor · an old family friend",
+  "Your predecessor": {
+    "source": "Your predecessor",
     "domain": "story",
     "refs": [
       "config/plot.ts characters.velma.role"
@@ -44961,7 +46040,7 @@
     "source": "🪟 Someone smashed the windows at {venue}. Cleanliness −{n}.",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:163"
+      "src/sim/plot.ts:164"
     ],
     "args": [
       "n",
@@ -45240,7 +46319,7 @@
     "source": "At the Crossroads: {choice}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:305"
+      "src/sim/plot.ts:312"
     ],
     "args": [
       "choice"
@@ -45390,8 +46469,8 @@
     "source": "Chapter {n} — {title}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:239",
-      "src/sim/plot.ts:250"
+      "src/sim/plot.ts:246",
+      "src/sim/plot.ts:257"
     ],
     "args": [
       "n",
@@ -45507,7 +46586,7 @@
     "source": "Ending — {title}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:266"
+      "src/sim/plot.ts:273"
     ],
     "args": [
       "title"
@@ -45554,8 +46633,8 @@
     "domain": "sim",
     "refs": [
       "src/sim/report.ts:12",
-      "src/ui/apps/relations.ts:502",
-      "src/ui/apps/relations.ts:542",
+      "src/ui/apps/relations.ts:507",
+      "src/ui/apps/relations.ts:547",
       "ui/help/content.ts relations section"
     ],
     "args": [],
@@ -45874,7 +46953,7 @@
     "source": "Objective complete: {objective}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:370"
+      "src/sim/plot.ts:377"
     ],
     "args": [
       "objective"
@@ -45884,7 +46963,7 @@
     "source": "Objective failed: {objective}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:370"
+      "src/sim/plot.ts:377"
     ],
     "args": [
       "objective"
@@ -46042,7 +47121,7 @@
     "source": "She isn’t waiting for an answer.",
     "domain": "sim",
     "refs": [
-      "src/sim/home.ts:138"
+      "src/sim/home.ts:185"
     ],
     "args": []
   },
@@ -46166,7 +47245,7 @@
     "source": "That way out isn’t open to you.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:867"
+      "src/sim/game.ts:872"
     ],
     "args": []
   },
@@ -46190,7 +47269,7 @@
     "source": "The business account can’t cover that: you have {amount}.",
     "domain": "sim",
     "refs": [
-      "src/sim/home.ts:145"
+      "src/sim/home.ts:192"
     ],
     "args": [
       "amount"
@@ -46200,7 +47279,7 @@
     "source": "The Crossroads",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:379",
+      "src/sim/plot.ts:386",
       "src/ui/apps/casebook.ts:90",
       "src/ui/crossroads.ts:34",
       "ui/help/content.ts casebook.crossroads.title"
@@ -46332,7 +47411,7 @@
     "source": "Unknown reply.",
     "domain": "sim",
     "refs": [
-      "src/sim/home.ts:140",
+      "src/sim/home.ts:187",
       "src/sim/mail.ts:160"
     ],
     "args": []

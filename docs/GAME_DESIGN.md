@@ -253,7 +253,7 @@ Story email fields:
 
 Effects: cash, reputation, heat, demand/police/price multipliers, flags, trust, a Casebook
 journal line, schedule another email, vandalise a venue, publish a Herald article, withdraw a
-payment request, start a wife beat (`text`), play one of your thoughts (`think`), phone you (`call`), meet someone
+payment request, start a beat in your wife's chat or Ruby's (`text`), play one of your thoughts (`think`), phone you (`call`), meet someone
 (`meet` — they join the Relationships map), and the help favors give: a few days of `perk`
 (police tip-off, guards, a cheap lease), `reopen` police-closed venues, `endMods` (end a
 crackdown), `clients` (genuine clients get in touch at once). Effects with a `city` take a city id,
@@ -285,11 +285,12 @@ yes, and signs off “Stay for the weather”.
 | Pre-chorus 3 — death knocks twice, we let him wait; another borrowed night | Two warning thoughts (“the first knock”, “the second knock”) before Busted; Sorrel calls twice before the pier; every ending's last night |
 | Chorus — stay for the weather, stay for the trouble; lose your way here, you'll find me double | The double life: “two of me”, the second phone, the wife's codas |
 
-1. *Your Name on Steel* (real) — you went to Velma, your mother's oldest friend, for a loan, and she
-   gave you the business instead. Answer her letter, serve your first client, get Velma's book from
+1. *Your Name on Steel* (real) — you called Velma Rousseau, whom you've never met, for a loan, and she
+   gave you the business instead, because Ruby put in a word for you. Answer her letter, serve your first client, get Velma's book from
    Ruby after that first night (her email) and go through it, deal with Sorrel's $1,500 (“this
-   month's interest on Madame Rousseau's account”: pay or don't), optionally meet Detective Calloway
-   (snub her or lawyer up and that objective fails). The chapter ends on the torn pages 41–48: found
+   month's interest on Madame Rousseau's account”: pay or don't), optionally come to terms with
+   Detective Calloway: go yourself, send Ruby or only talk on the phone (snub her or lawyer up and
+   that objective fails). Ruby texts you too, and your wife wonders where your coat went. The chapter ends on the torn pages 41–48: found
    when Calloway asks for Velma's “notes”, or else on the evening of Day 4.
 2. *Torn Nets* — run two venues, reach 40 reputation, settle Sorrel for good (partner with him, pay
    him off, go to Calloway if she trusts you, or let it turn into a feud), optionally give the Herald
@@ -390,6 +391,24 @@ awake (07:00–23:00) about home and her day, and she believes you still work at
   phone's badge. They never appear in the Event Viewer — it's your private phone.
 - Checked by `npm run test:home`.
 
+### Ruby's chat (`config/ruby.ts`, `sim/chats.ts`)
+
+Ruby has a chat of her own, pinned next to your wife's once she has written: **R.** at first, then
+**R. Plumbing 🔧**, the cover name she gives you. Same engine as your wife's chat (`sim/home.ts` runs
+both; her thread is `state.chats.ruby`), with these differences:
+
+- She's up from 11:00 to 04:00, never texts while she's with a client or in a cell, and waits 6 hours
+  for an answer. No small talk and no money: every conversation is written.
+- If she quits or is let go, the thread stays but nothing more arrives.
+- Beat ids are shared by both chats, so `{ texted }`, `{ answered }` and the `text` effect work for
+  her without saying whose beat it is. To add someone else: a config like `config/ruby.ts`, their id
+  in `ChatId` and `CHAT_IDS`, and their name and colour in `ui/apps/phone.ts`.
+
+**Who has seen your face.** A hidden side line: only Ruby and your wife know what you look like. When
+someone wants to meet you, going yourself earns the most trust but sets `seen-<who>` for good;
+sending Ruby costs some of hers; the phone earns the least. The game never points this out (no
+objective, no meter). So far only Calloway's coffee uses it (docs/STORY_RUSTPORT.md, section 1b).
+
 ## The family's money (`config/family.ts`, `sim/family.ts`)
 
 Why the money can't all go into the business. You lost the job at Nimbus Labs three months before
@@ -463,7 +482,9 @@ story goes. The current content is written for the demo story.
 - **Ties** are dashed arrows between two other people ("Velma → owed money to → Sorrel"), shown
   once you know both and the tie's condition holds; their colour says how they get on.
 - **Profile:** click someone for their role, trust meter, when you met, their connections, and your
-  history together (every story email with what you answered or paid; the wife's chat).
+  history together (every story email with what you answered or paid; your wife's chat and Ruby's).
+- **Faces:** everyone is drawn as initials until you know what they look like. Ruby is the first with a
+  portrait (`ui/portraits.ts`, 256×256 webp).
 - **News:** a toast when you meet someone or learn a connection, "New" marks on the map, and a dot
   on the app icon until you've looked. Old saves catch up quietly from the mailbox and the chat.
 - The Casebook's People page lists the same people; the story map counts the map's labels as

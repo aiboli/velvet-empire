@@ -1206,8 +1206,9 @@
   margin-top: 1px;
 }
 
-/* ------------------------------------------------------------ Home: the pinned chat with your wife */
-.ios-av.wife {
+/* ------------------------------------------------------------ The pinned chats with your wife and Ruby */
+.ios-av.wife,
+.ios-av.ruby {
   background: linear-gradient(180deg, hsl(var(--h) 80% 72%), hsl(var(--h) 62% 52%));
 }
 .ios-av.hero {

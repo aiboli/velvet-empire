@@ -13,14 +13,18 @@
 |---|---|---|
 | 主线脊柱 | Velma 的小黑本：她没有退休，是跑了；留下的不只是生意，还有本子和本子里的所有旧账 | ✔ 已定（2026-12-14） |
 | 范围 | Rustport 是一个完整的故事，三章 + Crossroads | ✔ 已定 |
-| 主角和 Velma | 她是主角母亲的老朋友，看着他长大，叫她 “Aunt Velma”。他丢了 Nimbus 的工作后去找她借钱，她给了他这门生意 | 暂定 |
+| 主角怎么入行 | 因为 Ruby：她宿醉时和客人起了冲突，他恰好路过帮了她。Velma 看在 Ruby 的份上把店和人脉给了他。**取代**“Velma 是他母亲的老朋友” | ✔ 已定（2026-12-16） |
+| Ruby 和 Velma | 对玩家一直是谜；我们的底牌是**亏欠**（Velma 当线人时交出去的第一个名字是 Ruby 的亲人）。见第 1a 节 | ✔ 已定（2026-12-16） |
+| 没人见过你 | 开局时见过主角真人的只有 **Ruby 和妻子**。隐藏支线：做地下生意的同时，别让业务网、关系网里的人见到真人，免得穿帮或引火上身。见第 1b 节 | ✔ 已定（2026-12-16） |
+| 怎么让玩家知道 | 一开始不说，全部通过和 Ruby 的短信、剧情和邮件慢慢知道 | ✔ 已定（2026-12-16） |
 | 篇幅 | 一个账单月：第 1–28 天左右。高潮正好撞上房贷的违约通知（第 26 天到期） | 暂定 |
 | Lumen 和 Countess | 先从主线里拿出来，停在本子里一个缩写 “C.” 上，留作以后的章节。Lumen 照常可以解锁、经营 | 暂定 |
 
 ## 1. 故事的底
 
 主角是 Nimbus Labs 的前工程师。三个月前被裁，妻子不知道；她身体不好，儿子 Theo 两岁，房子在
-Harbor Hill 的 14 Gull Lane，背着房贷。积蓄见底时，他去找 Velma 借钱。
+Harbor Hill 的 14 Gull Lane，背着房贷。积蓄见底时，他打了 Ruby 给他的号码，向 Velma 借钱。他们只通过电话，
+Velma 从没见过他。
 
 Velma 不借钱（“I don't lend, darling. Ask Sorrel how lending ends.”）。她把生意给了他：Unit 4B、Ruby，
 招牌上已经刷好他的名字。然后她就“去了海边”。
@@ -34,7 +38,7 @@ Velma 不借钱（“I don't lend, darling. Ask Sorrel how lending ends.”）�
 - **债比看上去大。** Velma 欠 Sorrel 的本金是 $40,000，抵押物就是这门生意，而生意现在在主角名下。
   第一章的 $1,500 只是这个月的利息。
 - **第 41–48 页被撕掉了。** 那几页记的是 Calloway 六年里从 Sorrel 那里收的信封。Calloway 一直两头吃。
-  Velma 撕下这几页当自己的保命符，走之前留给了 Ruby：“交给配得上这地方的人。”
+  Velma 撕下这几页，走之前留给了 Ruby：“交给配得上这地方的人。”（真正的原因见第 1a 节。）
 - **Velma 根本没离开 Rustport。** 她躲在 Saltmarsh 的渔船上，等钱和机会真正走掉。
 
 所以每个人都想要这本子，原因各不相同：
@@ -45,10 +49,123 @@ Velma 不借钱（“I don't lend, darling. Ask Sorrel how lending ends.”）�
 | Calloway | 本子是她的案子（Velma 跑了，证人没了） | 第 41–48 页 |
 | Nina | 十年一遇的新闻：“The Rustport Ledger” | 什么都不怕，这是她的问题 |
 | Purdy | 他那一页消失 | 他那一页上报纸 |
-| Ruby | 弄清楚你配不配得上这地方 | 变成下一个被留下的人 |
+| Ruby | 用第 41–48 页救她哥哥；弄清楚你是不是那个能托付的人 | 她报了你的名字，结果害了你 |
 
-**Velma 为什么选他，两个答案同时成立：** 她爱这个孩子，他有难，她拉他一把；他也是个干干净净、谁都不认识
-的人，正好接住本子，把所有的网都引到自己身上，让她脱身。她救了他，也把他放在了她原来站的位置上。
+**Velma 为什么选他，两个答案同时成立：** Ruby 替他说了话，而 Velma 欠 Ruby 的，什么都肯答应；他也是个干干净净、
+谁都没见过的人，正好接住本子，把所有的网都引到自己身上，让她脱身。
+
+**Ruby 为什么报他的名字，也是两个答案：** 她在报恩，给一个走投无路的人一条路；她也在找替身，因为 Velma 本来要把店
+给她，而她知道接手的人会被所有人盯上。
+
+## 1a. Ruby 和 Velma
+
+✔ 整节已定（2026-12-16）。
+
+### Ruby
+
+27 岁，22 岁入行。之前卖过船票、当过夜班酒保、做过酒店总机，看鞋就知道客人是什么人。说话短、干，真话放在
+括号里（*I didn't read it. (I read some of it.)*）。和 Velma 一样只用一个字母签名：V. 和 R.。那天早上之后再没喝过酒，
+从不提，让玩家自己发现。在主角手机里存成 “R. Plumbing”，和妻子的对话紧挨着。
+
+**长相**（原型图，2026-12-16）：深棕色乱发，左脸颊一颗痣，金色圆耳环，黑色皮颈圈，锈红色夹克，肩上和背后都印着船锚。她是
+**第一个有脸的角色**：头像只放在关系图里（`src/ui/portraits.ts`），手机里仍是一个字母，因为那是化名。原型图上写的是
+“薇拉 Vera，24 岁”，游戏里沿用 Ruby、27 岁；图里举着酒杯的那张是那天早上之前的她。
+
+### 六年前：四十台收音机
+
+- Ruby 的哥哥 **Danny Tierney** 在 Pier Nine 上夜班。Sorrel 的小儿子 **Silvio** 带人撬了仓库，搬走四十台收音机，
+  打伤了一个看守。
+- Calloway 那时正盯着 Velma。Velma 要自保，交出了她的**第一个名字：Danny**。这就是她们的 “understanding” 的开头。
+- Calloway 其实查到了 Silvio。Sorrel 送来**第一个信封**，案子就停在 Danny 身上：八年。
+- 所以**第 41 页第一行的日期，就是 Danny 被捕的那天**。这八页能证明案子是买下来的，能救他出来。
+- 一年后，Velma 找到在轮渡口卖票的 Ruby，给了她住处和工作，从没说过为什么。本子里每个月有一行没有解释的账：
+  *D. — upriver — $200*。
+- 城里那张旧告示 “Found: forty radios”（`config/bills.ts` `radios`）就是这桩案子。现成的伏笔。
+
+### 那天早上（第 1 天之前约六周）
+
+主角丢了工作，每天仍穿着西装假装上班，在 Rustport House 的大堂里耗时间。早上九点，宿醉的 Ruby 被一个客人拽着不放。
+他没有上前，而是拿起大堂的内线电话，让前台找那位先生：*Your father's on the line.*（*Anyone in a suit that expensive
+has a father to be scared of.*）客人脸一白，去接电话，只听见一句 *He's on his way over.*，线就断了。他走得很快。Ruby 回头，看见角落里一个陌生人放下听筒。
+
+**除了 Ruby，没人知道是谁帮的忙。** 他靠一通电话就把麻烦变没了，人根本没露面。这正是后来整个生意的做法，也是
+Velma 愿意听 Ruby 的原因。他把外套披给她，口袋里有他的 Nimbus 名片；她把 Velma 的号码给了他：*If you ever need anything.*
+
+这件事有两个版本，分两次给：
+
+1. **第一版**（凌晨四点的短信）：她喝多了，客人不让她走。
+2. **第二版**（拿到缺页以后）：客人是 Silvio，所以“你父亲找你”才那么管用。他没认出她，却吹起当年有个傻子替他坐牢。她前一晚喝酒，是因为那天是
+   Danny 被捕六周年。
+
+### 谁知道什么
+
+| | 那天早上 | 是她报的名字 | 缺页能救 Danny | **是 Velma 交出了 Danny** | 是爱还是还债 |
+|---|---|---|---|---|---|
+| 主角 | 一直知道，只用“那天早上”带过 | 第二章末 | 第三章 | **第三章，从 Calloway 嘴里** | 不知道 |
+| Ruby | 知道 | 知道 | 读过那几页就知道 | **不知道**：她以为 Velma 是救她的人。本子里 *D.* 那一行让她起过疑心，她没敢往下想 | 不知道 |
+| Velma | 知道 | 知道 | 知道，所以才留给她 | 知道，只说了一半：给了证据，没说是谁害的 | 不肯说 |
+
+**核心困境：** 最后知道真相的是玩家，不是 Ruby。告诉她，还是像 Velma 一样替她决定什么该知道？他对妻子已经在这么做了。
+
+### 误导和真线索
+
+玩家应该先猜“母女”，再一步步发现不是。
+
+| 指向“母女”（故意放的） | 指向“亏欠”（真的） |
+|---|---|
+| 两个人都用一个字母签名，都只带一个包走 | 本子里每月的 *D. — upriver — $200* |
+| V 的信：*Be good to her, she's the best I ever had.* | “Found: forty radios” 的旧告示 |
+| 问她 V 是谁，每次答案不同：*My landlady.* / *My boss.* / *My mother. (Kidding.)* | 4B 收到一封盖着监狱邮戳、寄给 “Miss R. Tierney” 的信 |
+| 走的那天夜里，V 只让 Ruby 一个人送 | Nina 翻出的旧剪报：*PIER NINE MAN GETS EIGHT YEARS* |
+
+## 1b. 没人见过你
+
+开局时，整座城里见过他真人的只有两个女人：一个在家里，一个在 4B。两段对话在手机里紧挨着。其他人只认识招牌上的名字，
+那是 Velma 替他起的，不是真名。✔ 整节已定（2026-12-16）。
+
+**Velma 的第一条规矩**（`prologue`）：*I've never seen your face, darling. Keep it that way. It's the most valuable thing
+you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条，直到第一次露脸付出代价才明白。
+
+### 每次有人要见你
+
+| 做法 | 好处 | 代价 |
+|---|---|---|
+| **亲自去** | 信任涨得最多，条件最好 | 这个人从此认得你：设 `seen-<人物>`，永远收不回 |
+| **让 Ruby 去** | 你不露脸，事也办成了 | 对方记住的是 Ruby。她的信任每次 −，以后出事先找她 |
+| **只打电话** | 谁都不露脸 | 信任涨得慢，有的条件拿不到 |
+
+第二种才是这条支线的核心：**你的脸没人见过，是因为 Ruby 的脸谁都见过。** 她报了你的名字，让你替她站在前面；你每次
+派她去，就又把她推了回来。
+
+### 谁可能见到你
+
+| 谁 | 什么时候 | 见过你 | 没见过你 |
+|---|---|---|---|
+| Calloway | 第 3 天的咖啡（`calloway`，已有） | 她能指认你。Fall Guy 里那句 *When the case needed a face, she gave them yours* 才成立 | 她手里只有一个名字，案子要靠别人的脸：Ruby 的 |
+| Nina | 采访（`herald-interview`，已有） | 报上有照片，妻子会看到 | 报上写 *a voice on the telephone*，城里更好奇 |
+| Sorrel | 合伙的晚饭；星期五的 Pier Nine | 最后通牒是 *Or we discuss Gull Lane* | 他查不到你住哪，改成 *Or we discuss Miss Tierney* |
+| Purdy | 他想当面买走那一页 | 在 Theo 的托儿所活动上，他会认出你 | 他一直不知道你是谁，所以一直怕 |
+| Velma | 第三章，送钱到船上 | *So that's what you look like.* 她第一次也是最后一次见你 | 她到最后也没见过自己选的人 |
+
+新招的员工和客人不算：都通过手机联系，接待客人的是员工。
+
+### 两个世界靠近的时候
+
+- **外套**（妻子短信，新，第 2–4 天）：*Where's your grey coat? It's freezing.* 玩家要撒谎。过几天 Ruby 说外套在她那儿，
+  两条线第一次对上。
+- **托儿所门口的人**（`pickup-man`）：他不知道你长什么样，所以他问妻子：*He asked if I had a photo of you.*
+- **声音**：Silvio 那天早上在电话里听过他说话。第三章 Sorrel 在电话里说：*My son says he knows your voice.* 脸藏住了，
+  声音没有。
+- **Ruby 遇见妻子**：只安排一次，在 Blue Anchor。她们互不认识，聊了几句天气。两个人都发短信告诉你今天遇到一个人。
+  只有玩家知道发生了什么。
+
+### 结局里怎么算
+
+所有结局的最后加一行：**见过你的人**，列出名字。开局是两个。
+
+- **The King of Rustport**，始终只有两个：Herald 头版登的是一个空白的画像框，*Nobody can describe him.*
+- **Walk Away**，始终只有两个：没人能描述谁走了。最干净的离开。
+- **Fall Guy**：只有 Calloway 见过你才会发生。没见过的话，她把 Ruby 交出去，而你安全。这应该比自己进去更难受。
 
 ## 2. 日历
 
@@ -68,11 +185,19 @@ Velma 不借钱（“I don't lend, darling. Ask Sorrel how lending ends.”）�
 
 ## 3. 第一章 Your Name on Steel（约第 1–5 天）
 
-**✔ 已写进配置（2026-12-14）。** 实际做法和下表的差别：
+**✔ 已写进配置（2026-12-14）；Ruby 的短信、外套和“没人见过你”也已写进（2026-12-16）。** 实际做法和下表的差别：
+- Ruby 有自己的对话（`config/ruby.ts`），从 11:00 到次日 04:00 醒着，接客或被拘时不发。第一章四段：`ruby-hello`（第 1 天 18:00）、`ruby-mornings`（第 2 天 15:00）、`ruby-v`（读过本子，第 2 天 20:00 以后）、`ruby-coat`（第 3 天 21:00）。
+- 问她为什么替你说话，她说 *I liked your shoes. (She said you'd ask.)*，正好应了 V 的 *Don't ask her why, she'll lie.*
+- 第一条真线索已经埋下：问她看了本子哪部分，她说 *The boring part. Somebody's two hundred a month.*
+- 外套：妻子先问（`coat`，第 3 天 08:00）。三个回答里只有实话（*I gave it to someone who was cold.*）不涨怀疑。当晚 Ruby 提起外套时，会按你对妻子说了什么给出不同的回答。
+- 喝咖啡有五个回答：亲自去（Calloway +20，设 `seen-calloway`）、让 Ruby 去（Calloway +10，Ruby −6，设 `sent-ruby-calloway`）、只打电话（+4，设 `phoned-calloway`，第 4 天 09:00 来电 `calloway-coffee`）、找律师、不回。前三个都设 `met-calloway`，目标改叫 “Come to terms with Detective Calloway”。界面上不提“露脸”这回事。
+- 回信改到第 4 天 11:00（以前会在约好的九点之前就到）。让 Ruby 去时是另一封：*I'd know her anywhere now. I still wouldn't know you.*
+- 新心里话：`velma-knows`（*I never told Velma I had a son.*）和 `seen-calloway`（*Velma told me to keep my face to myself. That lasted four days.*）。
+- 旧存档：见过 Calloway 的算亲自去过；还没回的那封信，原来的三个回答照样有效。
 - Ruby 的信在第 2 天 08:00 之后、接过第一个客人、Ruby 还在时到（`ruby-book`），1 天内不回就自动选“谢谢”。问“她还说了什么”会多一封回信（`ruby-velma-said`）：*Don't read it in bed, and be nice to you. I'm still deciding about the second one.*
 - 回信 3 小时后读本子（心里话 `the-book`）。缺页有两个版本：Calloway 的信到了就是 `torn-pages-calloway`；否则第 4 天 20:00 以后，由 Sorrel 的信引出 `torn-pages`。
 - 目标 “Go through the book Velma left you” 在 Ruby 没交出本子就离开时算失败，章节照常往下走。
-- 实测（一局新游戏，见过 Calloway、付了利息）：第 4 天早上第一章结束。
+- 付了利息、和 Calloway 谈过：第 4 天 12:00 第一章结束（只打电话是 10:00）；不理她是第 4 天 21:00。没付利息的话，要等到第 5 天的期限过去。
 
 题词沿用：*Down by the docks, I saw your name, painted on steel, half-rusted frame*
 
@@ -80,9 +205,12 @@ Velma 不借钱（“I don't lend, darling. Ask Sorrel how lending ends.”）�
 
 | 时间 / 触发 | 载体 | 内容 | 选择与影响 |
 |---|---|---|---|
-| 第 1 天 15:00 | 心里话 `intro`（改） | 加一句：*I came to her for a loan. She gave me this.* | |
+| 第 1 天 15:00 | 心里话 `intro`（改） | 加一句：*I called her for a loan. She gave me this.* | |
+| 第 1 天 15:00 | 信 `prologue`（**再改**） | *You came to me for a loan* 改成 *You called me*；删掉母亲那段，换成：*Ruby put in a word for you. Don't ask her why, she'll lie.* 加上第 1b 节的规矩；保留 *Kiss {kid} for me*：一个陌生人知道他儿子的名字，反而更瘆人 | |
+| 第 1 天晚上 | 短信（新，Ruby） | 第一次发消息：*It's R. Don't save me as Ruby.* | |
+| 第 3–5 天 | 短信（新，Ruby） | *(I still have your coat.)* 不解释；她早上从不接 Rustport House 的单 | |
 | 第 1 天 15:00 | 信 `prologue`（改写） | Velma 提到他来借钱那天；钥匙、Unit 4B（14 Dockside Row）、Ruby；“过完第一夜，Ruby 有样东西给你”；Sorrel；*Kiss {kid} for me.*（她认识他的家人） | 沿用：道谢 / 问 Sorrel 是谁 |
-| 第 2 天上午，接过第一个客人后 | 信（新，来自 Ruby） | *Something from V.* 附件是本子的照片。Ruby 的第一次出场 | “她还说了什么？”（Ruby 信任 +）/ 只说谢谢 |
+| 第 2 天上午，接过第一个客人后 | 信（新，来自 Ruby） | *Something from V.* 附件是本子的照片。Ruby 的第一封信 | “她还说了什么？”（Ruby 信任 +）/ 只说谢谢 |
 | 第 2 天 11:00 | 信 `sorrel-debt`（小改） | $1,500 改称 “this month's interest on Madame Rousseau's account”：暗示后面还有本金 | 沿用：付 / 不付 / 顶回去 |
 | 第 3 天 10:00 | 信 `calloway`（沿用） | 约咖啡 | 沿用 |
 | 见过 Calloway 18 小时后 | 信 `calloway-after`（改写） | 加一段：“Velma 留了笔记。找到了交给我，别读。” | |
@@ -138,22 +266,27 @@ Velma 不借钱（“I don't lend, darling. Ask Sorrel how lending ends.”）�
 
 ### Ruby：唯一知道 Velma 怎么走的人
 
-Ruby 第一次成为剧情人物，有自己的信任值（见第 8 节）。她的两段话由信任解锁：
+有自己的信任值（见第 8 节）。关键是顺序：**玩家得先再帮她一次，才会知道第一次。**
 
 | 触发 | 载体 | 内容 | 选择 |
 |---|---|---|---|
+| 第二章中段 | 剧情订单（新）`that-client` | 一个没留全名的客人出高价，指名要 Ruby，地点 Rustport House，早上。她只回一个字：*No.* | ① 拒绝（丢一大笔钱，Ruby 信任大涨）② 接单（钱到手，信任大跌）③ “他是谁？”（她不说，但不生气） |
+| 拒绝之后，凌晨四点 | 短信（新）`that-morning` | 那天早上的第一版。最后一句：*(You made him disappear and nobody saw you do it. That's why I gave V your name.)* | 这是玩家第一次知道是她报的名字 |
+| 读过本子，第二章中段 | 心里话（新） | *D., upriver, two hundred a month. Six years. Velma didn't do charity.* | |
 | Ruby 信任 ≥ 40 | 信（新）`ruby-ferry` | *She didn't go to any beach. I drove her to Ferry Point at three in the morning. One bag.* | |
-| Ruby 信任 ≥ 60，且上一封已到 | 信（新）`ruby-pages` | *She left these with me. She said give them to whoever deserves the place. I'm still deciding if that's you.* | ① 请她交给你（信任够就给）② 让她留着（信任 +，过几天她自己交给你）③ 逼她（信任大跌，士气大跌，她可能辞职） |
+| Ruby 信任 ≥ 60，且上一封已到 | 信（新）`ruby-pages` | *She left these with me. She said give them to whoever deserves the place. I'm still deciding if that's you.* 她没说的是：她已经读过，也知道这几页能救谁 | ① 请她交给你（信任够就给）② 让她留着（信任 +，过几天她自己交给你）③ 逼她（信任大跌，士气大跌，她可能辞职） |
 | 拿到那几页 | 心里话（新） | 反转：*R.C. Every month for six years. Sorrel's envelopes.* *Calloway doesn't want the book. She wants these eight pages gone.* | 设 `has-pages` |
-| Ruby 辞职或被开除 | 心里话（新） | *Ruby's gone. So are pages 41 to 48.* | 设 `ruby-gone`，可选目标失败 |
+| 拿到那几页的第二天 | 短信（新）`danny` | 那天早上的第二版。*My brother's name is Danny. Look at the first date on page 41.* | 设 `knows-danny` |
+| Ruby 辞职或被开除 | 心里话（新） | *Ruby's gone. So are pages 41 to 48.* 衣架上挂着一件外套，口袋里是他自己的 Nimbus 名片 | 设 `ruby-gone`，可选目标失败 |
 
-没拿到那几页也能往下玩，只是第三章你**不知道** Calloway 是脏的：信她就可能变成 Fall Guy。
+没拿到那几页也能往下玩，只是第三章你**不知道** Calloway 是脏的：信她就可能变成 Fall Guy。没赢得 Ruby 信任的玩家只会
+看到那件外套，“母女”会一直是最合理的猜测。
 
 ### 家里：网撒到了 Harbor Hill
 
 | 触发 | 载体 | 内容 |
 |---|---|---|
-| 收到 `sorrel-principal` 并且没答应 | 短信（新）`pickup-man` | *A man asked for you at pickup today. Said he's an old friend from Nimbus. Nice suit. Weird smile.* 怀疑 + |
+| 收到 `sorrel-principal` 并且没答应 | 短信（新）`pickup-man` | *A man asked for you at pickup today. Said he's an old friend from Nimbus. Nice suit. Weird smile. He asked if I had a photo of you.* 怀疑 +。这个人就是 Silvio：主角那天早上远远见过他，听描述就认得；他没见过主角。玩家要到 Ruby 讲第二版时才对上 |
 | 之后 | 心里话（新） | *Sorrel doesn't break windows on Harbor Hill. He doesn't need to.* |
 
 ### 第二章结尾
@@ -171,9 +304,11 @@ Ruby 第一次成为剧情人物，有自己的信任值（见第 8 节）。她
 | 触发 | 载体 | 内容 | 选择 |
 |---|---|---|---|
 | 第三章开始 | 心里话（新） | *Now everyone knows.* | |
-| 第三章开始 | 信（新）`sorrel-ultimatum`（第一次敲门） | *The book. Pier Nine, Friday, midnight. Or we discuss Gull Lane.* | 只是通知，选择在 Crossroads |
+| 第三章开始 | 信（新）`sorrel-ultimatum`（第一次敲门） | *The book. Pier Nine, Friday, midnight. Or we discuss Gull Lane.* 没见过主角真人时，最后一句是 *Or we discuss Miss Tierney.*（第 1b 节） | 只是通知，选择在 Crossroads |
 | 第三章 12 小时后，见过 Calloway | 电话 `calloway-deal`（改写） | 把本子交给她，她保你的名字不出现：*You have my word.* | ① 成交 ② 我不当线人 ③ **有 `has-pages` 才有**：*I've read pages 41 to 48, Rhea.* 她沉默很久，交易变成真的保护（设 `calloway-cornered`） |
-| 第 19 天后 | 电话（新）`velma-payphone` | Ferry Point 码头边的公用电话：*I never left, sweetheart.* 她躲在 Saltmarsh 的船上，要 $15,000 才能真正走掉 | ① 给钱（她真的走了，以后的明信片来自真的海边）② 告诉 Sorrel 她在哪（Sorrel 信任大涨，免掉一部分债；Velma 的下场只暗示）③ 告诉 Calloway（Velma 成了证人：作证路线更安全）④ 挂掉 |
+| 第 19 天后 | 电话（新）`velma-payphone` | Ferry Point 码头边的公用电话：*I never left, sweetheart.* 她躲在 Saltmarsh 的船上，要 $15,000 才能真正走掉 | ① 给钱（她真的走了，以后的明信片来自真的海边；可以亲自送，也可以让 Ruby 送，见第 1b 节）② 告诉 Sorrel 她在哪（Sorrel 信任大涨，免掉一部分债；Velma 的下场只暗示）③ 告诉 Calloway（Velma 成了证人：作证路线更安全）④ 挂掉 ⑤ **有 `knows-debt` 才有**：*Did you ever tell Ruby?* 她不回答，只问：*Did she read them?* ⑥ **Ruby 已经知道才有**：告诉 Ruby 她在哪。Ruby 一个人去，天亮回来，只说一句 *She's thinner.* 谈了什么，永远不说 |
+| 选了 *I've read pages 41 to 48*，并且 `knows-danny` | 同一通电话 | Calloway 反咬一口：*You think I picked that boy? Velma gave me his name. First one she ever gave me.* 设 `knows-debt` | 没有选择，只有沉默 |
+| `knows-debt` 之后几小时 | 短信（新）`ruby-asks` | Ruby：*Did she say anything about V?* | ① 告诉她（信任最终 +，她当晚不接单，再不提 Velma）② *She asked how you are.*（谎话，信任 +，设 `lied-to-ruby`）③ *No.*（设 `lied-to-ruby`） |
 | 读过 `nina-velma` | 信（新）`nina-offer` | 她要整本：*I'll run all of it.* 提醒你：最新几页里有你的名字，是 Velma 写的“继任者” | ① 先撕掉自己那页（像 Velma 一样；设 `tore-own-page`）② 不撕 |
 | 留着 Purdy 那页 | 信（新）`purdy-bill` | 他的合法化法案差一票：用他那一页换他的票 | Going Legit 的前提 |
 | 星期五午夜前还没选 | 第二次敲门 | Sorrel 动手：砸场所，热度 +；然后沿用码头电话（The Harbor） | |
@@ -193,7 +328,7 @@ Ruby 第一次成为剧情人物，有自己的信任值（见第 8 节）。她
 | 出口 | 解锁条件（草案） | 结局 |
 |---|---|---|
 | 星期五去 Pier Nine，把本子交给 Sorrel | 没和 Sorrel 开战 | 当过线人（`informant`）或骗过他 → **The Harbor**；否则 → **& Sons**（新） |
-| 交给 Calloway | 接了她的交易 | `calloway-cornered` 或她信任 ≥ 50 → **New Name**；否则 → **Fall Guy** |
+| 交给 Calloway | 接了她的交易 | `calloway-cornered` 或她信任 ≥ 50 → **New Name**；否则见过你 → **Fall Guy**，没见过你 → 她交出去的是 Ruby（第 1b 节，新变体） |
 | 交给 Nina | 读过 `nina-offer` | **The Whistleblower**（改写：The Rustport Ledger）；没撕自己那页 → 妻子从报纸上知道 |
 | 留着，自己当下一个 Velma | 本子 + 那几页都在手里，3 个场所，现金 $60,000 | 热度 70 或被抓 2 次 → **Crown and Cuffs**；否则 → **The King of Rustport**（由 King of the City 改写） |
 | 用 Purdy 那页换他的票 | 留着他那页，员工平均士气 70，3 个场所 | **Going Legit** |
@@ -202,6 +337,21 @@ Ruby 第一次成为剧情人物，有自己的信任值（见第 8 节）。她
 | 卖掉生意回家 | 沿用 | Clean Hands / The Second Phone |
 | 告诉她一切 | 沿用 | Partners / Served |
 | 末班车 | 沿用 | Walk Away |
+
+### Danny 的下场
+
+本子的去向同时决定 Ruby 哥哥的命运，所以每个出口都有了一个具体的代价。
+
+| 出口 | Danny |
+|---|---|
+| 交给 Nina | 缺页见报，案子重审，他出来了 |
+| 交给 Calloway | 她烧掉那八页，他坐满八年；`calloway-cornered` 时，可以拿他的重审当交易条件 |
+| 交给 Sorrel · 烧掉 | 证据没了。Ruby 不怪你，也不再用括号说话 |
+| 自己当下一个 Velma | 你留着那几页当保命符，Danny 还在里面。`lied-to-ruby` 时，你和 Velma 做了一模一样的事 |
+| 把钥匙交给 Ruby | 不是赠送，是物归原主。她自己决定那几页怎么用 |
+
+招牌：你的名字锈掉以后，底下露出 *RUBY*。Velma 原本打算把店给她，早就漆好了，后来才盖上你的名字（“it's only paint. The salt will have it rusting by spring”）。
+最适合放在 Passing the Keys 的结局里。
 
 ## 7. 结局清单的变化
 
@@ -230,6 +380,9 @@ Ruby 第一次成为剧情人物，有自己的信任值（见第 8 节）。她
    `COMPANION_TRUST`）：初值 25；每天早上她士气 ≥ 70 时 +2，≤ 35 时 −3；奖金（或至少同样多的银行转账）+5；
    加分成 +2；降分成 −8；被警察带走 −5。阈值还没用 `npm run simulate` 调过。
    她还在不在用条件 `{ works: 'ruby' }` 判断（不是标志位）。
+   （第 1a 节的新内容还需要：指名要 Ruby 的**剧情订单**；Unit 4B 的**招牌**模型。短信支持多个联系人 ✔ 已做：`sim/chats.ts`。）
+   （第 1b 节还需要：后面每次见面的三种选择、结局末尾“见过你的人”一行。Calloway 的三种选择和 `seen-calloway` ✔ 已做。都能用现有的标志和条件做，
+   只有最后一行要动结局画面。）
 2. **本子在 Casebook 里的一页**（可以后做）：先用日志和心里话表现，之后再做成能翻的本子，页上的名字随剧情解锁。
 3. **Sorrel 买下房贷**（可选，见第 5 节）。
 4. **出口的结局在星期五午夜上演**（可选）：Pier Nine 的出口现在会在黄昏上演，跟“午夜”对不上。
@@ -243,14 +396,17 @@ Ruby 第一次成为剧情人物，有自己的信任值（见第 8 节）。她
 
 ## 10. 还没定的
 
-- Velma 和主角的关系（暂定：母亲的老朋友）。
+- **漏洞**：没人知道主角是谁，Silvio 怎么找到托儿所？暂定补法：那天早上的前台是唯一的线头。他记得角落里天天坐着一个
+  穿灰外套、挂 Nimbus 工牌的男人。所以 Silvio 只能挨个打听 Nimbus 的员工，只好自称 “old friend from Nimbus”，还得要照片。
+- 第 1b 节：派 Ruby 去见人，一共几次、每次扣多少信任（第一次暂定 −6）；“见过你的人”要不要在关系图上也标出来。
+- Ruby 知道真相后会不会离开，还是只是不再提 Velma。
 - 妻子的名字（现在还是空着）。
 - Lumen 和 Countess 以后作为第四章，还是做成另一个故事。
 - 第三章的题词原句。
 
 ## 11. 建议的实现顺序
 
-1. ✔ 第一章：改写已有邮件 + Ruby 的信 + 本子的心里话 + Ruby 成为剧情人物。
+1. ✔ 第一章：改写已有邮件 + Ruby 的信 + 本子的心里话 + Ruby 成为剧情人物 + Ruby 的短信 + 外套 + 见 Calloway 的三种方式。
 2. 第二章：Sorrel 的本金、Purdy 反转、Nina 的线、Ruby 的两段话、`pickup-man` 短信。
 3. 第三章 + Crossroads 出口 + 结局改写；移除第三章的 Lumen 节拍。
 4. 可选机制：Casebook 的本子、Sorrel 买下房贷、午夜上演。

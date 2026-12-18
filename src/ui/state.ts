@@ -1,5 +1,5 @@
 import type { Game } from '../sim/game';
-import type { MailTab, NewsCategory } from '../sim/types';
+import type { ChatId, MailTab, NewsCategory } from '../sim/types';
 import type { Look } from '../render/look';
 import type { SubPrefs } from './subtitles';
 
@@ -28,8 +28,8 @@ export interface PhoneBanner {
   id: number;
   handle: string;
   text: string;
-  /** A text from your wife (opens her chat). */
-  wife?: boolean;
+  /** A text from your wife or Ruby (opens that chat). */
+  chat?: ChatId;
 }
 
 /** UI-only state (never saved with the game). */
@@ -48,8 +48,8 @@ export interface UIState {
   phoneFilter: 'all' | 'city';
   inquiryId: number | null;
   assigning: boolean;
-  /** The pinned chat with your wife is open. */
-  wifeOpen: boolean;
+  /** The pinned chat that's open: your wife's, or Ruby's. */
+  chatOpen: ChatId | null;
   phoneBanner: PhoneBanner | null;
 
   // Calendar

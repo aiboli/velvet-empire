@@ -8,11 +8,13 @@ import { t, tx } from '../../i18n';
 import type { Game } from '../../sim/game';
 import { WIFE_CONTACT, bondOf, isMet, knownTies, metPeople, person, trustOf, type Person } from '../../sim/relations';
 import { activePerks, debtTo, effectCity, favorStatus, favorsOf, favorsReady, openDebts, rivalsOf, warnedRaids } from '../../sim/favors';
-import type { FavorState } from '../../sim/types';
+import { chatState } from '../../sim/chats';
+import type { ChatId, FavorState } from '../../sim/types';
 import { dayOf, fmtMoney, fmtTime } from '../../util/format';
 import { act, confirmBtn, esc } from '../html';
 import { I } from '../icons';
 import { isMobile, isSideways } from '../mobile';
+import { PORTRAITS } from '../portraits';
 import type { Ctx, UIState } from '../state';
 
 /**
@@ -78,6 +80,9 @@ function mono(p: Person): string {
   if (words.length < 2) return (words[0] ?? '?').slice(0, 1).toUpperCase();
   return (words[0][0] + words[words.length - 1][0]).toUpperCase();
 }
+
+/** What goes in someone's avatar: their face if you know what they look like, else their initials. */
+const face = (p: Person) => (PORTRAITS[p.id] ? `<img class="rel-pic" src="${PORTRAITS[p.id]}" alt="" draggable="false">` : esc(mono(p)));
 
 interface Standing {
   /** CSS class of the line and pill: a trust tier, or `family`. */
@@ -250,7 +255,7 @@ export function renderRelations({ game, ui }: Ctx): string {
         owe ? `<i class="rel-badge iou" title="${esc(t('You owe {name} a favor', { name: personName(p) }))}">${t('IOU')}</i>` : ''
       }`;
       return `<button class="rel-node ${side(p.angle)}${sel === p.id ? ' sel' : ''}${dimP(p.id)}${fresh ? ' new' : ''}" style="left:${pctX(at.x)};top:${pctY(at.y)};--h:${p.hue}"${act('rel-sel', { id: p.id })} title="${esc(personName(p))}">
-        <span class="rel-av t-${st.cls}">${esc(mono(p))}${badges}${fresh ? `<em class="rel-new">${t('New')}</em>` : ''}</span>
+        <span class="rel-av t-${st.cls}">${face(p)}${badges}${fresh ? `<em class="rel-new">${t('New')}</em>` : ''}</span>
         <span class="rel-lab">
           <span class="rel-nm">${esc(personName(p))}</span>
           <span class="rel-rl">${esc(roleOf(p))}</span>
@@ -297,7 +302,7 @@ function overview(game: Game, since: number): string {
   const feed: { at: number; html: string }[] = [];
   for (const p of people) {
     const at = r?.met[p.id] ?? 0;
-    feed.push({ at, html: `<button class="rel-feed-i"${act('rel-sel', { id: p.id })}><span class="rel-av xs" style="--h:${p.hue}">${esc(mono(p))}</span><span><b>${esc(t('You met {name}', { name: personName(p) }))}</b><small>${esc(stamp(at))}</small></span>${at > since ? `<em class="rel-new">${t('New')}</em>` : ''}</button>` });
+    feed.push({ at, html: `<button class="rel-feed-i"${act('rel-sel', { id: p.id })}><span class="rel-av xs" style="--h:${p.hue}">${face(p)}</span><span><b>${esc(t('You met {name}', { name: personName(p) }))}</b><small>${esc(stamp(at))}</small></span>${at > since ? `<em class="rel-new">${t('New')}</em>` : ''}</button>` });
   }
   for (const x of ties) {
     const pa = person(x.from);
@@ -363,7 +368,7 @@ function personPanel(game: Game, ui: UIState, p: Person): string {
 
   return `<button class="rel-back"${act('rel-sel', { id: '' })}>${I.chevL}<span>${t('Your network')}</span></button>
     <div class="rel-ph">
-      <span class="rel-av lg t-${st.cls}" style="--h:${p.hue}">${esc(mono(p))}</span>
+      <span class="rel-av lg${PORTRAITS[p.id] ? ' photo' : ''} t-${st.cls}" style="--h:${p.hue}">${face(p)}</span>
       <div><b>${esc(personName(p))}</b><small>${esc(roleOf(p))}</small></div>
     </div>
     ${st.pill ? `<span class="rel-pill t-${st.cls}">${esc(st.pill)}</span>` : ''}
@@ -380,14 +385,14 @@ function personPanel(game: Game, ui: UIState, p: Person): string {
 /** What has passed between you: their story emails (and your answers), or the chat with your wife. */
 function history(game: Game, p: Person): string {
   const s = game.state;
-  if (p.id === WIFE_CONTACT) {
-    const thread = s.home?.thread ?? [];
-    const last = thread[thread.length - 1];
-    return `<div class="rel-hist"><button class="rel-h"${act('open-wife')}>${I.bubble}<span><b>${esc(t('{n, plural, one {# message} other {# messages}}', { n: thread.length }))}</b><small>${last ? esc(tx(last.text)) : ''}</small></span>${I.chevR}</button></div>`;
-  }
+  const who: ChatId | null = p.id === WIFE_CONTACT ? 'wife' : p.id === 'ruby' ? 'ruby' : null;
+  const thread = (who && chatState(s, who)?.thread) ?? [];
+  const last = thread[thread.length - 1];
+  const chat = who && (last || who === 'wife') ? `<button class="rel-h"${act('open-chat', { who })}>${I.bubble}<span><b>${esc(t('{n, plural, one {# message} other {# messages}}', { n: thread.length }))}</b><small>${last ? esc(tx(last.text)) : ''}</small></span>${I.chevR}</button>` : '';
+  if (who === 'wife') return `<div class="rel-hist">${chat}</div>`;
   const keys = new Set([...STORY, ...FAVOR_TEMPLATES].filter((m) => m.from === p.id).map((m) => m.key));
   const mails = (s.mail ?? []).filter((m) => keys.has(m.key)).sort((a, b) => a.minute - b.minute);
-  if (!mails.length) return `<p class="rel-muted">${t('Nothing yet.')}</p>`;
+  if (!mails.length && !chat) return `<p class="rel-muted">${t('Nothing yet.')}</p>`;
   const rows = mails
     .map((m) => {
       let status = '';
@@ -409,7 +414,7 @@ function history(game: Game, p: Person): string {
       return `<button class="rel-h${cls}"${act('mail-open', { id: m.id })}>${I.mail}<span><b>${esc(tx(m.subject))}</b><small>${esc(stamp(m.minute))}${status ? ` · ${esc(status)}` : ''}</small></span>${I.chevR}</button>`;
     })
     .join('');
-  return `<div class="rel-hist">${rows}</div>`;
+  return `<div class="rel-hist">${chat}${rows}</div>`;
 }
 
 // ------------------------------------------------------------------ favors
@@ -522,7 +527,7 @@ function favorSummary(game: Game): string {
     const p = person(d.who);
     if (!p) continue;
     rows.push(
-      `<button class="rel-feed-i"${act('rel-sel', { id: p.id })}><span class="rel-av xs" style="--h:${p.hue}">${esc(mono(p))}</span><span><b>${esc(t('You owe {name} a favor', { name: personName(p) }))}</b><small>${esc(debtLine(game, d).text)}</small></span><em class="rel-tag iou">${t('IOU')}</em></button>`,
+      `<button class="rel-feed-i"${act('rel-sel', { id: p.id })}><span class="rel-av xs" style="--h:${p.hue}">${face(p)}</span><span><b>${esc(t('You owe {name} a favor', { name: personName(p) }))}</b><small>${esc(debtLine(game, d).text)}</small></span><em class="rel-tag iou">${t('IOU')}</em></button>`,
     );
   }
   for (const x of activePerks(game)) {
@@ -535,7 +540,7 @@ function favorSummary(game: Game): string {
     const p = person(f.from);
     if (!p || !favorsOf(game, f.from).includes(f) || favorStatus(game, f).state !== 'ready') continue;
     rows.push(
-      `<button class="rel-feed-i"${act('rel-sel', { id: p.id })}><span class="rel-av xs" style="--h:${p.hue}">${esc(mono(p))}</span><span><b>${esc(t(f.title))}</b><small>${esc(personName(p))}</small></span><em class="rel-tag fav">${I.star}</em></button>`,
+      `<button class="rel-feed-i"${act('rel-sel', { id: p.id })}><span class="rel-av xs" style="--h:${p.hue}">${face(p)}</span><span><b>${esc(t(f.title))}</b><small>${esc(personName(p))}</small></span><em class="rel-tag fav">${I.star}</em></button>`,
     );
   }
   if (!rows.length) return '';

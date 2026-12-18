@@ -70,7 +70,7 @@ export const CONTACTS: Contact[] = [
   {
     id: 'velma',
     angle: 0,
-    bonds: [{ label: 'Family friend' }],
+    bonds: [{ label: 'Left you the keys' }],
   },
   {
     // Also your first companion (config/plot.ts): you meet her properly when she writes to you.

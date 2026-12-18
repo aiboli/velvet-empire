@@ -105,8 +105,8 @@ export interface Character {
  * says whether she's still with you.
  */
 export const CHARACTERS: Character[] = [
-  { id: 'velma', name: 'Velma Rousseau', role: 'Your predecessor · an old family friend', hue: 300, trust: 50, blurb: 'Your mother’s oldest friend. Ran the business for twenty years, then “retired” to a beach. Still knows everyone.' },
-  { id: 'ruby', name: 'Ruby', role: 'Companion at Unit 4B', hue: 170, trust: 25, blurb: 'Velma’s best, by Velma’s own account. Knows the regulars, the back stairs and more than she lets on.' },
+  { id: 'velma', name: 'Velma Rousseau', role: 'Your predecessor', hue: 300, trust: 50, blurb: 'Ran the business for twenty years, then “retired” to a beach. You’ve only ever heard her voice. Still knows everyone.' },
+  { id: 'ruby', name: 'Ruby', role: 'Companion at Unit 4B', hue: 170, trust: 25, blurb: 'Velma’s best, by Velma’s own account. Put in a word for you, and changes the subject when you ask why. Knows the regulars, the back stairs and more than she lets on.' },
   { id: 'sorrel', name: 'Aurelio Sorrel', role: 'Loan shark · Sorrel & Sons', hue: 20, trust: 0, blurb: 'Polite, patient, and never, ever forgets a debt.' },
   { id: 'calloway', name: 'Det. Rhea Calloway', role: 'Rustport PD, Vice', hue: 215, trust: 0, blurb: 'Wants a quiet city and a clean desk. Pragmatic — up to a point.' },
   { id: 'nina', name: 'Nina Sol', role: 'Reporter, The Nightly Herald', hue: 350, trust: 10, blurb: 'Chasing the biggest story of her career, and not fussy about whose career it ends.' },
@@ -164,7 +164,7 @@ export const CHAPTERS: Chapter[] = [
     id: 'ch1',
     title: 'Your Name on Steel',
     epigraph: 'Down by the docks, I saw your name, painted on steel, half-rusted frame',
-    blurb: 'You went to Velma Rousseau for a loan. She gave you her business instead: one apartment down by the docks, one companion, your name already painted on the sign. Then she left for a beach, and left you everything else.',
+    blurb: 'You called Velma Rousseau for a loan. She gave you her business instead: one apartment down by the docks, one companion, a name for you already painted on the sign. Then she left for a beach, and left you everything else.',
     objectives: [
       { id: 'c1-velma', text: 'Answer Velma’s letter (Vmail)', done: { replied: 'prologue' } },
       { id: 'c1-client', text: 'Serve your first client', done: { goal: 'first-client' } },
@@ -179,7 +179,7 @@ export const CHAPTERS: Chapter[] = [
       { id: 'c1-sorrel', text: 'Deal with Sorrel’s demand — pay by the deadline, or don’t', done: { any: [{ paid: 'sorrel-debt' }, { missed: 'sorrel-debt' }] } },
       {
         id: 'c1-calloway',
-        text: 'Meet Detective Calloway',
+        text: 'Come to terms with Detective Calloway',
         optional: true,
         done: { flag: 'met-calloway' },
         fail: { any: [{ flag: 'snubbed-calloway' }, { flag: 'lawyered-calloway' }] },

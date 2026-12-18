@@ -47,11 +47,17 @@ export const THOUGHTS: Thought[] = [
     id: 'intro',
     when: { day: 1, hour: 15 },
     lines: [
-      'Down by the docks, my name’s already on the sign. Velma didn’t wait for a yes.',
-      'I came to her for a loan. She gave me this instead.',
+      'Down by the docks there’s a name on the sign. It isn’t mine. Starting tonight, it is.',
+      'I called Velma for a loan. She gave me this instead.',
       'Fresh paint on old steel. Give it a month of salt air.',
       'Keep it quiet. Keep it clean. Keep it far away from home.',
     ],
+  },
+  {
+    // Velma's letter ends with “Kiss {kid} for me”. You've only ever spoken to her on the phone.
+    id: 'velma-knows',
+    when: { all: [{ replied: 'prologue' }, { day: 1, hour: 17 }, { not: { day: 3 } }] },
+    lines: ['I read her letter again.', 'I never told Velma I had a son.'],
   },
   {
     id: 'first-text',
@@ -168,9 +174,25 @@ export const THOUGHTS: Thought[] = [
     ],
   },
   {
+    // You went to have coffee with Calloway yourself (config/story.ts `calloway`): nine o'clock, Ferry Street.
+    id: 'seen-calloway',
+    when: { all: [{ flag: 'seen-calloway' }, { day: 4, hour: 9 }, { not: { day: 6 } }] },
+    lines: [
+      'Calloway never touched her coffee. She looked at me like she’d have to draw me later.',
+      'Velma told me to keep my face to myself. That lasted four days.',
+    ],
+    onPlay: [{ kind: 'journal', text: 'You had coffee with Detective Calloway. She seemed relieved, and asked twice whether Velma had left you any papers.' }],
+  },
+  {
     // The torn pages close chapter 1. If Calloway has asked about Velma's papers, that's what sends you back to the book…
     id: 'torn-pages-calloway',
-    when: { all: [{ flag: 'book-read' }, { received: 'calloway-after' }, { not: { flag: 'torn-pages' } }] },
+    when: {
+      all: [
+        { flag: 'book-read' },
+        { any: [{ received: 'calloway-after' }, { received: 'calloway-after-ruby' }, { called: 'calloway-coffee' }] },
+        { not: { flag: 'torn-pages' } },
+      ],
+    },
     lines: [
       'Calloway wants Velma’s “notes”. I went back through the book, slower this time.',
       'Pages 41 to 48 are gone. Torn out neatly, close to the spine.',
