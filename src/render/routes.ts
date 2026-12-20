@@ -97,6 +97,54 @@ export class RoadRouter {
     return best;
   }
 
+  /** Right in front of a lot's door, in the near lane (where a company car stops a little short of it). */
+  door(lot: number): RoadStop | null {
+    const parked = this.kerb(lot);
+    return parked && { ...parked, spot: this.plan.lots[lot].lane };
+  }
+
+  /** The other side of the street: the same stretch, facing the other way. */
+  across(stop: RoadStop): RoadStop {
+    const dir = mul(stop.dir, -1);
+    return { ...stop, dir, spot: add(stop.spot, mul(right(stop.dir), -2 * stop.off)) };
+  }
+
+  /**
+   * The way a car standing at `stop` would go on for about `length` metres; with `back`, the way it
+   * came. As straight on as the streets allow, without turning round, and shorter where they run out.
+   */
+  onwards(stop: RoadStop, length: number, back = false): { route: Route; end: RoadStop } {
+    const { nodes, edges } = this.plan;
+    interface Leg {
+      edge: PlanEdge;
+      /** Walking away from the stop, along this street towards its b. */
+      toB: boolean;
+    }
+    const first: Leg = { edge: stop.edge, toB: dot(stop.dir, sub(nodes[stop.edge.b].p, nodes[stop.edge.a].p)) > 0 !== back };
+    let best = [first], short = Infinity, tries = 0;
+    const search = (legs: Leg[], left: number): boolean => {
+      if (left < short) [best, short] = [legs, left];
+      if (left <= 0 || ++tries > 400) return true;
+      const { edge, toB } = legs[legs.length - 1], node = toB ? edge.b : edge.a, here = nodes[node].p;
+      const way = norm(sub(here, nodes[toB ? edge.a : edge.b].p));
+      const next = nodes[node].edges.map((id) => ({ e: edges[id], k: dot(norm(sub(nodes[edges[id].a === node ? edges[id].b : edges[id].a].p, here)), way) }))
+        .filter(({ e, k }) => k > -0.6 && !legs.some((l) => l.edge.id === e.id) && (back ? this.mayTurn(node, e.id, edge.id) : this.mayTurn(node, edge.id, e.id)));
+      return next.sort((a, b) => b.k - a.k).some(({ e }) => search([...legs, { edge: e, toB: e.a === node }], left - e.len));
+    };
+    search([first], length - (first.toB ? first.edge.len - stop.s : stop.s));
+    const { edge, toB } = best[best.length - 1];
+    const s = Math.max(1, Math.min(edge.len - 1, toB ? edge.len + Math.min(0, short) : Math.max(0, -short)));
+    const a = nodes[edge.a].p, along = norm(sub(nodes[edge.b].p, a)), dir = toB !== back ? along : mul(along, -1), off = edge.width * LANE;
+    const end: RoadStop = { edge, s, dir, off, spot: add(add(a, mul(along, s)), mul(right(dir), off)) };
+    const centre = (k: RoadStop) => lerp(nodes[k.edge.a].p, nodes[k.edge.b].p, k.s / k.edge.len);
+    const pts = [centre(stop), ...best.slice(0, -1).map((l) => nodes[l.toB ? l.edge.b : l.edge.a].p), centre(end)], widths = best.map((l) => l.edge.width);
+    if (back) {
+      pts.reverse();
+      widths.reverse();
+    }
+    return { route: this.lay({ pts, widths }, back ? end : stop, back ? stop : end), end };
+  }
+
   /** A dispatch leaves the precinct, pulls up at the venue, and drives back in the proper lane. */
   policeDispatch(index: number): { inbound: Route; outbound: Route } | null {
     const station = this.plan.landmarks.find(l => l.kind === 'police');
@@ -156,7 +204,11 @@ export class RoadRouter {
   driveBetween(A: RoadStop | null, B: RoadStop | null): Route | null {
     if (!A || !B) return null;
     const centre = this.centreLine(A, B);
-    if (!centre) return null;
+    return centre && this.lay(centre, A, B);
+  }
+
+  /** A drive in the right-hand lane along a centre line, round any raised island on it. */
+  private lay(centre: { pts: Pt[]; widths: number[] }, A: RoadStop, B: RoadStop): Route {
     let pts = this.lanePath(centre, A, B);
     if (this.plan.id === 'rustport') for (const island of this.plan.islands) {
       pts = aroundIsland(pts, island.c, island.r + 2.6);
@@ -394,7 +446,7 @@ function dedupe(pts: Pt[]): Pt[] {
   return out;
 }
 
-function measure(pts: Pt[]): Route {
+export function measure(pts: Pt[]): Route {
   const cum = [0];
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
   return { pts, cum, len: cum[cum.length - 1] };

@@ -187,6 +187,34 @@ export class WindowManager {
     this.changed();
   }
 
+  /** Clears the desktop for a look at the streets. Returns what was open, for `comeBack`. */
+  stepAside(): AppId[] {
+    const ids = this.order.filter((id) => this.isVisible(id));
+    for (const id of ids) {
+      const w = this.wins.get(id)!;
+      w.min = true;
+      this.hide(w, 'minimizing');
+    }
+    if (ids.length) {
+      sound.play('os.window.min');
+      this.changed();
+    }
+    return ids;
+  }
+
+  /** Puts windows that stepped aside back where they were (not any that was closed or opened since). */
+  comeBack(ids: AppId[]) {
+    const back = ids.map((id) => this.wins.get(id)!).filter((w) => w.open && w.min);
+    for (const w of back) {
+      w.min = false;
+      this.show(w);
+    }
+    if (back.length) {
+      sound.play('os.window.restore');
+      this.changed();
+    }
+  }
+
   toggleMax(id: AppId) {
     const w = this.wins.get(id)!;
     if (w.spec.resizable === false) return;

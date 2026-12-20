@@ -141,6 +141,7 @@ const APP_GLYPH: Record<string, string> = {
   shredder: I.bin,
   tips: I.bulb,
   police: I.siren,
+  street: I.map,
   system: I.logo,
   trophy: I.trophy,
   music: I.music,

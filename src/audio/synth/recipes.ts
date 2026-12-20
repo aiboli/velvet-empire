@@ -112,6 +112,29 @@ function farSiren(sr: number, r: Rng, dur: number): Sig {
   return mul(filter(filter(s, sr, 'lp', 1100), sr, 'hp', 400), shape);
 }
 
+/**
+ * An old motor-driven siren: a rotor that takes its time to wind up and down, with the rasp of the
+ * air it chops. Exactly `turns` rises and falls in `sec` seconds, so it can be looped.
+ */
+function wail(sr: number, sec: number, turns: number, lo: number, hi: number): Sig {
+  const n = samples(sr, sec), per = sec / turns, x = silence(sr, sec);
+  // Quicker up than down, and it hangs at the top.
+  const height = (t: number) => {
+    const u = (t % per) / per;
+    return u < 0.42 ? Math.sin((u / 0.42) * (Math.PI / 2)) : Math.cos(((u - 0.42) / 0.58) * (Math.PI / 2)) ** 0.8;
+  };
+  // Whole turns of the rotor in the loop, or it would click where the ends meet.
+  let mean = 0;
+  for (let i = 0; i < 400; i++) mean += height(((i + 0.5) / 400) * sec) / 400;
+  for (const [k, g] of [[1, 1], [1.0035, 0.55], [2, 0.16]]) {
+    const f = (t: number) => (lo + (hi - lo) * height(t)) * k, fit = Math.round((lo + (hi - lo) * mean) * k * sec) / ((lo + (hi - lo) * mean) * k * sec);
+    place(x, osc(n, sr, (t) => f(t) * fit, 'saw'), sr, 0, g);
+  }
+  const loud = new Float32Array(n);
+  for (let i = 0; i < n; i++) loud[i] = 0.35 + 0.65 * height(i / sr);
+  return mul(x, loud);
+}
+
 /** Muffled music from a bar down the street: a walking bass, brushes, a few Rhodes chords. Exactly `bars` of 4/4. */
 function barMusic(sr: number, r: Rng, bpm: number, bars: number, total: number): St {
   const beat = 60 / bpm;
@@ -683,6 +706,75 @@ export const RECIPES: Partial<Record<SoundId, Recipe>> = {
   },
 
   // ---- ambience (made at 24 kHz; loops)
+  'city.siren': {
+    level: -25,
+    loop: 11,
+    rate: 24000,
+    make: (sr, r) => [
+      mono(
+        bed(
+          sr,
+          11,
+          (sec) => {
+            const n = samples(sr, sec);
+            return [0, 1].map(() => {
+              // Two big engines, driven hard.
+              const x = mul(mul(filter(brown(n, r), sr, 'lp', 150), wander(n, sr, r, 1.4, 0.6, 1)), 0.55);
+              place(x, mul(filter(osc(n, sr, 62, 'saw'), sr, 'lp', 190), wander(n, sr, r, 0.9, 0.4, 0.8)), sr, 0, 0.16);
+              return x;
+            }) as St;
+          },
+          (ev) => {
+            // The car in front, and the one behind it, a little lower and out of step.
+            const front = cyclic(wail(sr, 11, 2, 410, 905), (x) => filter(filter(x, sr, 'lp', 2300), sr, 'hp', 320));
+            const back = cyclic(wail(sr, 11, 3, 380, 820), (x) => filter(filter(x, sr, 'lp', 1300), sr, 'hp', 320));
+            placeSt(ev, front, sr, 0, 0.5);
+            placeSt(ev, back, sr, 0, 0.2);
+          },
+          { wet: 0.3, room: 0.8 },
+        ),
+      ),
+    ],
+  },
+  'city.glass': {
+    level: -21,
+    make: (sr, r) => {
+      const x = silence(sr, 1.9);
+      // The brick, and the pane giving way all at once.
+      place(x, thud(sr, r, 150, { dur: 0.2, tau: 0.04, noise: 0.6 }), sr, 0, 0.5);
+      const n = samples(sr, 0.45);
+      place(x, mul(filter(filter(white(n, r), sr, 'hp', 2400), sr, 'bp', 5200, 0.5), ad(n, sr, 0.0008, 0.07)), sr, 0.004, 1.3);
+      for (let i = 0; i < 16; i++) place(x, coin(sr, r, r.range(2600, 7800), { vel: r.range(0.35, 1), tau: r.range(0.02, 0.07) }), sr, 0.004 + r.next() ** 2 * 0.16, 0.6);
+      // The rest of it, landing on the pavement.
+      for (let i = 0; i < 22; i++) {
+        const t = 0.22 + r.next() ** 1.5 * 1.1, g = 0.5 * (1 - (t - 0.22) / 1.5);
+        place(x, coin(sr, r, r.range(3200, 8800), { vel: r.range(0.3, 0.9), tau: r.range(0.012, 0.05) }), sr, t, g);
+        if (r.next() < 0.3) place(x, tick(sr, r, { f: r.range(4200, 7000), tau: 0.003, noise: 0.6 }), sr, t + 0.004, g);
+      }
+      return [mono(tail(room(x, sr, 0.22, 0.6), sr, 0.25))];
+    },
+  },
+  'city.flash': {
+    level: -30,
+    make: (sr, r) => {
+      const x = silence(sr, 0.5), n = samples(sr, 0.16);
+      // The bulb burns out in one go, and its glass ticks as it cools.
+      place(x, mul(filter(pink(n, r), sr, 'bp', glide(2600, 900, 0.08), 0.7), ad(n, sr, 0.0012, 0.022)), sr, 0, 2.2);
+      place(x, thud(sr, r, 210, { dur: 0.08, tau: 0.016, noise: 0.5 }), sr, 0, 0.35);
+      for (let i = r.int(3, 6); i > 0; i--) place(x, tick(sr, r, { f: r.range(3800, 7200), tau: 0.0016, noise: 0.7 }), sr, r.range(0.04, 0.34), r.range(0.1, 0.3));
+      return [mono(tail(room(x, sr, 0.12, 0.35), sr, 0.06))];
+    },
+  },
+  'map.police': {
+    level: -31,
+    rate: 24000,
+    make: (sr, r) => {
+      // Half the town away, and through a sheet of newsprint.
+      const d = 2.4, n = samples(sr, d), x = mul(filter(filter(wail(sr, d, 1, 430, 850), sr, 'lp', 620, 0.6), sr, 'lp', 900), env(n, sr, [[0, 0], [0.35, 0.8], [1.2, 1], [d, 0]]));
+      place(x, mul(mul(filter(pink(n, r), sr, 'bp', 2100, 0.6), wander(n, sr, r, 0.05, 0, 1)), env(n, sr, [[0, 0], [0.05, 1], [0.3, 0.1], [0.5, 0]])), sr, 0, 0.12);
+      return [mono(tail(room(x, sr, 0.35, 0.85), sr, 0.4))];
+    },
+  },
   'city.train': {
     level: -24,
     loop: 6,

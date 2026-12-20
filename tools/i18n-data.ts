@@ -19,6 +19,7 @@ import { CONTACTS, TIES } from '../src/config/relationships';
 import { FAVORS, FAVOR_MAILS, PERKS } from '../src/config/favors';
 import { TRACKS } from '../src/config/music';
 import { BILLS } from '../src/config/bills';
+import { SCENES } from '../src/config/scenes';
 import { CITIES } from '../src/config/cities';
 import { PLAN_DEFS } from '../src/config/plans';
 import { VENUE_TYPES } from '../src/config/venues';
@@ -43,6 +44,7 @@ function effects(add: Add, list: StoryEffect[] | undefined, ref: string) {
   for (const [i, e] of (list ?? []).entries()) {
     if (e.kind === 'journal') add(e.text, 'story', `${ref}[${i}]`, 'Line in the Casebook’s “Story so far”.');
     else if (e.kind === 'modifier') add(e.label, 'story', `${ref}[${i}]`, 'Short label of a temporary effect, shown on the city widget.');
+    else if (e.kind === 'vandalism') add(e.why ?? '', 'world', `${ref}[${i}].why`, 'On the card over broken glass in the street: what the player did that led to it. One short, plain sentence.');
     else if (e.kind === 'clients') add(e.text, 'clients', `${ref}[${i}]`, 'A client’s message: someone the player knows sent them. Placeholders: {time} {dur} {budget} {platform} {city}.');
     else if (e.kind === 'article') {
       add(e.headline, 'news', `${ref}[${i}].headline`, 'Newspaper headline.');
@@ -270,6 +272,17 @@ export function collectData(add: Add) {
     }
   }
 
+  // ---- Street scenes (config/scenes.ts): what the player's decisions look like from the outside
+  const SCENE = 'Placeholders: {venue} {client} {name} {who} {city} {label}.';
+  for (const [id, x] of Object.entries(SCENES)) {
+    const ref = `config/scenes.ts ${id}`;
+    const each = (v: string | Record<string, string> | undefined, key: string, note: string) => {
+      for (const [look, text] of typeof v === 'string' ? [['', v]] : Object.entries(v ?? {})) add(text, 'world', `${ref}.${key}${look && `.${look}`}`, note);
+    };
+    add(x.title, 'world', `${ref}.title`, 'Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words.');
+    each(x.text, 'text', `What you’d see from across the street, on its card. Dry, noir. One or two short sentences. ${SCENE}`);
+    each(x.why, 'why', `On the same card: what the player did that led to it. One short, plain sentence. ${SCENE}`);
+  }
   // ---- Posters, notices and small ads in Rustport's streets
   for (const [id, b] of Object.entries(BILLS)) {
     add(b.title, 'world', `config/bills.ts ${id}.title`, 'Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated.');

@@ -57,6 +57,11 @@ export class Traffic {
     return this.streetLife?.activity;
   }
 
+  /** Metres to the next car ahead, for somebody driving in the streets. */
+  gapAhead(p: Pt, dir: Pt) {
+    return this.streetLife?.gapAhead(p, dir) ?? Infinity;
+  }
+
   update(dt: number, hour: number, priority: THREE.Object3D[], focus: THREE.Vector3, guests: { obj: THREE.Object3D }[]) {
     this.coast?.update(Math.min(dt, 0.15), hour);
     this.streetLife?.update(Math.min(dt, 0.15), hour, priority, { x: focus.x, y: focus.z }, guests, this.coast);

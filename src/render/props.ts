@@ -78,7 +78,7 @@ export { glows } from './glow';
 
 const carGeoCache = new Map<number, THREE.BufferGeometry>();
 
-function carBody(color: number) {
+export function carBody(color: number) {
   let g = carGeoCache.get(color);
   if (!g) {
     const parts = [
@@ -114,34 +114,20 @@ export function makeCar(color: number): THREE.Group {
   return g;
 }
 
-/** Police cruiser with a light bar. Returns the group plus its red/blue bar materials. */
-export function makePoliceCar() {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(
-    merge([
-      box(3.4, 0.7, 1.55, 0xf2f2f2, xf(0, 0.62, 0)),
-      box(3.42, 0.25, 1.57, 0x1b2f6b, xf(0, 0.55, 0)),
-      box(1.8, 0.6, 1.36, 0x1d2733, xf(-0.2, 1.25, 0)),
-      box(1.3, 0.08, 1.4, 0xf2f2f2, xf(-0.2, 1.58, 0)),
-      ...[
-        [1.1, 0.74],
-        [-1.1, 0.74],
-        [1.1, -0.74],
-        [-1.1, -0.74],
-      ].map(([x, z]) => cyl(0.32, 0.32, 0.3, 8, 0x161616, xf(x, 0.32, z, 0, Math.PI / 2))),
-    ]),
-    vcMat,
-  );
-  body.castShadow = true;
-  const red = new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff2030, emissiveIntensity: 0 });
-  const blue = new THREE.MeshStandardMaterial({ color: 0x000033, emissive: 0x2060ff, emissiveIntensity: 0 });
-  const r = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.18, 0.55), red);
-  r.position.set(-0.2, 1.72, 0.3);
-  const b = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.18, 0.55), blue);
-  b.position.set(-0.2, 1.72, -0.3);
-  g.add(body, r, b);
-  return { group: g, red, blue };
-}
+/** Police cruiser, without its light bar (render/scenes/vehicles.ts draws that). */
+export const policeBody = () =>
+  merge([
+    box(3.4, 0.7, 1.55, 0xf2f2f2, xf(0, 0.62, 0)),
+    box(3.42, 0.25, 1.57, 0x1b2f6b, xf(0, 0.55, 0)),
+    box(1.8, 0.6, 1.36, 0x1d2733, xf(-0.2, 1.25, 0)),
+    box(1.3, 0.08, 1.4, 0xf2f2f2, xf(-0.2, 1.58, 0)),
+    ...[
+      [1.1, 0.74],
+      [-1.1, 0.74],
+      [1.1, -0.74],
+      [-1.1, -0.74],
+    ].map(([x, z]) => cyl(0.32, 0.32, 0.3, 8, 0x161616, xf(x, 0.32, z, 0, Math.PI / 2))),
+  ]);
 
 const SKIN = [0xf1c6a5, 0xe0ac86, 0xc68b5e, 0x9c6a43, 0x6e4a2e, 0x4a3020];
 const HAIR = [0x1c1410, 0x3b2a1c, 0x7a5230, 0xc9a15a, 0x8a8a8a, 0x5a1a1a];

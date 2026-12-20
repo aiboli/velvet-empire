@@ -4,11 +4,11 @@ import { AD_PLATFORMS } from '../../config/platforms';
 import { STORY_PAYEES } from '../../config/story';
 import { EXTRAS, FAMILY, KID } from '../../config/family';
 import { t, tc, tx } from '../../i18n';
-import { ACCOUNT, JOINT, payeeList, transferHint } from '../../sim/bank';
+import { ACCOUNT, JOINT, clampAmount, payeeList, payeeStep, suggestedAmount, transferHint } from '../../sim/bank';
 import { openAsks } from '../../sim/family';
 import type { Game } from '../../sim/game';
 import { ledgerLabel } from '../../sim/report';
-import { dayOf, fmtTime } from '../../util/format';
+import { dayOf, fmtMoney, fmtTime } from '../../util/format';
 import { act, btn, esc } from '../html';
 import { I } from '../icons';
 import type { Ctx, UIState } from '../state';
@@ -214,6 +214,7 @@ function transferPage(game: Game, ui: UIState): string {
         'staff',
       ])}</select></label>
       <label><span>${t('Amount')}</span><div class="bk-amt"><i>$</i><input type="number" min="1" step="1" placeholder="0" value="${esc(ui.bankAmt)}" data-input="bank-amt" aria-label="${esc(t('Amount'))}"></div></label>
+      ${sel ? quickAmounts(game, sel.id, amt) : ''}
       <label><span>${t('Memo')} <small>${t('(optional)')}</small></span><input type="text" maxlength="60" placeholder="${esc(t('What’s it for?'))}" value="${esc(ui.bankMemo)}" data-input="bank-memo"></label>
       ${sel ? `<p class="bk-hint">${I.info}${esc(transferHint(game, sel.id, Number.isFinite(amt) ? amt : 0))}</p>` : ''}
       ${amt > s.cash ? `<p class="bk-err">${I.warn}${esc(t('That’s more than your available balance of {amount}.', { amount: cents(s.cash) }))}</p>` : ''}
@@ -233,6 +234,23 @@ function transferPage(game: Game, ui: UIState): string {
       <div class="bk-pg">${t('Your team')}</div>${team.map(row).join('') || `<p class="bk-muted">${t('Nobody on payroll yet.')}</p>`}
     </section></aside>
   </div>`;
+}
+
+/** Quick amounts under the Amount box: a step less, half or all of what's asked (or a bonus), a step more. */
+function quickAmounts(game: Game, payeeId: string, amt: number): string {
+  const cur = Number.isFinite(amt) ? Math.round(amt) : 0;
+  const max = Math.floor(game.state.cash);
+  const sugg = suggestedAmount(game, payeeId);
+  const step = payeeStep(game, payeeId, cur);
+  const chip = (label: string, amount: number) =>
+    btn(esc(label), 'bank-amt-set', { amount: clampAmount(game, amount) }, { cls: `bk-chip${cur === clampAmount(game, amount) ? ' on' : ''}`, disabled: max < 1 });
+  const chips = [
+    btn(`−${esc(fmtMoney(step))}`, 'bank-amt-step', { dir: -1 }, { cls: 'bk-chip', disabled: cur <= 1, title: t('Send a bit less') }),
+    ...(sugg >= 2 ? [chip(t('Half · {amount}', { amount: fmtMoney(Math.round(sugg / 2)) }), Math.round(sugg / 2))] : []),
+    ...(sugg > 0 ? [chip(payeeId.startsWith('c:') ? t('Bonus · {amount}', { amount: fmtMoney(sugg) }) : t('Asked · {amount}', { amount: fmtMoney(sugg) }), sugg)] : []),
+    btn(`+${esc(fmtMoney(step))}`, 'bank-amt-step', { dir: 1 }, { cls: 'bk-chip', disabled: cur >= max, title: t('Send a bit more') }),
+  ];
+  return `<div class="bk-quick" role="group" aria-label="${esc(t('Quick amounts'))}">${chips.join('')}</div>`;
 }
 
 function securityPage(game: Game): string {

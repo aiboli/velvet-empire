@@ -317,7 +317,7 @@ Sorrel & Sons`,
         ],
         onMissed: [
           { kind: 'trust', who: 'sorrel', amount: -30 },
-          { kind: 'vandalism', condition: 40 },
+          { kind: 'vandalism', condition: 40, why: 'You missed a payment on Sorrel’s loan.' },
           { kind: 'heat', amount: 6 },
           { kind: 'journal', text: 'You missed a payment on Sorrel’s loan. Your windows paid for it.' },
         ],

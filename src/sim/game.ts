@@ -23,6 +23,7 @@ import { ensureThoughts, tickThoughts } from './thoughts';
 import { endCall, ensureCalls, tickCalls } from './calls';
 import { ensureRelations, tickRelations } from './relations';
 import { askFavor, ensureFavors, perkActive, tickFavors, usePermit, nameOf } from './favors';
+import { endScenesAt, ensureScenes, tickScenes } from './scenes';
 import { buildReport, markDay } from './report';
 import { saveGame } from './save';
 import type { ChatId, ClientType, Companion, DayReport, GameState, LogKind, ModifierKind, PendingChoice, Staff, StaffRole, Venue } from './types';
@@ -32,11 +33,12 @@ export type GameEvent =
   | { type: 'changed' }
   | { type: 'reset' }
   | { type: 'saved' }
-  | { type: 'toast'; kind: LogKind; text: Text }
+  /** `scene`: what it's about can be seen in the street (sim/scenes.ts). */
+  | { type: 'toast'; kind: LogKind; text: Text; scene?: string }
   | { type: 'money'; cityId: string; lot: number; amount: number }
   | { type: 'arrive'; cityId: string; lot: number; kind: ClientType }
   | { type: 'police'; cityId: string; lot: number }
-  | { type: 'modal'; title: Text; body: Text; tone: 'good' | 'bad' | 'info' }
+  | { type: 'modal'; title: Text; body: Text; tone: 'good' | 'bad' | 'info'; scene?: string }
   | { type: 'inquiry'; cityId: string }
   | { type: 'news'; id: number }
   | { type: 'mail'; id: number }
@@ -57,6 +59,8 @@ export type GameEvent =
   | { type: 'tie'; id: string }
   /** Someone's phoning you (config/calls.ts); the call is in `state.calls.active` until it ends. */
   | { type: 'call'; id: string }
+  /** Something of the story has started in the streets (config/scenes.ts BEATS). */
+  | { type: 'scene'; city: string; key: string }
   /** The last chapter is done: choose your way out (config/endings.ts CROSSROADS). */
   | { type: 'crossroads' }
   | { type: 'gameover'; reason: Text };
@@ -87,6 +91,7 @@ export class Game {
     ensureCalls(this);
     ensureRelations(this);
     ensureFavors(this);
+    ensureScenes(this);
     if (!this.state.dayMark) markDay(this);
     tickMail(this, false);
   }
@@ -105,6 +110,7 @@ export class Game {
     ensureCalls(this);
     ensureRelations(this);
     ensureFavors(this);
+    ensureScenes(this);
     if (!this.state.dayMark) markDay(this);
     tickMail(this, false);
     this.emit({ type: 'reset' });
@@ -196,6 +202,7 @@ export class Game {
     tickRelations(this);
     tickThoughts(this);
     tickCalls(this);
+    tickScenes(this);
   }
 
   private tickEnergy() {
@@ -442,11 +449,12 @@ export class Game {
     this.emit({ type: 'tx', id: tx.id });
   }
 
-  log(kind: LogKind, text: Text, cityId: string | null = null, toast = false) {
+  /** `scene`: the key of a street scene about it (sim/scenes.ts), for the toast to lead to. */
+  log(kind: LogKind, text: Text, cityId: string | null = null, toast = false, scene?: string) {
     const log = this.state.log;
     log.push({ minute: this.state.minute, cityId, kind, text });
     if (log.length > 150) log.splice(0, log.length - 150);
-    if (toast) this.emit({ type: 'toast', kind, text });
+    if (toast) this.emit({ type: 'toast', kind, text, scene });
   }
 
   addHeat(cityId: string, d: number) {
@@ -560,6 +568,7 @@ export class Game {
     if (this.state.cash < cost) return t('Not enough cash — {cost} needed.', { cost: fmtMoney(cost) });
     this.book('Venues', -cost, msg('Deep clean · {venue}', { venue: v.name }));
     v.condition = 100;
+    endScenesAt(this, v, 'glass');
     this.changed();
     return undefined;
   }
@@ -830,6 +839,7 @@ export class Game {
       exhausted: false,
       satisfaction: 0,
       note: '',
+      screened: auto ? 'desk' : inq.verify,
       ...(ride ? { ride } : {}),
     });
     removeInquiry(this, inq.id);

@@ -23,7 +23,7 @@ import { person } from '../sim/relations';
 import { TIES } from '../config/relationships';
 import { CALL_BY_ID } from '../config/calls';
 import { WIFE } from '../config/home';
-import { payeeList } from '../sim/bank';
+import { clampAmount, nudgeAmount, payeeList, suggestedAmount } from '../sim/bank';
 import { chatState } from '../sim/chats';
 import { homeTyping, markHomeSeen } from '../sim/home';
 import { chatName } from './apps/phone';
@@ -47,6 +47,10 @@ import { WindowManager } from './wm';
 import { CityMap } from './cityMap';
 import { BillCard } from './billCard';
 import { StreetLabels } from './streetLabels';
+import { SceneTags, cityOf } from './sceneTags';
+import { SCENES } from '../config/scenes';
+import { sceneByKey, sceneText } from '../sim/scenes';
+import { whereIs } from '../plan/places';
 import { getPlan } from '../plan/build';
 import type { Pt } from '../plan/types';
 import { bindMailTouch, slideMailAway } from './mailTouch';
@@ -84,6 +88,8 @@ interface ToastSpec {
   tone?: LogKind;
   act?: string;
   data?: Record<string, string | number>;
+  /** What it's about can be seen in the street: the scene's key and city, for a button that goes there. */
+  scene?: { key: string; city: string };
   achievement?: boolean;
   /** Its sound (default: the notification sound for its tone; null: none). */
   sound?: SoundId | null;
@@ -227,6 +233,10 @@ export class UI {
   private streetLabels!: StreetLabels;
   /** A street poster, close up. */
   private billCard!: BillCard;
+  /** What's going on in the streets because of you, and the caption for what you've gone to look at. */
+  private tags!: SceneTags;
+  /** Down in the street for a look: what to put back afterwards. */
+  private visit: { city: string; windows: AppId[]; map: boolean } | null = null;
   /** The Relationships app was on screen at the last render (its "new" marks reset when it comes back). */
   private relShown = false;
   private el!: {
@@ -290,6 +300,8 @@ export class UI {
       ALL_APPS.map((id) => ({ id, title: APPS[id].title(this.ctx), icon: appIcon(id, 16, game.day), ...APPS[id].spec })),
     );
     this.wm.onChange = () => {
+      // Opening a window is the end of looking at the street.
+      if (this.visit && this.wm.activeId()) this.leaveScene(false);
       this.dirty = true;
     };
     this.bind();
@@ -299,6 +311,7 @@ export class UI {
       this.labelHtml = [];
       this.streetLabels.rebuild(getPlan(this.game.state.currentCityId));
       this.billCard.relabel();
+      this.tags.relabel();
       this.lotsDirty = true;
       this.wm.relabel();
       this.subs.relabel();
@@ -385,6 +398,8 @@ export class UI {
         this.st.relSel = id;
         this.dirty = true;
       },
+      openScene: (key) => this.run('scene', { key }),
+      patrolRound: () => this.world.stage.round(this.game),
       exit: (at) => this.setMap(false, at),
     });
     const sl = document.createElement('div');
@@ -393,6 +408,10 @@ export class UI {
     this.streetLabels = new StreetLabels(sl, this.world);
     this.billCard = new BillCard(sl, this.world);
     this.streetLabels.setCity(getPlan(this.game.state.currentCityId));
+    const st = document.createElement('div');
+    st.className = 'labels sc-layer';
+    this.el.labels.after(st);
+    this.tags = new SceneTags(st, this.world, this.game, () => ({ left: this.el.desktop.offsetWidth, foot: window.innerHeight - this.wm.desk.h + this.subs.height }));
   }
 
   private bind() {
@@ -484,7 +503,13 @@ export class UI {
       if (el.dataset.change === 'move' || el.dataset.change === 'hire-venue' || el.dataset.change === 'bank-payee') sound.play('ui.select');
       if (el.dataset.change === 'move') this.result(this.game.moveCompanion(Number(el.dataset.id), Number(el.value)));
       else if (el.dataset.change === 'hire-venue') this.st.hireVenue[Number(el.dataset.id)] = Number(el.value);
-      else if (el.dataset.change === 'bank-payee') this.st.bankPayee = el.value;
+      else if (el.dataset.change === 'bank-payee') {
+        // A new payee brings their suggested amount, unless you've typed one of your own.
+        const was = this.st.bankAmt.trim();
+        const prev = this.st.bankPayee ? this.suggestAmount(this.st.bankPayee) : '';
+        this.st.bankPayee = el.value;
+        if (!was || was === prev) this.st.bankAmt = el.value ? this.suggestAmount(el.value) : '';
+      }
       else if (el.dataset.change === 'music-seek') {
         // Dragging only moves the handle; letting go jumps there.
         music.seek(Number(el.value));
@@ -605,6 +630,8 @@ export class UI {
         } else if (this.st.flyout) {
           sound.play(this.st.flyout === 'start' ? 'os.start.close' : 'os.flyout.close');
           this.st.flyout = null;
+        } else if (this.visit) {
+          this.leaveScene(true);
         } else {
           if (this.st.assigning) this.st.assigning = false;
           else if (this.st.chatOpen) this.st.chatOpen = null;
@@ -641,6 +668,12 @@ export class UI {
   }
 
   /** Back to the list; on a phone the email slides away first. */
+  /** The transfer form's prefilled amount for a payee ('' when nobody's asking), kept within the balance. */
+  private suggestAmount(payeeId: string): string {
+    const n = suggestedAmount(this.game, payeeId);
+    return n > 0 ? String(clampAmount(this.game, n)) : '';
+  }
+
   private closeMail() {
     const done = () => {
       this.st.mailSel = null;
@@ -717,7 +750,19 @@ export class UI {
         this.wm.taskbarClick(d.app as AppId);
         break;
       case 'open-app':
+        this.leaveScene(true);
         this.openApp(d.app as AppId, d.tab);
+        break;
+      case 'scene':
+        this.seeScene(d.key!, d.city);
+        break;
+      case 'scene-step': {
+        const x = this.tags.step(n('by'));
+        if (x) this.seeScene(x.key, x.city);
+        break;
+      }
+      case 'scene-back':
+        this.leaveScene(true);
         break;
       case 'speed':
         this.setSpeed(n('i'));
@@ -1084,7 +1129,20 @@ export class UI {
         break;
       case 'bank-pay':
         this.wm.open('bank');
-        Object.assign(st, { bankTab: 'transfer', bankStep: 'form', bankReceipt: null, bankPayee: d.payee ?? '', bankAmt: d.amount ?? '', bankMemo: d.memo ?? '' });
+        Object.assign(st, {
+          bankTab: 'transfer',
+          bankStep: 'form',
+          bankReceipt: null,
+          bankPayee: d.payee ?? '',
+          bankAmt: d.amount ? String(clampAmount(g, Number(d.amount))) : d.payee ? this.suggestAmount(d.payee) : '',
+          bankMemo: d.memo ?? '',
+        });
+        break;
+      case 'bank-amt-set':
+        st.bankAmt = d.amount ?? '';
+        break;
+      case 'bank-amt-step':
+        st.bankAmt = String(nudgeAmount(g, st.bankPayee, Number(st.bankAmt) || 0, Number(d.dir)));
         break;
       case 'bank-review':
         st.bankStep = 'review';
@@ -1172,6 +1230,7 @@ export class UI {
         st.relSel = d.id || null;
         break;
       case 'rel-open':
+        this.leaveScene(true);
         this.wm.open('relations');
         st.relSel = d.id || null;
         break;
@@ -1333,6 +1392,7 @@ export class UI {
   }
 
   private selectCity(id: string) {
+    this.leaveScene(false);
     this.game.setCity(id);
     this.world.setCity(id);
     this.world.syncLots(this.game);
@@ -1349,6 +1409,7 @@ export class UI {
   /** Swaps between the streets and the paper City plan, with a crossfade and a camera flight. */
   private setMap(on: boolean, at?: Pt) {
     if (on === this.st.mapOn) return;
+    if (on) this.leaveScene(false);
     this.st.mapOn = on;
     clearTimeout(this.mapTimer);
     sound.play(on ? 'map.open' : 'map.close');
@@ -1367,6 +1428,41 @@ export class UI {
       this.world.paused = false;
       this.world.landAt(c.x, c.y);
       this.map.close();
+    }
+    this.dirty = true;
+  }
+
+  /** Goes down into the street for a look at what's going on there (`key`: sim/scenes.ts). Windows step aside. */
+  private seeScene(key: string, city = cityOf(this.game, key)) {
+    const x = city ? sceneByKey(this.game, city, key) : undefined;
+    if (!city || !x) {
+      this.toast({ app: 'street', name: t('On the street'), title: t('You missed it'), body: t('It’s over. The street goes back to minding its own business.') });
+      return;
+    }
+    const visit = this.visit ?? { city: this.world.view.id, windows: [], map: this.st.mapOn };
+    this.visit = null;
+    this.st.flyout = null;
+    visit.windows.push(...this.wm.stepAside());
+    if (city !== this.world.view.id) this.selectCity(city);
+    if (this.st.mapOn) this.setMap(false, whereIs(getPlan(city), x) ?? undefined);
+    else sound.play('map.close');
+    this.visit = visit;
+    this.tags.show(x);
+    this.world.watch(key, this.game, this.tags.cover);
+    this.dirty = true;
+  }
+
+  /** Done looking. `back`: the camera, the windows and the map go back to how they were. */
+  private leaveScene(back: boolean) {
+    const visit = this.visit;
+    if (!visit) return;
+    this.visit = null;
+    this.tags.close();
+    this.world.unwatch(back);
+    if (back) {
+      if (visit.city !== this.world.view.id) this.selectCity(visit.city);
+      if (visit.map) this.setMap(true);
+      this.wm.comeBack(visit.windows);
     }
     this.dirty = true;
   }
@@ -1399,12 +1495,16 @@ export class UI {
       case 'changed':
         this.dirty = true;
         this.lotsDirty = true;
+        this.tags.stale = true;
         break;
       case 'reset':
         this.onReset();
         break;
       case 'toast':
-        this.gameToast(e.kind, e.text);
+        this.gameToast(e.kind, e.text, e.scene);
+        break;
+      case 'scene':
+        this.onScene(e.city, e.key);
         break;
       case 'money':
         if (here(e.cityId)) {
@@ -1421,12 +1521,8 @@ export class UI {
         if (here(e.cityId) && !this.st.mapOn) this.world.spawnClient(e.lot, e.kind);
         break;
       case 'police':
-        if (here(e.cityId)) {
-          if (this.st.mapOn) {
-            this.map.police(e.lot);
-            sound.play('map.police');
-          } else this.world.spawnPolice(e.lot);
-        }
+        // The cars turn up by themselves, in the streets (render/scenes) and on the map (sceneMarks.ts).
+        if (here(e.cityId) && this.st.mapOn) sound.play('map.police');
         break;
       case 'modal':
         this.showDialog({
@@ -1434,6 +1530,12 @@ export class UI {
           body: tx(e.body),
           tone: e.tone,
           variant: /sting|raid|violent/i.test(enText(e.title)) ? 'security' : 'default',
+          buttons: e.scene
+            ? [
+                { label: t('OK'), act: 'dialog-close' },
+                { label: t('See the street'), act: 'scene', data: { key: e.scene }, primary: true },
+              ]
+            : undefined,
         });
         break;
       case 'inquiry':
@@ -1641,6 +1743,14 @@ export class UI {
     });
   }
 
+  /** Something of the story is happening out there. */
+  private onScene(city: string, key: string) {
+    const x = sceneByKey(this.game, city, key);
+    if (!x) return;
+    const { title, text } = sceneText(x), tone = SCENES[x.kind].tone, scene = { key, city };
+    this.toast({ app: 'street', name: t('On the street'), title: tx(title), body: tx(text), tone: tone === 'info' ? undefined : tone, act: 'scene', data: scene, scene });
+  }
+
   /** New mail toasts like a desktop mail client — but only for Primary mail and bank alerts. */
   private onMail(id: number) {
     const m = this.game.state.mail?.find((x) => x.id === id);
@@ -1717,6 +1827,7 @@ export class UI {
     if (this.game.state.calls?.active) this.calls.ring(this.game.state.calls.active);
     this.lastThread = null;
     this.unreadNotes = 0;
+    this.leaveScene(false);
     // A new or loaded game starts down on the streets.
     if (this.st.mapOn) this.setMap(false);
     this.world.setCity(this.game.state.currentCityId);
@@ -1742,9 +1853,14 @@ export class UI {
     return !!inq && !inq.pendingAction;
   }
 
-  /** Time stands still for dialogs, the blue screen, phone calls, and while you read a client's messages. */
+  /** You're looking at a street scene (and haven't moved on by taking the camera). */
+  private get watching(): boolean {
+    return !!this.visit && this.world.attending;
+  }
+
+  /** Time stands still for dialogs, the blue screen, phone calls, and while you read a client's messages or look at a street scene. */
   private syncHold() {
-    const held = !!this.dialog || this.bsodOpen || this.reading || this.calls.active || this.ending.active || this.st.xrOpen;
+    const held = !!this.dialog || this.bsodOpen || this.reading || this.watching || this.calls.active || this.ending.active || this.st.xrOpen;
     if (this.game.held !== held) {
       this.game.held = held;
       this.dirty = true;
@@ -1755,8 +1871,8 @@ export class UI {
     this.syncHold();
     sound.update(dt);
     this.ambience();
-    // Thoughts wait while a dialog or the blue screen covers the city, or a call is on.
-    this.subs.update(dt, !!this.dialog || this.bsodOpen || this.calls.active);
+    // Thoughts wait while a dialog or the blue screen covers the city, a call is on, or a scene's caption has their place.
+    this.subs.update(dt, !!this.dialog || this.bsodOpen || this.calls.active || !!this.visit);
     this.calls.update(dt, !!this.dialog || this.bsodOpen);
     if (this.endingNext && !this.calls.active) {
       const id = this.endingNext;
@@ -1773,6 +1889,9 @@ export class UI {
       this.updateLabels();
       this.streetLabels.update();
     }
+    // Nobody drives up behind a dialog.
+    this.world.stage.covered = !!this.dialog || this.bsodOpen || this.ending.active || this.st.xrOpen;
+    this.tags.update(dt, this.world.stage.covered);
     this.billCard.update();
     if (this.confirmTimer > 0) {
       this.confirmTimer -= dt;
@@ -1856,7 +1975,7 @@ export class UI {
     }
     patch(this.el.tbLeft, taskbarLeft(ctx));
     patch(this.el.tbCenter, taskbarCenter(ctx, this.wm));
-    patch(this.el.tbRight, taskbarTray(ctx, this.unreadNotes, this.reading && this.game.speed > 0));
+    patch(this.el.tbRight, taskbarTray(ctx, this.unreadNotes, this.game.speed === 0 ? null : this.watching ? 'watching' : this.reading ? 'reading' : null));
     patch(this.el.flyouts, this.flyoutHtml(ctx));
     patch(this.el.xr, crossroadsHtml(ctx));
     const dots = new Set<string>();
@@ -2148,8 +2267,9 @@ export class UI {
 
   // ----------------------------------------------------------------- toasts
 
-  private gameToast(kind: LogKind, text: Text) {
+  private gameToast(kind: LogKind, text: Text, key?: string) {
     const src = sourceOf(text, kind);
+    const city = key && cityOf(this.game, key);
     this.unreadNotes++;
     this.toast({
       app: src.app,
@@ -2160,6 +2280,7 @@ export class UI {
       achievement: src.app === 'trophy',
       act: src.open ? 'open-app' : undefined,
       data: src.open ? { app: src.open } : undefined,
+      scene: key && city ? { key, city } : undefined,
       // Toasts raised by the player's own action stay quiet: the action made its sound.
       sound: this.acting ? null : undefined,
     });
@@ -2177,13 +2298,16 @@ export class UI {
     d.innerHTML = o.achievement
       ? `<div class="t-ach"><span class="t-trophy">${I.trophy}</span><div><small>${esc(t('Achievement unlocked'))}</small><b>${esc(o.body ?? o.title)}</b></div><em>+10</em></div>`
       : `<div class="t-h">${appIcon(o.app, 16)}<span>${esc(o.name)}</span><button class="t-x" data-toast-close title="${esc(t('Dismiss'))}">${I.capClose}</button></div>
-        <div class="t-b"><b>${esc(o.title)}</b>${o.body ? `<p>${esc(o.body)}</p>` : ''}</div>`;
+        <div class="t-b"><b>${esc(o.title)}</b>${o.body ? `<p>${esc(o.body)}</p>` : ''}</div>${
+          o.scene ? `<button class="t-go"${act('scene', o.scene)}>${esc(t('See the street'))}${I.chevR}</button>` : ''
+        }`;
     d.addEventListener('mouseenter', () => clearTimeout(Number(d.dataset.timer)));
     d.addEventListener('mouseleave', () => this.armToast(d, 2500));
     this.el.toasts.appendChild(d);
     while (this.el.toasts.children.length > (isMobile() ? 2 : 4)) this.el.toasts.firstElementChild?.remove();
     if (isMobile()) this.flickable(d);
-    this.armToast(d, o.achievement ? 6000 : 5200);
+    // Time to make up your mind about going to have a look.
+    this.armToast(d, o.scene ? 8000 : o.achievement ? 6000 : 5200);
     return d;
   }
 

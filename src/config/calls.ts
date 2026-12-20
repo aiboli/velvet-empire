@@ -203,13 +203,13 @@ export const CALLS: Call[] = [
         say: 'Not a chance, Aurelio.',
         reply: ['Pity. Then we’ll do it the impolite way.'],
         effects: [
-          { kind: 'vandalism', condition: 40 },
+          { kind: 'vandalism', condition: 40, why: 'You turned down Sorrel’s invitation to the pier.' },
           { kind: 'heat', amount: 8 },
           { kind: 'journal', text: 'You turned down Sorrel’s “meeting” at the pier. Your windows paid for it.' },
         ],
       },
     ],
-    silence: { reply: ['Silence is an answer too. Not a clever one.'], effects: [{ kind: 'vandalism', condition: 40 }] },
+    silence: { reply: ['Silence is an answer too. Not a clever one.'], effects: [{ kind: 'vandalism', condition: 40, why: 'You had nothing to say to Sorrel’s invitation.' }] },
   },
   {
     id: 'calloway-deal',

@@ -1,5 +1,6 @@
 /** Dev-only street inspector. Uses the live renderer with a fresh in-memory game, no save I/O. */
 import * as THREE from 'three';
+import { BEATS, SCENES } from '../config/scenes';
 import { getPlan } from '../plan/build';
 import { buildFootpaths, walkBetween } from '../plan/footpaths';
 import { inPoly, lineLength } from '../plan/geom';
@@ -7,6 +8,7 @@ import type { Pt } from '../plan/types';
 import { RoadRouter } from '../render/routes';
 import { World } from '../render/world';
 import { Game } from '../sim/game';
+import type { SceneKind } from '../sim/types';
 import { StreetLabels } from '../ui/streetLabels';
 import { setLocale } from '../i18n/loader';
 
@@ -133,7 +135,16 @@ lot.onchange = () => {
   world.camera.position.set(x + 19, 60, y + 36);
   world.controls.update();
 };
-document.querySelector<HTMLButtonElement>('#dispatch')!.onclick = () => world.spawnPolice(Number(lot.value));
+// Any street scene (config/scenes.ts), at the chosen lot or at the story's own place in Rustport.
+const scene = document.querySelector<HTMLSelectElement>('#event')!;
+const beats = BEATS.filter((b) => !b.city && !b.place.startsWith('venue'));
+for (const kind of Object.keys(SCENES) as SceneKind[]) if (kind !== 'patrol' && !BEATS.some((b) => b.kind === kind && (b.city || beats.includes(b)))) scene.add(new Option(kind, kind));
+for (const b of beats) scene.add(new Option(`${b.id}（${b.kind}）`, b.id));
+document.querySelector<HTMLButtonElement>('#play')!.onclick = () => {
+  const b = beats.find((x) => x.id === scene.value);
+  world.stage.preview(b ? { kind: b.kind, place: b.place, look: b.look, p: {} } : { kind: scene.value as SceneKind, lot: Number(lot.value), p: { name: 'Ruby' } });
+  world.watch('preview', game);
+};
 directions();
 toggle();
 

@@ -311,6 +311,16 @@ export class AmbientCars {
     }
   }
 
+  /** Metres to the next car ahead in the same lane, for somebody driving at `p`. */
+  gapAhead(p: Pt, dir: Pt) {
+    let gap = Infinity;
+    for (const { ahead: [q] } of this.active) {
+      const v = sub(q.p, p), x = dot(v, dir);
+      if (x > 0 && x < gap && Math.abs(cross(v, dir)) < 1.3) gap = x;
+    }
+    return gap;
+  }
+
   /** Reserve the next fraction of a second too, so walkers do not step into a bumper. */
   conflicts(p: Pt, radius: number) {
     if (this.priority.some(q => nearPerson(q, p, radius))) return true;

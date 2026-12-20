@@ -30,6 +30,14 @@ to the **City plan**, the whole town printed like an old newspaper map, in one s
 newsprint, with your venues and warnings marked in red pen. Both views are drawn from the same
 city plan (`src/config/plans/`), so they always match.
 
+**What you decide in the dark shows up in the street.** You never leave the laptop, but the city
+notices: a sting ends with patrol cars ringed round the venue, lights turning, and somebody walked
+out between two officers; rising heat brings a black-and-white round your block; an unpaid debt,
+glass on the pavement; a favor, two men in long coats at the door; and the story plays its own
+scenes, from a table outside the Blue Anchor to a black car on the pier at midnight. Each has a tag
+over the streets and a mark on the City plan. Click it and the camera goes down for a look, with a
+card that says what you see and what you did that led to it.
+
 | App | Looks like | What it does |
 |---|---|---|
 | Phone | iPhone Messages | Client inquiries as chats — read, ask for ID or a deposit, accept or decline. Your wife's chat is always pinned on top: she thinks you still work in tech, and every Friday she asks for the household money (see **Home** below). Ruby texts too, under a cover name. People in the story also phone you (see **Phone calls** below) |
@@ -113,7 +121,7 @@ The music keeps going when Encore is closed; Quick settings shows what's playing
 
 **Sound effects** run through a small mixer (`src/audio/`): every click, window, message, payout,
 siren and city ambience already calls a named sound cue, listed with a short brief in
-`src/config/sounds.ts`. The 43 most important ones are made in code like everything else
+`src/config/sounds.ts`. The 52 most important ones are made in code like everything else
 (`src/audio/synth/`: a vibraphone for VelvetOS, Rhodes and upright bass for the noir side, foley
 and city ambience), built in a worker when the audio starts. The rest are silent placeholders for
 now: drop a file named after the cue into `src/sfx/` (e.g. `phone.message.ogg`) and it plays, also in
@@ -226,6 +234,7 @@ Not part of `npm run build`.
 | Left-drag / right-drag / wheel | Pan / rotate / zoom the city |
 | Wheel out past the furthest zoom, `M`, or the map button on the taskbar | The City plan (paper map); wheel back in over where you play to land on that street |
 | Click a lot or its label | Open it in Keyring (manage the venue, or lease the lot) |
+| Click a tag over the streets, or a red-pen note or a ring of police cars on the City plan | Go down and see what's going on there; `Esc` or **Back** returns you to where you were |
 | Taskbar / double-click desktop icons | Open apps; drag title bars, resize from edges, double-click to maximise, drag to a screen edge to snap |
 | `Space` | Pause / resume |
 | `1`–`4` | Speed 1× / 2× / 4× / 8× |
@@ -277,6 +286,7 @@ src/
     favors.ts      Favors people on the map do for you: costs, effects, their answers, debts they call in (demo content)
     music.ts       The soundtrack: songs, their files, what unlocks each one, background music and versions
     sounds.ts      Every sound effect cue: its mixer channel, loudness, repeat limits and a brief for the sound
+    scenes.ts      Street scenes: what your decisions look like from the outside, their texts, and the story's (demo content)
   sim/           Simulation — plain TypeScript, no DOM, JSON-serialisable state
     game.ts        Game class: minute-by-minute loop, daily cycle, player actions
     inquiries.ts   Inquiry generation, screening checks, receptionist auto-screening
@@ -294,6 +304,7 @@ src/
     thoughts.ts    Your thoughts: when each plays (once per save), delayed ones, old-save catch-up
     calls.ts       Phone calls: when they ring (one at a time), the answer and what it does
     relations.ts   Who you've met and which connections have come to light (and when)
+    scenes.ts      What's going on in the streets because of you: where, until when, and why
     report.ts      The daily closing report
     bank.ts        Payees and transfers (every money movement is also a bank transaction)
   audio/         Sound effects: the engine and mixer (engine.ts), the city ambience (ambience.ts),
@@ -303,13 +314,16 @@ src/
   i18n/          Localization: t()/msg() API, message format, locales, catalogs per language
   music/         Soundtrack audio files (listed in config/music.ts)
   plan/          The city plan behind both views: build.ts turns a city's authored districts, water,
-                 railway and avenues into streets, blocks, building plots, lots and a road graph
+                 railway and avenues into streets, blocks, building plots, lots and a road graph;
+                 places.ts says where the street scenes are
   sfx/           Sound effect files, named after their cue in config/sounds.ts
   render/        Three.js low-poly world: the city built from its plan (cityBuilder.ts, ground and
                  streets in planSurfaces.ts), your drivers' cars (fleet.ts) driving routes on the
                  road graph (routes.ts), the train (traffic.ts), day/night, sky
     kit/           The city-pop building kit: geometry writer, painted glass/sign textures,
                    shared materials, building archetypes + venue models (buildings.ts), trees
+    scenes/        Street scenes, played out: the stage (stage.ts), who and what is in each one (sets.ts),
+                   how they come, act and leave (set.ts), patrols (patrol.ts), where to watch from (viewpoint.ts)
   ui/            VelvetOS: window manager (wm.ts), shell (taskbar, Start, flyouts), the closing
                  report and story cards (cards.ts), one module per app in ui/apps/, styles in ui/css/
     help/          In-game help: content.ts (topics per app, numbers read from config) and the pane
@@ -320,6 +334,8 @@ src/
     crossroads.ts  The Crossroads: choosing your way out
     cityMap.ts     The City plan: the paper map, its district cards and red-pen marks
     streetLabels.ts  District, street and landmark names over the 3D streets, by zoom
+    sceneTags.ts   Street scenes over the 3D streets: tags, and the card of the one you're looking at;
+                   on the City plan, sceneMarks.ts; their drawings, sceneIcons.ts
   title/         The title screen: the room (room.ts), its painted textures (textures.ts), and the menu
                  and the camera's dive into the laptop (titleScreen.ts)
   dev/cityKit/   The city kit showroom (tools/city-kit.html)
@@ -332,6 +348,7 @@ tools/story-map.html  Entry page of the story map (dev server only)
 tools/city-kit.html   Entry page of the city kit showroom (dev server only)
 tools/city-plan.html  Entry page of the city plan viewer (dev server only)
 tools/walk.html       Entry page of the city walk (dev server only)
+tools/rustport.html   Rustport's streets up close, and any street scene played on demand (dev server only)
 tools/i18n.ts      Localization tool: extract, check, export / import for translators
 docs/GAME_DESIGN.md  Current rules, where each lives, and open design questions
 docs/LOCALIZATION.md How localization works and the rules for player-facing text

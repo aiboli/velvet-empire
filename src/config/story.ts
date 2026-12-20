@@ -64,8 +64,8 @@ export type StoryEffect =
   | { kind: 'journal'; text: string }
   /** Schedule another story email. */
   | { kind: 'email'; key: string; delayHours: number }
-  /** Damage a random venue's condition. */
-  | { kind: 'vandalism'; condition: number; city?: string }
+  /** Damage a random venue's condition. `why`: what you did to deserve it, for the card on the broken glass in the street. */
+  | { kind: 'vandalism'; condition: number; city?: string; why?: string }
   /** Publish a story in The Nightly Herald. */
   | { kind: 'article'; category: NewsCategory; headline: string; deck: string; body: string; city?: string }
   /** Withdraw this email's payment request. */
@@ -78,6 +78,8 @@ export type StoryEffect =
   | { kind: 'think'; key: string; delayHours?: number }
   /** Someone phones you (config/calls.ts) — now, or after a delay. */
   | { kind: 'call'; key: string; delayHours?: number }
+  /** Something happens in the streets (config/scenes.ts BEATS) — now, or after a delay. */
+  | { kind: 'scene'; key: string; delayHours?: number }
   /** You meet someone: they appear on your Relationships map (config/relationships.ts). */
   | { kind: 'meet'; who: string }
   /** Lasting help for a few days (config/favors.ts PERKS), from `by` (a contact id; a favor fills it in). */
@@ -287,7 +289,7 @@ Sorrel & Sons — Private Lending`,
       onMissed: [
         { kind: 'flag', flag: 'sorrel-unpaid' },
         { kind: 'trust', who: 'sorrel', amount: -30 },
-        { kind: 'vandalism', condition: 45 },
+        { kind: 'vandalism', condition: 45, why: 'You didn’t pay Velma’s debt.' },
         { kind: 'heat', amount: 5 },
         { kind: 'journal', text: 'You let Sorrel’s deadline pass. Someone smashed your windows that night.' },
         { kind: 'email', key: 'sorrel-warning', delayHours: 1 },
@@ -528,7 +530,7 @@ A. Sorrel`,
         { kind: 'flag', flag: 'sorrel-war' },
         { kind: 'flag', flag: 'sorrel-resolved' },
         { kind: 'trust', who: 'sorrel', amount: -40 },
-        { kind: 'vandalism', condition: 60 },
+        { kind: 'vandalism', condition: 60, why: 'You let Sorrel’s final notice run out.' },
         { kind: 'heat', amount: 10 },
         { kind: 'journal', text: 'War with Sorrel: his men wrecked one of your venues.' },
         { kind: 'email', key: 'sorrel-war', delayHours: 1 },
@@ -610,7 +612,7 @@ R.C.`,
     labels: S,
     when: { all: [{ flag: 'informant' }, { flag: 'sorrel-partner' }] },
     onArrive: [
-      { kind: 'vandalism', condition: 40 },
+      { kind: 'vandalism', condition: 40, why: 'You told the police about Sorrel, and he found out.' },
       { kind: 'trust', who: 'sorrel', amount: -30 },
       { kind: 'journal', text: 'Sorrel found out you talked to the police.' },
     ],
@@ -626,7 +628,7 @@ A. Sorrel`,
       onPaid: [{ kind: 'journal', text: 'You repaid Sorrel’s loan and walked away. For now.' }],
       onMissed: [
         { kind: 'flag', flag: 'sorrel-war' },
-        { kind: 'vandalism', condition: 50 },
+        { kind: 'vandalism', condition: 50, why: 'You didn’t pay back Sorrel’s loan.' },
         { kind: 'heat', amount: 8 },
         { kind: 'journal', text: 'You didn’t repay Sorrel. War.' },
         { kind: 'email', key: 'sorrel-war', delayHours: 1 },

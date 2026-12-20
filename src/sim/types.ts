@@ -208,6 +208,8 @@ export interface Booking {
   ride?: Ride;
   /** Minute the booking stopped early: a no-show or sting at the start, or police closing the venue mid-way. */
   endedAt?: number;
+  /** How the client was screened when you took the booking: their ID check, or the front desk's word. Absent in old saves. */
+  screened?: CheckState | 'desk';
 }
 
 export interface LedgerDay {
@@ -500,6 +502,58 @@ export interface FavorState {
   raids: { city: string; venueId: number; at: number; by: string }[];
 }
 
+/** What can be going on in the streets because of you (config/scenes.ts). */
+export type SceneKind =
+  | 'sting'
+  | 'raid'
+  | 'posted'
+  | 'spotted'
+  | 'assault'
+  | 'ejected'
+  | 'stakeout'
+  | 'patrol'
+  | 'checkpoint'
+  | 'glass'
+  | 'muscle'
+  | 'guards'
+  | 'press'
+  | 'scandal'
+  | 'coffee'
+  | 'sprinklers'
+  | 'arrest'
+  | 'pier'
+  | 'gala'
+  | 'salon'
+  | 'flowers';
+
+/** Something that can be seen in the street for a while, because of a decision of yours. */
+export interface SceneEntry {
+  id: number;
+  kind: SceneKind;
+  city: string;
+  /** Where: one of your venues' lots, or else `place`, a landmark id or `street:` and a street's name. */
+  lot?: number;
+  place?: string;
+  /** Game minutes it starts and ends. */
+  at: number;
+  until: number;
+  /** A version of it (who came to the café). */
+  look?: string;
+  /** Values for the placeholders in its texts. */
+  p?: Params;
+  /** What you did that led to it, when that depends on how it came about. */
+  why?: Text;
+}
+
+/** What's going on in the streets (sim/scenes.ts). */
+export interface SceneState {
+  list: SceneEntry[];
+  /** Story scenes that have played (or were already past when an old save caught up). Each plays once. */
+  played: string[];
+  /** Story scenes started by a `scene` effect, due at `at` (game minute). */
+  queue: { key: string; at: number }[];
+}
+
 export interface ThoughtState {
   /** Thoughts already played (or skipped by an old save's catch-up). Each plays once. */
   played: string[];
@@ -606,6 +660,8 @@ export interface GameState {
   relations?: RelationsState;
   /** Favors you've asked, help in effect and what you owe (config/favors.ts). Absent in old saves. */
   favors?: FavorState;
+  /** What's going on in the streets because of you (config/scenes.ts). Absent in old saves. */
+  scenes?: SceneState;
   /** Snapshot taken at the start of each business day, for the closing report. */
   dayMark?: { minute: number; rep: Record<string, number>; heat: Record<string, number> };
   /** Goals completed since the last closing report. */

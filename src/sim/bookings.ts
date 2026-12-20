@@ -10,6 +10,7 @@ import type { Booking, Companion, Venue } from './types';
 import { endEarly, isLive, reroute, rideCost } from './schedule';
 import { dueRaids, nameOf, perkActive, raidPending, warnRaid } from './favors';
 import { treatCompanion } from './plot';
+import { addScene } from './scenes';
 
 // Scheduling helpers live in schedule.ts; re-exported here for older imports.
 export { bookingConflict, isLive, overlaps, unavailableText } from './schedule';
@@ -114,7 +115,8 @@ function startBooking(game: Game, b: Booking) {
         endEarly(game, b, s.minute);
         b.note = msg('Security spotted the sting team and called it off.');
         game.addHeat(b.cityId, 6);
-        game.log('good', msg('🛡️ Security at {venue} spotted an undercover team outside — the booking with {client} was called off.', { venue: v.name, client }), b.cityId, true);
+        const scene = addScene(game, 'spotted', v);
+        game.log('good', msg('🛡️ Security at {venue} spotted an undercover team outside — the booking with {client} was called off.', { venue: v.name, client }), b.cityId, true, scene);
         game.changed();
         return;
       }
@@ -130,12 +132,14 @@ function startBooking(game: Game, b: Booking) {
         b.note = msg('Aggressive client — {name}’s men threw him out.', { name: nameOf(guard.by) });
         endEarly(game, b, s.minute);
         game.addMorale(c, -3);
-        game.log('warn', msg('🛡️ {client} got aggressive at {venue}. {name}’s men showed him the door.', { client, venue: v.name, name: nameOf(guard.by) }), b.cityId, true);
+        const scene = addScene(game, 'ejected', v, { look: 'guards', p: { client }, why: msg('{who}’s men were at the door, because you asked.', { who: nameOf(guard.by) }) });
+        game.log('warn', msg('🛡️ {client} got aggressive at {venue}. {name}’s men showed him the door.', { client, venue: v.name, name: nameOf(guard.by) }), b.cityId, true, scene);
       } else if (game.rng.chance(handleChance(game, v))) {
         b.note = msg('Aggressive client — security threw him out.');
         endEarly(game, b, s.minute);
         game.addMorale(c, -6);
-        game.log('warn', msg('🛡️ {client} got aggressive at {venue}. Security showed him the door.', { client, venue: v.name }), b.cityId, true);
+        const scene = addScene(game, 'ejected', v, { p: { client }, why: msg('The security you hired for {venue} earned its wages.', { venue: v.name }) });
+        game.log('warn', msg('🛡️ {client} got aggressive at {venue}. Security showed him the door.', { client, venue: v.name }), b.cityId, true, scene);
       } else {
         b.note = msg('{name} was hurt by an aggressive client.', { name: c.name });
         c.unavailableUntil = s.minute + 2 * 1440;
@@ -150,6 +154,10 @@ function startBooking(game: Game, b: Booking) {
         game.emit({
           type: 'modal',
           tone: 'bad',
+          scene: addScene(game, 'assault', v, {
+            p: { client, name: c.name },
+            why: securityAt(game, v).length ? msg('{client} got past your security.', { client }) : msg('{client} walked straight in. There was no security at the door.', { client }),
+          }),
           title: msg('⚠️ Violent client'),
           body: msg(
             '<p><b>{client}</b> turned violent at <b>{venue}</b>. {name} is hurt and will be out for 2 days.</p><p class="muted">Neighbours called the police, so heat went up. Security guards at a venue can stop this — and careful screening catches most aggressive clients before they arrive.</p>',
@@ -263,6 +271,23 @@ function lawyerDays(game: Game, days: number) {
   return Math.max(1, days - (game.state.lawyer ? BALANCE.lawyerDaysOff : 0));
 }
 
+/** How an undercover officer got as far as the door: the screening you did, or didn't do. */
+function letIn(b: Booking): Text {
+  const client = clientRef(b);
+  switch (b.screened) {
+    case 'none':
+      return msg('{client} was never asked for ID.', { client });
+    case 'passed':
+      return msg('{client} showed you ID that checked out. The police print their own.', { client });
+    case 'failed':
+      return msg('{client} failed the ID check, and you took the booking anyway.', { client });
+    case 'desk':
+      return msg('{client} got past your front desk.', { client });
+    default:
+      return msg('{client} had a booking, because you took it.', { client });
+  }
+}
+
 function bust(game: Game, b: Booking, v: Venue, c: Companion) {
   const s = game.state;
   const def = CITIES[v.cityId];
@@ -283,11 +308,13 @@ function bust(game: Game, b: Booking, v: Venue, c: Companion) {
   game.addRep(v.cityId, -BALANCE.bustRep);
   s.stats.busts++;
   s.night.busts++;
+  const scene = addScene(game, 'sting', v, { p: { name: c.name }, why: letIn(b) });
   game.emit({ type: 'police', cityId: v.cityId, lot: v.lot });
   game.log('bad', msg('🚨 {client} was an undercover cop. {venue} was raided.', { client: clientRef(b), venue: v.name }), v.cityId);
   game.emit({
     type: 'modal',
     tone: 'bad',
+    scene,
     title: msg('🚨 Sting operation!'),
     body: msg(
       '<p><b>{client}</b> was an undercover police officer. <b>{venue}</b> has been raided.</p><ul><li>Fine: <b>{fine}</b>{lawyer, select, yes { (halved by your lawyer)} other {}}</li><li>{venue} is closed for <b>{closeDays, plural, one {# day} other {# days}}</b></li><li>{name} is detained for <b>{detainDays, plural, one {# day} other {# days}}</b></li><li>Heat +{heat}, reputation −{rep} in {city}</li></ul><p class="muted">New accounts, no references and clients who push you to spell out prices are classic sting signs. Verifying ID catches most of them.</p>',
@@ -314,7 +341,7 @@ function bust(game: Game, b: Booking, v: Venue, c: Companion) {
  */
 export function raidCheck(game: Game) {
   const s = game.state;
-  for (const v of dueRaids(game)) raid(game, v);
+  for (const v of dueRaids(game)) raid(game, v, true);
   for (const cityId of CITY_ORDER) {
     const cs = s.cities[cityId];
     if (!cs.unlocked || cs.heat < BALANCE.raidHeatThreshold || raidPending(game, cityId)) continue;
@@ -326,7 +353,7 @@ export function raidCheck(game: Game) {
   }
 }
 
-function raid(game: Game, v: Venue) {
+function raid(game: Game, v: Venue, warned = false) {
   const s = game.state;
   const def = CITIES[v.cityId];
   const cs = s.cities[v.cityId];
@@ -350,11 +377,17 @@ function raid(game: Game, v: Venue) {
   game.addRep(v.cityId, -4);
   s.stats.busts++;
   s.night.busts++;
+  const scene = addScene(game, 'raid', v, {
+    // Whoever was working is led out to the wagon.
+    look: caught.length ? 'caught' : undefined,
+    why: warned ? msg('You were warned a day ahead, and you didn’t lay low.') : msg('You let heat in {city} climb too high.', { city: msg(def.name) }),
+  });
   game.emit({ type: 'police', cityId: v.cityId, lot: v.lot });
   game.log('bad', msg('🚔 Police raided {venue} in {city}. Heat was too high.', { venue: v.name, city: msg(def.name) }), v.cityId);
   game.emit({
     type: 'modal',
     tone: 'bad',
+    scene,
     title: msg('🚔 Police raid!'),
     body: msg(
       '<p>Heat in <b>{city}</b> got too high and the police raided <b>{venue}</b>.</p><ul><li>Fine: <b>{fine}</b></li><li>Closed for <b>{closeDays, plural, one {# day} other {# days}}</b></li>{caught, select, none {} other {<li>Detained: {caught}</li>}}</ul><p class="muted">Keep heat under {threshold}: lay low for a few days, cut back on noisy ads, and avoid stings.</p>',

@@ -57,8 +57,8 @@ export function writeLamp(p: NoirParts, seed: number) {
 
 // ------------------------------------------------------------------------------- vehicles
 
-const CHROME = 0xb4bac0;
-const GLASS = 0x18202c;
+export const CHROME = 0xb4bac0;
+export const GLASS = 0x18202c;
 const TYRE = 0x111114;
 const WHITEWALL = 0xd8d4c8;
 
@@ -66,7 +66,7 @@ const _m = new THREE.Matrix4();
 const _r = new THREE.Matrix4();
 
 /** A wheel at (x, y, z), its axle along z: tyre, whitewall, chrome hubcap. */
-function wheel(g: Geo, x: number, y: number, z: number, side: number) {
+export function wheel(g: Geo, x: number, y: number, z: number, side: number) {
   const prev = g.matrix;
   _m.makeTranslation(x, y, 0).multiply(_r.makeRotationX(Math.PI / 2));
   g.at(prev ? _m.premultiply(prev) : _m);
@@ -84,7 +84,7 @@ function wheel(g: Geo, x: number, y: number, z: number, side: number) {
  * A 1950s sedan pointing along +x: a long hood and trunk, a rounded greenhouse, chrome bumpers and
  * a toothy grille, skirted rear wheels, little tail fins, whitewalls.
  */
-function sedan(g: Geo, color: number, trim = color) {
+export function sedan(g: Geo, color: number, trim = color) {
   const L = 1.72;
   const W = 0.76;
   // The lower body, and a shoulder line a touch narrower.
@@ -189,21 +189,22 @@ export function makeNoirCompanyCar(): THREE.Group {
   return group;
 }
 
+/** The police car without its lamps: a black-and-white sedan with a chrome bar and a spot lamp by the windshield. */
+export function policeSedan(g: Geo) {
+  sedan(g, 0x121216, 0xe8e6e0);
+  // White doors.
+  for (const z of [-0.77, 0.77]) g.box(-0.9, 0.34, z - 0.012, 0.6, 0.72, z + 0.012, 0xe8e6e0);
+  g.box(-0.4, 1.37, -0.5, -0.1, 1.42, 0.5, CHROME);
+  g.prism(0.5, -0.72, 1.0, 1.12, 0.06, 6, CHROME);
+}
+
 /**
- * The police car: a black-and-white sedan with a red and a blue lamp on a chrome bar and a spot
- * lamp by the windshield. Same shape of result as the city-pop one ({group, red, blue}).
+ * The police car with a red and a blue lamp on its bar. The streets draw theirs with lamps that
+ * turn (render/scenes/vehicles.ts); this one is for the showroom (dev/cityKit).
  */
 export function makeNoirPoliceCar() {
   const group = new THREE.Group();
-  group.add(
-    carMesh('police', (g) => {
-      sedan(g, 0x121216, 0xe8e6e0);
-      // White doors.
-      for (const z of [-0.77, 0.77]) g.box(-0.9, 0.34, z - 0.012, 0.6, 0.72, z + 0.012, 0xe8e6e0);
-      g.box(-0.4, 1.37, -0.5, -0.1, 1.42, 0.5, CHROME);
-      g.prism(0.5, -0.72, 1.0, 1.12, 0.06, 6, CHROME);
-    }),
-  );
+  group.add(carMesh('police', policeSedan));
   lamps(group);
   const red = new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff2030, emissiveIntensity: 0 });
   const blue = new THREE.MeshStandardMaterial({ color: 0x000033, emissive: 0x2060ff, emissiveIntensity: 0 });

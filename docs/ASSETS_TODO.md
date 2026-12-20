@@ -4,7 +4,7 @@ Assets the game still needs, written so another model (or a sound designer) can 
 with no other context. Tick items off as they land, and keep this list in step with the code: if a
 cue is added to `src/config/sounds.ts`, add it here too.
 
-## Sound effects: 104 sounds, 48 done (made in code), 56 to go
+## Sound effects: 106 sounds, 52 done (made in code), 54 to go
 
 The sound system itself is finished (`src/audio/`). Every sound below is already played by the game
 at the right moment; it is silent only because its file doesn't exist yet. **Adding a sound needs no
@@ -197,19 +197,21 @@ channel — what it should sound like (the `brief` from `src/config/sounds.ts`).
 - [ ] **P2** `report.record.ogg` · 0.8–1.2 s · stereo · `alerts` — “Best day yet!” stamped on the report: a rubber stamp and a short cheer of brass. *Plays 0.35 s after report.profit.*
 - [x] **P1** *(made in code)* `alert.security.ogg` · ~1.5 s · mono · `alerts` — A security threat report (police sting, raid, violent client): an urgent two-tone alarm, about 1.5 s, like a security app.
 
-### The city (11)
+### The city (13)
 
 - [x] **P1** *(made in code)* `city.payout.ogg` + 2 variations · 0.3–0.6 s · mono · `world` — A booking paying out: coins and notes bursting from a venue roof — a small coin jingle. *Placed in the city by the game (panned, quieter with distance): deliver dry and mono.*
 - [x] **P1** *(made in code)* `city.payout.big.ogg` + 1 variation · 0.8–1.2 s · mono · `world` — A big payout ($1,000 or more): a fuller jingle with a register bell.
 - [x] **P1** *(made in code)* `city.door.ogg` + 2 variations · 0.5–0.9 s · mono · `world` — A client reaching a venue’s door: two footsteps and a door buzzer, heard from the street.
-- [ ] **P2** `city.siren.ogg` · loop 4–8 s · mono · `world` — The police car driving in and parking with its lights on: a siren loop (wail/yelp) with engine. It follows the car. *The car drives in over 3 s, parks with lights on for about 13 s, then leaves; the loop fades out over 1.5 s.*
+- [x] **P2** *(made in code)* `city.siren.ogg` · loop 8–12 s · mono · `world` — Patrol cars on their way to a bust: an old motor-driven siren rising and falling, with the engines under it. It follows the first car. *The cars take 5–10 s to arrive; the loop fades out over 1.6 s as they pull up.*
+- [x] **P2** *(made in code)* `city.glass.ogg` + 1 variation · 1.5–2 s · mono · `world` — A brick through a shop window at night: one crash, then the pieces landing on the pavement.
+- [x] **P3** *(made in code)* `city.flash.ogg` + 2 variations · 0.3–0.5 s · mono · `world` — A press photographer’s flashbulb going off: a soft pop and a crackle. *Several photographers, one every few seconds.*
 - [x] **P2** *(made in code)* `city.train.ogg` · loop 6–10 s · mono · `world` — A train passing: rails clatter and wheel squeal, loop. It follows the train. *Fades out over 1.5 s as the train leaves; in Rustport its volume follows the speed.*
 - [x] **P2** *(made in code)* `city.steam.ogg` + 1 variation · 2.5–3 s · mono · `world` — Rustport’s steam train letting off steam as it stops or starts: a long soft hiss that sighs away.
 - [x] **P2** *(made in code)* `city.chuff.ogg` + 3 variations · 0.3–0.5 s · mono · `world` — One heavy breath of the steam engine pulling away. *Played faster and faster as the train gathers speed.*
 - [x] **P2** *(made in code)* `city.whistle.ogg` + 1 variation · 2–3.5 s · mono · `world` — The steam train’s whistle, coming in and leaving: a three-note chime, one long and one short, with the town’s echo.
 - [x] **P2** *(made in code)* `city.station.ogg` · loop 30–60 s · mono · `world` — Union Station’s crowd: voices and footsteps under a big roof, a loudspeaker nobody understands, a bell. *Louder at rush hour.*
 - [ ] **P3** `map.money.ogg` + 1 variation · 0.2–0.4 s · mono · `world` — Money on the paper City plan: a pencil tick and a faint coin.
-- [ ] **P3** `map.police.ogg` · 1.5–2.5 s · mono · `world` — Police on the paper City plan: a far-off siren, muffled as if through paper.
+- [x] **P3** *(made in code)* `map.police.ogg` · 1.5–2.5 s · mono · `world` — Police on the paper City plan: a far-off siren, muffled as if through paper.
 
 ### Ambience (7)
 

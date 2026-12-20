@@ -1,22 +1,25 @@
 import { VENUE_TYPES } from '../config/venues';
-import { t } from '../i18n';
+import { t, tx } from '../i18n';
 import { getPlan } from '../plan/build';
 import { add, centroid, closestOnLine, dist, inPoly, intersection, lineLength, mul, norm, pointAlong, right, sub } from '../plan/geom';
 import { getMedianRuns } from '../plan/streets';
 import type { CityPlan, Poly, Pt } from '../plan/types';
-import { nameOf, warnedRaids } from '../sim/favors';
+import { nameOf } from '../sim/favors';
 import type { Game } from '../sim/game';
 import { isMet } from '../sim/relations';
+import { scenesIn, sceneText, type LiveScene } from '../sim/scenes';
 import { fmtMoney } from '../util/format';
 import { cityName } from './apps/common';
 import { esc } from './html';
+import { COP_CAR, markAt, type MarkBox, ringed, ringSize, sceneMarks } from './sceneMarks';
 
 /**
  * The City plan: the paper map you see when you zoom right out. It's drawn from the same city plan
  * as the 3D streets (plan/build.ts), printed like an old newspaper city map — one spot colour on
  * newsprint — with the Herald's masthead, and marked up in red pen: your venues, police closures,
- * warned raids, money coming in. Districts show a card when you point at them; venues open
- * Properties and the people you know open their profile.
+ * what's going on in the streets because of you (ui/sceneMarks.ts), money coming in. Districts and
+ * street scenes show a card when you point at them; venues open Properties, the people you know
+ * open their profile, and a scene takes you down to it.
  */
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -32,6 +35,10 @@ const INKS: Record<string, [string, string, string]> = {
 export interface MapHooks {
   openLot(lot: number): void;
   openPerson(id: string): void;
+  /** Down to the street for a look at a scene (its key, sim/scenes.ts). */
+  openScene(key: string): void;
+  /** The way a patrol goes round your venues in this city. */
+  patrolRound(): Pt[];
   /** Zoomed in past the paper: back to the streets, over this point. */
   exit(at: Pt): void;
 }
@@ -73,6 +80,7 @@ export class CityMap {
   private gWorld: SVGGElement;
   private gInk: SVGGElement;
   private gLive: SVGGElement;
+  private gBeat: SVGGElement;
   private card: HTMLElement;
   private caption: HTMLElement;
   private mastSub: HTMLElement;
@@ -89,6 +97,13 @@ export class CityMap {
   private hover: string | null = null;
   private drag: { x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
   private liveKey = '';
+  /** What's going on in the streets, where it's marked on the sheet, and when it was first seen there. */
+  private scenes: LiveScene[] = [];
+  private marks: MarkBox[] = [];
+  private readonly inked = new Map<string, number>();
+  /** The patrol: its round, and the cars on it. */
+  private beat: { line: Pt[]; len: number; cars: SVGGElement[] } | null = null;
+  private beatKey = '';
   private zoomIn = 0;
   /** Fingers on the paper (a phone): two of them pinch to zoom. */
   private touches = new Map<number, { x: number; y: number }>();
@@ -113,6 +128,7 @@ export class CityMap {
         </defs>
         <g class="cmap-w"></g>
         <g class="cmap-i"></g>
+        <g class="cmap-beat"></g>
         <g class="cmap-live"></g>
       </svg>
       <header class="cmap-mast"><h1>${esc(t('THE NIGHTLY HERALD'))}</h1><p></p></header>
@@ -125,6 +141,7 @@ export class CityMap {
     this.gWorld = this.svg.querySelector('.cmap-w')!;
     this.gInk = this.svg.querySelector('.cmap-i')!;
     this.gLive = this.svg.querySelector('.cmap-live')!;
+    this.gBeat = this.svg.querySelector('.cmap-beat')!;
     this.card = this.el.querySelector('.cmap-card')!;
     this.caption = this.el.querySelector('.cmap-caption')!;
     this.mastSub = this.el.querySelector('.cmap-mast p')!;
@@ -137,7 +154,7 @@ export class CityMap {
     if (this.cityId === id) return;
     this.cityId = id;
     this.plan = getPlan(id);
-    this.liveKey = '';
+    this.liveKey = this.beatKey = '';
     const ink = INKS[id] ?? INKS.rustport;
     this.el.style.setProperty('--ink-b', ink[0]);
     this.el.style.setProperty('--ink-z', ink[1]);
@@ -302,21 +319,21 @@ export class CityMap {
   }
 
   private zoneScale() {
-    const r = this.svg.getBoundingClientRect();
+    const r = this.el.getBoundingClientRect();
     const xs = this.plan.zone.map((q) => q.x);
     const ys = this.plan.zone.map((q) => q.y);
     return Math.min(r.width / (Math.max(...xs) - Math.min(...xs)), r.height / (Math.max(...ys) - Math.min(...ys))) * 0.78;
   }
 
   private fitLimits() {
-    const r = this.svg.getBoundingClientRect();
+    const r = this.el.getBoundingClientRect();
     const b = this.plan.bounds;
     this.minS = Math.min(r.width / (b.x1 - b.x0 + 60), (r.height - 120) / (b.y1 - b.y0 + 60));
     this.maxS = Math.max(this.minS * 2, this.zoneScale() * 1.9);
   }
 
   private layout() {
-    const r = this.svg.getBoundingClientRect();
+    const r = this.el.getBoundingClientRect();
     const b = this.plan.bounds;
     // Don't let the city drift off the sheet.
     const hw = r.width / 2 / this.s;
@@ -344,7 +361,7 @@ export class CityMap {
   }
 
   private toWorld(e: { clientX: number; clientY: number }): Pt {
-    const r = this.svg.getBoundingClientRect();
+    const r = this.el.getBoundingClientRect();
     return { x: this.cx + (e.clientX - r.left - r.width / 2) / this.s, y: this.cy + (e.clientY - r.top - r.height / 2) / this.s };
   }
 
@@ -449,30 +466,39 @@ export class CityMap {
     window.addEventListener('resize', () => this.shown && (this.fitLimits(), this.layout()));
   }
 
-  private hit(e: PointerEvent): { lot?: number; person?: string; district?: string } {
+  private hit(e: PointerEvent): { lot?: number; person?: string; district?: string; scene?: string } {
     const at = this.toWorld(e);
     const p = this.plan;
-    for (const l of p.lots) if (dist(l.c, at) < Math.max(4.5, 9 / this.s)) return { lot: l.index };
+    for (const l of p.lots) {
+      if (dist(l.c, at) >= Math.max(4.5, 9 / this.s)) continue;
+      // With police cars all round it, it's not the paperwork you want to see.
+      const bust = this.scenes.find((x) => x.lot === l.index && ringed(x));
+      return bust ? { scene: bust.key } : { lot: l.index };
+    }
+    const r = this.el.getBoundingClientRect();
+    const scene = markAt(this.marks, e.clientX - r.left, e.clientY - r.top);
+    if (scene) return { scene };
     for (const l of p.landmarks) if (l.person && isMet(this.game, l.person) && dist(l.at, at) < Math.max(4, 14 / this.s)) return { person: l.person };
     const d = p.districts.find((x) => inPoly(at, x.poly) && p.land.some((land) => inPoly(at, land)));
     return { district: d?.id };
   }
 
   private pointAt(e: PointerEvent) {
-    const h = this.hit(e);
-    this.svg.style.cursor = h.lot !== undefined || h.person ? 'pointer' : 'grab';
-    const id = h.district ?? null;
+    const on = this.hit(e);
+    this.svg.style.cursor = on.lot !== undefined || on.person || on.scene ? 'pointer' : 'grab';
+    const id = on.district ?? null, scene = on.scene ? this.scenes.find((x) => x.key === on.scene) : undefined;
     if (id !== this.hover) {
       if (this.hover) this.districtGroups.get(this.hover)?.classList.remove('hov');
       this.hover = id;
       if (id) this.districtGroups.get(id)?.classList.add('hov');
     }
-    if (!id) return this.hideCard();
+    if (!id && !scene) return this.hideCard();
     this.card.hidden = false;
-    this.card.innerHTML = this.cardHtml(id, h);
+    this.card.innerHTML = scene ? this.sceneHtml(scene) : this.cardHtml(id!, on);
     const r = this.el.getBoundingClientRect();
     const x = Math.min(e.clientX + 18, r.width - this.card.offsetWidth - 12);
-    const y = Math.min(e.clientY + 18, r.height - this.card.offsetHeight - 60);
+    // Above the pointer near the bottom, where the subtitles and the taskbar are.
+    const h = this.card.offsetHeight, y = e.clientY + 18 + h < r.height - 130 ? e.clientY + 18 : Math.max(12, e.clientY - h - 14);
     this.card.style.transform = `translate(${x}px, ${y}px)`;
   }
 
@@ -485,9 +511,15 @@ export class CityMap {
   private click(e: PointerEvent) {
     const h = this.hit(e);
     if (h.lot !== undefined) this.hooks.openLot(h.lot);
+    else if (h.scene) this.hooks.openScene(h.scene);
     else if (h.person) this.hooks.openPerson(h.person);
     // A finger can't hover: a tap on a district shows its card instead.
     else if (e.pointerType === 'touch') this.pointAt(e);
+  }
+
+  private sceneHtml(x: LiveScene): string {
+    const { title, text, why } = sceneText(x);
+    return `<h3>${esc(tx(title))}</h3><p class="seen">${esc(tx(text))}</p>${why ? `<p class="why">${esc(tx(why))}</p>` : ''}<p class="hint">${esc(t('Click to go down to the street'))}</p>`;
   }
 
   private cardHtml(id: string, h: { lot?: number; person?: string }): string {
@@ -522,8 +554,9 @@ export class CityMap {
     const g = this.game;
     const s = g.state;
     const p = this.plan;
-    const r = this.svg.getBoundingClientRect();
-    const raids = warnedRaids(g).filter((x) => x.city === this.cityId);
+    const r = this.el.getBoundingClientRect();
+    const scenes = (this.scenes = scenesIn(g, this.cityId));
+    this.patrol(scenes.find((x) => x.kind === 'patrol'));
     const key = [
       this.s.toFixed(3),
       this.cx.toFixed(1),
@@ -534,7 +567,7 @@ export class CityMap {
         const v = g.venueAt(this.cityId, l.index);
         return v ? `${v.id}:${v.name}:${g.busyRooms(v)}:${g.isOpen(v)}` : '-';
       }),
-      ...raids.map((x) => x.venueId),
+      ...scenes.map((x) => x.key),
       ...p.landmarks.map((l) => (l.person && isMet(g, l.person) ? 1 : 0)),
       s.cities[this.cityId]?.layLow,
     ].join('|');
@@ -544,6 +577,7 @@ export class CityMap {
     const ty = r.height / 2 - this.cy * this.s;
     const scr = (q: Pt) => ({ x: q.x * this.s + tx, y: q.y * this.s + ty });
     const parts: string[] = [];
+    const captions = new Map<string, number>();
     // Landmarks: small boxed captions; the people you know get their initials pinned on.
     if (this.s >= 2.6)
       for (const l of p.landmarks) {
@@ -551,6 +585,7 @@ export class CityMap {
         const name = t(l.name).toUpperCase();
         // Chinese characters take half as much room again.
         const w = [...name].reduce((n, c) => n + (c > '\u2e7f' ? 9.4 : 6.1), 12);
+        captions.set(l.id, w / 2);
         const met = !!l.person && isMet(g, l.person);
         parts.push(
           `<g class="cm-lm${met ? ' met' : ''}" transform="translate(${q.x.toFixed(1)} ${(q.y - 14).toFixed(1)})"><rect x="${(-w / 2).toFixed(1)}" y="-9" width="${w.toFixed(1)}" height="15"/><text y="2">${esc(name)}</text>${
@@ -563,29 +598,53 @@ export class CityMap {
       const el = this.lotEls[i];
       el.setAttribute('class', `cm-lot${v ? ' mine' : ''}${v && !g.isOpen(v) ? ' shut' : ''}`);
       const q = scr(l.c);
-      const below = q.y + Math.max(10, 4 * this.s);
+      // Clear of the cars, when there's a ring of them.
+      const ringed = scenes.some((x) => x.lot === l.index && (x.kind === 'sting' || x.kind === 'raid'));
+      const below = q.y + (ringed ? ringSize(this.s) + 12 : Math.max(10, 4 * this.s));
       if (v) {
         const status = !g.isOpen(v) ? t('Closed by police') : t('{busy}/{rooms} rooms busy', { busy: g.busyRooms(v), rooms: VENUE_TYPES[v.typeId].rooms });
         parts.push(`<g class="cm-venue" transform="translate(${q.x.toFixed(1)} ${below.toFixed(1)})"><text class="n" y="8">${esc(v.name)}</text><text class="s" y="21">${esc(status)}</text></g>`);
         if (!g.isOpen(v)) parts.push(`<g class="cm-stamp" transform="translate(${q.x.toFixed(1)} ${(q.y - 4).toFixed(1)}) rotate(-12)"><rect x="-38" y="-10" width="76" height="20"/><text y="5">${esc(t('CLOSED'))}</text></g>`);
       } else if (this.s >= 3.2) parts.push(`<text class="cm-lease" x="${q.x.toFixed(1)}" y="${(below + 8).toFixed(1)}">${esc(t('For lease'))}</text>`);
     });
-    // A warned raid: circled in red pen, with a note.
-    for (const raid of raids) {
-      const v = s.venues.find((x) => x.id === raid.venueId);
-      const l = v && p.lots[v.lot];
-      if (!l) continue;
-      const q = scr(l.c);
-      const rr = Math.max(22, 6 * this.s);
-      parts.push(
-        `<g class="cm-pen"><ellipse cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" rx="${(rr * 1.25).toFixed(1)}" ry="${rr.toFixed(1)}" transform="rotate(-8 ${q.x.toFixed(1)} ${q.y.toFixed(1)})"/><path d="M${(q.x + rr * 1.1).toFixed(1)} ${(q.y - rr * 0.6).toFixed(1)} q24 -18 52 -22"/><text x="${(q.x + rr * 1.1 + 56).toFixed(1)}" y="${(q.y - rr * 0.6 - 20).toFixed(1)}">${esc(
-          t('Raid expected — {name}', { name: nameOf(raid.by) }),
-        )}</text></g>`,
-      );
-    }
+    // What's going on in the streets, in red pen.
+    const now = performance.now();
+    for (const x of scenes) if (!this.inked.has(x.key)) this.inked.set(x.key, now);
+    for (const k of this.inked.keys()) if (!scenes.some((x) => x.key === k)) this.inked.delete(k);
+    const { svg, boxes } = sceneMarks({ plan: p, scenes, scr, scale: this.s, width: r.width, caption: (id) => captions.get(id) ?? 0, age: (k) => (now - (this.inked.get(k) ?? now)) / 1000 });
+    parts.push(svg);
+    this.marks = boxes;
     if (s.cities[this.cityId]?.layLow) parts.push(`<text class="cm-note" x="${(r.width / 2).toFixed(0)}" y="${(r.height - 76).toFixed(0)}">${esc(t('Laying low: every venue dark tonight'))}</text>`);
     this.gLive.innerHTML = parts.join('');
     this.mastSub.textContent = t('CITY GUIDE · DAY {day} EDITION · PRICE 5¢', { day: g.day });
+  }
+
+  /** Patrol cars going round and round your venues, on a dotted line. */
+  private patrol(x: LiveScene | undefined) {
+    const key = x ? `${this.cityId}|${x.look ?? ''}|${this.game.venuesIn(this.cityId).map((v) => v.lot).join()}` : '';
+    if (key !== this.beatKey) {
+      this.beatKey = key;
+      this.gBeat.replaceChildren();
+      const line = x ? this.hooks.patrolRound() : [];
+      this.beat = line.length > 1 ? { line, len: lineLength(line), cars: [] } : null;
+      if (this.beat) {
+        svgEl('path', { class: 'cm-beat', d: pathD(line, false) }, this.gBeat);
+        for (let i = 0; i < (x!.look === 'two' ? 2 : 1); i++) {
+          const car = svgEl('g', { class: 'cm-ring off' }, this.gBeat);
+          car.innerHTML = COP_CAR;
+          this.beat.cars.push(car);
+        }
+      }
+    }
+    if (!x || !this.beat) return;
+    const { line, len, cars } = this.beat, r = this.el.getBoundingClientRect(), tx = r.width / 2 - this.cx * this.s, ty = r.height / 2 - this.cy * this.s;
+    this.gBeat.firstElementChild!.setAttribute('transform', `matrix(${this.s} 0 0 ${this.s} ${tx.toFixed(1)} ${ty.toFixed(1)})`);
+    this.marks = this.marks.filter((m) => m.key !== x.key);
+    cars.forEach((car, i) => {
+      const { p, dir } = pointAlong(line, (performance.now() * 0.0065 + (len * i) / cars.length) % len), qx = p.x * this.s + tx, qy = p.y * this.s + ty;
+      car.setAttribute('transform', `translate(${qx.toFixed(1)} ${qy.toFixed(1)}) rotate(${((Math.atan2(dir.y, dir.x) * 180) / Math.PI).toFixed(1)})`);
+      this.marks.push({ key: x.key, x0: qx - 14, y0: qy - 14, x1: qx + 14, y1: qy + 14 });
+    });
   }
 
   /** A payout: "+$120" written in red at the venue, drifting up. */
@@ -593,7 +652,7 @@ export class CityMap {
     if (!this.shown) return;
     const l = this.plan.lots[lot];
     if (!l) return;
-    const r = this.svg.getBoundingClientRect();
+    const r = this.el.getBoundingClientRect();
     const x = (l.c.x - this.cx) * this.s + r.width / 2 + r.left;
     const y = (l.c.y - this.cy) * this.s + r.height / 2 + r.top;
     const d = document.createElement('div');
@@ -603,20 +662,6 @@ export class CityMap {
     d.style.top = `${y - 18}px`;
     this.el.appendChild(d);
     setTimeout(() => d.remove(), 2200);
-  }
-
-  /** A police car arrives: a siren mark that flashes at the venue for a while. */
-  police(lot: number) {
-    if (!this.shown) return;
-    const l = this.plan.lots[lot];
-    if (!l) return;
-    const r = this.svg.getBoundingClientRect();
-    const d = document.createElement('div');
-    d.className = 'cmap-siren';
-    d.style.left = `${(l.c.x - this.cx) * this.s + r.width / 2 + r.left}px`;
-    d.style.top = `${(l.c.y - this.cy) * this.s + r.height / 2 + r.top}px`;
-    this.el.appendChild(d);
-    setTimeout(() => d.remove(), 6000);
   }
 
   /** The world point at the middle of the screen. */

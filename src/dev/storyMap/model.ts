@@ -210,6 +210,8 @@ export function describeEffect(e: StoryEffect): string {
       return `💭 think “${e.key}”${e.delayHours ? ` after ${e.delayHours} h` : ' now'}`;
     case 'call':
       return `📞 call “${e.key}”${e.delayHours ? ` after ${e.delayHours} h` : ' now'}`;
+    case 'scene':
+      return `🎬 street scene “${e.key}”${e.delayHours ? ` after ${e.delayHours} h` : ' now'}`;
     case 'meet':
       return `🤝 meet ${e.who === 'wife' ? 'your wife' : who(e.who)} (Relationships map)`;
     case 'perk':

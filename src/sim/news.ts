@@ -1,9 +1,11 @@
 import { CITIES, CITY_ORDER } from '../config/cities';
 import { LOT_ADDRESSES } from '../config/text';
 import * as N from '../config/news';
+import { SCENE_RULES } from '../config/scenes';
 import { dayOf, pct } from '../util/format';
 import { msg, type Msg, type ParamValue, type Text } from '../i18n';
 import { randomLooks } from './people';
+import { addScene } from './scenes';
 import type { Game } from './game';
 import type { Companion, ModifierKind, NewsArticle, Venue } from './types';
 
@@ -181,6 +183,10 @@ export function publishStory(game: Game, tpl: N.NewsTemplate, place: Place): New
     read: false,
   };
   pushArticle(game, article);
+  // Whoever was seen leaving one of your venues brings the photographers back to it.
+  if (tpl.where === 'venue' && place.venue) {
+    addScene(game, 'press', place.venue, { hours: SCENE_RULES.visitHours, why: msg('The Herald printed who was seen leaving {venue}.', { venue: place.venue.name }) });
+  }
   return article;
 }
 
@@ -255,6 +261,7 @@ function addCelebCandidate(game: Game, cityId: string, name: string): number {
 /** Called when a celebrity candidate signs: fame, a rush of clients — and attention. */
 export function celebHired(game: Game, c: Companion, v: Venue) {
   const city = msg(CITIES[c.cityId].name);
+  addScene(game, 'press', v, { why: msg('You hired {name}.', { name: c.name }) });
   game.addRep(c.cityId, N.NEWS.celebHireRep);
   game.addHeat(c.cityId, N.NEWS.celebHireHeat);
   game.addModifier(c.cityId, 'demand', N.NEWS.celebHireDemand, N.NEWS.celebHireDays, msg('⭐ {name} mania', { name: c.name }));

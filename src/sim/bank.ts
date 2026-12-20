@@ -111,3 +111,42 @@ export function transfer(game: Game, payeeId: string, amount: number, memo: stri
   game.changed();
   return undefined;
 }
+
+/**
+ * The amount a transfer to this payee is expected to be, in whole dollars, or 0 when nobody's asking:
+ * what your wife is waiting for, what a contact or a bill asks for, a bonus for a companion.
+ */
+export function suggestedAmount(game: Game, payeeId: string): number {
+  const [kind, raw] = payeeId.split(':');
+  if (payeeId === JOINT) return Math.round(owedHome(game));
+  if (kind === 'p') {
+    const open = (game.state.mail ?? []).filter((m) => m.payment?.payee === raw && m.payment.status === 'open');
+    return Math.round(open.reduce((a, m) => a + m.payment!.amount - m.payment!.paid, 0));
+  }
+  return kind === 'c' ? BALANCE.bonusCost : 0;
+}
+
+/** A round step for nudging an amount up or down: about a tenth of it ($550 → $50, $275 → $25), at least $5. */
+export function amountStep(base: number): number {
+  const x = Math.max(50, base) / 10;
+  const mag = 10 ** Math.floor(Math.log10(x));
+  const nice = [5, 2.5, 2, 1].find((k) => k * mag <= x) ?? 1;
+  return Math.max(5, nice * mag);
+}
+
+/** An amount kept between $1 and what's in the account (whole dollars). */
+export function clampAmount(game: Game, amount: number): number {
+  return Math.max(1, Math.min(Math.floor(game.state.cash), Math.round(amount)));
+}
+
+/** The −/+ step on the transfer form for this payee and amount. */
+export function payeeStep(game: Game, payeeId: string, amount: number): number {
+  return amountStep(suggestedAmount(game, payeeId) || amount || 100);
+}
+
+/** One step less (dir −1) or more (+1) than `amount`, landing on a round number, kept within the balance. */
+export function nudgeAmount(game: Game, payeeId: string, amount: number, dir: number): number {
+  const step = payeeStep(game, payeeId, amount);
+  const cur = Number.isFinite(amount) ? Math.max(0, amount) : 0;
+  return clampAmount(game, dir > 0 ? Math.floor(cur / step) * step + step : Math.ceil(cur / step) * step - step);
+}

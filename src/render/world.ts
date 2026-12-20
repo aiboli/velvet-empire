@@ -11,21 +11,20 @@ import type { ClientType } from '../sim/types';
 import type { LandmarkView } from './noir/landmarks';
 import type { PostedBill } from './noir/parts';
 import { buildCity, type CityView, type LotView } from './cityBuilder';
-import { closestOnSeg, inPoly, pointAlong, lineLength } from '../plan/geom';
-import type { Poly } from '../plan/types';
+import { closestOnSeg, inPoly } from '../plan/geom';
 import { BASE_Y, CAMERA_OFFSET } from './layout';
-import { headingOf } from './traffic';
-import { along, roadHeight, type Route } from './routes';
 import { PayoutFx } from './payout';
+import { SceneSet } from './scenes/set';
+import { SceneStage } from './scenes/stage';
+import { inSight, viewpoint, type Cover } from './scenes/viewpoint';
 import { kitNight } from './kit/materials';
 import { SkyDome } from './sky';
-import { glows, makePerson, makePoliceCar, makeVenueModel } from './props';
+import { glows, makePerson, makeVenueModel } from './props';
 import { setNoirFog, setPlainFog } from './noir/fog';
 import { clock, usePools } from './noir/light';
-import { makeNoirPoliceCar } from './noir/street';
 import { makeNoirVenue } from './noir/venues';
 import { fogAt } from './noir/weather';
-import { sound, type Loop, type Vec3 } from '../audio/engine';
+import { sound, type Vec3 } from '../audio/engine';
 import { isMobile } from '../ui/mobile';
 import { LookPass, loadLook, type Look } from './look';
 import { safeBloom } from './safeShading';
@@ -39,15 +38,6 @@ interface Walker {
   seg: number;
   speed: number;
   fade: number;
-}
-
-interface PoliceRun {
-  t: number;
-  dispatch: { inbound: Route; outbound: Route } | null;
-  /** The drive in (ends at the kerb), and the way out (straight on). */
-  path: Poly;
-  len: number;
-  exit: { x: number; y: number };
 }
 
 export interface ScreenPos {
@@ -88,6 +78,7 @@ const SKY_KEYS: Array<[number, keyof CityTheme['sky']]> = [
 ];
 
 const CAM_OFFSET = new THREE.Vector3(CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z);
+const _from = new THREE.Spherical(), _to = new THREE.Spherical();
 const WHITE = new THREE.Color(0xffffff);
 // City-pop light: a blue sky fill with a pink bounce from the ground, so shadows go blue-violet.
 const DAY_SKY = new THREE.Color(0xb9d3ff);
@@ -141,18 +132,13 @@ export class World {
   private sun = new THREE.DirectionalLight(0xffffff, 2);
   private hemi = new THREE.HemisphereLight(0xbfd7ff, 0x3a3048, 1);
   private views = new Map<string, CityView>();
-  private police = makePoliceCar();
-  /** The black-and-white noir police car, made when a noir city is first shown. */
-  private policeCars: { pop: ReturnType<typeof makePoliceCar>; noir: ReturnType<typeof makePoliceCar> | null } = { pop: this.police, noir: null };
+  /** What's going on in the streets because of you: police cars round a venue, and the like. */
+  readonly stage = new SceneStage();
   /** How thick the fog is now (0..1), easing towards the weather's. */
   private fog = 0;
   /** Fog forced from the console (dev), or null for the weather's. */
   fogOverride: number | null = null;
   private glowTmp = new THREE.Color();
-  private policeLights: [THREE.PointLight, THREE.PointLight];
-  private policeRun: PoliceRun | null = null;
-  /** The police car's siren, while it's on the scene. */
-  private siren: Loop | null = null;
   private walkers: Walker[] = [];
   private payouts = new PayoutFx();
   /** Lot index → seconds since its last payout, while the venue is still reacting. */
@@ -176,7 +162,9 @@ export class World {
   /** The ending's camera: drifting round the city on its own. */
   private cine: { t: number; center: THREE.Vector3; angle: number; from: THREE.Vector3 } | null = null;
   /** A camera move (into the sky towards the map, or down from it). */
-  private flight: { t: number; dur: number; p0: THREE.Vector3; t0: THREE.Vector3; p1: THREE.Vector3; t1: THREE.Vector3 } | null = null;
+  private flight: { t: number; dur: number; p0: THREE.Vector3; t0: THREE.Vector3; p1: THREE.Vector3; t1: THREE.Vector3; round?: boolean } | null = null;
+  /** The scene being watched, and where the camera was before. One that drives about is followed. */
+  private watching: { key: string; from: { eye: THREE.Vector3; at: THREE.Vector3 }; held: 'still' | 'riding' | null; look: number; aim?: THREE.Spherical } | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     const w = window.innerWidth;
@@ -232,16 +220,7 @@ export class World {
     this.lookPass = new LookPass(this.camera, this.bloom, loadLook());
     this.composer.addPass(this.lookPass);
 
-    // The police car always stays in the scene (parked out of sight) so the light count
-    // never changes — changing it would force every shader to recompile mid-game.
-    const red = new THREE.PointLight(0xff2030, 0, 26, 2);
-    const blue = new THREE.PointLight(0x2060ff, 0, 26, 2);
-    red.position.set(0, 2.4, 1.2);
-    blue.position.set(0, 2.4, -1.2);
-    this.police.group.add(red, blue);
-    this.policeLights = [red, blue];
-    this.police.group.position.set(0, -60, 0);
-    this.scene.add(this.police.group);
+    this.scene.add(this.stage.root);
     this.scene.add(this.payouts.root);
     sound.setSpatializer((p) => this.hear(p));
 
@@ -254,6 +233,7 @@ export class World {
     });
     canvas.addEventListener('pointerdown', (e) => {
       this.clearHover();
+      this.letGo();
       if (e.pointerType === 'touch') {
         this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
         // A second finger is a pinch, never a tap on a lot.
@@ -286,6 +266,7 @@ export class World {
       'wheel',
       (e) => {
         if (this.flight || this.paused) return;
+        this.letGo();
         if (e.deltaY > 0 && this.controls.getDistance() >= this.controls.maxDistance - 1.5) {
           this.pastZoom += e.deltaY;
           if (this.pastZoom > 260) {
@@ -323,7 +304,7 @@ export class World {
     }
     this.view = v;
     this.scene.add(v.root);
-    // The noir kit's pools of light, its fog, its police car.
+    // The noir kit's pools of light and its fog.
     const noir = v.theme.kit === 'noir';
     // Preserve low-light detail in the brick and roof shadows while rolling off neon highlights.
     this.renderer.toneMapping = noir ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
@@ -332,21 +313,13 @@ export class World {
     usePools(v.pools);
     if (!noir) setPlainFog(this.scene.fog as THREE.Fog);
     this.fog = -1;
-    const police = noir ? (this.policeCars.noir ??= makeNoirPoliceCar()) : this.policeCars.pop;
-    if (police !== this.police) {
-      this.scene.remove(this.police.group);
-      police.group.add(...this.policeLights);
-      police.group.position.copy(this.police.group.position);
-      police.group.rotation.copy(this.police.group.rotation);
-      this.police = police;
-      this.scene.add(police.group);
-    }
+    this.stage.setCity(v);
     for (const w of this.walkers) w.obj.removeFromParent();
     this.walkers = [];
-    this.endPolice();
     this.selectedLot = null;
     this.focusTarget = null;
     this.flight = null;
+    this.watching = null;
     this.controls.enabled = true;
     this.controls.target.set(v.plan.start.x, 0, v.plan.start.y);
     this.camera.position.copy(CAM_OFFSET).add(this.controls.target);
@@ -356,6 +329,7 @@ export class World {
   /** Makes the 3D lots match the venues in the game state. */
   syncLots(game: Game) {
     const s = game.state;
+    this.stage.stir();
     for (const lot of this.view.lots) {
       const v = game.venueAt(this.view.id, lot.index);
       const typeId = v?.typeId ?? null;
@@ -383,9 +357,14 @@ export class World {
       }
       lot.sign.visible = !v;
       lot.marker.visible = !v;
-      lot.tape.visible = !!v && v.closedUntil > s.minute;
-      setBoards(lot, lot.tape.visible);
+      this.shut(lot, !!v && v.closedUntil > s.minute);
     }
+  }
+
+  /** Police tape and boards, once the police have got round to them. */
+  private shut(lot: LotView, closed: boolean) {
+    lot.tape.visible = closed && this.stage.taped(lot.index);
+    setBoards(lot, lot.tape.visible);
   }
 
   focusLot(index: number) {
@@ -479,11 +458,68 @@ export class World {
     this.fly(target.clone().addScaledVector(dir, 150), target, 1.6);
   }
 
-  private fly(p1: THREE.Vector3, t1: THREE.Vector3, dur: number) {
+  /** Moves the camera over. `round`: swinging round what it looks at, instead of in a straight line. */
+  private fly(p1: THREE.Vector3, t1: THREE.Vector3, dur: number, round = false) {
     this.clearHover();
     this.focusTarget = null;
-    this.flight = { t: 0, dur, p0: this.camera.position.clone(), t0: this.controls.target.clone(), p1, t1 };
+    this.flight = { t: 0, dur, p0: this.camera.position.clone(), t0: this.controls.target.clone(), p1, t1, round };
     this.controls.enabled = false;
+  }
+
+  /**
+   * Goes down to a street scene (by its key, sim/scenes.ts) for a look, and keeps it clear of what
+   * covers the screen. False if it isn't in this city.
+   */
+  watch(key: string, game: Game, cover: Cover = { left: 0, bottom: 0 }): boolean {
+    this.stage.sync(game);
+    const s = this.stage.find(key);
+    if (!s) return false;
+    // On the way somewhere else already: that's where to come back to.
+    const from = this.watching?.from ?? { eye: (this.flight?.p1 ?? this.camera.position).clone(), at: (this.flight?.t1 ?? this.controls.target).clone() };
+    if (s instanceof SceneSet) {
+      const { eye, at } = viewpoint(s.shot, this.view, this.camera, cover);
+      this.fly(eye, at, 1.5, true);
+      this.watching = { key, from, held: 'still', look: 0 };
+    } else this.watching = { key, from, held: 'riding', look: 0 };
+    this.selectedLot = null;
+    return true;
+  }
+
+  /** Back to where the camera was before it went to look at a scene. */
+  unwatch(back: boolean) {
+    const w = this.watching;
+    this.watching = null;
+    if (w && back) this.fly(w.from.eye, w.from.at, 1.3, true);
+  }
+
+  /** The camera is on a street scene, and the player hasn't taken it back. */
+  get attending(): boolean {
+    return !!this.watching?.held;
+  }
+
+  private letGo() {
+    if (this.watching) this.watching.held = null;
+  }
+
+  /** Keeps up with a patrol car, until the player takes the camera back. */
+  private tail(dt: number) {
+    const w = this.watching;
+    if (w?.held !== 'riding' || this.flight) return;
+    const car = this.stage.find(w.key)?.lead;
+    if (!car?.visible) return;
+    const c = this.controls, off = this.tmp.copy(this.camera.position).sub(c.target);
+    c.target.lerp(this.hearTmp.set(car.position.x, 0, car.position.z), Math.min(1, dt * 3));
+    // Down to the street, and round the corner when a house gets in the way.
+    w.look -= dt;
+    if (w.look <= 0) {
+      w.look = 0.4;
+      w.aim = inSight(this.view, this.hearTmp, off);
+    }
+    const s = _from.setFromVector3(off), to = w.aim ?? s, k = 1 - Math.exp(-dt * 1.8);
+    s.radius += (42 - s.radius) * k;
+    s.phi += (to.phi - s.phi) * k;
+    s.theta += Math.atan2(Math.sin(to.theta - s.theta), Math.cos(to.theta - s.theta)) * k;
+    this.camera.position.setFromSpherical(s).add(c.target);
   }
 
   private clampToZone(x: number, z: number) {
@@ -521,22 +557,6 @@ export class World {
     this.walkers.push({ obj, path, seg: 0, speed: 3.4, fade: 1 });
   }
 
-  spawnPolice(lotIndex: number) {
-    const lot = this.view.lots[lotIndex];
-    if (!lot) return;
-    const dispatch = this.view.id === 'rustport' ? this.view.fleet.router.policeDispatch(lotIndex) : null;
-    const path = dispatch?.inbound.pts ?? lot.approach.map((p) => ({ x: p.x, y: p.z }));
-    if (path.length < 2) return;
-    const n = path.length;
-    const dx = path[n - 1].x - path[n - 2].x;
-    const dy = path[n - 1].y - path[n - 2].y;
-    const l = Math.hypot(dx, dy) || 1;
-    this.policeRun = { t: 0, dispatch, path, len: lineLength(path), exit: { x: dx / l, y: dy / l } };
-    this.police.group.position.set(path[0].x, 0.04, path[0].y);
-    this.siren?.stop(0.3);
-    this.siren = sound.loop('city.siren', { at: this.police.group.position });
-  }
-
   /** A booking paid out at this lot: coins and notes burst from the roof and the venue lights up gold. */
   payout(lotIndex: number, amount: number) {
     const lot = this.view.lots[lotIndex];
@@ -552,15 +572,6 @@ export class World {
     if (!lot) return;
     lot.model?.scale.set(1, 1, 1);
     if (lot.modelType) lot.light.color.setHex(VENUE_TYPES[lot.modelType].neon);
-  }
-
-  private endPolice() {
-    this.siren?.stop(1.5);
-    this.siren = null;
-    this.policeRun = null;
-    this.police.group.position.set(0, -60, 0);
-    this.policeLights[0].intensity = this.policeLights[1].intensity = 0;
-    this.police.red.emissiveIntensity = this.police.blue.emissiveIntensity = 0;
   }
 
   private readonly priorityCars: THREE.Object3D[] = [];
@@ -591,40 +602,6 @@ export class World {
     }
     for (const w of this.walkers) if (w.fade <= 0) w.obj.removeFromParent();
     this.walkers = this.walkers.filter((w) => w.fade > 0);
-
-    const run = this.policeRun;
-    if (run) {
-      run.t += dt;
-      const g = this.police.group;
-      const end = run.path[run.path.length - 1];
-      if (run.dispatch) {
-        const { inbound, outbound } = run.dispatch;
-        const arrival = Math.max(2, inbound.len / 13);
-        const departure = arrival + 10;
-        const returning = run.t >= departure;
-        const route = returning ? outbound : inbound;
-        const duration = returning ? Math.max(2, outbound.len / 13) : arrival;
-        const t = returning ? run.t - departure : run.t;
-        if (returning && t >= duration) return this.endPolice();
-        const at = along(route, route.len * smooth(t / duration));
-        g.position.set(at.p.x, roadHeight(this.view.plan, at.p), at.p.y);
-        g.rotation.y = headingOf(at.dir);
-      } else if (run.t < 3) {
-        const at = pointAlong(run.path, run.len * smooth(run.t / 3));
-        g.position.set(at.p.x, 0.04, at.p.y);
-        g.rotation.y = headingOf(at.dir);
-      } else if (run.t > 16) {
-        const k = smooth((run.t - 16) / 2.4) * 45;
-        g.position.set(end.x + run.exit.x * k, 0.04, end.y + run.exit.y * k);
-        g.rotation.y = headingOf(run.exit);
-      }
-      const on = Math.floor(this.time * 6) % 2 === 0;
-      this.police.red.emissiveIntensity = on ? 5 : 0.2;
-      this.police.blue.emissiveIntensity = on ? 0.2 : 5;
-      this.policeLights[0].intensity = on ? 60 : 0;
-      this.policeLights[1].intensity = on ? 0 : 60;
-      if (!run.dispatch && run.t > 18.5) this.endPolice();
-    }
   }
 
   // ------------------------------------------------------------------ frame
@@ -632,6 +609,7 @@ export class World {
   update(dt: number, game: Game) {
     this.time += dt;
     const s = game.state;
+    this.stage.sync(game);
     const h = this.timeOverride ?? (game.minuteFloat % 1440) / 60;
     const day = daylight(h);
     const night = 1 - day;
@@ -710,8 +688,7 @@ export class World {
       lot.marker.rotation.y += dt * 1.5;
       lot.marker.position.y = 3.2 + Math.sin(this.time * 2 + lot.index) * 0.25;
       lot.ring.visible = this.hoverLot === lot.index || this.selectedLot === lot.index;
-      lot.tape.visible = !!v && v.closedUntil > s.minute;
-      setBoards(lot, lot.tape.visible);
+      this.shut(lot, !!v && v.closedUntil > s.minute);
     }
 
     const water = this.view.water;
@@ -728,10 +705,12 @@ export class World {
     this.updateActors(dt);
     // Your drivers' cars, in step with the game clock.
     this.view.fleet.update(game);
+    this.stage.update(dt, { time: this.time, night, fog: noir ? this.fog : 0, eye: this.camera.position, target: this.controls.target });
     this.priorityCars.length = 0;
-    if (this.policeRun) this.priorityCars.push(this.police.group);
+    this.stage.collect(this.priorityCars);
     this.view.fleet.collectVehicles(this.priorityCars);
-    this.view.traffic.update(dt, h, this.priorityCars, this.controls.target, this.stroller ? [...this.walkers, { obj: this.stroller }] : this.walkers);
+    const guests = [...this.walkers, ...this.stage.guests];
+    this.view.traffic.update(dt, h, this.priorityCars, this.controls.target, this.stroller ? [...guests, { obj: this.stroller }] : guests);
     this.payouts.update(dt, night);
 
     if (this.focusTarget) {
@@ -755,20 +734,28 @@ export class World {
     } else if (fl) {
       fl.t = Math.min(1, fl.t + dt / fl.dur);
       const k = fl.t * fl.t * (3 - 2 * fl.t);
-      this.camera.position.lerpVectors(fl.p0, fl.p1, k);
       t.lerpVectors(fl.t0, fl.t1, k);
+      if (fl.round) {
+        const a = _from.setFromVector3(this.tmp.copy(fl.p0).sub(fl.t0)), b = _to.setFromVector3(this.tmp.copy(fl.p1).sub(fl.t1));
+        const turn = Math.atan2(Math.sin(b.theta - a.theta), Math.cos(b.theta - a.theta));
+        this.camera.position.setFromSphericalCoords(a.radius + (b.radius - a.radius) * k, a.phi + (b.phi - a.phi) * k, a.theta + turn * k).add(t);
+      } else this.camera.position.lerpVectors(fl.p0, fl.p1, k);
       this.camera.lookAt(t);
       if (fl.t >= 1) {
         this.flight = null;
         this.controls.enabled = true;
       }
     } else if (!this.stroller) {
-      const c = this.clampToZone(t.x, t.z);
-      if (c.x !== t.x || c.y !== t.z) {
-        this.camera.position.x += c.x - t.x;
-        this.camera.position.z += c.y - t.z;
-        t.x = c.x;
-        t.z = c.y;
+      this.tail(dt);
+      const c = this.clampToZone(t.x, t.z), off = Math.hypot(c.x - t.x, c.y - t.z);
+      // A scene can be past the edge of where you play (the Countess lives uptown). It's a drift back
+      // from there, not a jump, once the player takes the camera.
+      if (off > 0 && this.watching?.held !== 'still') {
+        const k = off > 4 ? 1 - Math.exp(-dt * 3) : 1, dx = (c.x - t.x) * k, dz = (c.y - t.z) * k;
+        this.camera.position.x += dx;
+        this.camera.position.z += dz;
+        t.x += dx;
+        t.z += dz;
       }
     }
     // Shadows follow the camera round the city.

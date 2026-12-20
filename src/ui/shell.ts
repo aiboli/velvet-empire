@@ -133,8 +133,8 @@ export function taskbarCenter({ game, ui }: Ctx, wm: WindowManager): string {
     <span class="tb-sep"></span>${apps}`;
 }
 
-/** `reading` = the clock is held because a client's conversation is open. */
-export function taskbarTray({ game, ui }: Ctx, unreadNotes: number, reading = false): string {
+/** `paused` = the clock is held because a client's conversation is open, or you're looking at a street scene. */
+export function taskbarTray({ game, ui }: Ctx, unreadNotes: number, paused: 'reading' | 'watching' | null = null): string {
   const s = game.state;
   const cs = s.cities[s.currentCityId];
   const speeds = BALANCE.speeds
@@ -146,8 +146,10 @@ export function taskbarTray({ game, ui }: Ctx, unreadNotes: number, reading = fa
   const heatCls = cs.heat >= BALANCE.raidHeatThreshold ? 'crit' : cs.heat >= 50 ? 'hi' : cs.heat >= 25 ? 'mid' : 'low';
   const qs = [cs.layLow ? I.airplane : I.wifi, s.lawyer ? I.shield : '', cs.autoScreen ? I.headset : '', sound.volume ? I.volume : I.mute].join('');
   // A bubble above the speed buttons. Always rendered (hidden when idle) so the DOM keeps its shape between patches.
-  const held = `<button class="tb-held"${act('back')} title="${esc(t('Time stands still while a conversation is open — click to close it'))}"${reading ? '' : ' hidden'}>${I.pause}<span>${t('Paused while you read')}</span></button>`;
-  return `<div class="tb-speed${reading ? ' held' : ''}">${held}${speeds}</div>
+  const watching = paused === 'watching';
+  const why = watching ? t('Time stands still while you look — click to go back') : t('Time stands still while a conversation is open — click to close it');
+  const held = `<button class="tb-held"${act(watching ? 'scene-back' : 'back')} title="${esc(why)}"${paused ? '' : ' hidden'}>${I.pause}<span>${watching ? t('Paused while you look') : t('Paused while you read')}</span></button>`;
+  return `<div class="tb-speed${paused ? ' held' : ''}">${held}${speeds}</div>
     <button class="tb-tray tb-cash${s.cash < 0 ? ' neg' : ''}"${act('tb-app', { app: 'cells' })} title="${esc(t('Cash on hand — open Ledger.xlsx'))}">${fmtMoney(s.cash)}</button>
     <button class="tb-tray tb-qs${ui.flyout === 'quick' ? ' pressed' : ''}"${act('flyout', { f: 'quick' })} data-flyout-toggle title="${esc(t('Quick settings · Heat {heat} · Reputation {rep}', { heat: Math.round(cs.heat), rep: Math.round(cs.rep) }))}">
       <span class="tb-heat ${cs.unlocked ? heatCls : ''}">${I.flame}<b>${cs.unlocked ? Math.round(cs.heat) : '–'}</b></span>

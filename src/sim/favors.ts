@@ -10,6 +10,7 @@ import { deliverStory } from './mail';
 import { addTrust, applyEffects, evalCond, journal } from './plot';
 import { think } from './thoughts';
 import { isMet, knownTies } from './relations';
+import { endScenesAt } from './scenes';
 import type { ActionResult, Game } from './game';
 import type { FavorState, Inquiry, ModifierKind, PerkKind, Venue } from './types';
 
@@ -232,6 +233,7 @@ export function reopenVenues(game: Game, city: string) {
   for (const v of game.venuesIn(city)) {
     if (v.closedUntil <= now) continue;
     v.closedUntil = now;
+    endScenesAt(game, v, 'sting', 'raid');
     game.log('good', msg('🔓 {venue} is open again.', { venue: v.name }), city, true);
   }
 }

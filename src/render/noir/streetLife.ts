@@ -123,6 +123,11 @@ export class StreetLife {
     return { people: this.walkers.length, cars: this.cars.count, station: this.station?.count ?? 0 };
   }
 
+  /** Metres to the next car ahead, for somebody driving in the streets (a patrol). */
+  gapAhead(p: Pt, dir: Pt) {
+    return this.cars.gapAhead(p, dir);
+  }
+
   silence() {
     this.station?.silence();
   }

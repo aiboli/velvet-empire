@@ -96,8 +96,11 @@ drawn from it.
   The streets fade to the Nightly Herald's map of the town, printed in the city's spot colour.
   Pointing at a district shows its card (your venues there, lots to lease, people you know);
   venues are in red with how busy they are; police closures are stamped, warned raids circled,
-  payouts written in. Clicking a venue opens Properties, clicking someone's initials opens their
-  profile. Scrolling back in over the zone lands the camera on that spot.
+  payouts written in, and whatever is going on in the streets because of you is noted in red pen
+  (see *Street scenes*). Clicking a venue opens Properties (or, while it's ringed by police cars,
+  takes you down to the street), clicking someone's initials opens their
+  profile, and clicking a scene takes you down to it. Scrolling back in over the zone lands the
+  camera on that spot.
 - Rides between venues still take time by lot number, not by road distance.
 
 ## Venues (`config/venues.ts`) — 5 lots per city
@@ -177,6 +180,53 @@ shows who drives where before you confirm.
   fake reviews. Drives word of mouth, Flirtr volume, Velvet Rope access and richer clients.
   Satisfied clients may become ★ regulars (always genuine).
 
+## Street scenes (`config/scenes.ts`, `sim/scenes.ts`, `render/scenes/`, `ui/sceneTags.ts`)
+
+You run the business from a laptop, in the dark. Street scenes are what that looks like from the
+outside: every decision with consequences leaves something to be seen in the city. They are there to
+be seen and never change money, heat or bookings; the event that started them already did.
+
+| Scene | Starts when | Lasts |
+|---|---|---|
+| Sting operation | An undercover client is served: five patrol cars in a ring, lights turning, your companion walked out between two officers, tape, onlookers | 5 h |
+| Police raid | The 21:00 raid: the same ring with a wagon in it, and the street shut at both ends | 6 h |
+| Closed by the police | After either: one car and one officer at the door | Until it reopens |
+| Called off | Security spots the sting team in time: an unmarked car drives away | 1 h |
+| Somebody's watching | Calloway warned you of a raid: a dark sedan across the street, two men, one cigarette | Until the raid, or it's called off |
+| Patrol cars on your street | Heat 60 or more: a patrol car makes the round of your venues (two from 75) | While heat is up |
+| Police checkpoint | A police operation is on in that city (Herald stories, campaign promises) | While it is |
+| Ambulance outside | A violent client hurt somebody | 2 h |
+| Shown the door | Security, or borrowed muscle, threw a violent client out | 1 h |
+| Broken windows | Vandalism | 24 h, or until you clean |
+| Borrowed muscle | A favor: two men in long coats at every door you have in that city | While the favor lasts |
+| Sorrel's men | You didn't pay Sorrel | 4 days |
+| Photographers | The Herald printed who was seen leaving a venue, or you hired a celebrity | 8 h / 20 h |
+| White roses, Coffee at nine, Trouble with the sprinklers, Arrest on Ferry Street, Shouting at City Hall, Pier Nine at midnight, the Countess's gala, Away for her health | The story (`BEATS`), each once per save; several have versions that depend on what you answered | 1.5–36 h |
+
+- **Three sources.** Events call `addScene` as they happen and the scene is kept in the save. Scenes
+  that follow from the state of things (patrols, checkpoints, stakeouts, muscle, the car at a closed
+  door) aren't stored: `scenesIn(game, city)` reads them off the state, so they end when their reason
+  does. The story's are in `BEATS`, each with a condition, or started by a `scene` effect.
+- **The card** says what you'd see from across the street, then **what led to it**: the decision, in
+  one plain sentence (“nightowl_77 was never asked for ID”). That line is the point of it all. It also has the one
+  thing you could do about it from there, if there is one: lay low, clean up, ask someone for a favor.
+- **In the streets** a tag stands over each scene. One you haven't seen yet pulses, and waits at the
+  edge of the screen with an arrow when it's out of the picture. Clicking it flies the camera to a
+  clear view. Dialogs and notifications about something you can see have a **See the street** button.
+  Windows step aside for the visit, the clock stands still until you take the camera back, and *Back*
+  (or `Esc`) puts camera, city, map and windows back as they were.
+- **On the City plan** a bust is a ring of little patrol cars, a warned raid is circled, a patrol goes
+  round its dotted line, and the rest are a drawing and a word in red pen.
+- **Timing.** A scene that begins while you're in town plays from the start: the cars drive up. Nobody
+  drives up behind a dialog; they wait round the corner (you hear the siren) until you can see them.
+  One that was already going on when you arrive, or load a save, is simply there. It's played in real
+  seconds, whatever the game speed.
+- **Nobody out there recognises you.** No scene and no card says who has or hasn't seen your face.
+- **Adding one:** a `SceneKind`, its texts in `SCENES`, a drawing in `ui/sceneIcons.ts`, its set in
+  `render/scenes/sets.ts` (cars, people, things and what each does, laid out from a door so it fits
+  every lot in every city), and whatever starts it. `/tools/rustport.html` on the dev server plays any
+  of them on any lot.
+
 ## Random events (`sim/events.ts`, 25% chance each morning)
 
 Companion asks for a raise (arrives as an email; unanswered after 2 days = refused) · Health inspection.
@@ -252,7 +302,8 @@ Story email fields:
 | `onArrive` | Effects applied the moment it lands |
 
 Effects: cash, reputation, heat, demand/police/price multipliers, flags, trust, a Casebook
-journal line, schedule another email, vandalise a venue, publish a Herald article, withdraw a
+journal line, schedule another email, vandalise a venue (with a `why` for the card over the broken
+glass), start a street scene (`scene`), publish a Herald article, withdraw a
 payment request, start a beat in your wife's chat or Ruby's (`text`), play one of your thoughts (`think`), phone you (`call`), meet someone
 (`meet` — they join the Relationships map), and the help favors give: a few days of `perk`
 (police tip-off, guards, a cheap lease), `reopen` police-closed venues, `endMods` (end a

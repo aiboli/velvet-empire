@@ -11,6 +11,7 @@ import { think } from './thoughts';
 import { scheduleCall } from './calls';
 import { meet } from './relations';
 import { effectCity, endModifiers, grantPerk, reopenVenues } from './favors';
+import { addScene, startScene } from './scenes';
 import { spawnReferrals } from './inquiries';
 import { familyCond, owedHome, sendHome } from './family';
 import type { Game } from './game';
@@ -161,7 +162,8 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
         if (!venues.length) break;
         const v = game.rng.pick(venues);
         v.condition = Math.max(0, v.condition - e.condition);
-        game.log('bad', msg('🪟 Someone smashed the windows at {venue}. Cleanliness −{n}.', { venue: v.name, n: e.condition }), city, true);
+        const scene = addScene(game, 'glass', v, { why: e.why ? msg(e.why) : undefined });
+        game.log('bad', msg('🪟 Someone smashed the windows at {venue}. Cleanliness −{n}.', { venue: v.name, n: e.condition }), city, true, scene);
         break;
       }
       case 'article': {
@@ -185,6 +187,9 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
         break;
       case 'call':
         scheduleCall(game, e.key, e.delayHours ?? 0);
+        break;
+      case 'scene':
+        startScene(game, e.key, e.delayHours ?? 0);
         break;
       case 'meet':
         meet(game, e.who);

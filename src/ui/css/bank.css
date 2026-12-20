@@ -512,6 +512,37 @@
   border-radius: 0 4px 4px 0;
   font-weight: 700;
 }
+.bk-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -6px 0 4px;
+}
+.bk-chip {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #8a939c;
+  border-radius: 14px;
+  background: #fff;
+  color: #1f2933;
+  font: 700 13px Arial, Helvetica, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bk-chip:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.bk-chip.on {
+  border-color: var(--blue);
+  background: #eef4fd;
+  color: var(--blue);
+}
+.bk-chip:disabled {
+  border-color: #c4c9cf;
+  color: #8a939c;
+  cursor: default;
+}
 .bk-hint,
 .bk-err {
   display: flex;

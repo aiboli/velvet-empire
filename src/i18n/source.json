@@ -3,7 +3,7 @@
     "source": "“{title}” is in your library now. Click to play it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1619"
+      "src/ui/ui.ts:1721"
     ],
     "args": [
       "title"
@@ -13,7 +13,7 @@
     "source": "(optional)",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:217"
+      "src/ui/apps/bank.ts:218"
     ],
     "args": []
   },
@@ -187,8 +187,8 @@
     "source": "{busy}/{rooms} rooms busy",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:568",
-      "src/ui/ui.ts:2125"
+      "src/ui/cityMap.ts:605",
+      "src/ui/ui.ts:2244"
     ],
     "args": [
       "busy",
@@ -222,7 +222,7 @@
     "source": "{client} with {name} · {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:904"
+      "src/ui/ui.ts:949"
     ],
     "args": [
       "client",
@@ -235,7 +235,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/hirewire.ts:124",
-      "src/ui/shell.ts:267"
+      "src/ui/shell.ts:269"
     ],
     "args": [
       "cost"
@@ -256,7 +256,7 @@
     "source": "{done} of {total} complete",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:207"
+      "src/ui/shell.ts:209"
     ],
     "args": [
       "done",
@@ -316,7 +316,7 @@
       "src/ui/apps/relations.ts:241",
       "src/ui/apps/relations.ts:312",
       "src/ui/apps/relations.ts:480",
-      "src/ui/ui.ts:1602"
+      "src/ui/ui.ts:1704"
     ],
     "args": [
       "from",
@@ -339,7 +339,7 @@
     "source": "{game} runs on this desktop. You manage a discreet companionship business — start small in {city} and build an empire across four cities.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2362"
+      "src/ui/ui.ts:2486"
     ],
     "args": [
       "city",
@@ -469,7 +469,7 @@
     "source": "{n, plural, one {# new message} other {# new messages}}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1523"
+      "src/ui/ui.ts:1625"
     ],
     "args": [
       "n"
@@ -479,7 +479,7 @@
     "source": "{n, plural, one {# open inquiry} other {# open inquiries}}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:359"
+      "src/ui/shell.ts:361"
     ],
     "args": [
       "n"
@@ -560,7 +560,7 @@
     "source": "{n, plural, one {# venue} other {# venues}} · Heat {heat} · Rep {rep}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:355"
+      "src/ui/shell.ts:357"
     ],
     "args": [
       "heat",
@@ -612,7 +612,7 @@
     "source": "{n} archived",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1009"
+      "src/ui/ui.ts:1054"
     ],
     "args": [
       "n"
@@ -662,7 +662,7 @@
     "source": "{n} km",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:342"
+      "src/ui/cityMap.ts:359"
     ],
     "args": [
       "n"
@@ -672,7 +672,7 @@
     "source": "{n} lots",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:505"
+      "src/ui/cityMap.ts:537"
     ],
     "args": [
       "n"
@@ -682,7 +682,7 @@
     "source": "{n} m",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:342"
+      "src/ui/cityMap.ts:359"
     ],
     "args": [
       "n"
@@ -712,7 +712,7 @@
     "source": "{n} moved to Inbox",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1009"
+      "src/ui/ui.ts:1054"
     ],
     "args": [
       "n"
@@ -877,7 +877,7 @@
     "source": "{name} — double-click to open",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:173"
+      "src/ui/shell.ts:175"
     ],
     "args": [
       "name"
@@ -1052,7 +1052,7 @@
     "source": "{weekday} · Day {day}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:158"
+      "src/ui/shell.ts:160"
     ],
     "args": [
       "day",
@@ -1066,7 +1066,7 @@
       "src/ui/apps/calendar.ts:19",
       "src/ui/apps/news.ts:160",
       "src/ui/apps/widgets.ts:46",
-      "src/ui/shell.ts:308"
+      "src/ui/shell.ts:310"
     ],
     "args": [
       "day",
@@ -1077,7 +1077,7 @@
     "source": "{weekday}, Day {day} · {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:376"
+      "src/ui/shell.ts:378"
     ],
     "args": [
       "day",
@@ -1163,7 +1163,7 @@
     "source": "<kbd>F1</kbd> help for the app in front · <kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> speed · <kbd>I</kbd> phone · drag windows by the title bar · double-click desktop icons · drag the city to pan, right-drag to rotate, scroll to zoom",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2382"
+      "src/ui/ui.ts:2506"
     ],
     "args": []
   },
@@ -1197,7 +1197,7 @@
     "source": "1 lot",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:505"
+      "src/ui/cityMap.ts:537"
     ],
     "args": []
   },
@@ -1215,7 +1215,7 @@
     "source": "100% complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2410"
+      "src/ui/ui.ts:2534"
     ],
     "args": []
   },
@@ -1306,7 +1306,7 @@
     "source": "A map of everyone in your story: who trusts you, who you owe, and how they’re connected to each other. People appear once you’ve dealt with them.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2367"
+      "src/ui/ui.ts:2491"
     ],
     "args": []
   },
@@ -1447,7 +1447,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:50",
-      "src/ui/ui.ts:2178"
+      "src/ui/ui.ts:2299"
     ],
     "args": []
   },
@@ -1545,7 +1545,7 @@
     "source": "Advertise. Cheap boards bring volume — and trouble.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2374"
+      "src/ui/ui.ts:2498"
     ],
     "args": []
   },
@@ -1643,7 +1643,7 @@
     "source": "Alerts for every transaction (that’s the red dot on the app)",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:246"
+      "src/ui/apps/bank.ts:264"
     ],
     "args": []
   },
@@ -1667,7 +1667,7 @@
     "source": "All apps",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:200"
+      "src/ui/shell.ts:202"
     ],
     "args": []
   },
@@ -1859,6 +1859,16 @@
     ],
     "args": []
   },
+  "Ask {name}": {
+    "source": "Ask {name}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:163"
+    ],
+    "args": [
+      "name"
+    ]
+  },
   "Ask {name}?": {
     "source": "Ask {name}?",
     "domain": "ui",
@@ -1886,6 +1896,16 @@
       "src/ui/apps/phone.ts:254"
     ],
     "args": []
+  },
+  "Asked · {amount}": {
+    "source": "Asked · {amount}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/bank.ts:250"
+    ],
+    "args": [
+      "amount"
+    ]
   },
   "Asset Protection Specialist": {
     "source": "Asset Protection Specialist",
@@ -1975,7 +1995,7 @@
     "source": "Auto-screen",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:266"
+      "src/ui/shell.ts:268"
     ],
     "args": []
   },
@@ -1995,7 +2015,7 @@
     "source": "Autosave · Day {day}, {time}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1332"
+      "src/ui/ui.ts:1391"
     ],
     "args": [
       "day",
@@ -2064,6 +2084,18 @@
       "src/ui/apps/mail.ts:214"
     ],
     "args": []
+  },
+  "Back": {
+    "source": "Back",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:135",
+      "ui/help/content.ts phone.back.title"
+    ],
+    "args": [],
+    "notes": [
+      "Help topic title."
+    ]
   },
   "Back (Esc)": {
     "source": "Back (Esc)",
@@ -2178,7 +2210,7 @@
     "source": "Begin",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2338"
+      "src/ui/ui.ts:2462"
     ],
     "args": []
   },
@@ -2222,6 +2254,16 @@
     ],
     "args": []
   },
+  "Bonus · {amount}": {
+    "source": "Bonus · {amount}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/bank.ts:250"
+    ],
+    "args": [
+      "amount"
+    ]
+  },
   "Book {client}": {
     "source": "Book {client}",
     "domain": "ui",
@@ -2253,7 +2295,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:60",
-      "src/ui/ui.ts:903"
+      "src/ui/ui.ts:948"
     ],
     "args": []
   },
@@ -2289,7 +2331,7 @@
     "source": "Breaking · {section}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1635"
+      "src/ui/ui.ts:1737"
     ],
     "args": [
       "section"
@@ -2307,7 +2349,7 @@
     "source": "Browser storage is unavailable.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1246"
+      "src/ui/ui.ts:1305"
     ],
     "args": []
   },
@@ -2412,8 +2454,8 @@
       "src/ui/help/pane.ts:40",
       "src/ui/shell.ts:59",
       "src/ui/shell.ts:60",
-      "src/ui/ui.ts:902",
-      "src/ui/ui.ts:2370"
+      "src/ui/ui.ts:947",
+      "src/ui/ui.ts:2494"
     ],
     "args": []
   },
@@ -2431,9 +2473,13 @@
     "source": "Called off",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/common.ts:80"
+      "src/ui/apps/common.ts:80",
+      "config/scenes.ts spotted.title"
     ],
-    "args": []
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
   },
   "Calls allowed": {
     "source": "Calls allowed",
@@ -2479,7 +2525,7 @@
       "src/ui/apps/phone.ts:412",
       "src/ui/ending.ts:259",
       "src/ui/help/pane.ts:121",
-      "src/ui/ui.ts:1269"
+      "src/ui/ui.ts:1328"
     ],
     "args": []
   },
@@ -2582,7 +2628,7 @@
     "source": "Cash {amount}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:208"
+      "src/ui/shell.ts:210"
     ],
     "args": [
       "amount"
@@ -2602,7 +2648,7 @@
     "source": "Cash on hand — open Ledger.xlsx",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:151"
+      "src/ui/shell.ts:153"
     ],
     "args": []
   },
@@ -2648,7 +2694,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/casebook.ts:67",
-      "src/ui/ui.ts:2332"
+      "src/ui/ui.ts:2456"
     ],
     "args": []
   },
@@ -2779,7 +2825,7 @@
     "source": "CITY GUIDE · DAY {day} EDITION · PRICE 5¢",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:588"
+      "src/ui/cityMap.ts:619"
     ],
     "args": [
       "day"
@@ -2841,7 +2887,8 @@
     "source": "Clean · {cost}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/properties.ts:144"
+      "src/ui/apps/properties.ts:144",
+      "src/ui/sceneTags.ts:157"
     ],
     "args": [
       "cost"
@@ -2863,7 +2910,7 @@
     "source": "Clear all",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:304"
+      "src/ui/shell.ts:306"
     ],
     "args": []
   },
@@ -2908,11 +2955,19 @@
     ],
     "args": []
   },
+  "Click to go down to the street": {
+    "source": "Click to go down to the street",
+    "domain": "ui",
+    "refs": [
+      "src/ui/cityMap.ts:522"
+    ],
+    "args": []
+  },
   "Click to open {name}’s profile": {
     "source": "Click to open {name}’s profile",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:512"
+      "src/ui/cityMap.ts:544"
     ],
     "args": [
       "name"
@@ -2922,7 +2977,7 @@
     "source": "Click to open in Properties",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:510"
+      "src/ui/cityMap.ts:542"
     ],
     "args": []
   },
@@ -2930,7 +2985,7 @@
     "source": "Click to see the lease",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:510"
+      "src/ui/cityMap.ts:542"
     ],
     "args": []
   },
@@ -2997,7 +3052,7 @@
     "source": "Clients text you. Most are genuine — some are time-wasters, aggressive, or undercover cops. Read the profile, ask for ID or a deposit, then accept or decline. The clock stops while you read a conversation.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2364"
+      "src/ui/ui.ts:2488"
     ],
     "args": []
   },
@@ -3014,8 +3069,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/calendar.ts:204",
-      "src/ui/wm.ts:223",
-      "src/ui/wm.ts:248"
+      "src/ui/wm.ts:251",
+      "src/ui/wm.ts:276"
     ],
     "args": []
   },
@@ -3023,7 +3078,7 @@
     "source": "CLOSED",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:570"
+      "src/ui/cityMap.ts:607"
     ],
     "args": []
   },
@@ -3042,8 +3097,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/properties.ts:100",
-      "src/ui/cityMap.ts:568",
-      "src/ui/ui.ts:2125"
+      "src/ui/cityMap.ts:605",
+      "src/ui/ui.ts:2244"
     ],
     "args": []
   },
@@ -3258,7 +3313,7 @@
     "source": "Confirm · {cost}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:352"
+      "src/ui/shell.ts:354"
     ],
     "args": [
       "cost"
@@ -3310,7 +3365,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/bank.ts:212",
-      "src/ui/apps/bank.ts:232"
+      "src/ui/apps/bank.ts:233"
     ],
     "args": []
   },
@@ -3318,7 +3373,7 @@
     "source": "Contacts are added when someone emails you payment details.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:232"
+      "src/ui/apps/bank.ts:233"
     ],
     "args": []
   },
@@ -3326,7 +3381,7 @@
     "source": "Continue",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:220",
+      "src/ui/apps/bank.ts:221",
       "src/ui/ending.ts:308",
       "src/ui/ending.ts:329"
     ],
@@ -3365,7 +3420,7 @@
     "source": "Couldn’t save",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1245"
+      "src/ui/ui.ts:1304"
     ],
     "args": []
   },
@@ -3561,7 +3616,7 @@
     "source": "Day {day} closing report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2309"
+      "src/ui/ui.ts:2433"
     ],
     "args": [
       "day"
@@ -3602,7 +3657,7 @@
     "source": "Days in business: {days} · Clients served: {served} · House income: {income} · Police busts: {busts}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2415"
+      "src/ui/ui.ts:2539"
     ],
     "args": [
       "busts",
@@ -3681,7 +3736,7 @@
     "source": "Declined inquiries are destroyed immediately — no paper trail, nothing to restore.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1324"
+      "src/ui/ui.ts:1383"
     ],
     "args": []
   },
@@ -3783,7 +3838,7 @@
     "source": "Desktops",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:368"
+      "src/ui/shell.ts:370"
     ],
     "args": []
   },
@@ -3824,7 +3879,7 @@
     "source": "Device",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:250"
+      "src/ui/apps/bank.ts:268"
     ],
     "args": []
   },
@@ -3832,7 +3887,7 @@
     "source": "didn’t hear back in time and moved on.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1814"
+      "src/ui/ui.ts:1933"
     ],
     "args": []
   },
@@ -3881,7 +3936,7 @@
     "source": "Dismiss",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2179"
+      "src/ui/ui.ts:2300"
     ],
     "args": []
   },
@@ -4020,7 +4075,7 @@
     "source": "Each city is its own desktop. Expand to bigger cities with bigger risks.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2376"
+      "src/ui/ui.ts:2500"
     ],
     "args": []
   },
@@ -4028,7 +4083,7 @@
     "source": "Each city runs on its own desktop",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:368"
+      "src/ui/shell.ts:370"
     ],
     "args": []
   },
@@ -4293,7 +4348,7 @@
     "source": "Every booking in a column per companion. See who is busy, who is off, and what is coming up.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2370"
+      "src/ui/ui.ts:2494"
     ],
     "args": []
   },
@@ -4398,8 +4453,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:72",
-      "src/ui/shell.ts:352",
-      "src/ui/shell.ts:353"
+      "src/ui/shell.ts:354",
+      "src/ui/shell.ts:355"
     ],
     "args": [
       "cost"
@@ -4623,9 +4678,9 @@
     "source": "For lease",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:505",
-      "src/ui/cityMap.ts:571",
-      "src/ui/ui.ts:2121"
+      "src/ui/cityMap.ts:537",
+      "src/ui/cityMap.ts:608",
+      "src/ui/ui.ts:2240"
     ],
     "args": []
   },
@@ -4875,7 +4930,7 @@
     "source": "Game saved",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1245"
+      "src/ui/ui.ts:1304"
     ],
     "args": []
   },
@@ -4883,7 +4938,7 @@
     "source": "Game speed",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:273"
+      "src/ui/shell.ts:275"
     ],
     "args": []
   },
@@ -4916,8 +4971,8 @@
     "source": "Get started",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:206",
-      "src/ui/ui.ts:2297"
+      "src/ui/shell.ts:208",
+      "src/ui/ui.ts:2421"
     ],
     "args": []
   },
@@ -4934,7 +4989,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/events.ts:35",
-      "src/ui/shell.ts:207"
+      "src/ui/shell.ts:209"
     ],
     "args": []
   },
@@ -4989,11 +5044,21 @@
     ],
     "args": []
   },
+  "Half · {amount}": {
+    "source": "Half · {amount}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/bank.ts:249"
+    ],
+    "args": [
+      "amount"
+    ]
+  },
   "Halves fines and shortens police closures, in every city": {
     "source": "Halves fines and shortens police closures, in every city",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:267"
+      "src/ui/shell.ts:269"
     ],
     "args": []
   },
@@ -5073,7 +5138,7 @@
       "src/ui/apps/adpilot.ts:122",
       "src/ui/apps/adpilot.ts:141",
       "src/ui/apps/widgets.ts:110",
-      "src/ui/shell.ts:270"
+      "src/ui/shell.ts:272"
     ],
     "args": []
   },
@@ -5266,6 +5331,14 @@
       "cost"
     ]
   },
+  "Hire security": {
+    "source": "Hire security",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:166"
+    ],
+    "args": []
+  },
   "Hired Day {day} · {n}d tenure": {
     "source": "Hired Day {day} · {n}d tenure",
     "domain": "ui",
@@ -5421,7 +5494,7 @@
     "source": "How VelvetOS and the game work",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:206"
+      "src/ui/shell.ts:208"
     ],
     "args": []
   },
@@ -5540,7 +5613,7 @@
     "source": "In the red",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:260"
+      "src/ui/shell.ts:262"
     ],
     "args": []
   },
@@ -5812,6 +5885,15 @@
       "day"
     ]
   },
+  "It’s over. The street goes back to minding its own business.": {
+    "source": "It’s over. The street goes back to minding its own business.",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:133",
+      "src/ui/ui.ts:1439"
+    ],
+    "args": []
+  },
   "Job title": {
     "source": "Job title",
     "domain": "ui",
@@ -5897,7 +5979,7 @@
     "source": "Large cash businesses attract attention. Keep your receipts.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:247"
+      "src/ui/apps/bank.ts:265"
     ],
     "args": []
   },
@@ -5926,7 +6008,7 @@
     "source": "Lawyer",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:267"
+      "src/ui/shell.ts:269"
     ],
     "args": []
   },
@@ -5935,7 +6017,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:111",
-      "src/ui/shell.ts:265"
+      "src/ui/sceneTags.ts:155",
+      "src/ui/shell.ts:267"
     ],
     "args": []
   },
@@ -5981,6 +6064,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/widgets.ts:83",
+      "src/ui/sceneTags.ts:155",
       "src/ui/shell.ts:99"
     ],
     "args": []
@@ -5989,7 +6073,7 @@
     "source": "Laying low: every venue dark tonight",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:586"
+      "src/ui/cityMap.ts:617"
     ],
     "args": []
   },
@@ -6029,7 +6113,7 @@
     "source": "Lease venues on vacant lots — or click a lot in the city. More rooms means more clients at once.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2371"
+      "src/ui/ui.ts:2495"
     ],
     "args": []
   },
@@ -6122,7 +6206,7 @@
     "source": "Load last save",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:209"
+      "src/ui/shell.ts:211"
     ],
     "args": []
   },
@@ -6162,7 +6246,7 @@
     "source": "Local news drops through the day. Police operations are announced ahead, celebrities turn up, storms keep clients home — plan around it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2369"
+      "src/ui/ui.ts:2493"
     ],
     "args": []
   },
@@ -6170,7 +6254,7 @@
     "source": "Location",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:250",
+      "src/ui/apps/bank.ts:268",
       "src/ui/apps/people.ts:127",
       "src/ui/apps/people.ts:136",
       "src/ui/apps/people.ts:291",
@@ -6223,7 +6307,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/common.ts:87",
-      "src/ui/ui.ts:2121"
+      "src/ui/ui.ts:2240"
     ],
     "args": [
       "n"
@@ -6297,7 +6381,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/settings.ts:32",
-      "src/ui/shell.ts:213"
+      "src/ui/shell.ts:215"
     ],
     "args": []
   },
@@ -6318,7 +6402,7 @@
     "source": "MAP OF {city}.",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:147"
+      "src/ui/cityMap.ts:164"
     ],
     "args": [
       "city"
@@ -6364,8 +6448,8 @@
     "source": "Maximize",
     "domain": "ui",
     "refs": [
-      "src/ui/wm.ts:247",
-      "src/ui/wm.ts:272"
+      "src/ui/wm.ts:275",
+      "src/ui/wm.ts:300"
     ],
     "args": []
   },
@@ -6416,7 +6500,7 @@
     "refs": [
       "src/ui/apps/bank.ts:196",
       "src/ui/apps/bank.ts:204",
-      "src/ui/apps/bank.ts:217"
+      "src/ui/apps/bank.ts:218"
     ],
     "args": []
   },
@@ -6427,8 +6511,8 @@
       "src/ui/apps/phone.ts:33",
       "src/ui/apps/phone.ts:100",
       "src/ui/shell.ts:64",
-      "src/ui/ui.ts:1530",
-      "src/ui/ui.ts:1554"
+      "src/ui/ui.ts:1632",
+      "src/ui/ui.ts:1656"
     ],
     "args": []
   },
@@ -6494,8 +6578,8 @@
     "source": "Minimize",
     "domain": "ui",
     "refs": [
-      "src/ui/wm.ts:222",
-      "src/ui/wm.ts:246"
+      "src/ui/wm.ts:250",
+      "src/ui/wm.ts:274"
     ],
     "args": []
   },
@@ -6503,7 +6587,7 @@
     "source": "Missed call",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1571"
+      "src/ui/ui.ts:1673"
     ],
     "args": []
   },
@@ -6682,7 +6766,7 @@
     "refs": [
       "src/ui/apps/music.ts:112",
       "src/ui/apps/settings.ts:136",
-      "src/ui/shell.ts:272"
+      "src/ui/shell.ts:274"
     ],
     "args": []
   },
@@ -6781,7 +6865,7 @@
     "source": "Needs receptionist",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:266"
+      "src/ui/shell.ts:268"
     ],
     "args": []
   },
@@ -6869,7 +6953,7 @@
     "source": "New connection",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1601"
+      "src/ui/ui.ts:1703"
     ],
     "args": []
   },
@@ -6877,7 +6961,7 @@
     "source": "New contact: {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1583"
+      "src/ui/ui.ts:1685"
     ],
     "args": [
       "name"
@@ -6946,7 +7030,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:122",
-      "src/ui/ui.ts:1618"
+      "src/ui/ui.ts:1720"
     ],
     "args": []
   },
@@ -6988,7 +7072,7 @@
     "source": "Next day ›",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2316"
+      "src/ui/ui.ts:2440"
     ],
     "args": []
   },
@@ -6997,6 +7081,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/people.ts:206"
+    ],
+    "args": []
+  },
+  "Next scene": {
+    "source": "Next scene",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:130"
     ],
     "args": []
   },
@@ -7032,7 +7124,7 @@
     "source": "No apps match your search.",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:201"
+      "src/ui/shell.ts:203"
     ],
     "args": []
   },
@@ -7147,7 +7239,7 @@
     "source": "No new inquiries, ads paused, heat cools faster. Rent and wages still apply.",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:265"
+      "src/ui/shell.ts:267"
     ],
     "args": []
   },
@@ -7155,7 +7247,7 @@
     "source": "No new notifications",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:305"
+      "src/ui/shell.ts:307"
     ],
     "args": []
   },
@@ -7221,7 +7313,7 @@
     "source": "No running costs",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:258"
+      "src/ui/shell.ts:260"
     ],
     "args": []
   },
@@ -7229,7 +7321,7 @@
     "source": "No save found",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1258"
+      "src/ui/ui.ts:1317"
     ],
     "args": []
   },
@@ -7237,7 +7329,7 @@
     "source": "No save yet",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1332"
+      "src/ui/ui.ts:1391"
     ],
     "args": []
   },
@@ -7296,7 +7388,7 @@
     "source": "No venue here has a free slot.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:820"
+      "src/ui/ui.ts:865"
     ],
     "args": []
   },
@@ -7304,7 +7396,7 @@
     "source": "No venue here has room for more staff.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:830"
+      "src/ui/ui.ts:875"
     ],
     "args": []
   },
@@ -7345,7 +7437,7 @@
     "source": "Nobody on payroll yet.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:233"
+      "src/ui/apps/bank.ts:234"
     ],
     "args": []
   },
@@ -7353,7 +7445,7 @@
     "source": "Nobody yet",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:506"
+      "src/ui/cityMap.ts:538"
     ],
     "args": []
   },
@@ -7437,7 +7529,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/shell.ts:100",
-      "src/ui/shell.ts:265"
+      "src/ui/shell.ts:267"
     ],
     "args": []
   },
@@ -7487,7 +7579,7 @@
     "source": "Nothing yet",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:504"
+      "src/ui/cityMap.ts:536"
     ],
     "args": []
   },
@@ -7521,7 +7613,7 @@
     "source": "Notice something you don’t recognise? Call us any time at 1-800-555-0199. We will never ask for your password by email — unlike some lotteries.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:254"
+      "src/ui/apps/bank.ts:272"
     ],
     "args": []
   },
@@ -7540,7 +7632,7 @@
       "src/ui/apps/hirewire.ts:162",
       "src/ui/apps/people.ts:91",
       "src/ui/apps/settings.ts:144",
-      "src/ui/shell.ts:304"
+      "src/ui/shell.ts:306"
     ],
     "args": []
   },
@@ -7548,7 +7640,7 @@
     "source": "Notifications and calendar",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:157"
+      "src/ui/shell.ts:159"
     ],
     "args": []
   },
@@ -7583,7 +7675,7 @@
     "source": "Objective complete",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1491"
+      "src/ui/ui.ts:1593"
     ],
     "args": []
   },
@@ -7591,7 +7683,7 @@
     "source": "Objective failed",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1491"
+      "src/ui/ui.ts:1593"
     ],
     "args": []
   },
@@ -7652,7 +7744,8 @@
     "source": "OK",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2260"
+      "src/ui/ui.ts:1535",
+      "src/ui/ui.ts:2384"
     ],
     "args": []
   },
@@ -7660,7 +7753,7 @@
     "source": "On retainer",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:267"
+      "src/ui/shell.ts:269"
     ],
     "args": []
   },
@@ -7669,6 +7762,15 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/people.ts:246"
+    ],
+    "args": []
+  },
+  "On the street": {
+    "source": "On the street",
+    "domain": "ui",
+    "refs": [
+      "src/ui/ui.ts:1439",
+      "src/ui/ui.ts:1751"
     ],
     "args": []
   },
@@ -7695,7 +7797,7 @@
     "source": "Open {app}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:242"
+      "src/ui/shell.ts:244"
     ],
     "args": [
       "app"
@@ -7706,7 +7808,8 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/music.ts:88",
-      "src/ui/ui.ts:2337"
+      "src/ui/sceneTags.ts:176",
+      "src/ui/ui.ts:2461"
     ],
     "args": []
   },
@@ -7730,7 +7833,7 @@
     "source": "OPEN FROM 8 P.M. UNTIL DAWN",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:106"
+      "src/ui/cityMap.ts:121"
     ],
     "args": []
   },
@@ -7754,7 +7857,7 @@
     "source": "Open ledger",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2315"
+      "src/ui/ui.ts:2439"
     ],
     "args": []
   },
@@ -7881,7 +7984,7 @@
     "source": "Outside your patch",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:502"
+      "src/ui/cityMap.ts:534"
     ],
     "args": []
   },
@@ -7993,7 +8096,15 @@
     "refs": [
       "src/ui/apps/adpilot.ts:67",
       "src/ui/apps/adpilot.ts:102",
-      "src/ui/shell.ts:273"
+      "src/ui/shell.ts:275"
+    ],
+    "args": []
+  },
+  "Paused while you look": {
+    "source": "Paused while you look",
+    "domain": "ui",
+    "refs": [
+      "src/ui/shell.ts:151"
     ],
     "args": []
   },
@@ -8001,7 +8112,7 @@
     "source": "Paused while you read",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:149"
+      "src/ui/shell.ts:151"
     ],
     "args": []
   },
@@ -8010,7 +8121,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/bank.ts:150",
-      "src/ui/apps/bank.ts:224"
+      "src/ui/apps/bank.ts:225"
     ],
     "args": []
   },
@@ -8038,7 +8149,7 @@
     "source": "Pay, morale, time off, staff and legal. Keep people rested, paid and safe or they quit.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2373"
+      "src/ui/ui.ts:2497"
     ],
     "args": []
   },
@@ -8046,7 +8157,7 @@
     "source": "Payees",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:230",
+      "src/ui/apps/bank.ts:231",
       "ui/help/content.ts bank.payees.title"
     ],
     "args": [],
@@ -8157,7 +8268,7 @@
     "source": "People you know",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:506"
+      "src/ui/cityMap.ts:538"
     ],
     "args": []
   },
@@ -8238,7 +8349,7 @@
       "src/ui/apps/index.ts:55",
       "src/ui/apps/index.ts:57",
       "src/ui/help/pane.ts:35",
-      "src/ui/ui.ts:1571"
+      "src/ui/ui.ts:1673"
     ],
     "args": []
   },
@@ -8246,7 +8357,7 @@
     "source": "Phone · Messages",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2364"
+      "src/ui/ui.ts:2488"
     ],
     "args": []
   },
@@ -8263,7 +8374,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/phone.ts:309",
-      "src/ui/shell.ts:200"
+      "src/ui/shell.ts:202"
     ],
     "args": []
   },
@@ -8397,7 +8508,7 @@
     "source": "Power",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:216"
+      "src/ui/shell.ts:218"
     ],
     "args": []
   },
@@ -8430,6 +8541,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/calendar.ts:42"
+    ],
+    "args": []
+  },
+  "Previous scene": {
+    "source": "Previous scene",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:130"
     ],
     "args": []
   },
@@ -8545,11 +8664,19 @@
     ],
     "args": []
   },
+  "Quick amounts": {
+    "source": "Quick amounts",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/bank.ts:253"
+    ],
+    "args": []
+  },
   "Quick settings · Heat {heat} · Reputation {rep}": {
     "source": "Quick settings · Heat {heat} · Reputation {rep}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:152"
+      "src/ui/shell.ts:154"
     ],
     "args": [
       "heat",
@@ -8571,7 +8698,7 @@
     "source": "Raid expected — {name}",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:582"
+      "src/ui/sceneMarks.ts:116"
     ],
     "args": [
       "name"
@@ -8592,7 +8719,7 @@
     "source": "Raids possible above {n}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:270"
+      "src/ui/shell.ts:272"
     ],
     "args": [
       "n"
@@ -8618,6 +8745,14 @@
     "args": [
       "time"
     ]
+  },
+  "Read the Herald": {
+    "source": "Read the Herald",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:170"
+    ],
+    "args": []
   },
   "Ready": {
     "source": "Ready",
@@ -8648,7 +8783,7 @@
     "source": "Recent sign-ins",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:250"
+      "src/ui/apps/bank.ts:268"
     ],
     "args": []
   },
@@ -8656,7 +8791,7 @@
     "source": "Recommended",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:204"
+      "src/ui/shell.ts:206"
     ],
     "args": []
   },
@@ -8672,7 +8807,7 @@
     "source": "Recruit companions and support staff: receptionists read clients, security protects, cleaners maintain.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2372"
+      "src/ui/ui.ts:2496"
     ],
     "args": []
   },
@@ -8750,9 +8885,9 @@
       "src/ui/apps/index.ts:91",
       "src/ui/apps/index.ts:93",
       "src/ui/help/pane.ts:38",
-      "src/ui/ui.ts:1582",
-      "src/ui/ui.ts:1600",
-      "src/ui/ui.ts:2367"
+      "src/ui/ui.ts:1684",
+      "src/ui/ui.ts:1702",
+      "src/ui/ui.ts:2491"
     ],
     "args": []
   },
@@ -8865,7 +9000,7 @@
     "source": "Reply sent",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1072"
+      "src/ui/ui.ts:1117"
     ],
     "args": []
   },
@@ -8873,7 +9008,7 @@
     "source": "Report fraud",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:254"
+      "src/ui/apps/bank.ts:272"
     ],
     "args": []
   },
@@ -8895,7 +9030,7 @@
     "refs": [
       "src/ui/apps/hirewire.ts:205",
       "src/ui/apps/widgets.ts:110",
-      "src/ui/shell.ts:271"
+      "src/ui/shell.ts:273"
     ],
     "args": []
   },
@@ -8927,8 +9062,8 @@
     "source": "Restart",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1268",
-      "src/ui/ui.ts:2419"
+      "src/ui/ui.ts:1327",
+      "src/ui/ui.ts:2543"
     ],
     "args": []
   },
@@ -8936,7 +9071,7 @@
     "source": "Restart (new game)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:219"
+      "src/ui/shell.ts:221"
     ],
     "args": []
   },
@@ -8944,7 +9079,7 @@
     "source": "Restart and start a new game?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1264"
+      "src/ui/ui.ts:1323"
     ],
     "args": []
   },
@@ -8952,7 +9087,7 @@
     "source": "Restore down",
     "domain": "ui",
     "refs": [
-      "src/ui/wm.ts:272"
+      "src/ui/wm.ts:300"
     ],
     "args": []
   },
@@ -9037,7 +9172,7 @@
     "source": "ROOMS TO LET · DISCREET · ENQUIRE AFTER DARK",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:106"
+      "src/ui/cityMap.ts:121"
     ],
     "args": []
   },
@@ -9070,7 +9205,7 @@
     "source": "Runway {days} days",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:261"
+      "src/ui/shell.ts:263"
     ],
     "args": [
       "days"
@@ -9163,7 +9298,7 @@
     "source": "Save now",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:219"
+      "src/ui/shell.ts:221"
     ],
     "args": []
   },
@@ -9171,7 +9306,7 @@
     "source": "Saved at {time}, Day {day}.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1246"
+      "src/ui/ui.ts:1305"
     ],
     "args": [
       "day",
@@ -9241,7 +9376,7 @@
     "source": "Search apps",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:198"
+      "src/ui/shell.ts:200"
     ],
     "args": []
   },
@@ -9249,7 +9384,7 @@
     "source": "Search for apps",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:198"
+      "src/ui/shell.ts:200"
     ],
     "args": []
   },
@@ -9313,6 +9448,15 @@
     ],
     "args": []
   },
+  "See the street": {
+    "source": "See the street",
+    "domain": "ui",
+    "refs": [
+      "src/ui/ui.ts:1536",
+      "src/ui/ui.ts:2302"
+    ],
+    "args": []
+  },
   "Seek": {
     "source": "Seek",
     "domain": "ui",
@@ -9347,12 +9491,28 @@
       "reply"
     ]
   },
+  "Send a bit less": {
+    "source": "Send a bit less",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/bank.ts:248"
+    ],
+    "args": []
+  },
+  "Send a bit more": {
+    "source": "Send a bit more",
+    "domain": "ui",
+    "refs": [
+      "src/ui/apps/bank.ts:251"
+    ],
+    "args": []
+  },
   "Send money": {
     "source": "Send money",
     "domain": "ui",
     "refs": [
       "src/ui/apps/bank.ts:208",
-      "src/ui/apps/bank.ts:229",
+      "src/ui/apps/bank.ts:230",
       "ui/help/content.ts bank.transfer.title"
     ],
     "args": [],
@@ -9409,7 +9569,7 @@
       "src/ui/apps/index.ts:192",
       "src/ui/apps/mail.ts:132",
       "src/ui/help/pane.ts:49",
-      "src/ui/shell.ts:215"
+      "src/ui/shell.ts:217"
     ],
     "args": []
   },
@@ -9441,7 +9601,7 @@
     "source": "SHIPPING NOTICES · TIDES · CLASSIFIEDS",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:106"
+      "src/ui/cityMap.ts:121"
     ],
     "args": []
   },
@@ -9475,8 +9635,8 @@
     "source": "Shredder",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:169",
-      "src/ui/ui.ts:1323"
+      "src/ui/shell.ts:171",
+      "src/ui/ui.ts:1382"
     ],
     "args": []
   },
@@ -9527,7 +9687,7 @@
     "source": "Sign out (to the title screen)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:219"
+      "src/ui/shell.ts:221"
     ],
     "args": []
   },
@@ -9556,6 +9716,16 @@
     ],
     "args": []
   },
+  "since {when}": {
+    "source": "since {when}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:127"
+    ],
+    "args": [
+      "when"
+    ]
+  },
   "Skill": {
     "source": "Skill",
     "domain": "ui",
@@ -9578,7 +9748,7 @@
     "source": "Sleep (pause game)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:219"
+      "src/ui/shell.ts:221"
     ],
     "args": []
   },
@@ -9802,7 +9972,7 @@
     "source": "Stay",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1287"
+      "src/ui/ui.ts:1346"
     ],
     "args": []
   },
@@ -9828,7 +9998,7 @@
     "source": "Stop code: {code}",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2416"
+      "src/ui/ui.ts:2540"
     ],
     "args": [
       "code"
@@ -9860,7 +10030,7 @@
     "source": "Strong · reviewed {when}",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:243"
+      "src/ui/apps/bank.ts:261"
     ],
     "args": [
       "when"
@@ -9999,7 +10169,7 @@
     "source": "Switch to {city}",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:358"
+      "src/ui/shell.ts:360"
     ],
     "args": [
       "city"
@@ -10045,7 +10215,7 @@
     "source": "Tap an app on the taskbar to open it, and again to go back to the city · drag the city with one finger to pan, two fingers to pinch-zoom and turn · pinch out all the way for the City plan",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2381"
+      "src/ui/ui.ts:2505"
     ],
     "args": []
   },
@@ -10069,7 +10239,7 @@
     "source": "Task view",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2376"
+      "src/ui/ui.ts:2500"
     ],
     "args": []
   },
@@ -10170,7 +10340,7 @@
     "source": "That didn’t work",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:659"
+      "src/ui/ui.ts:692"
     ],
     "args": []
   },
@@ -10186,7 +10356,7 @@
     "source": "That’s more than your available balance of {amount}.",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:219"
+      "src/ui/apps/bank.ts:220"
     ],
     "args": [
       "amount"
@@ -10293,7 +10463,7 @@
     "source": "THE NIGHTLY HERALD",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:118"
+      "src/ui/cityMap.ts:134"
     ],
     "args": []
   },
@@ -10333,7 +10503,7 @@
     "source": "The shredder is empty.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1324"
+      "src/ui/ui.ts:1383"
     ],
     "args": []
   },
@@ -10341,7 +10511,7 @@
     "source": "The story arrives by email. Some messages ask you to decide — reply to choose. Staff requests land here too.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2365"
+      "src/ui/ui.ts:2489"
     ],
     "args": []
   },
@@ -10508,7 +10678,15 @@
     "source": "Time stands still while a conversation is open — click to close it",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:149"
+      "src/ui/shell.ts:150"
+    ],
+    "args": []
+  },
+  "Time stands still while you look — click to go back": {
+    "source": "Time stands still while you look — click to go back",
+    "domain": "ui",
+    "refs": [
+      "src/ui/shell.ts:150"
     ],
     "args": []
   },
@@ -10568,7 +10746,7 @@
     "source": "To {name}: “{reply}”",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1072"
+      "src/ui/ui.ts:1117"
     ],
     "args": [
       "name",
@@ -10650,7 +10828,7 @@
     "source": "Tomorrow at dusk, it’s over. One way or another.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1132"
+      "src/ui/ui.ts:1190"
     ],
     "args": []
   },
@@ -10670,7 +10848,7 @@
     "refs": [
       "src/ui/apps/cells.ts:99",
       "src/ui/apps/widgets.ts:132",
-      "src/ui/shell.ts:275"
+      "src/ui/shell.ts:277"
     ],
     "args": []
   },
@@ -10823,7 +11001,7 @@
     "source": "Two-step verification is on",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:245"
+      "src/ui/apps/bank.ts:263"
     ],
     "args": []
   },
@@ -10882,7 +11060,7 @@
     "source": "Unknown (VPN)",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:251"
+      "src/ui/apps/bank.ts:269"
     ],
     "args": []
   },
@@ -10892,9 +11070,19 @@
     "refs": [
       "src/ui/apps/music.ts:112",
       "src/ui/apps/settings.ts:136",
-      "src/ui/shell.ts:272"
+      "src/ui/shell.ts:274"
     ],
     "args": []
+  },
+  "until {when}": {
+    "source": "until {when}",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:128"
+    ],
+    "args": [
+      "when"
+    ]
   },
   "Until {when}": {
     "source": "Until {when}",
@@ -10986,7 +11174,7 @@
     "source": "VelvetOS · Liberty Crest app",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:251"
+      "src/ui/apps/bank.ts:269"
     ],
     "args": []
   },
@@ -11002,7 +11190,7 @@
     "source": "VelvetOS Security · Threat report",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2269"
+      "src/ui/ui.ts:2393"
     ],
     "args": []
   },
@@ -11081,7 +11269,7 @@
       "src/ui/apps/music.ts:113",
       "src/ui/apps/settings.ts:137",
       "src/ui/apps/settings.ts:138",
-      "src/ui/shell.ts:272",
+      "src/ui/shell.ts:274",
       "ui/help/content.ts music.volume.title",
       "ui/help/content.ts settings.volume.title"
     ],
@@ -11128,7 +11316,7 @@
     "source": "Walk away",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1286"
+      "src/ui/ui.ts:1345"
     ],
     "args": []
   },
@@ -11136,7 +11324,7 @@
     "source": "Walk away (end your story)",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:220"
+      "src/ui/shell.ts:222"
     ],
     "args": []
   },
@@ -11144,7 +11332,7 @@
     "source": "Walk away?",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1282"
+      "src/ui/ui.ts:1341"
     ],
     "args": []
   },
@@ -11196,7 +11384,7 @@
     "source": "Watch the heat in the system tray — when it climbs, <b>lay low</b> from Quick settings. Every morning at 06:00 your <b>closing report</b> pops up; the next day starts when you’re ready.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2378"
+      "src/ui/ui.ts:2502"
     ],
     "args": []
   },
@@ -11253,7 +11441,7 @@
     "source": "Welcome",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2294"
+      "src/ui/ui.ts:2418"
     ],
     "args": []
   },
@@ -11269,7 +11457,7 @@
     "source": "Welcome to VelvetOS",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2362"
+      "src/ui/ui.ts:2486"
     ],
     "args": []
   },
@@ -11286,6 +11474,14 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/people.ts:184"
+    ],
+    "args": []
+  },
+  "What led to it": {
+    "source": "What led to it",
+    "domain": "ui",
+    "refs": [
+      "src/ui/sceneTags.ts:134"
     ],
     "args": []
   },
@@ -11324,7 +11520,7 @@
     "source": "What’s it for?",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:217"
+      "src/ui/apps/bank.ts:218"
     ],
     "args": []
   },
@@ -11332,7 +11528,7 @@
     "source": "When",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:250",
+      "src/ui/apps/bank.ts:268",
       "src/ui/apps/phone.ts:191"
     ],
     "args": []
@@ -11412,7 +11608,7 @@
     "source": "Wipe everything, leave the keys on the desk and take the last train out with {cash}. Your story ends here, and this game with it.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1283"
+      "src/ui/ui.ts:1342"
     ],
     "args": [
       "cash"
@@ -11595,11 +11791,19 @@
       "name"
     ]
   },
+  "You missed it": {
+    "source": "You missed it",
+    "domain": "ui",
+    "refs": [
+      "src/ui/ui.ts:1439"
+    ],
+    "args": []
+  },
   "You need {amount} more": {
     "source": "You need {amount} more",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:353"
+      "src/ui/shell.ts:355"
     ],
     "args": [
       "amount"
@@ -11710,7 +11914,7 @@
     "source": "Your balance and every transaction. Send money to your team and to people in the story. A red dot means new activity.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2368"
+      "src/ui/ui.ts:2492"
     ],
     "args": []
   },
@@ -11726,7 +11930,7 @@
     "source": "Your books. End three midnights in a row in the red and you’re bankrupt.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2375"
+      "src/ui/ui.ts:2499"
     ],
     "args": []
   },
@@ -11742,7 +11946,7 @@
     "source": "Your current empire and its save will be lost.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:1265"
+      "src/ui/ui.ts:1324"
     ],
     "args": []
   },
@@ -11766,7 +11970,7 @@
     "source": "Your empire ran into a problem and needs to restart. We’re just collecting some error info, and then you can start over.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2409"
+      "src/ui/ui.ts:2533"
     ],
     "args": []
   },
@@ -11825,7 +12029,7 @@
     "source": "Your receptionist accepts or declines new inquiries on gut feeling",
     "domain": "ui",
     "refs": [
-      "src/ui/shell.ts:266"
+      "src/ui/shell.ts:268"
     ],
     "args": []
   },
@@ -11843,7 +12047,7 @@
     "source": "Your security checkup",
     "domain": "ui",
     "refs": [
-      "src/ui/apps/bank.ts:243"
+      "src/ui/apps/bank.ts:261"
     ],
     "args": []
   },
@@ -11859,7 +12063,7 @@
     "source": "Your story notebook: the current chapter and its objectives, the people in your story and how far they trust you, and every decision you’ve made.",
     "domain": "ui",
     "refs": [
-      "src/ui/ui.ts:2366"
+      "src/ui/ui.ts:2490"
     ],
     "args": []
   },
@@ -11868,7 +12072,7 @@
     "domain": "ui",
     "refs": [
       "src/ui/apps/bank.ts:212",
-      "src/ui/apps/bank.ts:233"
+      "src/ui/apps/bank.ts:234"
     ],
     "args": []
   },
@@ -11876,7 +12080,7 @@
     "source": "Yours",
     "domain": "ui",
     "refs": [
-      "src/ui/cityMap.ts:504"
+      "src/ui/cityMap.ts:536"
     ],
     "args": []
   },
@@ -12739,17 +12943,6 @@
     "args": [],
     "notes": [
       "Help text. Keep HTML tags and {placeholders}."
-    ]
-  },
-  "Back": {
-    "source": "Back",
-    "domain": "help",
-    "refs": [
-      "ui/help/content.ts phone.back.title"
-    ],
-    "args": [],
-    "notes": [
-      "Help topic title."
     ]
   },
   "Back to your inbox (Esc). The number is how many other unread conversations are waiting.": {
@@ -29404,7 +29597,7 @@
     "source": "{celeb} is on Hirewire in {city} until Day {day} — fame brings clients and reputation, and heat",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:163"
+      "src/sim/news.ts:165"
     ],
     "args": [
       "celeb",
@@ -29657,7 +29850,7 @@
     "source": "⭐ {name} mania",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:260"
+      "src/sim/news.ts:267"
     ],
     "args": [
       "name"
@@ -29770,7 +29963,7 @@
     "source": "📰 {headline}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:64"
+      "src/sim/news.ts:66"
     ],
     "args": [
       "headline"
@@ -30008,7 +30201,7 @@
     "source": "After days of rumours, {name} has signed with {venue}. Bookings are pouring in. So is attention: celebrities are not known for their discretion, and the vice squad reads the papers too.",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:268"
+      "src/sim/news.ts:275"
     ],
     "args": [
       "name",
@@ -30183,7 +30376,7 @@
     "source": "Client budgets {change} in {city} · {range}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:53"
+      "src/sim/news.ts:55"
     ],
     "args": [
       "change",
@@ -30195,7 +30388,7 @@
     "source": "Client demand {change} in {city} · {range}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:55"
+      "src/sim/news.ts:57"
     ],
     "args": [
       "change",
@@ -30207,7 +30400,7 @@
     "source": "Client demand +{pct} in {city} for {days, plural, one {# day} other {# days}}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:274"
+      "src/sim/news.ts:281"
     ],
     "args": [
       "city",
@@ -30293,7 +30486,7 @@
     "source": "Day {day}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:136",
+      "src/sim/news.ts:138",
       "src/ui/apps/calendar.ts:62",
       "src/ui/apps/casebook.ts:68",
       "src/ui/apps/cells.ts:44",
@@ -30309,7 +30502,7 @@
     "source": "Day {from}–{to}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:136"
+      "src/sim/news.ts:138"
     ],
     "args": [
       "from",
@@ -30609,7 +30802,7 @@
     "source": "Heat {n} in {city}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:156"
+      "src/sim/news.ts:158"
     ],
     "args": [
       "city",
@@ -30809,7 +31002,7 @@
     "source": "It’s official: {name} joins {venue}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:266"
+      "src/sim/news.ts:273"
     ],
     "args": [
       "name",
@@ -31458,7 +31651,7 @@
     "source": "Reputation {n} in {city}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:150"
+      "src/sim/news.ts:152"
     ],
     "args": [
       "city",
@@ -31469,7 +31662,7 @@
     "source": "Reputation +{rep} and heat +{heat} in {city}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:275"
+      "src/sim/news.ts:282"
     ],
     "args": [
       "city",
@@ -31760,11 +31953,21 @@
       "A trade convention, used inside sentences (“…in town for {conv}”)."
     ]
   },
+  "The Herald printed who was seen leaving {venue}.": {
+    "source": "The Herald printed who was seen leaving {venue}.",
+    "domain": "news",
+    "refs": [
+      "src/sim/news.ts:188"
+    ],
+    "args": [
+      "venue"
+    ]
+  },
   "the home team": {
     "source": "the home team",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:108"
+      "src/sim/news.ts:110"
     ],
     "args": []
   },
@@ -31867,7 +32070,7 @@
     "source": "The reality star’s new career starts tonight in {city}. Fans — and photographers — are already outside.",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:267"
+      "src/sim/news.ts:274"
     ],
     "args": [
       "city"
@@ -31994,7 +32197,7 @@
     "source": "Undercover stings {change} in {city} · {range}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:51"
+      "src/sim/news.ts:53"
     ],
     "args": [
       "change",
@@ -32006,7 +32209,7 @@
     "source": "Undercover stings ×{mult} in {city} · {range}",
     "domain": "news",
     "refs": [
-      "src/sim/news.ts:50"
+      "src/sim/news.ts:52"
     ],
     "args": [
       "city",
@@ -32116,6 +32319,16 @@
       "Its sub-headline."
     ]
   },
+  "You hired {name}.": {
+    "source": "You hired {name}.",
+    "domain": "news",
+    "refs": [
+      "src/sim/news.ts:264"
+    ],
+    "args": [
+      "name"
+    ]
+  },
   "“Mama, I’m at Dot’s.” Underneath, in much neater chalk: “No, you are not.”": {
     "source": "“Mama, I’m at Dot’s.” Underneath, in much neater chalk: “No, you are not.”",
     "domain": "world",
@@ -32127,6 +32340,33 @@
       "What a street poster says. Dry humour; keep it short."
     ]
   },
+  "{client} is out on the pavement, looking for his hat.": {
+    "source": "{client} is out on the pavement, looking for his hat.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts ejected.text"
+    ],
+    "args": [
+      "client"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "{who} warned you: Vice means to raid {venue}, unless you lay low.": {
+    "source": "{who} warned you: Vice means to raid {venue}, unless you lay low.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts stakeout.why"
+    ],
+    "args": [
+      "venue",
+      "who"
+    ],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "14th Precinct": {
     "source": "14th Precinct",
     "domain": "world",
@@ -32136,6 +32376,52 @@
     "args": [],
     "notes": [
       "A landmark (station, hall, newspaper, club…) printed on the city map."
+    ]
+  },
+  "A black car on the pier with its headlamps on. Three men, waiting for somebody.": {
+    "source": "A black car on the pier with its headlamps on. Three men, waiting for somebody.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts pier.text.sorrel"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "A black-and-white rolls past your door, slows down, and goes round again.": {
+    "source": "A black-and-white rolls past your door, slows down, and goes round again.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts patrol.text"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "A dark sedan across the street from {venue}. Two men, one cigarette. It hasn’t moved all day.": {
+    "source": "A dark sedan across the street from {venue}. Two men, one cigarette. It hasn’t moved all day.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts stakeout.text"
+    ],
+    "args": [
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "A fire engine on Mill Street, and a competitor of yours with very wet carpets.": {
+    "source": "A fire engine on Mill Street, and a competitor of yours with very wet carpets.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts sprinklers.text"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
     ]
   },
   "A legit-looking storefront with steady walk-in traffic.": {
@@ -32176,6 +32462,54 @@
       "What a street poster says. Dry humour; keep it short."
     ]
   },
+  "Ambulance outside": {
+    "source": "Ambulance outside",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts assault.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
+  "An ambulance and a patrol car outside {venue}. Every window on the street has somebody in it.": {
+    "source": "An ambulance and a patrol car outside {venue}. Every window on the street has somebody in it.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts assault.text"
+    ],
+    "args": [
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "An unmarked car on the pier, headlamps on the water. Detective Calloway waits. Nobody else comes.": {
+    "source": "An unmarked car on the pier, headlamps on the water. Detective Calloway waits. Nobody else comes.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts pier.text.calloway"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "An unmarked car pulls away from {venue}. Nobody in it looks back.": {
+    "source": "An unmarked car pulls away from {venue}. Nobody in it looks back.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts spotted.text"
+    ],
+    "args": [
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "Anchor Circle": {
     "source": "Anchor Circle",
     "domain": "world",
@@ -32198,6 +32532,17 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "Arrest on Ferry Street": {
+    "source": "Arrest on Ferry Street",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts arrest.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "At the door": {
     "source": "At the door",
     "domain": "world",
@@ -32207,6 +32552,17 @@
     "args": [],
     "notes": [
       "Kind of advertising platform."
+    ]
+  },
+  "Away for her health": {
+    "source": "Away for her health",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts salon.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
     ]
   },
   "Back door of the bakery, five in the morning. Full price if you’re on your way to work, half price if you’re on your way home.": {
@@ -32357,6 +32713,17 @@
       "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
+  "Borrowed muscle": {
+    "source": "Borrowed muscle",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts guards.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "Bread at five": {
     "source": "Bread at five",
     "domain": "world",
@@ -32388,6 +32755,17 @@
     "args": [],
     "notes": [
       "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Broken windows": {
+    "source": "Broken windows",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts glass.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
     ]
   },
   "Bungalows, lawn sprinklers, neighbours who notice": {
@@ -32595,6 +32973,17 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Closed by the police": {
+    "source": "Closed by the police",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts posted.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "Clubs, arcades and signs bright enough to read by": {
     "source": "Clubs, arcades and signs bright enough to read by",
     "domain": "world",
@@ -32615,6 +33004,17 @@
     "args": [],
     "notes": [
       "A railway line on the city map."
+    ]
+  },
+  "Coffee at nine": {
+    "source": "Coffee at nine",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts coffee.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
     ]
   },
   "Convention Center": {
@@ -32771,6 +33171,50 @@
     "args": [],
     "notes": [
       "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Detective Calloway and Ruby at a table outside the Blue Anchor. Ruby is doing the smiling.": {
+    "source": "Detective Calloway and Ruby at a table outside the Blue Anchor. Ruby is doing the smiling.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts coffee.text.ruby"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "Detective Calloway at a table outside the Blue Anchor, with two cups. One of them is yours.": {
+    "source": "Detective Calloway at a table outside the Blue Anchor, with two cups. One of them is yours.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts coffee.text.you"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "Detective Calloway outside the Blue Anchor, talking to an empty chair.": {
+    "source": "Detective Calloway outside the Blue Anchor, talking to an empty chair.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts coffee.text.phone"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "Detective Calloway outside the Blue Anchor, with two cups and no company. She keeps checking her watch.": {
+    "source": "Detective Calloway outside the Blue Anchor, with two cups and no company. She keeps checking her watch.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts coffee.text.alone"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
     ]
   },
   "Discreet Apartment": {
@@ -32971,6 +33415,19 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Flashbulbs outside {venue}. Anyone who goes in tonight comes out famous.": {
+    "source": "Flashbulbs outside {venue}. Anyone who goes in tonight comes out famous.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts press.text"
+    ],
+    "args": [
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "Flirtr": {
     "source": "Flirtr",
     "domain": "world",
@@ -33150,6 +33607,19 @@
     "args": [],
     "notes": [
       "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Glass all over the pavement outside {venue}. The neighbours saw nothing, and said so twice.": {
+    "source": "Glass all over the pavement outside {venue}. The neighbours saw nothing, and said so twice.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts glass.text"
+    ],
+    "args": [
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
     ]
   },
   "Glass towers that never switch the lights off": {
@@ -33349,6 +33819,21 @@
     "args": [],
     "notes": [
       "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Heat in {city} is at {heat}. From {n} up, the police start kicking doors in.": {
+    "source": "Heat in {city} is at {heat}. From {n} up, the police start kicking doors in.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts patrol.why"
+    ],
+    "args": [
+      "city",
+      "heat",
+      "n"
+    ],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
     ]
   },
   "Hedges trimmed to the inch": {
@@ -33716,6 +34201,17 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Long cars outside Salon Lumière, and a doorman with a list.": {
+    "source": "Long cars outside Salon Lumière, and a doorman with a list.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts gala.text"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "Long sheds where rope was spun": {
     "source": "Long sheds where rope was spun",
     "domain": "world",
@@ -33901,6 +34397,20 @@
     "args": [],
     "notes": [
       "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "More police in {city}: {label}": {
+    "source": "More police in {city}: {label}",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts checkpoint.why"
+    ],
+    "args": [
+      "city",
+      "label"
+    ],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
     ]
   },
   "Must be quick, discreet and able to spell. The last one put the name up before anybody had said yes.": {
@@ -34128,6 +34638,19 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "One patrol car, one bored officer, and tape across the door of {venue}.": {
+    "source": "One patrol car, one bored officer, and tape across the door of {venue}.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts posted.text"
+    ],
+    "args": [
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "One van, no headlights. We can be gone in twenty minutes, and so can you.": {
     "source": "One van, no headlights. We can be gone in twenty minutes, and so can you.",
     "domain": "world",
@@ -34240,6 +34763,44 @@
       "A district of a fictional city, printed on the city map. Keep it short."
     ]
   },
+  "Patrol cars on your street": {
+    "source": "Patrol cars on your street",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts patrol.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
+  "Patrol cars ring {venue}, lights turning. Two officers are walking {name} out.": {
+    "source": "Patrol cars ring {venue}, lights turning. Two officers are walking {name} out.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts sting.text"
+    ],
+    "args": [
+      "name",
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "Patrol cars, a wagon, and tape across the door of {venue}. The whole street has come out to watch.": {
+    "source": "Patrol cars, a wagon, and tape across the door of {venue}. The whole street has come out to watch.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts raid.text"
+    ],
+    "args": [
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "Pay your bill, or enjoy the stars. Final notices are delivered by candlelight.": {
     "source": "Pay your bill, or enjoy the stars. Final notices are delivered by candlelight.",
     "domain": "world",
@@ -34269,6 +34830,17 @@
       "config/platforms.ts walkin.desc"
     ],
     "args": []
+  },
+  "Photographers": {
+    "source": "Photographers",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts press.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
   },
   "Piano lessons": {
     "source": "Piano lessons",
@@ -34303,6 +34875,17 @@
       "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
+  "Pier Nine, midnight": {
+    "source": "Pier Nine, midnight",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts pier.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "Pink stucco, sea views and room service at 3 a.m.": {
     "source": "Pink stucco, sea views and room service at 3 a.m.",
     "domain": "world",
@@ -34312,6 +34895,28 @@
     "args": [],
     "notes": [
       "One line of flavour about a district (the map’s district card)."
+    ]
+  },
+  "Police checkpoint": {
+    "source": "Police checkpoint",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts checkpoint.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
+  "Police raid": {
+    "source": "Police raid",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts raid.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
     ]
   },
   "Posting notices is forbidden. For details, see the other notices.": {
@@ -34495,6 +35100,17 @@
     ],
     "args": []
   },
+  "Reporters on the steps of City Hall, all calling for the Councilman. He’s using the side door.": {
+    "source": "Reporters on the steps of City Hall, all calling for the Councilman. He’s using the side door.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts scandal.text"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "Restores the venue’s condition every morning.": {
     "source": "Restores the venue’s condition every morning.",
     "domain": "world",
@@ -34646,6 +35262,17 @@
       "A landmark (station, hall, newspaper, club…) printed on the city map."
     ]
   },
+  "Salon Lumière is shut. Movers carry out the good chairs while the press waits on the steps.": {
+    "source": "Salon Lumière is shut. Movers carry out the good chairs while the press waits on the steps.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts salon.text"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "Saltmarsh": {
     "source": "Saltmarsh",
     "domain": "world",
@@ -34655,6 +35282,17 @@
     "args": [],
     "notes": [
       "A district of a fictional city, printed on the city map. Keep it short."
+    ]
+  },
+  "Sawhorses, a flashlight, and a question for every driver.": {
+    "source": "Sawhorses, a flashlight, and a question for every driver.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts checkpoint.text"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
     ]
   },
   "Say nothing. Then come and say it to us. The first ten minutes are free, so talk fast.": {
@@ -34745,6 +35383,28 @@
       "What a street poster says. Dry humour; keep it short."
     ]
   },
+  "Shouting at City Hall": {
+    "source": "Shouting at City Hall",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts scandal.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
+  "Shown the door": {
+    "source": "Shown the door",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts ejected.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "Sign painter wanted": {
     "source": "Sign painter wanted",
     "domain": "world",
@@ -34778,6 +35438,17 @@
       "What a street poster says. Dry humour; keep it short."
     ]
   },
+  "Somebody’s watching": {
+    "source": "Somebody’s watching",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts stakeout.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "Sorrel & Sons": {
     "source": "Sorrel & Sons",
     "domain": "world",
@@ -34798,6 +35469,17 @@
     "args": [],
     "notes": [
       "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
+    ]
+  },
+  "Sorrel’s men": {
+    "source": "Sorrel’s men",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts muscle.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
     ]
   },
   "Soup at six": {
@@ -34877,6 +35559,17 @@
       "What a street poster says. Dry humour; keep it short."
     ]
   },
+  "Sting operation": {
+    "source": "Sting operation",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts sting.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "Stolen: red bicycle": {
     "source": "Stolen: red bicycle",
     "domain": "world",
@@ -34943,6 +35636,17 @@
       "What a street poster says. Dry humour; keep it short."
     ]
   },
+  "The Countess’s gala": {
+    "source": "The Countess’s gala",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts gala.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "The deepest pockets in the country — and a mayor running on zero tolerance.": {
     "source": "The deepest pockets in the country — and a mayor running on zero tolerance.",
     "domain": "world",
@@ -34950,6 +35654,19 @@
       "config/cities.ts goldcrest.blurb"
     ],
     "args": []
+  },
+  "The delivery boy can’t find the door of {venue} behind all the flowers.": {
+    "source": "The delivery boy can’t find the door of {venue} behind all the flowers.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts flowers.text"
+    ],
+    "args": [
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
   },
   "The Docks": {
     "source": "The Docks",
@@ -35282,6 +35999,17 @@
       "One line of flavour about a district (the map’s district card)."
     ]
   },
+  "Trouble with the sprinklers": {
+    "source": "Trouble with the sprinklers",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts sprinklers.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "Trumpet for sale": {
     "source": "Trumpet for sale",
     "domain": "world",
@@ -35302,6 +36030,44 @@
     "args": [],
     "notes": [
       "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Two of {who}’s men at the door of {venue}. Nobody argues with the coats.": {
+    "source": "Two of {who}’s men at the door of {venue}. Nobody argues with the coats.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts guards.text"
+    ],
+    "args": [
+      "venue",
+      "who"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "Two patrol cars have a black sedan boxed in. Three of Sorrel’s men, hands on the roof.": {
+    "source": "Two patrol cars have a black sedan boxed in. Three of Sorrel’s men, hands on the roof.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts arrest.text"
+    ],
+    "args": [],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "Two very large men and a black car outside {venue}. They have nowhere else to be.": {
+    "source": "Two very large men and a black car outside {venue}. They have nowhere else to be.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts muscle.text"
+    ],
+    "args": [
+      "venue"
+    ],
+    "notes": [
+      "What you’d see from across the street, on its card. Dry, noir. One or two short sentences. Placeholders: {venue} {client} {name} {who} {city} {label}."
     ]
   },
   "Umbrellas, lifeguards and sunburn": {
@@ -35526,6 +36292,17 @@
       "What a street poster says. Dry humour; keep it short."
     ]
   },
+  "White roses": {
+    "source": "White roses",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts flowers.title"
+    ],
+    "args": [],
+    "notes": [
+      "Title of something going on in the street: a label over the 3D city, on the map and on its card. Two to four words."
+    ]
+  },
   "White terraces with brass door knockers": {
     "source": "White terraces with brass door knockers",
     "domain": "world",
@@ -35622,6 +36399,41 @@
       "Heading on the close-up of a street poster. The picture beside it stays in English. Names of people and firms are not translated."
     ]
   },
+  "You accepted. Your name is on it.": {
+    "source": "You accepted. Your name is on it.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts gala.why"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You asked {who} for a favor.": {
+    "source": "You asked {who} for a favor.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts guards.why"
+    ],
+    "args": [
+      "who"
+    ],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You asked Detective Calloway for help.": {
+    "source": "You asked Detective Calloway for help.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts arrest.why"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "You did it. We print it. Five cents a night, or ten to find out who told us.": {
     "source": "You did it. We print it. Five cents a night, or ten to find out who told us.",
     "domain": "world",
@@ -35633,6 +36445,204 @@
       "What a street poster says. Dry humour; keep it short."
     ]
   },
+  "You didn’t pay back Sorrel’s loan.": {
+    "source": "You didn’t pay back Sorrel’s loan.",
+    "domain": "world",
+    "refs": [
+      "config/story.ts sorrel-betrayal.payment.onMissed[1].why"
+    ],
+    "args": [],
+    "notes": [
+      "On the card over broken glass in the street: what the player did that led to it. One short, plain sentence."
+    ]
+  },
+  "You didn’t pay Sorrel what he asked for.": {
+    "source": "You didn’t pay Sorrel what he asked for.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts muscle.why"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You didn’t pay Velma’s debt.": {
+    "source": "You didn’t pay Velma’s debt.",
+    "domain": "world",
+    "refs": [
+      "config/story.ts sorrel-debt.payment.onMissed[2].why"
+    ],
+    "args": [],
+    "notes": [
+      "On the card over broken glass in the street: what the player did that led to it. One short, plain sentence."
+    ]
+  },
+  "You gave Nina the names.": {
+    "source": "You gave Nina the names.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts salon.why"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You had nothing to say to Sorrel’s invitation.": {
+    "source": "You had nothing to say to Sorrel’s invitation.",
+    "domain": "world",
+    "refs": [
+      "config/calls.ts sorrel-pier.silence.effects[0].why"
+    ],
+    "args": [],
+    "notes": [
+      "On the card over broken glass in the street: what the player did that led to it. One short, plain sentence."
+    ]
+  },
+  "You let Sorrel’s final notice run out.": {
+    "source": "You let Sorrel’s final notice run out.",
+    "domain": "world",
+    "refs": [
+      "config/story.ts sorrel-final.payment.onMissed[3].why"
+    ],
+    "args": [],
+    "notes": [
+      "On the card over broken glass in the street: what the player did that led to it. One short, plain sentence."
+    ]
+  },
+  "You missed a payment on Sorrel’s loan.": {
+    "source": "You missed a payment on Sorrel’s loan.",
+    "domain": "world",
+    "refs": [
+      "config/favors.ts sorrel-loan.reply.payment.onMissed[1].why"
+    ],
+    "args": [],
+    "notes": [
+      "On the card over broken glass in the street: what the player did that led to it. One short, plain sentence."
+    ]
+  },
+  "You never answered her.": {
+    "source": "You never answered her.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts coffee.why.alone"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You paid Sorrel. This is how he says thank you.": {
+    "source": "You paid Sorrel. This is how he says thank you.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts sprinklers.why"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You said you’d be there.": {
+    "source": "You said you’d be there.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts coffee.why.you"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You sent his email to the Herald.": {
+    "source": "You sent his email to the Herald.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts scandal.why"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You sent Ruby.": {
+    "source": "You sent Ruby.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts coffee.why.ruby"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You told her she could call.": {
+    "source": "You told her she could call.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts coffee.why.phone"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You told Sorrel you’d bring her.": {
+    "source": "You told Sorrel you’d bring her.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts pier.why.calloway"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You told the police about Sorrel, and he found out.": {
+    "source": "You told the police about Sorrel, and he found out.",
+    "domain": "world",
+    "refs": [
+      "config/story.ts sorrel-betrayal.onArrive[0].why"
+    ],
+    "args": [],
+    "notes": [
+      "On the card over broken glass in the street: what the player did that led to it. One short, plain sentence."
+    ]
+  },
+  "You turned down Sorrel’s invitation to the pier.": {
+    "source": "You turned down Sorrel’s invitation to the pier.",
+    "domain": "world",
+    "refs": [
+      "config/calls.ts sorrel-pier.choices[2].effects[0].why"
+    ],
+    "args": [],
+    "notes": [
+      "On the card over broken glass in the street: what the player did that led to it. One short, plain sentence."
+    ]
+  },
+  "You turned down Sorrel’s invitation.": {
+    "source": "You turned down Sorrel’s invitation.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts pier.why.sorrel"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
+  "You warned the Countess. The card says “C.”": {
+    "source": "You warned the Countess. The card says “C.”",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts flowers.why"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
+    ]
+  },
   "Your home is our favourite home. We drive past it quite often.": {
     "source": "Your home is our favourite home. We drive past it quite often.",
     "domain": "world",
@@ -35642,6 +36652,17 @@
     "args": [],
     "notes": [
       "What a street poster says. Dry humour; keep it short."
+    ]
+  },
+  "Your security spotted the sting team before it reached the door.": {
+    "source": "Your security spotted the sting team before it reached the door.",
+    "domain": "world",
+    "refs": [
+      "config/scenes.ts spotted.why"
+    ],
+    "args": [],
+    "notes": [
+      "On the same card: what the player did that led to it. One short, plain sentence. Placeholders: {venue} {client} {name} {who} {city} {label}."
     ]
   },
   "\"You get paid when I get what I want.\"": {
@@ -45390,7 +46411,7 @@
     "source": "{client} attacked {name} at {venue}.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:148"
+      "src/sim/bookings.ts:152"
     ],
     "args": [
       "client",
@@ -45398,11 +46419,51 @@
       "venue"
     ]
   },
+  "{client} failed the ID check, and you took the booking anyway.": {
+    "source": "{client} failed the ID check, and you took the booking anyway.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:283"
+    ],
+    "args": [
+      "client"
+    ]
+  },
+  "{client} got past your front desk.": {
+    "source": "{client} got past your front desk.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:285"
+    ],
+    "args": [
+      "client"
+    ]
+  },
+  "{client} got past your security.": {
+    "source": "{client} got past your security.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:159"
+    ],
+    "args": [
+      "client"
+    ]
+  },
+  "{client} had a booking, because you took it.": {
+    "source": "{client} had a booking, because you took it.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:287"
+    ],
+    "args": [
+      "client"
+    ]
+  },
   "{client} never showed up at {venue}. {name} waited for nothing.": {
     "source": "{client} never showed up at {venue}. {name} waited for nothing.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:101"
+      "src/sim/bookings.ts:102"
     ],
     "args": [
       "client",
@@ -45414,7 +46475,7 @@
     "source": "{client} never showed up at {venue}. Deposit kept.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:97"
+      "src/sim/bookings.ts:98"
     ],
     "args": [
       "client",
@@ -45425,11 +46486,41 @@
     "source": "{client} posted a fake bad review about {venue}.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:104"
+      "src/sim/bookings.ts:105"
     ],
     "args": [
       "client",
       "venue"
+    ]
+  },
+  "{client} showed you ID that checked out. The police print their own.": {
+    "source": "{client} showed you ID that checked out. The police print their own.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:281"
+    ],
+    "args": [
+      "client"
+    ]
+  },
+  "{client} walked straight in. There was no security at the door.": {
+    "source": "{client} walked straight in. There was no security at the door.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:159"
+    ],
+    "args": [
+      "client"
+    ]
+  },
+  "{client} was never asked for ID.": {
+    "source": "{client} was never asked for ID.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:279"
+    ],
+    "args": [
+      "client"
     ]
   },
   "{client}’s booking with {name} moved back to {venue}.": {
@@ -45448,7 +46539,7 @@
     "source": "{mood} ({sat}/100) — arrived late. House took {amount}.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:236"
+      "src/sim/bookings.ts:244"
     ],
     "args": [
       "amount",
@@ -45460,7 +46551,7 @@
     "source": "{mood} ({sat}/100). House took {amount}.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:237"
+      "src/sim/bookings.ts:245"
     ],
     "args": [
       "amount",
@@ -45482,7 +46573,7 @@
     "source": "{n} new people you may want to hire in {city}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:295"
+      "src/sim/game.ts:302"
     ],
     "args": [
       "city",
@@ -45493,7 +46584,7 @@
     "source": "{name} appreciated the {amount} bonus.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:687"
+      "src/sim/game.ts:696"
     ],
     "args": [
       "amount",
@@ -45504,7 +46595,7 @@
     "source": "{name} doesn’t trust you enough for that yet.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:157"
+      "src/sim/favors.ts:158"
     ],
     "args": [
       "name"
@@ -45526,7 +46617,7 @@
     "source": "{name} has bookings in the next 24 hours.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:698"
+      "src/sim/game.ts:707"
     ],
     "args": [
       "name"
@@ -45536,7 +46627,7 @@
     "source": "{name} has upcoming bookings.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:711"
+      "src/sim/game.ts:720"
     ],
     "args": [
       "name"
@@ -45546,7 +46637,7 @@
     "source": "{name} is already off.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:695"
+      "src/sim/game.ts:704"
     ],
     "args": [
       "name"
@@ -45556,7 +46647,7 @@
     "source": "{name} is back at work.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:211"
+      "src/sim/game.ts:218"
     ],
     "args": [
       "name"
@@ -45606,7 +46697,7 @@
     "source": "{name} was hurt by an aggressive client.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:140"
+      "src/sim/bookings.ts:144"
     ],
     "args": [
       "name"
@@ -45616,8 +46707,8 @@
     "source": "{name} was let go.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:640",
-      "src/sim/game.ts:654"
+      "src/sim/game.ts:649",
+      "src/sim/game.ts:663"
     ],
     "args": [
       "name"
@@ -45627,7 +46718,7 @@
     "source": "{name}: {reason}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:813"
+      "src/sim/game.ts:822"
     ],
     "args": [
       "name",
@@ -45638,7 +46729,7 @@
     "source": "{platform} needs {n} reputation in this city.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:723"
+      "src/sim/game.ts:732"
     ],
     "args": [
       "n",
@@ -45689,7 +46780,7 @@
     "source": "{rival} heard you went to {name} for help. Trust −{n}.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:178"
+      "src/sim/favors.ts:179"
     ],
     "args": [
       "n",
@@ -45712,7 +46803,7 @@
     "source": "{served, plural, one {# client} other {# clients}} served, {income} house income, {noShows, plural, one {# no-show} other {# no-shows}}, {incidents, plural, one {# incident} other {# incidents}}, {busts, plural, one {# bust} other {# busts}}{rides, plural, =0 {} one {, # ride} other {, # rides}}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:304"
+      "src/sim/game.ts:311"
     ],
     "args": [
       "busts",
@@ -45727,7 +46818,7 @@
     "source": "{venue} has no room for more staff.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:615"
+      "src/sim/game.ts:624"
     ],
     "args": [
       "venue"
@@ -45737,18 +46828,28 @@
     "source": "{venue} is full.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:573",
-      "src/sim/game.ts:712"
+      "src/sim/game.ts:582",
+      "src/sim/game.ts:721"
     ],
     "args": [
       "venue"
+    ]
+  },
+  "{who}’s men were at the door, because you asked.": {
+    "source": "{who}’s men were at the door, because you asked.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:135"
+    ],
+    "args": [
+      "who"
     ]
   },
   "<p><b>{client}</b> turned violent at <b>{venue}</b>. {name} is hurt and will be out for 2 days.</p><p class=\"muted\">Neighbours called the police, so heat went up. Security guards at a venue can stop this — and careful screening catches most aggressive clients before they arrive.</p>": {
     "source": "<p><b>{client}</b> turned violent at <b>{venue}</b>. {name} is hurt and will be out for 2 days.</p><p class=\"muted\">Neighbours called the police, so heat went up. Security guards at a venue can stop this — and careful screening catches most aggressive clients before they arrive.</p>",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:154"
+      "src/sim/bookings.ts:162"
     ],
     "args": [
       "client",
@@ -45760,7 +46861,7 @@
     "source": "<p><b>{client}</b> was an undercover police officer. <b>{venue}</b> has been raided.</p><ul><li>Fine: <b>{fine}</b>{lawyer, select, yes { (halved by your lawyer)} other {}}</li><li>{venue} is closed for <b>{closeDays, plural, one {# day} other {# days}}</b></li><li>{name} is detained for <b>{detainDays, plural, one {# day} other {# days}}</b></li><li>Heat +{heat}, reputation −{rep} in {city}</li></ul><p class=\"muted\">New accounts, no references and clients who push you to spell out prices are classic sting signs. Verifying ID catches most of them.</p>",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:292"
+      "src/sim/bookings.ts:319"
     ],
     "args": [
       "city",
@@ -45779,7 +46880,7 @@
     "source": "<p>Heat in <b>{city}</b> got too high and the police raided <b>{venue}</b>.</p><ul><li>Fine: <b>{fine}</b></li><li>Closed for <b>{closeDays, plural, one {# day} other {# days}}</b></li>{caught, select, none {} other {<li>Detained: {caught}</li>}}</ul><p class=\"muted\">Keep heat under {threshold}: lay low for a few days, cut back on noisy ads, and avoid stings.</p>",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:359"
+      "src/sim/bookings.ts:392"
     ],
     "args": [
       "caught",
@@ -45802,7 +46903,7 @@
     "source": "⚖️ A lawyer is now on retainer.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:767"
+      "src/sim/game.ts:776"
     ],
     "args": []
   },
@@ -45810,7 +46911,7 @@
     "source": "⚠️ Violent client",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:153"
+      "src/sim/bookings.ts:161"
     ],
     "args": []
   },
@@ -45818,7 +46919,7 @@
     "source": "✨ {venue} redecorated (level {level}).",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:551"
+      "src/sim/game.ts:559"
     ],
     "args": [
       "level",
@@ -45829,7 +46930,7 @@
     "source": "⭐ {client} loved it and became a regular.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:227"
+      "src/sim/bookings.ts:235"
     ],
     "args": [
       "client"
@@ -45839,7 +46940,7 @@
     "source": "🌅 Night report: {detail}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:312"
+      "src/sim/game.ts:319"
     ],
     "args": [
       "detail"
@@ -45859,7 +46960,7 @@
     "source": "🏛️ {name} fast-tracked the paperwork: the lease cost half.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:527"
+      "src/sim/game.ts:535"
     ],
     "args": [
       "name"
@@ -45910,7 +47011,7 @@
     "source": "📣 Started advertising on {platform} in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:729"
+      "src/sim/game.ts:738"
     ],
     "args": [
       "city",
@@ -45921,7 +47022,7 @@
     "source": "🔑 Leased {venue} ({type}) in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:526"
+      "src/sim/game.ts:534"
     ],
     "args": [
       "city",
@@ -45933,7 +47034,7 @@
     "source": "🔓 {venue} is open again.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:235"
+      "src/sim/favors.ts:237"
     ],
     "args": [
       "venue"
@@ -45943,7 +47044,7 @@
     "source": "🗺️ Expanded into {city}! Lease a venue there to start.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:500"
+      "src/sim/game.ts:508"
     ],
     "args": [
       "city"
@@ -45953,7 +47054,7 @@
     "source": "🤝 {name} did you a favor: {favor}.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:182"
+      "src/sim/favors.ts:183"
     ],
     "args": [
       "favor",
@@ -45964,7 +47065,7 @@
     "source": "🤝 {name} joined {venue}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:598"
+      "src/sim/game.ts:607"
     ],
     "args": [
       "name",
@@ -45975,7 +47076,7 @@
     "source": "🤝 Hired {name} as {role} at {venue}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:631"
+      "src/sim/game.ts:640"
     ],
     "args": [
       "name",
@@ -45987,7 +47088,7 @@
     "source": "🤝 Hired {name} as a driver for all your venues in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:632"
+      "src/sim/game.ts:641"
     ],
     "args": [
       "city",
@@ -45998,7 +47099,7 @@
     "source": "🤫 Laying low in {city}: no new inquiries, ads paused, heat cools faster.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:744"
+      "src/sim/game.ts:753"
     ],
     "args": [
       "city"
@@ -46040,7 +47141,7 @@
     "source": "🪟 Someone smashed the windows at {venue}. Cleanliness −{n}.",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:164"
+      "src/sim/plot.ts:166"
     ],
     "args": [
       "n",
@@ -46051,7 +47152,7 @@
     "source": "🚔 {name} warned you: Vice will raid {venue} tomorrow at 21:00 unless you lay low in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:266"
+      "src/sim/favors.ts:268"
     ],
     "args": [
       "city",
@@ -46063,7 +47164,7 @@
     "source": "🚔 Police raid!",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:358"
+      "src/sim/bookings.ts:391"
     ],
     "args": []
   },
@@ -46071,7 +47172,7 @@
     "source": "🚔 Police raided {venue} in {city}. Heat was too high.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:354"
+      "src/sim/bookings.ts:386"
     ],
     "args": [
       "city",
@@ -46082,7 +47183,7 @@
     "source": "🚔 The raid on {venue} was called off: {name}’s tip-off paid off.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:289"
+      "src/sim/favors.ts:291"
     ],
     "args": [
       "name",
@@ -46118,7 +47219,7 @@
     "source": "🚗 {driver} will drive {name} to {venue} and back ({m} min each way).",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:839"
+      "src/sim/game.ts:849"
     ],
     "args": [
       "driver",
@@ -46131,7 +47232,7 @@
     "source": "🚗 {moved, plural, =0 {} one {# ride went to another driver. } other {# rides went to other drivers. }}{taxis, plural, =0 {} one {# ride will be a taxi.} other {# rides will be taxis.}}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:658"
+      "src/sim/game.ts:667"
     ],
     "args": [
       "moved",
@@ -46142,7 +47243,7 @@
     "source": "🚗 Traffic: {name} arrived late at {venue}.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:75"
+      "src/sim/bookings.ts:76"
     ],
     "args": [
       "name",
@@ -46153,7 +47254,7 @@
     "source": "🚨 {client} was an undercover cop. {venue} was raided.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:287"
+      "src/sim/bookings.ts:313"
     ],
     "args": [
       "client",
@@ -46164,7 +47265,7 @@
     "source": "🚨 Sting operation!",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:291"
+      "src/sim/bookings.ts:318"
     ],
     "args": []
   },
@@ -46172,7 +47273,7 @@
     "source": "🛡️ {client} got aggressive at {venue}. {name}’s men showed him the door.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:133"
+      "src/sim/bookings.ts:136"
     ],
     "args": [
       "client",
@@ -46184,7 +47285,7 @@
     "source": "🛡️ {client} got aggressive at {venue}. Security showed him the door.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:138"
+      "src/sim/bookings.ts:142"
     ],
     "args": [
       "client",
@@ -46195,7 +47296,7 @@
     "source": "🛡️ Security at {venue} spotted an undercover team outside — the booking with {client} was called off.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:117"
+      "src/sim/bookings.ts:119"
     ],
     "args": [
       "client",
@@ -46223,7 +47324,7 @@
     "source": "Advertising · {platform} (rest of today)",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:727"
+      "src/sim/game.ts:736"
     ],
     "args": [
       "platform"
@@ -46233,7 +47334,7 @@
     "source": "Advertising · {platforms}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:251"
+      "src/sim/game.ts:258"
     ],
     "args": [
       "platforms"
@@ -46243,7 +47344,7 @@
     "source": "Aggressive client — {name}’s men threw him out.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:130"
+      "src/sim/bookings.ts:132"
     ],
     "args": [
       "name"
@@ -46253,7 +47354,7 @@
     "source": "Aggressive client — security threw him out.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:135"
+      "src/sim/bookings.ts:138"
     ],
     "args": []
   },
@@ -46279,7 +47380,7 @@
     "source": "Alert: your account is overdrawn",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:266"
+      "src/sim/game.ts:273"
     ],
     "args": []
   },
@@ -46295,7 +47396,7 @@
     "source": "Already fully decorated.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:546"
+      "src/sim/game.ts:554"
     ],
     "args": []
   },
@@ -46303,7 +47404,7 @@
     "source": "Already operating there.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:495"
+      "src/sim/game.ts:503"
     ],
     "args": []
   },
@@ -46319,7 +47420,7 @@
     "source": "At the Crossroads: {choice}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:312"
+      "src/sim/plot.ts:317"
     ],
     "args": [
       "choice"
@@ -46329,7 +47430,7 @@
     "source": "Back in business in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:745"
+      "src/sim/game.ts:754"
     ],
     "args": [
       "city"
@@ -46339,7 +47440,7 @@
     "source": "Bankrupt. You were in the red for {n} days and the creditors took everything.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:258"
+      "src/sim/game.ts:265"
     ],
     "args": [
       "n"
@@ -46370,7 +47471,7 @@
     "source": "Bonus · {name}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:683"
+      "src/sim/game.ts:692"
     ],
     "args": [
       "name"
@@ -46388,7 +47489,7 @@
     "source": "Booked {client} with {name} at {venue}, {time} ({share} to {name}).",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:837"
+      "src/sim/game.ts:847"
     ],
     "args": [
       "client",
@@ -46402,7 +47503,7 @@
     "source": "Booking · {client} with {name}, {venue}",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:204"
+      "src/sim/bookings.ts:212"
     ],
     "args": [
       "client",
@@ -46433,7 +47534,7 @@
     "source": "Cancelled — {name} left.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:478"
+      "src/sim/game.ts:486"
     ],
     "args": [
       "name"
@@ -46443,7 +47544,7 @@
     "source": "Cancelled — {name} was unavailable.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:85"
+      "src/sim/bookings.ts:86"
     ],
     "args": [
       "name"
@@ -46453,7 +47554,7 @@
     "source": "Cancelled — venue closed.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:84"
+      "src/sim/bookings.ts:85"
     ],
     "args": []
   },
@@ -46461,7 +47562,7 @@
     "source": "Cancelled — venue or companion no longer available.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:83"
+      "src/sim/bookings.ts:84"
     ],
     "args": []
   },
@@ -46469,8 +47570,8 @@
     "source": "Chapter {n} — {title}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:246",
-      "src/sim/plot.ts:257"
+      "src/sim/plot.ts:251",
+      "src/sim/plot.ts:262"
     ],
     "args": [
       "n",
@@ -46526,7 +47627,7 @@
     "source": "Deep clean · {venue}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:561"
+      "src/sim/game.ts:569"
     ],
     "args": [
       "venue"
@@ -46536,7 +47637,7 @@
     "source": "Delighted",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:185"
+      "src/sim/bookings.ts:193"
     ],
     "args": []
   },
@@ -46552,7 +47653,7 @@
     "source": "Deposit kept · {client} (no-show)",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:95"
+      "src/sim/bookings.ts:96"
     ],
     "args": [
       "client"
@@ -46578,7 +47679,7 @@
     "source": "Ended early.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:196"
+      "src/sim/bookings.ts:204"
     ],
     "args": []
   },
@@ -46586,7 +47687,7 @@
     "source": "Ending — {title}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:273"
+      "src/sim/plot.ts:278"
     ],
     "args": [
       "title"
@@ -46612,7 +47713,7 @@
     "source": "Expansion · {city} permits & contacts",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:497"
+      "src/sim/game.ts:505"
     ],
     "args": [
       "city"
@@ -46622,7 +47723,7 @@
     "source": "Favor · {name}",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:164"
+      "src/sim/favors.ts:165"
     ],
     "args": [
       "name"
@@ -46646,8 +47747,8 @@
     "source": "Fine · {city} Police Department",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:272",
-      "src/sim/bookings.ts:334"
+      "src/sim/bookings.ts:297",
+      "src/sim/bookings.ts:361"
     ],
     "args": [
       "city"
@@ -46675,7 +47776,7 @@
     "source": "Happy",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:186"
+      "src/sim/bookings.ts:194"
     ],
     "args": []
   },
@@ -46695,7 +47796,7 @@
     "source": "Hire a receptionist in this city first.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:755"
+      "src/sim/game.ts:764"
     ],
     "args": []
   },
@@ -46703,7 +47804,7 @@
     "source": "Hirewire · job post, {city}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:778"
+      "src/sim/game.ts:787"
     ],
     "args": [
       "city"
@@ -46723,7 +47824,7 @@
     "refs": [
       "src/sim/report.ts:23",
       "src/ui/apps/bank.ts:212",
-      "src/ui/apps/bank.ts:231"
+      "src/ui/apps/bank.ts:232"
     ],
     "args": []
   },
@@ -46757,7 +47858,7 @@
     "source": "Invalid move.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:709"
+      "src/sim/game.ts:718"
     ],
     "args": []
   },
@@ -46765,7 +47866,7 @@
     "source": "It still has bookings.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:536"
+      "src/sim/game.ts:544"
     ],
     "args": []
   },
@@ -46783,7 +47884,7 @@
     "source": "Lease & setup · {type}, {city}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:511"
+      "src/sim/game.ts:519"
     ],
     "args": [
       "city",
@@ -46802,7 +47903,7 @@
     "source": "Move or let go everyone working there first.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:535"
+      "src/sim/game.ts:543"
     ],
     "args": []
   },
@@ -46810,7 +47911,7 @@
     "source": "New profiles near you (name · expected commission):\n\n{names}\n\nOpen Hirewire to see their full profiles.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:296"
+      "src/sim/game.ts:303"
     ],
     "args": [
       "names"
@@ -46847,10 +47948,10 @@
     "source": "No such companion.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:639",
-      "src/sim/game.ts:669",
-      "src/sim/game.ts:681",
-      "src/sim/game.ts:694"
+      "src/sim/game.ts:648",
+      "src/sim/game.ts:678",
+      "src/sim/game.ts:690",
+      "src/sim/game.ts:703"
     ],
     "args": []
   },
@@ -46858,7 +47959,7 @@
     "source": "No such staff member.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:647"
+      "src/sim/game.ts:656"
     ],
     "args": []
   },
@@ -46866,9 +47967,9 @@
     "source": "No such venue.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:534",
-      "src/sim/game.ts:545",
-      "src/sim/game.ts:558"
+      "src/sim/game.ts:542",
+      "src/sim/game.ts:553",
+      "src/sim/game.ts:566"
     ],
     "args": []
   },
@@ -46884,7 +47985,7 @@
     "source": "No-show — a time-waster.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:99"
+      "src/sim/bookings.ts:100"
     ],
     "args": []
   },
@@ -46892,7 +47993,7 @@
     "source": "No-show. You kept the {amount} deposit.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:96"
+      "src/sim/bookings.ts:97"
     ],
     "args": [
       "amount"
@@ -46902,7 +48003,7 @@
     "source": "None of your venues in {city} is closed.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:116"
+      "src/sim/favors.ts:117"
     ],
     "args": [
       "city"
@@ -46912,11 +48013,11 @@
     "source": "Not enough cash — {cost} needed.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:510",
-      "src/sim/game.ts:548",
-      "src/sim/game.ts:560",
-      "src/sim/game.ts:574",
-      "src/sim/game.ts:617"
+      "src/sim/game.ts:518",
+      "src/sim/game.ts:556",
+      "src/sim/game.ts:568",
+      "src/sim/game.ts:583",
+      "src/sim/game.ts:626"
     ],
     "args": [
       "cost"
@@ -46926,10 +48027,10 @@
     "source": "Not enough cash.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:682",
-      "src/sim/game.ts:726",
-      "src/sim/game.ts:764",
-      "src/sim/game.ts:777"
+      "src/sim/game.ts:691",
+      "src/sim/game.ts:735",
+      "src/sim/game.ts:773",
+      "src/sim/game.ts:786"
     ],
     "args": []
   },
@@ -46953,7 +48054,7 @@
     "source": "Objective complete: {objective}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:377"
+      "src/sim/plot.ts:382"
     ],
     "args": [
       "objective"
@@ -46963,7 +48064,7 @@
     "source": "Objective failed: {objective}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:377"
+      "src/sim/plot.ts:382"
     ],
     "args": [
       "objective"
@@ -46981,7 +48082,7 @@
     "source": "Payroll · {n} staff",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:235",
+      "src/sim/game.ts:242",
       "src/ui/apps/bank.ts:37"
     ],
     "args": [
@@ -46992,7 +48093,7 @@
     "source": "Pick a companion in that city.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:810"
+      "src/sim/game.ts:819"
     ],
     "args": []
   },
@@ -47000,8 +48101,8 @@
     "source": "Pick a venue in this city.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:572",
-      "src/sim/game.ts:614"
+      "src/sim/game.ts:581",
+      "src/sim/game.ts:623"
     ],
     "args": []
   },
@@ -47009,7 +48110,7 @@
     "source": "Receptionist booked {client} with {name} at {venue}, {time} ({share} to {name}).",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:837"
+      "src/sim/game.ts:847"
     ],
     "args": [
       "client",
@@ -47053,7 +48154,7 @@
     "source": "Renovation · {venue}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:549"
+      "src/sim/game.ts:557"
     ],
     "args": [
       "venue"
@@ -47075,7 +48176,7 @@
     "source": "Rent · {n, plural, one {# property} other {# properties}}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:233",
+      "src/sim/game.ts:240",
       "src/ui/apps/bank.ts:35"
     ],
     "args": [
@@ -47086,7 +48187,7 @@
     "source": "Ride · {name} to {venue}",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:68"
+      "src/sim/bookings.ts:69"
     ],
     "args": [
       "name",
@@ -47105,7 +48206,7 @@
     "source": "Satisfied",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:187"
+      "src/sim/bookings.ts:195"
     ],
     "args": []
   },
@@ -47113,7 +48214,7 @@
     "source": "Security spotted the sting team and called it off.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:115"
+      "src/sim/bookings.ts:116"
     ],
     "args": []
   },
@@ -47147,8 +48248,8 @@
     "source": "Signing fee · {name}",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:575",
-      "src/sim/game.ts:618"
+      "src/sim/game.ts:584",
+      "src/sim/game.ts:627"
     ],
     "args": [
       "name"
@@ -47158,7 +48259,7 @@
     "source": "Stopped advertising on {platform} in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:732"
+      "src/sim/game.ts:741"
     ],
     "args": [
       "city",
@@ -47179,7 +48280,7 @@
     "source": "Taxi · {name} to {venue}",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:68"
+      "src/sim/bookings.ts:69"
     ],
     "args": [
       "name",
@@ -47200,8 +48301,8 @@
     "source": "That candidate is gone.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:571",
-      "src/sim/game.ts:608"
+      "src/sim/game.ts:580",
+      "src/sim/game.ts:617"
     ],
     "args": []
   },
@@ -47209,7 +48310,7 @@
     "source": "That favor isn’t on offer.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:154"
+      "src/sim/favors.ts:155"
     ],
     "args": []
   },
@@ -47217,10 +48318,10 @@
     "source": "That inquiry is gone.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:786",
-      "src/sim/game.ts:792",
-      "src/sim/game.ts:798",
-      "src/sim/game.ts:807"
+      "src/sim/game.ts:795",
+      "src/sim/game.ts:801",
+      "src/sim/game.ts:807",
+      "src/sim/game.ts:816"
     ],
     "args": []
   },
@@ -47228,7 +48329,7 @@
     "source": "That lot is taken.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:508"
+      "src/sim/game.ts:516"
     ],
     "args": []
   },
@@ -47245,7 +48346,7 @@
     "source": "That way out isn’t open to you.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:872"
+      "src/sim/game.ts:882"
     ],
     "args": []
   },
@@ -47253,7 +48354,7 @@
     "source": "That’s the maximum cut.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:671"
+      "src/sim/game.ts:680"
     ],
     "args": []
   },
@@ -47261,7 +48362,7 @@
     "source": "That’s the minimum cut.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:671"
+      "src/sim/game.ts:680"
     ],
     "args": []
   },
@@ -47279,7 +48380,7 @@
     "source": "The Crossroads",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:386",
+      "src/sim/plot.ts:391",
       "src/ui/apps/casebook.ts:90",
       "src/ui/crossroads.ts:34",
       "ui/help/content.ts casebook.crossroads.title"
@@ -47293,11 +48394,21 @@
     "source": "The garage in {city} has room for {n} drivers.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:612"
+      "src/sim/game.ts:621"
     ],
     "args": [
       "city",
       "n"
+    ]
+  },
+  "The security you hired for {venue} earned its wages.": {
+    "source": "The security you hired for {venue} earned its wages.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:141"
+    ],
+    "args": [
+      "venue"
     ]
   },
   "There’s nothing to reply to.": {
@@ -47370,7 +48481,7 @@
     "source": "Undercover police sting.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:270"
+      "src/sim/bookings.ts:295"
     ],
     "args": []
   },
@@ -47378,7 +48489,7 @@
     "source": "Underwhelmed",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:188"
+      "src/sim/bookings.ts:196"
     ],
     "args": []
   },
@@ -47386,7 +48497,7 @@
     "source": "Unhappy",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:189"
+      "src/sim/bookings.ts:197"
     ],
     "args": []
   },
@@ -47403,7 +48514,7 @@
     "source": "Unknown platform.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:721"
+      "src/sim/game.ts:730"
     ],
     "args": []
   },
@@ -47428,7 +48539,7 @@
     "source": "Venue shut down by police.",
     "domain": "sim",
     "refs": [
-      "src/sim/bookings.ts:256"
+      "src/sim/bookings.ts:264"
     ],
     "args": []
   },
@@ -47444,7 +48555,7 @@
     "source": "Wait for the check to finish.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:808"
+      "src/sim/game.ts:817"
     ],
     "args": []
   },
@@ -47452,7 +48563,7 @@
     "source": "Whitfield & Associates LLP · first day",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:765"
+      "src/sim/game.ts:774"
     ],
     "args": []
   },
@@ -47460,7 +48571,7 @@
     "source": "Whitfield & Associates LLP · retainer",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:252",
+      "src/sim/game.ts:259",
       "src/ui/apps/bank.ts:45"
     ],
     "args": []
@@ -47498,7 +48609,7 @@
     "source": "You asked {name} for a favor: {favor}.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:166"
+      "src/sim/favors.ts:167"
     ],
     "args": [
       "favor",
@@ -47509,7 +48620,7 @@
     "source": "You asked {name} recently. Give it some time.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:159"
+      "src/sim/favors.ts:160"
     ],
     "args": [
       "name"
@@ -47519,7 +48630,7 @@
     "source": "You don’t operate in that city yet.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:507"
+      "src/sim/game.ts:515"
     ],
     "args": []
   },
@@ -47527,7 +48638,7 @@
     "source": "You ended the lawyer’s retainer.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:770"
+      "src/sim/game.ts:779"
     ],
     "args": []
   },
@@ -47535,17 +48646,27 @@
     "source": "You gave up the lease on {venue}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:538"
+      "src/sim/game.ts:546"
     ],
     "args": [
       "venue"
+    ]
+  },
+  "You let heat in {city} climb too high.": {
+    "source": "You let heat in {city} climb too high.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:383"
+    ],
+    "args": [
+      "city"
     ]
   },
   "You need {amount}.": {
     "source": "You need {amount}.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:112"
+      "src/sim/favors.ts:113"
     ],
     "args": [
       "amount"
@@ -47555,7 +48676,7 @@
     "source": "You need {cost} to expand into {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:496"
+      "src/sim/game.ts:504"
     ],
     "args": [
       "city",
@@ -47566,7 +48687,7 @@
     "source": "You need an open venue with companions in {city}.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:119"
+      "src/sim/favors.ts:120"
     ],
     "args": [
       "city"
@@ -47619,7 +48740,7 @@
     "source": "You still owe {name} a favor.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:158"
+      "src/sim/favors.ts:159"
     ],
     "args": [
       "name"
@@ -47629,17 +48750,25 @@
     "source": "You went quiet in time, and the raid on {venue} was called off.",
     "domain": "sim",
     "refs": [
-      "src/sim/favors.ts:290"
+      "src/sim/favors.ts:292"
     ],
     "args": [
       "venue"
     ]
   },
+  "You were warned a day ahead, and you didn’t lay low.": {
+    "source": "You were warned a day ahead, and you didn’t lay low.",
+    "domain": "sim",
+    "refs": [
+      "src/sim/bookings.ts:383"
+    ],
+    "args": []
+  },
   "You’re in the red ({cash}). {n, plural, one {# day} other {# days}} before bankruptcy.": {
     "source": "You’re in the red ({cash}). {n, plural, one {# day} other {# days}} before bankruptcy.",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:262"
+      "src/sim/game.ts:269"
     ],
     "args": [
       "cash",
@@ -47650,7 +48779,7 @@
     "source": "Your Business Advantage Checking account ending in 4821 has a balance of {cash}.\n\nPlease bring it back into the black. If it is still overdrawn at midnight {n, plural, one {# more time} other {# more times}}, the account will be closed and passed to collections.\n\nLiberty Crest Bank",
     "domain": "sim",
     "refs": [
-      "src/sim/game.ts:267"
+      "src/sim/game.ts:274"
     ],
     "args": [
       "cash",

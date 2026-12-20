@@ -149,6 +149,11 @@ export class Subtitles {
     }
   }
 
+  /** How far up the screen a line reaches above the taskbar, while there is one (pixels). */
+  get height(): number {
+    return this.shown ? this.el.offsetHeight + 40 : 0;
+  }
+
   private show(on: boolean) {
     this.shown = on;
     this.el.classList.toggle('in', on);

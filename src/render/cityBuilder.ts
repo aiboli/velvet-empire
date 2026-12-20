@@ -29,6 +29,7 @@ import { writeLamp } from './noir/street';
 import { noirLot } from './noir/venues';
 import { SURF } from './noir/surface';
 import { buildLandmarks, type LandmarkView } from './noir/landmarks';
+import type { Roof } from './scenes/viewpoint';
 import { dressStreets } from './noir/roadDetails';
 import { inTown, outskirts } from './noir/rounds';
 
@@ -74,6 +75,10 @@ export interface CityView {
   landmarkBlockers: THREE.Mesh[];
   /** Posters and notices that can be read close up (noir kit). */
   bills: PostedBill[];
+  /** The simpler buildings as boxes, for finding a clear view of a street scene (the others are in landmarkBlockers). */
+  roofs: Roof[];
+  /** The crowns of the trees, for the same. */
+  crowns: Roof[];
   traffic: Traffic;
   setClock?: (hour: number) => void;
   /** Your drivers' cars. */
@@ -114,7 +119,8 @@ export function buildCity(def: CityDef): CityView {
   const sites = np && plan.id === 'rustport' ? buildLandmarks(plan, root, np) : null;
   const landmarks = sites?.landmarks ?? [];
   const landmarkBlockers: THREE.Mesh[] = [];
-  const ranges: [number, number][] = [];
+  const roofs: Roof[] = [];
+  const ranges: [number, number, Pt?][] = [];
   // Every spot along the kerbs: dressing the streets uses some of them up.
   const kerbs = [...surf.kerbs];
   const fixtures = np ? dressStreets(root, np, plan, surf.kerbs, near, far, sites?.blocks) : [];
@@ -184,12 +190,13 @@ export function buildCity(def: CityDef): CityView {
         write();
         np.at(null);
         for (const wall of [...np.walls, ...np.facades]) wall.district ??= p.district;
-        if (sites && !lite) ranges.push([start, np.solid.pos.length]);
+        if (sites && !lite) ranges.push([start, np.solid.pos.length, f]);
       };
       const house = (rng: Rng, design: NoirSpec, c: Pt, within: Poly) => raise(() => {
         writeNoirBuilding(np, rng, design);
         // Here and there an advertisement over the roof line, on a front the camera looks at.
         const roof = roofHeight(design), wide = Math.min(design.w - 0.3, 6.2);
+        if (!sites || design.lite) roofs.push({ c, f: p.f, w: design.w, d: design.d, y0: BASE_Y, y1: BASE_Y + roof });
         if (curios && !design.lite && design.type !== 'shed' && !design.commercial && wide > 4.2 && p.f.y > 0.2 && roof + 1.1 + wide / 2 < design.maxH
           && inPoly(p.c, within) && !ads.some(q => dist(q.p, p.c) < 30)) {
           // Never the same one as on the nearest roof.
@@ -220,6 +227,7 @@ export function buildCity(def: CityDef): CityView {
       kit.at(_place.makeTranslation(c.x, BASE_Y, c.y).multiply(_turn.makeRotationY(facing(p.f))));
       writeBuilding(kit, rng, spec);
       kit.at(null);
+      roofs.push({ c, f: p.f, w, d, y0: BASE_Y, y1: BASE_Y + spec.floors * FLOOR + 1 });
     }
   }
   const settled = np?.facades.length ?? 0;
@@ -366,16 +374,18 @@ export function buildCity(def: CityDef): CityView {
     // The buildings are drawn in one batch. Give the picker per-building bounds
     // using views into its position buffer, without extra draw calls or vertex copies.
     const positions = meshes[0].geometry.getAttribute('position').array;
-    for (const [start, end] of ranges) {
+    for (const [start, end, front] of ranges) {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(positions.subarray(start, end), 3));
-      landmarkBlockers.push(new THREE.Mesh(geometry, solidMat));
+      const mesh = new THREE.Mesh(geometry, solidMat);
+      mesh.userData.front = front;
+      landmarkBlockers.push(mesh);
     }
     pools = bakeCityPools(np);
     const cones = buildCones(np.emitters, BASE_Y);
     if (cones) root.add(cones);
   } else addLamps(root, th, lampSpots);
-  addTrees(root, th, treeSpots, rng);
+  const crowns = addTrees(root, th, treeSpots, rng);
 
   // The sea out to the horizon.
   let water: CityView['water'] = null;
@@ -411,7 +421,7 @@ export function buildCity(def: CityDef): CityView {
 
   const traffic = new Traffic(root, plan, rng, noir, fixtures, sites?.cast);
   const fleet = new Fleet(root, plan, def.id, noir);
-  return { id: def.id, theme: th, plan, root, lots, landmarks, landmarkBlockers, bills: np?.bills ?? [], traffic, fleet, water, pools, setClock };
+  return { id: def.id, theme: th, plan, root, lots, landmarks, landmarkBlockers, bills: np?.bills ?? [], roofs, crowns, traffic, fleet, water, pools, setClock };
 }
 
 const _place = new THREE.Matrix4();
@@ -803,13 +813,27 @@ function plantMedian(np: NoirParts, plan: CityPlan, rng: Rng, near: Poly, tree: 
   np.at(null);
 }
 
-function addTrees(root: THREE.Group, th: CityTheme, spots: TreeSpot[], rng: Rng) {
-  const col = new THREE.Color();
+/** What you can't see through of a tree of size 1 (a bare one hides nothing): how far out it goes, from where up to where, and how far the trunk leans. */
+const CROWNS: Partial<Record<TreeKind, { r: number; y0: number; y1: number; lean?: number }>> = {
+  palm: { r: 2.3, y0: 6, y1: 8, lean: 1 },
+  plane: { r: 2.2, y0: 3.4, y1: 7 },
+  round: { r: 1.3, y0: 1.1, y1: 3.5 },
+  cypress: { r: 0.6, y0: 0.5, y1: 5.4 },
+};
+
+/** Returns their crowns, as boxes. */
+function addTrees(root: THREE.Group, th: CityTheme, spots: TreeSpot[], rng: Rng): Roof[] {
+  const col = new THREE.Color(), crowns: Roof[] = [];
   for (const kind of new Set(spots.map((s) => s.kind))) {
     const mine = spots.filter((s) => s.kind === kind);
-    const mesh = new THREE.InstancedMesh(treeGeometry(kind, th.foliage), foliageMaterial(), mine.length);
+    const mesh = new THREE.InstancedMesh(treeGeometry(kind, th.foliage), foliageMaterial(), mine.length), crown = CROWNS[kind];
     mine.forEach((s, i) => {
-      mesh.setMatrixAt(i, xf(s.x, BASE_Y, s.z, rng.range(0, Math.PI * 2), 0, 0, s.s, s.s, s.s));
+      const turn = rng.range(0, Math.PI * 2);
+      mesh.setMatrixAt(i, xf(s.x, BASE_Y, s.z, turn, 0, 0, s.s, s.s, s.s));
+      if (crown) {
+        const off = (crown.lean ?? 0) * s.s, c = { x: s.x + Math.cos(turn) * off, y: s.z - Math.sin(turn) * off };
+        crowns.push({ c, f: { x: 0, y: 1 }, w: crown.r * 2 * s.s, d: crown.r * 2 * s.s, y0: BASE_Y + crown.y0 * s.s, y1: BASE_Y + crown.y1 * s.s });
+      }
       const k = rng.range(0.88, 1.08);
       mesh.setColorAt(i, col.setRGB(k, k, k));
     });
@@ -817,6 +841,7 @@ function addTrees(root: THREE.Group, th: CityTheme, spots: TreeSpot[], rng: Rng)
     mesh.receiveShadow = true;
     root.add(mesh);
   }
+  return crowns;
 }
 
 function makeWater(root: THREE.Group, center: THREE.Vector3, w: number, d: number, color: number, rng: Rng, fog = false) {
