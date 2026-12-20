@@ -25,8 +25,6 @@ import type { Cond } from './plot';
  *
  * Text is English source, collected for translation by tools/i18n-data.ts. Roles and blurbs of
  * people who aren't story characters can use {company}.
- *
- * The Countess's lines are still ⚠ demo, like her chapter.
  */
 
 export interface Bond {
@@ -70,7 +68,14 @@ export const CONTACTS: Contact[] = [
   {
     id: 'velma',
     angle: 0,
-    bonds: [{ label: 'Left you the keys' }],
+    bonds: [
+      // What you did about the blue boat in Saltmarsh (config/story.ts `velma-boat`).
+      { label: 'You sold her to Sorrel', when: { flag: 'velma-sold' } },
+      { label: 'You gave her to Calloway', when: { flag: 'velma-witness' } },
+      { label: 'You paid for her boat', when: { flag: 'velma-paid' } },
+      { label: 'Hiding in Saltmarsh', when: { received: 'velma-boat' } },
+      { label: 'Left you the keys' },
+    ],
   },
   {
     // Also your first companion (config/plot.ts): you meet her properly when she writes to you.
@@ -82,8 +87,10 @@ export const CONTACTS: Contact[] = [
     id: 'sorrel',
     angle: 74,
     bonds: [
+      { label: 'Calls you “son”', when: { all: [{ flag: 'to-sorrel' }, { ended: true }] } },
       { label: 'At war', when: { flag: 'sorrel-war' } },
       { label: 'You turned him in', when: { flag: 'sorrel-arrested' } },
+      { label: 'Expects you on Friday', when: { all: [{ chapter: 'ch3' }, { flag: 'sorrel-friday' }, { not: { deadline: 0 } }] } },
       { label: 'Business partner', when: { flag: 'sorrel-partner' } },
       { label: 'Wants Velma’s book', when: { any: [{ received: 'sorrel-principal' }, { received: 'sorrel-final' }] } },
       { label: 'Debt paid', when: { flag: 'sorrel-paid' } },
@@ -94,6 +101,8 @@ export const CONTACTS: Contact[] = [
     id: 'calloway',
     angle: 126,
     bonds: [
+      { label: 'Knows you’ve read the pages', when: { flag: 'calloway-cornered' } },
+      { label: 'You have her word', when: { flag: 'calloway-deal' } },
       { label: 'On Sorrel’s payroll', when: { flag: 'has-pages' } },
       { label: 'Your contact on the force', when: { flag: 'informant' } },
       { label: 'An understanding', when: { flag: 'met-calloway' } },
@@ -128,6 +137,7 @@ export const CONTACTS: Contact[] = [
     angle: 248,
     bonds: [
       { label: 'You exposed him', when: { flag: 'exposed-purdy' } },
+      { label: 'Owes you a vote', when: { flag: 'purdy-vote' } },
       { label: 'Afraid of you', when: { flag: 'kept-purdy-page' } },
       { label: 'Bought his page back', when: { flag: 'sold-purdy-page' } },
     ],
@@ -136,24 +146,17 @@ export const CONTACTS: Contact[] = [
     id: 'nina',
     angle: 286,
     bonds: [
-      { label: 'You’re her source', when: { any: [{ flag: 'sided-nina' }, { flag: 'exposed-purdy' }] } },
+      { label: 'You gave her the book', when: { flag: 'to-nina' } },
+      { label: 'You’re her source', when: { flag: 'exposed-purdy' } },
       { label: 'Gave her an interview', when: { flag: 'gave-interview' } },
-    ],
-  },
-  {
-    id: 'countess',
-    angle: 330,
-    bonds: [
-      { label: 'Her favourite', when: { flag: 'sided-countess' } },
-      { label: 'You exposed her', when: { flag: 'sided-nina' } },
-      { label: 'Gala guest', when: { flag: 'attended-gala' } },
     ],
   },
 ];
 
 export const TIES: Tie[] = [
   { id: 'wife-kid', from: 'wife', to: 'kid', label: 'Mother of', tone: 'friendly' },
-  { id: 'velma-ruby', from: 'velma', to: 'ruby', label: 'Trusted', tone: 'friendly' },
+  { id: 'velma-ruby', from: 'velma', to: 'ruby', label: 'Trusted', tone: 'friendly', when: { not: { flag: 'told-ruby' } } },
+  { id: 'ruby-velma', from: 'ruby', to: 'velma', label: 'Never mentions', tone: 'neutral', when: { flag: 'told-ruby' } },
   { id: 'velma-sorrel', from: 'velma', to: 'sorrel', label: 'Owed money to', tone: 'neutral' },
   { id: 'velma-calloway', from: 'velma', to: 'calloway', label: 'Had an understanding with', tone: 'friendly' },
   {
@@ -167,8 +170,7 @@ export const TIES: Tie[] = [
   },
   { id: 'sorrel-calloway', from: 'sorrel', to: 'calloway', label: 'Pays every month', tone: 'friendly', when: { flag: 'has-pages' } },
   { id: 'sorrel-ruby', from: 'sorrel', to: 'ruby', label: 'Let her brother take the blame', tone: 'hostile', when: { flag: 'knows-danny' } },
+  { id: 'calloway-ruby', from: 'calloway', to: 'ruby', label: 'Arrested her brother', tone: 'hostile', when: { flag: 'knows-danny' } },
   { id: 'nina-velma', from: 'nina', to: 'velma', label: 'Looking for', tone: 'neutral', when: { received: 'nina-velma' } },
-  { id: 'velma-countess', from: 'velma', to: 'countess', label: 'Warned you about', tone: 'neutral', when: { received: 'ch3-velma' } },
-  { id: 'nina-countess', from: 'nina', to: 'countess', label: 'Investigating', tone: 'hostile', when: { received: 'nina-countess' } },
   { id: 'nina-purdy', from: 'nina', to: 'purdy', label: 'Exposed', tone: 'hostile', when: { flag: 'exposed-purdy' } },
 ];

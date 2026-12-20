@@ -568,7 +568,7 @@ export const HELP: Record<AppId, AppHelp> = {
             id: 'crossroads',
             title: 'The Crossroads',
             where: 'When the last chapter is done.',
-            text: `When the last chapter is done, the story stops at the <b>Crossroads</b> and shows every way out of this life you've earned — selling up, telling your wife everything, taking the city, testifying, handing the business on… Ways out you haven't earned stay closed. Choose one (it takes two clicks) and it plays out at dusk the next day. How exactly it ends depends on how you played: selling up while your wife suspects nothing is not the same as selling up while she does. <b>Decide later</b> closes it; the Story page opens it again.`,
+            text: `When the last chapter is done, the story stops at the <b>Crossroads</b> and shows every way out of this life you've earned: giving Velma's book to somebody, keeping it, burning it, selling up, telling your wife everything… Ways out you haven't earned stay closed. Choose one (it takes two clicks) and it plays out at dusk the next day, unless it names an hour of its own. How exactly it ends depends on how you played: selling up while your wife suspects nothing is not the same as selling up while she does. <b>Decide later</b> closes it; the Story page opens it again.`,
           },
           {
             id: 'fates',

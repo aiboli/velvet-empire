@@ -172,10 +172,12 @@ export const SCENES: Record<SceneKind, SceneSpec> = {
     title: 'Pier Nine, midnight',
     text: {
       sorrel: 'A black car on the pier with its headlamps on. Three men, waiting for somebody.',
+      friday: 'A black car on the pier with its headlamps on, an oil drum, and three men waiting for a book.',
       calloway: 'An unmarked car on the pier, headlamps on the water. Detective Calloway waits. Nobody else comes.',
     },
     why: {
       sorrel: 'You turned down Sorrel’s invitation.',
+      friday: 'Sorrel gave you until midnight on Friday.',
       calloway: 'You told Sorrel you’d bring her.',
     },
     tone: 'warn',
@@ -225,7 +227,10 @@ export interface SceneBeat {
   hours?: number;
 }
 
-/** The scenes of the story. ⚠ DEMO CONTENT, like the story they belong to: keep the two in step. */
+/**
+ * The scenes of the story: keep the two in step. (The kinds `gala`, `salon` and `flowers` are the
+ * Countess's, in Lumen City; nothing starts them until her story is written.)
+ */
 export const BEATS: SceneBeat[] = [
   // Calloway's coffee (Day 4, 09:00), however you answered. Sent to your lawyers, she stays home.
   { id: 'coffee-you', kind: 'coffee', look: 'you', place: 'blueanchor', when: { all: [{ flag: 'seen-calloway' }, { day: 4, hour: 9 }, { not: { day: 4, hour: 11 } }] } },
@@ -241,7 +246,7 @@ export const BEATS: SceneBeat[] = [
 
   // Sorrel says thank you, or sends somebody.
   { id: 'sprinklers', kind: 'sprinklers', place: 'street:Mill Street@0.25', when: { received: 'sorrel-thanks' } },
-  { id: 'sorrel-men', kind: 'muscle', place: 'venues', when: { received: 'sorrel-war' } },
+  { id: 'sorrel-men', kind: 'muscle', place: 'venues', when: { any: [{ received: 'sorrel-war' }, { received: 'sorrel-knock' }] } },
   { id: 'sorrel-arrest', kind: 'arrest', place: 'street:Ferry Street@0.75', when: { flag: 'sorrel-arrested' } },
   {
     id: 'pier-sorrel',
@@ -253,11 +258,16 @@ export const BEATS: SceneBeat[] = [
   },
   { id: 'pier-calloway', kind: 'pier', look: 'calloway', place: 'sorrel', between: [23, 3], when: { called: 'sorrel-pier', choice: 1 } },
 
+  // Friday, from an hour before midnight, whether or not you're coming.
+  {
+    id: 'pier-friday',
+    kind: 'pier',
+    look: 'friday',
+    place: 'sorrel',
+    between: [23, 3],
+    when: { all: [{ chapter: 'ch3' }, { flag: 'sorrel-friday' }, { deadline: 1 }] },
+  },
+
   // The councilman's email makes the front page.
   { id: 'purdy-press', kind: 'scandal', place: 'cityhall', when: { flag: 'exposed-purdy' } },
-
-  // Lumen City, and the woman who runs it.
-  { id: 'gala', kind: 'gala', city: 'lumen', place: 'salon', between: [20, 24], when: { all: [{ flag: 'attended-gala' }, { not: { flag: 'sided-nina' } }] } },
-  { id: 'salon-shut', kind: 'salon', city: 'lumen', place: 'salon', when: { flag: 'sided-nina' } },
-  { id: 'countess-roses', kind: 'flowers', city: 'lumen', place: 'venue', when: { flag: 'sided-countess' } },
 ];

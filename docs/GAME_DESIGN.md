@@ -201,7 +201,7 @@ be seen and never change money, heat or bookings; the event that started them al
 | Borrowed muscle | A favor: two men in long coats at every door you have in that city | While the favor lasts |
 | Sorrel's men | You didn't pay Sorrel | 4 days |
 | Photographers | The Herald printed who was seen leaving a venue, or you hired a celebrity | 8 h / 20 h |
-| White roses, Coffee at nine, Trouble with the sprinklers, Arrest on Ferry Street, Shouting at City Hall, Pier Nine at midnight, the Countess's gala, Away for her health | The story (`BEATS`), each once per save; several have versions that depend on what you answered | 1.5–36 h |
+| White roses, Coffee at nine, Trouble with the sprinklers, Arrest on Ferry Street, Shouting at City Hall, Pier Nine at midnight (and again on Sorrel's Friday, with a fire in a drum), Away for her health | The story (`BEATS`), each once per save; several have versions that depend on what you answered | 1.5–36 h |
 
 - **Three sources.** Events call `addScene` as they happen and the scene is kept in the save. Scenes
   that follow from the state of things (patrols, checkpoints, stakeouts, muscle, the car at a closed
@@ -318,10 +318,10 @@ blurb, objectives); objectives toast as they complete or fail; an ending plays i
 story so far, everyone you've met with a trust meter, every decision, the chapter map, and the
 gallery of endings.
 
-**The story — "The Rousseau Inheritance".** The real story is being written chapter by chapter from
-[STORY_RUSTPORT.md](STORY_RUSTPORT.md): Velma's little black book, and everyone in Rustport who wants
-it. **Chapters 1 and 2 are the real ones**; chapter 3 and the endings are still the demo, written to
-exercise every feature.
+**The story — "The Rousseau Inheritance".** Velma's little black book, and everyone in Rustport who
+wants it: three chapters, the Crossroads and eighteen endings, written from
+[STORY_RUSTPORT.md](STORY_RUSTPORT.md), which says where the game differs from the outline. The demo
+third chapter it replaced (Lumen and the Countess) is in git, `0e45930`.
 
 It follows the theme song, **“Welcome to Rustport”** (`src/music/`), as metaphor rather than plot:
 each chapter is a part of the song and opens on one of its lines (`epigraph`, shown on the chapter
@@ -333,9 +333,8 @@ yes, and signs off “Stay for the weather”.
 |---|---|
 | Verse 1 — your name painted on steel; the cranes that know your plan; the tide that takes your hand | Chapter 1, *Your Name on Steel*: arriving, the sign, Ruby, the first night |
 | Verse 2 — torn nets, who'll take the bait; the arrow that's flown; cheating death with a midnight laugh | Chapter 2, *Torn Nets*: Sorrel, Calloway and the Herald cast their nets; Calloway's arrow; surviving Sorrel's midnight at Pier Nine |
-| Pre-chorus 2 — fog that comes low, then burns off; if your heart shakes, let it talk | Chapter 3, *Fog Over Lumen*: the Countess's fog, Nina's story burning it off, the decision |
 | Bridge — every broken thing here learns to keep time | The Crossroads (and the staff who keep time when treated well) |
-| Pre-chorus 3 — death knocks twice, we let him wait; another borrowed night | Two warning thoughts (“the first knock”, “the second knock”) before Busted; Sorrel calls twice before the pier; every ending's last night |
+| Pre-chorus 3 — death knocks twice, we let him wait; another borrowed night | Chapter 3, *Pier Nine*: Sorrel names a midnight, and knocks again if you let him wait. Two warning thoughts (“the first knock”, “the second knock”) before Busted; every ending's last night |
 | Chorus — stay for the weather, stay for the trouble; lose your way here, you'll find me double | The double life: “two of me”, the second phone, the wife's codas |
 
 1. *Your Name on Steel* (real) — you called Velma Rousseau, whom you've never met, for a loan, and she
@@ -352,8 +351,20 @@ yes, and signs off “Stay for the weather”.
    answer the Herald, and get pages 41–48 back from Ruby, who has to trust you first: a client signed “S.” offers
    $5,000 for her, and she says no. The chapter ends on the Herald's front page, *WHERE IS VELMA ROUSSEAU?*, on the
    morning of Day 16 at the earliest, once the other objectives are done.
-3. *Fog Over Lumen* — expand to Lumen City, optionally attend the Countess's gala, then side with
-   Nina (the reporter) or the Countess, or stay out of it.
+3. *Pier Nine* (real) — the whole harbour knows you have the book. Sorrel names a day: Friday, midnight, at the
+   pier, or else he'll discuss your street (if his sons or the Herald have seen your face) or Ruby. Until then
+   everybody is very reasonable: Calloway offers her word by telephone (tell her you've read pages 41–48 and she
+   has to keep it, and you find out who gave her Danny's name), Nina wants to print all of it, Purdy has a vote
+   for sale, and Velma rings from a payphone at Ferry Point, where she's been the whole time, wanting $15,000
+   for a boat. What you answer Ruby when she asks what Calloway said about Velma is up to you. On Thursday
+   evening everybody has been heard, and the Crossroads opens: who gets the book.
+
+**Deadlines.** A chapter can run up to a midnight (`Chapter.deadline`: the first Friday at least so many hours in).
+`{ deadline: n }` holds once `n` hours or fewer are left (0: it has passed), and `{friday}` in an email names its day.
+Let Pier Nine's go by without choosing and Sorrel's men come for your windows; that way out is shut.
+
+**Emails that remember.** An email's `body` can be a list of paragraphs, some with an `if`: the same letter reads
+differently depending on what you did. It's settled once, when the letter is sent.
 
 **Story orders** (`config/orders.ts`, `sim/orders.ts`) are booking requests the story sends to your Messages. They
 look like any client's and are answered the same way, but they ask for one person by name, for a place that
@@ -367,22 +378,29 @@ and saved that way, so only a new game is left.
 
 ## Endings (`config/endings.ts`, `sim/plot.ts`, `ui/ending.ts`, `ui/crossroads.ts`)
 
-Eighteen demo endings in five families (**routes**): double life, empire, informant, legacy and
+Eighteen endings in five families (**routes**): double life, empire, informant, legacy and
 noir fate. Decided 2026-12-03: gameplay opens the ways out and the player chooses among them;
 prison can be shown, death is only hinted at; the wife gets a coda in every ending.
 
 - **The Crossroads.** The last chapter's `next` rule is `{ crossroads: true }`. Every way out
-  (`CROSSROADS`) whose `earned` condition holds is offered — who you sided with, your cash and
-  venues, her suspicion, your staff's morale, trust. The player picks one (two clicks); it plays out
-  at the first dusk at least 12 game hours later, and the way out's ordered `endings` rules decide
+  (`CROSSROADS`) whose `earned` condition holds is offered. Most are somebody who wants the book
+  (Sorrel, Calloway, Nina, Ruby, yourself, the sink at Unit 4B); the others depend on your cash and
+  venues, your staff's morale, a promise. The player picks one (two clicks); it plays out
+  at the first dusk at least 12 game hours later, or at the chapter's deadline (`at: 'deadline'`:
+  the pier, Friday at midnight), and the way out's ordered `endings` rules decide
   how (sell up while she suspects nothing → *Clean Hands*; while she does → *The Second Phone*).
+- **Variants.** An ending can have `variants`, the first whose `if` holds (kept in the save): the same
+  ending with other words, another front page or screen, other fates. Give Calloway the book when she
+  has never seen you, and it's Ruby who takes the fall.
+- **Who has seen your face** (`FACES`) is the last line of every ending. It starts at two. Keep it at
+  two and the King of Rustport's front page has an empty frame: “Nobody can describe him.”
 - **Fates** (`FATE_RULES`) can end the story in any chapter, even on your last day: *Busted* (four
   busts and heat 90+), *The Harbor* (you went to Sorrel's midnight meeting — a phone call), *Fall
   Guy* (a deal with a detective who never trusted you, then the heat). Never on a silent load.
 - **Walk Away** is always open from Start › Power. **Bankrupt** is the blue screen, recorded in the
   gallery.
 - **The closing sequence** (same for every ending): the desktop falls away and the camera drifts
-  over the city at dusk to *The King of Rustport* (the ending unlocks it) with the ending's title
+  over the city at dusk (or midnight, `hour`) to *The King of Rustport* (the ending unlocks it) with the ending's title
   and last thoughts; the laptop's own end (`screen`: shutdown with apps refusing to close, secure
   wipe, files copied to someone, account taken over, police lock screen, jail intake form, a phone
   ringing unanswered, factory reset, a typed letter); the Herald's front page with a halftone
@@ -398,8 +416,9 @@ Someone in the story calls: it rings (Answer / Decline, unless `mustAnswer`; it 
 timer (keys 1–3). Saying nothing is an answer (`silence`); declining or missing it is `missed`.
 The clock stands still during a call, and an ending reached mid-call waits for the call to end.
 A call starts once per save, on its `when` condition or a `call` effect; `{ called, choice }` reads
-the answer. Demo calls: your wife at dinner time, Sorrel's “understanding”, Calloway's courtesy
-call when heat is high, Sorrel's invitation to the pier, Calloway's deal in Chapter 3.
+the answer. So far: your wife at dinner time, Calloway about the coffee, Sorrel's “understanding”, her
+courtesy call when heat is high, Sorrel's invitation to the pier, and in Chapter 3 Calloway's deal,
+Velma from a payphone and Sorrel about a voice his son can't place.
 
 Mail is split into Primary (story, staff), Updates (bank alerts, Hirewire digests) and
 Promotions (junk). Only Primary mail and bank alerts raise a toast.
@@ -433,7 +452,8 @@ small reward for progress.
 
 A sub-plot on the phone. **Wife ❤️** is always pinned first in Messages. She texts while she's
 awake (07:00–23:00) about home and her day, and she believes you still work at a tech company
-(Nimbus Labs). The real sub-plot is still to be written; the current beats are a demo.
+(Nimbus Labs). Some beats belong to the main story (the coat, the man at the daycare gate, the girl on
+the bench); a sub-plot of her own is still to be written.
 
 - **Beats** are the story: each starts once, the first time its `when` condition holds while she's
   awake (beats without `when` are follow-ups, started by a `text` effect). She types each message
@@ -447,7 +467,7 @@ awake (07:00–23:00) about home and her day, and she believes you still work at
   either plot can react to the other — e.g. a raid (`{ busts: 1 }`), hiring a driver
   (`{ hired: 'driver' }`), money (`{ cash }`), or a story email's `text` effect starting a beat.
   New for both: `{ texted }`, `{ answered, choice }` (−1 = no answer), and story variables
-  (`{ kind: 'var' }` effect, `{ var, atLeast, below }` condition). The demo keeps `suspicion`
+  (`{ kind: 'var' }` effect, `{ var, atLeast, below }` condition). The story keeps `suspicion`
   (how much she doubts your cover story); nothing shows it on screen yet.
 - Reading her chat stops the clock like a client conversation (except while she's typing).
   Her texts raise a banner on the phone, or a toast when the phone is hidden, and count in the
@@ -532,7 +552,7 @@ asks where it's coming from.
 A graph view of everyone the story is about (never companions, staff or clients, except Ruby, who is
 also a story character): you in the
 middle, the people you've met on a ring around you, each at a fixed spot so the map fills in as the
-story goes. The current content is written for the demo story.
+story goes.
 
 - **Meeting people:** someone joins the map the first time you deal with them — their first story
   email arrives (sender id = contact id), your wife's first text lands, a `meet` effect names them,
@@ -556,7 +576,7 @@ story goes. The current content is written for the demo story.
 ### Favors (`config/favors.ts`, `sim/favors.ts`)
 
 Trust is something you spend. Each story character offers a few favors, asked from their profile
-on the map. The current favors are written for the demo story.
+on the map.
 
 | Who | Favor | Costs | What it does |
 |---|---|---|---|
@@ -569,7 +589,8 @@ on the map. The current favors are written for the demo story.
 | Sorrel | Borrow $10,000 | a loan | $12,500 back within 5 days, by wire; miss it and your windows pay for it |
 | Sorrel | Pay off Velma's debt | $40,000 | The whole principal, any time after he's told you about it. The business is nobody's security after that; he still wants the book |
 | Sorrel | Borrow some muscle | $1,500 | 3 days of his men at your Rustport doors: violent clients are thrown out. Heat +4 |
-| Countess | Send friends | IOU | 3 wealthy, genuine guests contact your Lumen venue at once. She later wants your best rooms for a nameless guest |
+| Sorrel | Pay off what's left | $20,000 | Instead of the $40,000, once he has taken half of it off for telling him where Velma is |
+| Calloway | Tell her what you've read | trust −5, once | Pages 41–48, if you didn't say so on the telephone: she has to keep her word after that (`secret`: the map doesn't show it before you can) |
 
 - **When you can ask:** you've met them, the favor's `when` holds, their trust is at least
   `minTrust`, you don't owe them, it isn't on cooldown, and it would do something (a closed venue to
@@ -591,8 +612,7 @@ on the map. The current favors are written for the demo story.
 ## Your thoughts — subtitles (`config/thoughts.ts`, `sim/thoughts.ts`, `ui/subtitles.ts`)
 
 The main character thinking to himself, shown one line at a time at the bottom of the screen,
-above the taskbar. For the intro, reactions, and detail the story wouldn't otherwise give. The
-current thoughts are a demo.
+above the taskbar. For the intro, reactions, and detail the story wouldn't otherwise give.
 
 - **Triggers:** each thought plays once per save, the first time its `when` condition holds
   (checked every game minute) or when a `think` effect starts it — from a story email reply, a
@@ -632,8 +652,8 @@ overdraft on transfers.
 
 1. **Tone & terminology**: keep "companions" and fully abstract services, or go grittier? Art
    direction beyond the current neon low-poly look?
-2. **Main story**: chapters 1 and 2 are written, chapter 3 and the endings are a demo — how
-   long, how many branches and endings, and does losing the story mean game over?
+2. **After Rustport**: the main story is complete. Is Lumen City (the “C.” in Velma's book) a fourth
+   chapter, or a story of its own?
 3. **Screening depth**: more tell types (photos, chat back-and-forth, client history across
    platforms)? Time now stops while a conversation is open — should other apps pause it too?
    (Inquiry expiry was lengthened to 3–6 game hours after playtesting.)

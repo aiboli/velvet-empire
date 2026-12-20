@@ -177,8 +177,8 @@ export function askFavor(game: Game, id: string): ActionResult {
   applyEffects(game, effects, m ?? undefined);
   if (f.owe) st.debts.push({ who: f.from, favor: f.id, email: f.owe.email, at: s.minute + Math.round(f.owe.afterHours * 60) });
 
-  // Their enemies hear about it.
-  for (const r of rivalsOf(game, f.from)) {
+  // Their enemies hear about it, unless it's nobody's business but theirs.
+  for (const r of f.secret ? [] : rivalsOf(game, f.from)) {
     addTrust(game, r.id, -FAVOR_RULES.rivalTrust);
     game.log('warn', msg('{rival} heard you went to {name} for help. Trust −{n}.', { rival: nameOf(r.id), name, n: FAVOR_RULES.rivalTrust }), null, true);
   }

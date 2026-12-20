@@ -1,5 +1,5 @@
 import type { MailTab, ModifierKind, NewsCategory, PerkKind, Tier } from '../sim/types';
-import type { Cond } from './plot';
+import { SORREL_KNOWS_HOME, type Cond } from './plot';
 import { BILLERS, FAMILY_SENDERS } from './family';
 
 /**
@@ -7,10 +7,11 @@ import { BILLERS, FAMILY_SENDERS } from './family';
  * characters and endings). Each email arrives once, the first time its `when` condition
  * holds; follow-ups (no `when`) are sent by an `email` effect. Replies are the decisions.
  *
- * Chapters 1 and 2 are the real story (docs/STORY_RUSTPORT.md); chapter 3 and the endings' emails
- * are still the ⚠ DEMO STORY, to be replaced.
+ * The story is docs/STORY_RUSTPORT.md. The one who isn't in it yet, the Countess of Lumen City, is a
+ * single initial in Velma's book; her demo chapter is in git (0e45930).
  *
- * Body placeholders: {city} (current city), {amount} (payment amount), {dueDay} (payment deadline).
+ * Body placeholders: {city} (current city), {amount} (payment amount), {dueDay} (payment deadline),
+ * {friday} (the day of the chapter's deadline, config/plot.ts).
  */
 
 export const MAIL = {
@@ -36,7 +37,6 @@ export const SENDERS: Record<string, Sender> = {
   calloway: { name: 'Det. Rhea Calloway', address: 'r.calloway@rustport-pd.vos', hue: 215 },
   nina: { name: 'Nina Sol', address: 'nina.sol@herald.vos', hue: 350 },
   purdy: { name: 'Councilman Dale Purdy', address: 'd.purdy@rustport.gov.vos', hue: 45 },
-  countess: { name: 'The Countess', address: 'invitations@salon-lumiere.vos', hue: 280 },
   bank: { name: 'Liberty Crest Bank', address: 'alerts@libertycrest.vos', hue: 220 },
   hirewire: { name: 'Hirewire', address: 'jobs-noreply@hirewire.vos', hue: 210 },  // The household bills (config/family.ts).
   ...FAMILY_SENDERS,
@@ -62,6 +62,8 @@ export type StoryEffect =
   | { kind: 'trust'; who: string; amount: number }
   /** Change the morale of a story character who works for you (Ruby). Nothing once she's gone. */
   | { kind: 'morale'; who: string; amount: number }
+  /** A story character who works for you (Ruby) takes no new bookings for this many hours. */
+  | { kind: 'dayOff'; who: string; hours: number }
   /** You turn down a story order that's still waiting for your answer (config/orders.ts). */
   | { kind: 'declineOrder'; order: string }
   /** Add a line to the Casebook's "story so far". */
@@ -114,11 +116,15 @@ export interface StoryReply {
   if?: Cond;
 }
 
+/** A paragraph of an email: always in it, or only when its `if` holds as the email is sent. */
+export type MailPart = string | { if: Cond; text: string };
+
 export interface StoryMail {
   key: string;
   from: string;
   subject: string;
-  body: string;
+  /** The whole text, or a list of paragraphs, some of which depend on how you've played. */
+  body: string | MailPart[];
   tab?: MailTab;
   labels?: string[];
   /** Arrives the first time this holds. Omit for follow-ups sent by an `email` effect. */
@@ -132,8 +138,15 @@ export interface StoryMail {
   attachments?: string[];
 }
 
+/** A body's paragraphs, each with the condition it's in on (none: always). */
+export const mailParts = (body: StoryMail['body']): { if?: Cond; text: string }[] =>
+  (typeof body === 'string' ? [body] : body).map((x) => (typeof x === 'string' ? { text: x } : x));
+
 const S = ['Story'];
 const SIDE = ['Story', 'Side plot'];
+
+/** Nothing in Sorrel's account of lies: he has no reason to mind you (config/endings.ts `pier`). */
+const SORREL_CONTENT: Cond = { not: { any: [{ flag: 'denied-book' }, { flag: 'informant' }, { flag: 'sorrel-war' }, { flag: 'sorrel-arrested' }] } };
 
 export const STORY: StoryMail[] = [
   // ============================================== Chapter 1 — Your Name on Steel
@@ -1191,153 +1204,512 @@ If you know where she is, tell me before somebody else asks you less politely.
 Nina`,
   },
 
-  // ================================================ Chapter 3 — Fog Over Lumen (⚠ demo)
+  // =================================================== Chapter 3 — Pier Nine
   {
-    key: 'ch3-velma',
-    from: 'velma',
-    subject: 'Bigger fish',
+    // Death's first knock. What he threatens depends on what his sons have seen (config/plot.ts
+    // SORREL_KNOWS_HOME); the third paragraph is the only warning about what he does at the pier to
+    // people who lied to him or talked to Calloway (config/endings.ts `pier`).
+    key: 'sorrel-ultimatum',
+    from: 'sorrel',
+    subject: 'Friday',
     labels: S,
-    when: { chapter: 'ch3' },
-    body: `Rustport was the pond. Lumen City is the ocean, and it lives under a fog.
-
-The money there is serious, and so is the woman who controls it. They call her the Countess. Her fog comes in low over the towers every evening and burns off by noon, and nobody in Lumen will admit it was ever there. Expand when you can afford it — she'll find you before you find her. When she does, be charming, be careful, and don't promise her anything.
-
-And if your heart shakes, let it shake. Let it talk. Just don't let it decide for you.
-
-V.`,
-  },
-  {
-    key: 'countess-invite',
-    from: 'countess',
-    subject: 'An invitation',
-    labels: S,
-    when: { all: [{ chapter: 'ch3' }, { unlocked: 'lumen' }] },
-    replyDays: 2,
-    attachments: ['invitation.jpg'],
-    body: `Welcome to Lumen City.
-
-I make a point of meeting everyone who does business in my city. Friday, Salon Lumière, nine o'clock. Black tie. Come alone.
-
-— C.`,
+    when: { all: [{ chapter: 'ch3' }, { hoursInChapter: 3 }, { time: [9, 22] }] },
+    onArrive: [
+      { kind: 'flag', flag: 'sorrel-friday' },
+      { kind: 'journal', text: 'Sorrel wants Velma’s book on Pier Nine, Friday, at midnight.' },
+    ],
+    body: [
+      'Good day,',
+      'The whole city has now read in the newspaper that Madame Rousseau kept a book. I would have preferred to read it myself.',
+      { if: { flag: 'denied-book' }, text: 'You told me there was no book. I have decided to be hurt, rather than surprised. I keep an account of lies as well as of money, and that one I only ever settle in person.' },
+      { if: { flag: 'informant' }, text: 'I also hear that four pages of it have been seen on a desk at the police department. I am told they were very legible. We will talk about that too.' },
+      { if: { any: [{ flag: 'sorrel-war' }, { flag: 'sorrel-arrested' }] }, text: 'You and I have had our differences, and they have been expensive. I do not discuss differences by mail.' },
+      {
+        if: { all: [SORREL_CONTENT, { any: [{ flag: 'defied-sorrel' }, { flag: 'sorrel-unpaid' }] }] },
+        text: 'You were rude to me once, and then you paid. I prefer it the other way round, but I do not hold it against you.',
+      },
+      {
+        if: { all: [SORREL_CONTENT, { not: { any: [{ flag: 'defied-sorrel' }, { flag: 'sorrel-unpaid' }] } }] },
+        text: 'You have always been correct with me, so I will be correct with you.',
+      },
+      'Let us name a day. You will bring me the book, every page of it, to Pier Nine. Friday, the end of Day {friday}, midnight. There will be a small fire and a handshake.',
+      { if: { not: { flag: 'principal-paid' } }, text: 'Madame Rousseau’s forty thousand dollars will go into the same fire.' },
+      { if: { flag: 'principal-paid' }, text: 'You have already paid the lady’s debt, which was foolish, and which I respect. This is not about money any more.' },
+      { if: SORREL_KNOWS_HOME, text: 'Or we can discuss Gull Lane.' },
+      { if: { not: SORREL_KNOWS_HOME }, text: 'Or we can discuss Miss Tierney.' },
+      'A. Sorrel\nSorrel & Sons — Private Lending',
+    ],
     replies: [
       {
-        label: 'Attend the gala',
-        text: 'I wouldn’t miss it.',
+        label: 'I’ll think about it',
+        text: 'You’ll hear from me before Friday.',
         effects: [
-          { kind: 'flag', flag: 'attended-gala' },
-          { kind: 'trust', who: 'countess', amount: 20 },
-          { kind: 'rep', amount: 5, city: 'lumen' },
-          { kind: 'heat', amount: 4, city: 'lumen' },
-          { kind: 'journal', text: 'You attended the Countess’s gala. You saw who she talks to — including two senior police officers.' },
+          { kind: 'trust', who: 'sorrel', amount: 3 },
+          { kind: 'journal', text: 'You told Sorrel he’d hear from you before Friday.' },
         ],
       },
       {
-        label: 'Politely decline',
-        text: 'Thank you for the kind invitation, but I must decline.',
+        label: 'Leave my family out of it',
+        text: 'Gull Lane has nothing to do with this.',
+        if: SORREL_KNOWS_HOME,
         effects: [
-          { kind: 'flag', flag: 'skipped-gala' },
-          { kind: 'trust', who: 'countess', amount: -10 },
-          { kind: 'journal', text: 'You declined the Countess’s invitation.' },
+          { kind: 'trust', who: 'sorrel', amount: -3 },
+          { kind: 'email', key: 'sorrel-noted', delayHours: 3 },
+          { kind: 'journal', text: 'You told Sorrel to leave your family out of it. Now he knows it matters.' },
+        ],
+      },
+      {
+        label: 'Leave her out of it',
+        text: 'Miss Tierney has nothing to do with this.',
+        if: { not: SORREL_KNOWS_HOME },
+        effects: [
+          { kind: 'trust', who: 'sorrel', amount: -3 },
+          { kind: 'email', key: 'sorrel-noted', delayHours: 3 },
+          { kind: 'journal', text: 'You told Sorrel to leave Ruby out of it. Now he knows it matters.' },
         ],
       },
     ],
   },
   {
-    key: 'nina-countess',
-    from: 'nina',
-    subject: 'Off the record: the Countess',
+    key: 'sorrel-noted',
+    from: 'sorrel',
+    subject: 'Re: Friday',
     labels: S,
-    when: { all: [{ chapter: 'ch3' }, { any: [{ flag: 'attended-gala' }, { flag: 'skipped-gala' }] }] },
-    replyDays: 2,
-    body: `I'm working on the biggest story of my career: the Countess has half of Lumen's vice squad on her payroll. I can't prove it yet.
+    body: `Thank you. I was not certain, and now I am.
 
-You move in the same circles now. If you know something, this is the moment. If you'd rather not, I understand — but she won't protect you forever.
+Friday.
+
+A. Sorrel`,
+  },
+  {
+    // The second knock: Friday's midnight has gone by and the book isn't his. He phones once more
+    // after this (config/calls.ts `sorrel-pier`).
+    key: 'sorrel-knock',
+    from: 'sorrel',
+    subject: 'Midnight',
+    labels: S,
+    // (He waited an hour.)
+    when: { all: [{ chapter: 'ch3' }, { flag: 'sorrel-friday' }, { deadline: 0 }, { time: [1, 24] }, { not: { flag: 'to-sorrel' } }] },
+    onArrive: [
+      { kind: 'flag', flag: 'sorrel-war' },
+      { kind: 'trust', who: 'sorrel', amount: -40 },
+      { kind: 'vandalism', condition: 60, why: 'Sorrel waited for you on Pier Nine until one in the morning.' },
+      { kind: 'heat', amount: 12 },
+      { kind: 'journal', text: 'Friday’s midnight came, and Sorrel stood on Pier Nine without his book. By one, his men were at your door.' },
+      { kind: 'think', key: 'let-him-wait', delayHours: 1 },
+    ],
+    body: `I stood on that pier for an hour. The fog was very beautiful. At my age one does not care for beautiful things; they make one think of what one is owed.
+
+My sons have gone to look at your windows.
+
+I have written to you, and I have been patient. The next time, I will telephone.
+
+A. Sorrel`,
+  },
+
+  // ---- Calloway: her word (the call itself is in config/calls.ts `calloway-deal`)
+  {
+    // You didn't pick up, or had nothing to say.
+    key: 'calloway-offer',
+    from: 'calloway',
+    subject: 'What I’d have said on the telephone',
+    labels: S,
+    replyDays: 2,
+    body: `I never put this in writing, so you can guess how little time I think you have.
+
+Bring me the book. All of it. Your name never comes up, Sorrel never gets near you, and I finally have a case. You have my word.
+
+R.C.`,
+    replies: [
+      {
+        label: 'Deal',
+        text: 'Deal. Tell me how.',
+        effects: [
+          { kind: 'flag', flag: 'calloway-deal' },
+          { kind: 'trust', who: 'calloway', amount: 5 },
+          { kind: 'email', key: 'calloway-terms', delayHours: 20 },
+          { kind: 'journal', text: 'You told Calloway she could have the book. She gave you her word.' },
+        ],
+      },
+      {
+        label: 'I’ve read pages 41 to 48',
+        text: 'I’ve read pages 41 to 48, Rhea.',
+        if: { flag: 'has-pages' },
+        effects: [
+          { kind: 'flag', flag: 'calloway-cornered' },
+          { kind: 'trust', who: 'calloway', amount: -5 },
+          { kind: 'email', key: 'calloway-price', delayHours: 3 },
+          { kind: 'journal', text: 'You told Calloway you’d read the torn pages. She has to keep her word now.' },
+        ],
+      },
+      {
+        label: 'I don’t inform',
+        text: 'I don’t inform, Detective. Not on anyone.',
+        effects: [
+          { kind: 'trust', who: 'calloway', amount: -5 },
+          { kind: 'journal', text: 'You told Calloway you don’t inform.' },
+        ],
+      },
+    ],
+  },
+  {
+    // She says what it takes for her word to be worth something (config/endings.ts `to-calloway`):
+    // her trust, Velma in the chair, or pages 41 to 48. And whose face she has, if not yours.
+    key: 'calloway-terms',
+    from: 'calloway',
+    subject: 'How this works',
+    labels: S,
+    body: [
+      'When you’re ready, you tell me, and I send a car. The book comes with you, every page it was born with. If any are missing, I’d like to know where they went.',
+      { if: { trust: 'calloway', below: 50 }, text: 'I’ll be honest with you: I’ve known you a few weeks, and I’ve been lied to by better people. A case like this needs somebody to stand up in court, and I’d feel happier if it were a witness I trusted. We have until Friday.' },
+      { if: { trust: 'calloway', atLeast: 50 }, text: 'You’ve been straight with me, and I notice that. Stay that way until Friday.' },
+      { if: { flag: 'seen-calloway' }, text: 'I remember your face. I’ll see to it that nobody else has to.' },
+      {
+        if: { not: { flag: 'seen-calloway' } },
+        text: 'One more thing. A jury likes to look at somebody, and I’ve never laid eyes on you. The only face I have from Dockside Row is Ruby’s. I hope it doesn’t come to that.',
+      },
+      'R.C.',
+    ],
+  },
+  {
+    // You've read the envelopes, and she knows it. If she didn't tell you on the telephone who
+    // gave her Danny's name, she tells you now (config/thoughts.ts `first-name`).
+    key: 'calloway-price',
+    from: 'calloway',
+    subject: '(no subject)',
+    labels: S,
+    body: [
+      'You’re a careful man, so I won’t ask where they are.',
+      'Nobody takes the first envelope because they’re greedy. You take it because it’s a Tuesday and you’re tired. Then it comes every month, and one day you find you’re a person who takes it.',
+      {
+        if: { not: { called: 'calloway-deal', choice: 2 } },
+        text: 'And if this is about the Tierney boy: I didn’t pick him. Velma gave me his name. It was the first one she ever gave me.',
+      },
+      'So. Bring me the book and everything I promised you holds, and this time I can’t afford not to mean it. Now tell me what else eight pages cost.',
+      'R.C.',
+    ],
+    replies: [
+      {
+        label: 'Danny Tierney comes home',
+        text: 'Danny Tierney’s case goes back on a desk. A clean one.',
+        if: { flag: 'knows-danny' },
+        effects: [
+          { kind: 'flag', flag: 'danny-deal' },
+          { kind: 'trust', who: 'calloway', amount: -5 },
+          { kind: 'journal', text: 'Your price for the torn pages: Calloway reopens Danny Tierney’s case.' },
+        ],
+      },
+      {
+        label: 'Keep your people away',
+        text: 'Your people forget where Dockside Row is.',
+        effects: [
+          { kind: 'modifier', mod: 'police', mult: 0.5, days: 10, label: '🤐 Calloway can’t find Dockside Row' },
+          { kind: 'journal', text: 'Your price for the torn pages: the police leave your venues alone.' },
+        ],
+      },
+      {
+        label: 'Nothing. Yet.',
+        text: 'Nothing yet. I only wanted you to know.',
+        effects: [
+          { kind: 'trust', who: 'calloway', amount: -5 },
+          { kind: 'journal', text: 'You asked Calloway for nothing. She liked that least of all.' },
+        ],
+      },
+    ],
+  },
+
+  // ---- Nina: all of it
+  {
+    // Your own page decides what your wife reads over breakfast (config/endings.ts `whistleblower`).
+    key: 'nina-offer',
+    from: 'nina',
+    subject: 'All of it',
+    labels: S,
+    when: { all: [{ chapter: 'ch3' }, { hoursInChapter: 30 }, { any: [{ received: 'nina-velma' }, { hoursInChapter: 48 }] }, { time: [9, 20] }] },
+    onArrive: [{ kind: 'think', key: 'page-211', delayHours: 1 }],
+    body: `Page one has had more letters than the Dockers losing the cup. So here’s my offer, before somebody makes you a worse one.
+
+Give me the book and I'll run all of it. Every page, five days, front page every day: THE RUSTPORT LEDGER. Not only Sorrel's part, and not only the Councilman's. If we leave anybody out it's just somebody's grudge.
+
+You should know what you'd be giving me. Two people who've seen it say the last page is new. There's a man on it, and beside him, in her handwriting, the word “successor”. I don't know who he is yet. With that page in front of me, I would.
 
 Nina`,
     replies: [
       {
-        label: 'Give Nina what you saw at the gala',
-        if: { flag: 'attended-gala' },
-        text: 'I saw who she was talking to. Here are the names.',
+        label: 'One page will be missing',
+        text: 'If I bring it to you, one page will be missing. You’ll understand which.',
         effects: [
-          { kind: 'flag', flag: 'sided-nina' },
-          { kind: 'trust', who: 'nina', amount: 30 },
-          { kind: 'trust', who: 'countess', amount: -60 },
-          { kind: 'rep', amount: 8 },
-          {
-            kind: 'article',
-            category: 'Police',
-            headline: 'Lumen officers on a socialite’s payroll, sources say',
-            deck: 'Herald investigation names two senior officers seen at a private gala.',
-            body: 'Internal affairs has opened an inquiry. The socialite at the centre of the story, known only as “the Countess”, has left the city “for her health”.',
-            city: 'lumen',
-          },
-          { kind: 'journal', text: 'You gave Nina the story on the Countess.' },
+          { kind: 'flag', flag: 'tore-own-page' },
+          { kind: 'trust', who: 'nina', amount: -4 },
+          { kind: 'think', key: 'own-page', delayHours: 0.5 },
+          { kind: 'journal', text: 'You tore your own page out of Velma’s book.' },
         ],
       },
       {
-        label: 'Warn the Countess',
-        if: { flag: 'attended-gala' },
-        text: '(Forwarded to the Countess) — I thought you should see this.',
+        label: 'All of it means all of it',
+        text: 'All of it means all of it. Mine too.',
         effects: [
-          { kind: 'flag', flag: 'sided-countess' },
-          { kind: 'trust', who: 'countess', amount: 40 },
-          { kind: 'trust', who: 'nina', amount: -40 },
-          { kind: 'cash', amount: 10000, memo: 'Gift · The Countess' },
-          { kind: 'journal', text: 'You warned the Countess about Nina’s story. She was very grateful.' },
+          { kind: 'trust', who: 'nina', amount: 12 },
+          { kind: 'journal', text: 'You told Nina that if she gets the book, your own page stays in it.' },
         ],
       },
       {
-        label: 'Stay out of it',
-        text: 'I’m sorry, Nina. I can’t help you with this one.',
+        label: 'I haven’t decided',
+        text: 'I haven’t decided who gets it.',
+        effects: [{ kind: 'journal', text: 'You told Nina you hadn’t decided who gets the book.' }],
+      },
+    ],
+  },
+
+  // ---- Councilman Purdy: one vote short
+  {
+    // He votes for whoever has his page, or for a friend with a generous hand.
+    key: 'purdy-bill',
+    from: 'purdy',
+    subject: 'A matter of conscience',
+    labels: SIDE,
+    when: {
+      all: [
+        { chapter: 'ch3' },
+        { hoursInChapter: 50 },
+        { time: [9, 18], weekday: true },
+        { any: [{ flag: 'kept-purdy-page' }, { all: [{ flag: 'sold-purdy-page' }, { trust: 'purdy', atLeast: 10 }] }] },
+      ],
+    },
+    body: [
+      'Dear friend,',
+      'You may have heard of the Companionship and Hospitality Act. Licences, inspections, contracts, a modest tax. It would make businesses such as yours perfectly legal, and it goes to the vote one short.',
+      'I have been asking myself whose vote that might be. It is mine.',
+      {
+        if: { flag: 'kept-purdy-page' },
+        text: 'I believe a certain sheet of paper is still in your possession. You have never said a word about it, and I have not slept since. If it came home, I feel sure I would find my conscience.',
+      },
+      {
+        if: { not: { flag: 'kept-purdy-page' } },
+        text: 'You were discreet with me once. I do not forget discretion, but my campaign has a shocking memory for debts: $10,000 of them.',
+      },
+      'Warm regards,\nCouncilman Dale Purdy',
+    ],
+    replies: [
+      {
+        label: 'A page for a vote',
+        text: 'You vote for it, and the page is yours.',
+        if: { flag: 'kept-purdy-page' },
         effects: [
-          { kind: 'flag', flag: 'sided-none' },
-          { kind: 'trust', who: 'nina', amount: -10 },
-          { kind: 'journal', text: 'You stayed out of the fight between Nina and the Countess.' },
+          { kind: 'flag', flag: 'purdy-vote' },
+          { kind: 'trust', who: 'purdy', amount: 15 },
+          { kind: 'journal', text: 'You offered Councilman Purdy his page for his vote. He has found his conscience.' },
+        ],
+      },
+      {
+        label: 'Pay for the campaign',
+        text: 'Democracy is expensive. The money’s on its way.',
+        if: { all: [{ not: { flag: 'kept-purdy-page' } }, { cash: 10000 }] },
+        effects: [
+          { kind: 'cash', amount: -10000, memo: 'Donation · Purdy Campaign Fund' },
+          { kind: 'flag', flag: 'purdy-vote' },
+          { kind: 'trust', who: 'purdy', amount: 15 },
+          { kind: 'journal', text: 'You paid Councilman Purdy’s campaign debts. He has found his conscience.' },
+        ],
+      },
+      {
+        label: 'I like it illegal',
+        text: 'I’ve seen what your inspections cost, Councilman. I’ll stay as I am.',
+        effects: [
+          { kind: 'trust', who: 'purdy', amount: -8 },
+          { kind: 'journal', text: 'You told Councilman Purdy to vote how he likes.' },
         ],
       },
     ],
   },
 
-  // ====================================================================== Endings
+  // ---- Velma: she never left (she calls first: config/calls.ts `velma-payphone`)
   {
-    key: 'end-whistleblower',
+    // Where she is, and everyone you could tell. What becomes of her in every ending is decided here.
+    key: 'velma-boat',
     from: 'velma',
-    subject: 'Front page',
-    labels: ['Story', 'Ending'],
-    body: `I read the Herald on the beach this morning. The Countess, gone in a week. The arrow flew, darling, and nobody stood in its way. You've made Lumen a free city — and made yourself a very visible person.
-
-Enjoy it. And lock your doors. You came for the weather and stayed for the trouble; I'd have done the same.
-
-V.
-
-(End of the demo story — the business is yours to keep growing.)`,
+    subject: 'The weather in Saltmarsh',
+    labels: S,
+    replyDays: 1,
+    onArrive: [{ kind: 'journal', text: 'Velma never left Rustport. She’s on a boat in Saltmarsh, and she needs $15,000 to be gone by Friday.' }],
+    body: [
+      'Darling,',
+      'The third jetty in Saltmarsh. A blue boat called Patience, which I find very funny.',
+      'Fifteen thousand, in cash. The man who owns her won’t take anything with my name on it, and he wants to be gone by Friday. So do I.',
+      { if: { flag: 'told-ruby' }, text: 'You told her, didn’t you? Somebody had to, in the end. So she knows what I am. Whether she knows where is up to you.' },
+      'I’m sorry about the beach. It was a nice chair.',
+      'V.',
+    ],
+    replies: [
+      {
+        label: 'Bring it yourself',
+        text: 'Tomorrow night, third jetty. I’ll bring it myself.',
+        if: { cash: 15000 },
+        effects: [
+          { kind: 'cash', amount: -15000, memo: 'Boat repairs, cash' },
+          { kind: 'flag', flag: 'velma-paid' },
+          { kind: 'flag', flag: 'seen-velma' },
+          { kind: 'trust', who: 'velma', amount: 25 },
+          { kind: 'think', key: 'patience', delayHours: 20 },
+          { kind: 'journal', text: 'You took Velma the $15,000 yourself.' },
+        ],
+      },
+      {
+        label: 'Send Ruby with it',
+        text: 'Ruby will bring it. Tomorrow night, third jetty.',
+        if: { all: [{ cash: 15000 }, { works: 'ruby' }, { not: { flag: 'told-ruby' } }] },
+        effects: [
+          { kind: 'cash', amount: -15000, memo: 'Boat repairs, cash' },
+          { kind: 'flag', flag: 'velma-paid' },
+          { kind: 'trust', who: 'velma', amount: 15 },
+          { kind: 'text', key: 'ruby-boat', delayHours: 20 },
+          { kind: 'journal', text: 'You sent Ruby to Saltmarsh with the $15,000.' },
+        ],
+      },
+      {
+        // She knows who gave them Danny's name: she decides for herself.
+        label: 'Tell Ruby where she is',
+        text: 'I’m not coming, Velma. I’ve told Ruby where you are. The rest is between you two.',
+        if: { all: [{ works: 'ruby' }, { flag: 'told-ruby' }] },
+        effects: [
+          { kind: 'flag', flag: 'ruby-saw-velma' },
+          { kind: 'trust', who: 'ruby', amount: 5 },
+          { kind: 'text', key: 'ruby-thinner', delayHours: 16 },
+          { kind: 'journal', text: 'You told Ruby where Velma is. She went alone.' },
+        ],
+      },
+      {
+        label: 'Tell Sorrel where she is',
+        text: 'Mr. Sorrel — the lady you don’t chase across beaches is in Saltmarsh. Third jetty, blue boat.',
+        effects: [
+          { kind: 'flag', flag: 'velma-sold' },
+          { kind: 'trust', who: 'sorrel', amount: 35 },
+          { kind: 'trust', who: 'velma', amount: -100 },
+          { kind: 'email', key: 'sorrel-saltmarsh', delayHours: 14 },
+          { kind: 'journal', text: 'You told Sorrel where Velma was hiding.' },
+        ],
+      },
+      {
+        label: 'Tell Calloway where she is',
+        text: 'Detective — your witness never retired. Saltmarsh, third jetty, blue boat.',
+        effects: [
+          { kind: 'flag', flag: 'velma-witness' },
+          { kind: 'trust', who: 'calloway', amount: 25 },
+          { kind: 'trust', who: 'velma', amount: -60 },
+          { kind: 'email', key: 'calloway-witness', delayHours: 14 },
+          { kind: 'journal', text: 'You told Calloway where Velma was hiding. She has her witness back.' },
+        ],
+      },
+      {
+        label: 'Don’t answer',
+        text: '',
+        effects: [
+          { kind: 'flag', flag: 'velma-ignored' },
+          { kind: 'trust', who: 'velma', amount: -20 },
+          { kind: 'journal', text: 'You never answered Velma.' },
+        ],
+      },
+    ],
   },
   {
-    key: 'end-favourite',
-    from: 'velma',
-    subject: 'Flowers',
+    // Nobody says what happened. He takes half the debt off (config/favors.ts `sorrel-payoff-half`).
+    key: 'sorrel-saltmarsh',
+    from: 'sorrel',
+    subject: 'The sea air',
+    labels: S,
+    onArrive: [
+      {
+        kind: 'article',
+        category: 'Odd News',
+        headline: 'Empty boat adrift off Saltmarsh',
+        deck: 'Harbour police appeal to the owner of the Patience.',
+        body: 'The small blue vessel was found at first light. Nobody was aboard. The kettle, an officer noted, was still warm.',
+      },
+      { kind: 'think', key: 'sold-velma', delayHours: 3 },
+    ],
+    body: [
+      'Thank you. My sons went out to Saltmarsh this morning, for the air.',
+      'Madame Rousseau sends you her regards, in a manner of speaking.',
+      { if: { not: { flag: 'principal-paid' } }, text: 'I have taken twenty thousand dollars off her account. It seems only right that she should pay some of it.' },
+      'Friday still stands.',
+      'A. Sorrel',
+    ],
+  },
+  {
+    key: 'calloway-witness',
+    from: 'calloway',
+    subject: 'Third jetty',
+    labels: S,
+    body: `She was exactly where you said, with her coat already on. She asked whether it was you who told me. I said I don't discuss my sources, and she laughed for quite a while.
+
+She's in a hotel with no windows and she says the coffee is an insult. But she'll sit in that chair, which leaves a great deal less for you to say in it.
+
+I still need the book. I won't forget this.
+
+R.C.`,
+  },
+
+  // ====================================================================== After the end
+  {
+    key: 'end-whistleblower',
+    from: 'nina',
+    subject: 'Five days',
     labels: ['Story', 'Ending'],
-    body: `I hear you're sending flowers to the Countess these days, and she's sending them back. Careful — her gifts all come with invoices, and her fog never quite burns off.
+    body: [
+      'They’ve given me a desk by the window and a man who answers my telephone. I keep looking for the catch.',
+      'Five days, twenty years of Rustport, and not one correction. Everybody asks who gave it to me. I say a friend of the harbour, and then they look at the harbour.',
+      { if: { not: { flag: 'tore-own-page' } }, text: 'I left your page in. All of it meant all of it. I hope somebody read it to you gently.' },
+      { if: { flag: 'tore-own-page' }, text: 'There’s a page missing at the back, torn close to the spine. I noticed. I didn’t print that, so now we’re even.' },
+      'I still owe you a drink.',
+      'Nina',
+    ],
+  },
+  {
+    key: 'end-sons',
+    from: 'sorrel',
+    subject: 'Sunday',
+    labels: ['Story', 'Ending'],
+    body: `Son,
 
-Still: you're in the room now. I never was.
+You will get used to it. The others did.
 
-V.
+We eat at two on Sundays. There will be fish. Bring the accounts, and an appetite, and do not bring up the weather. The boys find it dull.
 
-(End of the demo story — the business is yours to keep growing.)`,
+It was a very pretty fire.
+
+A. Sorrel
+Sorrel & Sons`,
   },
   {
     key: 'end-lone-wolf',
-    from: 'velma',
-    subject: 'Quiet',
+    from: 'nina',
+    subject: 'Ashes',
     labels: ['Story', 'Ending'],
-    body: `You kept out of it. Smart, maybe. The big players will remember you didn't take a side — some will respect that, some won't.
+    body: `You burned it. Fine. I've had four calls this morning from four people who'd all like to be sure, and I told them what I'm telling you: I don't believe you either.
 
-Either way, it's your empire now, and your name on the steel. I'm proud of you. Welcome to Rustport.
+Nobody is ever going to stop asking. That isn't a threat. It's only what happens to a secret once everyone has heard of it.
 
-V.
+If there's a copy, you know where I sit.
 
-(End of the demo story — the business is yours to keep growing.)`,
+Nina`,
+  },
+  {
+    // You paid for the boat: this time it's a real beach.
+    key: 'velma-beach',
+    from: 'velma',
+    subject: 'Postmark',
+    labels: ['Story', 'Ending'],
+    when: { all: [{ flag: 'velma-paid' }, { ended: true }, { time: [10, 18], weekday: true }] },
+    attachments: ['postcard-with-sand.jpg'],
+    body: [
+      'Darling,',
+      'This one has sand in it. Check the postmark; I know you check the postmark.',
+      'It’s very quiet here. I keep waiting for somebody to knock, and it’s only ever a boy with melons.',
+      { if: { flag: 'told-ruby' }, text: 'I wrote to her. She hasn’t answered, and I’d think less of her if she had. You did what I never could. I’ve decided not to hold it against you.' },
+      { if: { flag: 'lied-to-ruby' }, text: 'You never told her, did you? No. I can always tell. It gets heavier, sweetheart. I thought somebody ought to say so.' },
+      { if: { flag: 'seen-velma' }, text: 'I’m glad I saw your face. I’ve already forgotten it, the way I promised.' },
+      'Stay for the weather,\nV.',
+    ],
   },
 ];
 

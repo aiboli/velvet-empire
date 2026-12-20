@@ -1,8 +1,8 @@
-# Rustport 主线：Velma 的小黑本（大纲 v0.1）
+# Rustport 主线：Velma 的小黑本（大纲 v1）
 
-正式主线的第一稿大纲，用来替换演示剧情（`config/plot.ts`、`config/story.ts` 里标着 ⚠ DEMO 的部分）。
-**第一、二章已经写进游戏**；第三章、Crossroads 和结局还是演示。
-**这里还是讨论稿**：人物、节拍、数字都可以改，定下来再写进配置。
+正式主线的大纲。**三章、Crossroads 和全部结局都已写进游戏**（2026-12-20），演示剧情（Lumen、the Countess）已经移除，
+原文留在 git 的 `0e45930`。每一章开头的 “✔ 已写进配置” 列出实际做法和表格的差别；两者不一致时，以配置为准。
+人物、节拍、数字仍然都可以改。
 
 现行的剧情系统（章节、目标、邮件、电话、心里话、妻子聊天、人情、Crossroads、结局演出）见
 [GAME_DESIGN.md](GAME_DESIGN.md)。下面每个节拍都注明用哪种载体实现：**信**（Vmail 剧情邮件）、**电话**、
@@ -19,7 +19,7 @@
 | 没人见过你 | 开局时见过主角真人的只有 **Ruby 和妻子**。隐藏支线：做地下生意的同时，别让业务网、关系网里的人见到真人，免得穿帮或引火上身。见第 1b 节 | ✔ 已定（2026-12-16） |
 | 怎么让玩家知道 | 一开始不说，全部通过和 Ruby 的短信、剧情和邮件慢慢知道 | ✔ 已定（2026-12-16） |
 | 篇幅 | 一个账单月：第 1–28 天左右。高潮正好撞上房贷的违约通知（第 26 天到期） | 暂定 |
-| Lumen 和 Countess | 先从主线里拿出来，停在本子里一个缩写 “C.” 上，留作以后的章节。Lumen 照常可以解锁、经营 | 暂定 |
+| Lumen 和 Countess | 从主线里拿出来，停在本子里一个缩写 “C.” 上（解锁 Lumen 时的心里话），留作以后的章节。Lumen 照常可以解锁、经营 | ✔ 已做（2026-12-20） |
 
 ## 1. 故事的底
 
@@ -319,9 +319,32 @@ you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条�
 
 ## 5. 第三章 Pier Nine（约第 17–25 天）
 
-题词：取主题曲 Pre-chorus 3 的原句（death knocks twice…）。
+**✔ 已写进配置（2026-12-20）。** 实际做法和下表的差别：
+- **期限是真的**：章节有了 `deadline`（开始至少 96 小时后的第一个星期五，当天结束的午夜），条件 `{ deadline: n }` 表示“还剩不到 n 小时”，
+  信里用 `{friday}` 写出是第几天。第二章最早第 16 天（星期六）结束，所以通常是第 22 天。
+- **目标**多了一个必做的“星期五之前，把每个人的话都听完”，在最后期限前 30 小时完成（星期四 18:00），Crossroads 就在那时打开。
+  Velma 和 Nina 是可选目标。
+- **Sorrel 的信**（`sorrel-ultimatum`，本章 3 小时后）按你做过的事拼段落（邮件正文可以带条件，见 `MailPart`）：骗过他没有本子、给过 Calloway 几页、
+  开过战、还清了债，都会被提起。`SORREL_KNOWS_HOME`（去过他家吃饭，或当面受访过）时最后一句是 *Gull Lane*，否则是 *Miss Tierney*。
+  回一句“别把她/我家人扯进来”，他会回信：*I was not certain, and now I am.*
+- **Calloway** 先打电话（`calloway-deal`，12 小时后）；没接到就来信（`calloway-offer`）。答应以后是 `calloway-terms`，里面的话按她信不信你、
+  见没见过你而变，Ruby 顶罪的伏笔就在那里。说看过 41–48 页，来的是 `calloway-price`：可以要 Danny 的重审、要警察别来、或什么都不要。
+  电话里没提那几页的，以后可以用人情 `calloway-pages` 补上（不会在关系图上提前剧透）。
+- **Danny 的名字是 Velma 给的**：电话里提起那几页，或读到 `calloway-price` 并且知道 Danny 是谁，就会知道（`first-name`，设 `knows-debt`）。5 小时后 Ruby 来问
+  （`ruby-asks`）。说实话：当场 −5，她当晚不上班，第二天回来 +25（`ruby-back`：*Thank you for being bad at it.*）。
+- **Velma**：第 19 天以后的晚上从公用电话打来，接着是信 `velma-boat`，六个回答：亲自送、让 Ruby 送、（Ruby 已经知道才有）告诉 Ruby、告诉 Sorrel、告诉 Calloway、不回。
+  亲自送是她唯一一次见到你（`patience`）。告诉 Sorrel：债减两万，报上一条空船（`sorrel-saltmarsh`），Ruby 问起那条船。告诉 Calloway：
+  她有了证人，New Name 稳了。
+- **声音**：星期三傍晚 Sorrel 亲自打电话（`sorrel-voice`），他小儿子认得你的声音。你可以回敬一句“告诉他，他父亲打电话来了”：Ruby 信任 +8，
+  但 `silvio-knows` 会让码头那一夜变成 The Harbor。
+- **两个女人见面**：妻子的 `bench` 和 Ruby 的 `bench-ruby`，都在 Blue Anchor，只聊天气。没讲过外套的事就不会发生。
+- **星期五晚上** 23 点起，码头上真的有车、油桶、小火和三个人（场景 `pier-friday`），去不去都看得见。
+- **没选就过了午夜**（第二次敲门，`sorrel-knock`，凌晨 1 点）：砸窗、热度 +、Sorrel 的出口关上；之后沿用码头电话。
+- **旧存档**：停在演示版第三章（甚至它的 Crossroads）的存档，从当天开始真正的第三章；已经结束的故事保持原样。
 
-**目标：** 听到 Sorrel 的条件 · 听到 Calloway 的交易 ·（可选）找到 Velma ·（可选）听 Nina 的提议
+题词：*Death knocks twice, but we let him wait*
+
+**目标：** 听到 Sorrel 的条件 · 听到 Calloway 的交易 · 星期五前听完每个人 ·（可选）找到 Velma ·（可选）听 Nina 的提议
 → 全部完成后进入 **Crossroads**：决定本子的去向。
 
 | 触发 | 载体 | 内容 | 选择 |
@@ -343,6 +366,12 @@ you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条�
 需要新代码（换房贷的收款人），可以放到最后做。
 
 ## 6. Crossroads：本子的去向
+
+**✔ 已写进配置（2026-12-20）。** 和下表的差别：
+- 码头的出口在**星期五午夜**上演（`at: 'deadline'`），其他的照旧是第二天黄昏。期限一过它就关了。
+- 去码头变成 The Harbor 的条件：否认过本子、当过线人、开过战、害他的人被捕、或 `silvio-knows`。开过战的也能去，只是回不来。
+- 交给 Calloway 是 New Name 的条件：`calloway-cornered`、她信任 ≥ 50，或 Velma 是她的证人。
+- 卖掉生意要 $100,000 现金且没和 Sorrel 开战；Going Legit 还要 Purdy 答应的那一票（`purdy-vote`，用他的页或 $10,000 竞选债换）。
 
 题词沿用（Bridge）：*Every broken thing here learns to keep time*
 
@@ -378,6 +407,10 @@ you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条�
 
 ## 7. 结局清单的变化
 
+**✔ 已写进配置（2026-12-20）。** 结局可以有**变体**（`Ending.variants`）：同一个结局，按你的经历换掉文字、报纸、电脑画面和下场。现有的是
+The Whistleblower 和 Passing the Keys（有那几页：Danny 回家）、The King of Rustport 和 Walk Away（没人见过你：报上是空白画像框）、
+The Harbor（把本子带去的）、Fall Guy（她没见过你：Ruby 顶罪）。每个结局最后都有“见过你的人”一行（`FACES`）。
+
 | 结局 | 处理 |
 |---|---|
 | The Whistleblower | 改写：Countess 换成 Rustport Ledger，倒下的是 Sorrel、Purdy、Calloway |
@@ -397,41 +430,39 @@ you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条�
 
 ## 8. 需要新写代码的部分
 
-大部分是数据（邮件、电话、心里话、短信、出口和结局）。要动代码的只有这些：
+大部分是数据（邮件、电话、心里话、短信、出口和结局）。要动代码的只有这些（还没做的：招牌模型、2、3）：
 
 1. **Ruby 是剧情人物**（✔ 已做）：加进 `CHARACTERS`，有信任值，上关系图。信任随她受的待遇变（`config/plot.ts`
    `COMPANION_TRUST`）：初值 25；每天早上她士气 ≥ 70 时 +2，≤ 35 时 −3；奖金（或至少同样多的银行转账）+5；
    加分成 +2；降分成 −8；被警察带走 −5。阈值还没用 `npm run simulate` 调过。
    她还在不在用条件 `{ works: 'ruby' }` 判断（不是标志位）。
    （第 1a 节的新内容还需要：Unit 4B 的**招牌**模型。指名要 Ruby 的**剧情订单** ✔ 已做：`config/orders.ts`。短信支持多个联系人 ✔ 已做：`sim/chats.ts`。）
-   （第 1b 节还需要：第三章见面的选择、结局末尾“见过你的人”一行。Calloway、Sorrel、Nina、Purdy 的选择和 `seen-*` 标志 ✔ 已做，第三章来读。
-   只有最后一行要动结局画面。）
+   （第 1b 节：所有见面的选择、`seen-*` 标志、结局末尾“见过你的人”一行 ✔ 都已做。）
 2. **本子在 Casebook 里的一页**（可以后做）：先用日志和心里话表现，之后再做成能翻的本子，页上的名字随剧情解锁。
 3. **Sorrel 买下房贷**（可选，见第 5 节）。
-4. **出口的结局在星期五午夜上演**（可选）：Pier Nine 的出口现在会在黄昏上演，跟“午夜”对不上。
+4. **出口的结局在星期五午夜上演** ✔ 已做：章节的 `deadline` 和出口的 `at`；结局的夜景也可以指定钟点（`Ending.hour`）。
 
 ## 9. 顺手要修的不一致
 
-- 结局里 Herald 的报道写 “Front Street”，Rustport 没有这条街；Unit 4B 在 14 Dockside Row。
+- ✔ 结局里 Herald 的报道写 “Front Street”，Rustport 没有这条街；Unit 4B 在 14 Dockside Row。
 - 家在 Harbor Hill，地图上没有这个区。Hillside（“Villas, hedges and long memories”）是富人区，不像背房贷的小家庭；
   Northgate（“Clerks, schools and Sunday lunches”）更像。待定：改区名，还是让 Harbor Hill 在地图外。
-- `config/story.ts` 里的分节注释还是旧章名（The Keys / Sharks in the Harbor / Lumen Calling）。
+- ✔ `config/story.ts` 里的分节注释还是旧章名（The Keys / Sharks in the Harbor / Lumen Calling）。
 
 ## 10. 还没定的
 
 - **漏洞**：没人知道主角是谁，Silvio 怎么找到托儿所？暂定补法：那天早上的前台是唯一的线头。他记得角落里天天坐着一个
   穿灰外套、挂 Nimbus 工牌的男人。所以 Silvio 只能挨个打听 Nimbus 的员工，只好自称 “old friend from Nimbus”，还得要照片。
 - 第 1b 节：派 Ruby 去见人，一共几次、每次扣多少信任（第一次暂定 −6）；“见过你的人”要不要在关系图上也标出来。
-- Ruby 知道真相后会不会离开，还是只是不再提 Velma。
+- ✔ Ruby 知道真相后不会离开：歇一晚，回来，再不提 Velma（结局里她把明信片收在抽屉里，不看也不扔）。
 - 妻子的名字（现在还是空着）。
 - Lumen 和 Countess 以后作为第四章，还是做成另一个故事。
-- 第三章的题词原句。
 
 ## 11. 建议的实现顺序
 
 1. ✔ 第一章：改写已有邮件 + Ruby 的信 + 本子的心里话 + Ruby 成为剧情人物 + Ruby 的短信 + 外套 + 见 Calloway 的三种方式。
 2. ✔ 第二章：Sorrel 的本金、Purdy 反转、Nina 的线、Ruby 的两段话、`pickup-man` 短信（差别见第 4 节）。
-3. 第三章 + Crossroads 出口 + 结局改写；移除第三章的 Lumen 节拍。
-4. 可选机制：Casebook 的本子、Sorrel 买下房贷、午夜上演。
+3. ✔ 第三章 + Crossroads 出口 + 结局改写；移除第三章的 Lumen 节拍；码头的出口在午夜上演（差别见第 5–7 节）。
+4. 可选机制：Casebook 的本子、Sorrel 买下房贷、招牌模型。
 
 每一步都用 story map（`tools/story-map.html`）检查标志位有人写、有人读，再进游戏从头玩一遍。

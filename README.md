@@ -56,11 +56,11 @@ card that says what you see and what you did that led to it.
 | Encore | Music-streaming app | The game's soundtrack. Three versions of *Welcome to Rustport* from the start, playing quietly in the background once you're in; *Perfectly Legal* and *The King of Rustport* (two recordings) unlock with the story. Keeps playing when closed; Quick settings has media controls |
 | Settings | Windows Settings | Language (English, 简体中文); Sound (master volume, a slider per channel, background music, mute in the background); captions for your thoughts (on/off, size; calls use the same size) under Accessibility — Start menu → gear icon |
 
-**The story follows the theme song.** The demo story, *The Rousseau Inheritance*, is built around
+**The story follows the theme song.** *The Rousseau Inheritance* (Velma's little black book, and everyone in Rustport who wants it) is built around
 *Welcome to Rustport*, the song you hear first, as metaphor rather than plot: each chapter is a part
 of the song and opens on one of its lines — *Your Name on Steel* (your name painted on the dockside
-sign), *Torn Nets* (everyone casting a net; who takes the bait), *Fog Over Lumen* (the Countess's fog
-burning off) — the Crossroads takes the bridge (“every broken thing here learns to keep time”) and
+sign), *Torn Nets* (everyone casting a net; who takes the bait), *Pier Nine* (death knocks twice; let
+him wait) — the Crossroads takes the bridge (“every broken thing here learns to keep time”) and
 every ending's last night the final pre-chorus. Velma, who left you the business, is the song's
 voice, and its images — the cranes, the tide, death knocking twice, finding yourself double — run
 through her letters, your thoughts, the calls and the endings. The mapping is in `config/plot.ts`
@@ -87,15 +87,15 @@ where it comes from. How she's doing is never shown as a number: you hear it in 
 thoughts, and the endings. `config/family.ts`.
 
 **Endings.** The last chapter ends at **the Crossroads**: every way out of this life you've earned —
-sell up and go home, tell your wife everything, take the city, testify, go legit, hand the keys to
-Ruby, keep your head down, take the last train — and you choose one. It plays out at dusk the next
-day, and how you played decides exactly how. Some fates don't wait (too many raids, a midnight
+give Velma's book to Sorrel, the police, the Herald or Ruby, keep it, burn it, go legit, sell up and go
+home, tell your wife everything, take the last train — and you choose one. It plays out at dusk the next
+day (Sorrel's, on Friday at midnight), and how you played decides exactly how. Some fates don't wait (too many raids, a midnight
 meeting at the pier, a deal with the wrong detective, the bank taking the house), and you can walk away any time from Start ›
 Power. Every ending plays the same closing sequence: the desktop falls away and the camera drifts over
 the city at dusk to *The King of Rustport* with your last thoughts; then the laptop's own end (it shuts
 down with apps refusing to close, wipes itself, gets seized, turns into a jail intake form…), the
 Herald's front page with a photo of the city, where everyone you met ended up — your wife's coda
-depends on how much she suspects — and a gallery of all eighteen endings in five routes (double life,
+depends on how much she suspects — and who in this city has ever seen your face; and a gallery of all eighteen endings in five routes (double life,
 empire, informant, legacy, noir fate) that remembers the ones you've reached on this computer.
 Some endings let you play on; the final ones (jail, the harbour, a new name…) end the game.
 `config/endings.ts`.
@@ -274,20 +274,20 @@ src/
     text.ts        Names and client message templates (the screening "tells")
     news.ts        The Nightly Herald: story templates, their effects and how often they drop
     plot.ts        Main story structure: chapters (with their lines from the theme song), objectives,
-                   branches, characters, conditions (demo story)
-    endings.ts     Endings: the Crossroads' ways out, fates, and each ending's closing sequence (demo story)
-    calls.ts       Phone calls: who calls, when, what they say and what you can answer (demo content)
-    story.ts       Story emails: triggers, reply decisions, payment requests (demo story)
-    home.ts        The Home sub-plot: your wife's texts, story beats and small talk (demo content)
+                   branches, deadlines, characters, conditions
+    endings.ts     Endings: the Crossroads' ways out, fates, and each ending's closing sequence and variants
+    calls.ts       Phone calls: who calls, when, what they say and what you can answer
+    story.ts       Story emails: triggers, reply decisions, payment requests, paragraphs that depend on what you did
+    home.ts        The Home sub-plot: your wife's texts, story beats and small talk
     ruby.ts        Ruby's texts: her own chat on your phone
     orders.ts      Story orders: booking requests the story sends to Messages
     family.ts      The family's money: her weekly ask, extras, the household bills and their notices, her health (draft content)
-    thoughts.ts    Your thoughts: subtitle lines and what starts each one (demo content)
-    relationships.ts  The Relationships map: who's on it, what they are to you, how they're connected (demo content)
-    favors.ts      Favors people on the map do for you: costs, effects, their answers, debts they call in (demo content)
+    thoughts.ts    Your thoughts: subtitle lines and what starts each one
+    relationships.ts  The Relationships map: who's on it, what they are to you, how they're connected
+    favors.ts      Favors people on the map do for you: costs, effects, their answers, debts they call in
     music.ts       The soundtrack: songs, their files, what unlocks each one, background music and versions
     sounds.ts      Every sound effect cue: its mixer channel, loudness, repeat limits and a brief for the sound
-    scenes.ts      Street scenes: what your decisions look like from the outside, their texts, and the story's (demo content)
+    scenes.ts      Street scenes: what your decisions look like from the outside, their texts, and the story's
   sim/           Simulation — plain TypeScript, no DOM, JSON-serialisable state
     game.ts        Game class: minute-by-minute loop, daily cycle, player actions
     inquiries.ts   Inquiry generation, screening checks, receptionist auto-screening

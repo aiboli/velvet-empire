@@ -185,7 +185,7 @@ export const LUMEN_PLAN: CityPlanDef = {
   ],
   landmarks: [
     { id: 'station', name: 'Central Station', at: [-22, 94], kind: 'station' },
-    { id: 'salon', name: 'Salon Lumière', at: [-40, -128], kind: 'club', person: 'countess' },
+    { id: 'salon', name: 'Salon Lumière', at: [-40, -128], kind: 'club' },
     { id: 'tower', name: 'Lumen Tower', at: [44, -36], kind: 'hotel' },
     { id: 'majestic', name: 'The Majestic', at: [-120, 60], kind: 'club' },
     { id: 'precinct', name: '14th Precinct', at: [64, 72], kind: 'police' },

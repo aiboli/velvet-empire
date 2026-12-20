@@ -19,7 +19,8 @@ import type { StoryEffect } from './story';
  * `that-client` for her (`that-morning`), and again, with the names in, once she has given you the
  * torn pages (`danny`, then `danny-silvio`).
  *
- * What she doesn't know, and nobody may hint at before chapter 3: who gave the police Danny's name.
+ * What she doesn't know: who gave the police Danny's name. In chapter 3 you do, and she asks
+ * (`ruby-asks`). Once you've told her the truth she never mentions V again, in any beat.
  */
 export const RUBY = {
   // i18n: How Ruby is saved in the phone: a cover name, as if she were the plumber (her real name must not show). R. is her initial.
@@ -257,5 +258,130 @@ export const RUBY_BEATS: HomeBeat[] = [
       { label: 'Why did you go?', text: 'Why did you go?', answer: ['You’d booked it.'] },
     ],
     noReply: { answer: ['Anyway. Work.'] },
+  },
+
+  // =================================================== Chapter 3 — Pier Nine
+  {
+    // You know whose name Velma gave first (config/thoughts.ts `first-name`). She doesn't. Telling
+    // her, or deciding for her what she ought to know, is the choice the whole chapter turns on.
+    id: 'ruby-asks',
+    onArrive: [{ kind: 'think', key: 'ruby-asks', delayHours: 0.1 }],
+    texts: ['You talked to your detective.', '(Did she say anything about V?)'],
+    replies: [
+      {
+        label: 'Tell her the truth',
+        text: 'It was Velma who gave her Danny’s name. The first name she ever gave.',
+        answer: ['…', 'Ok.', 'Don’t book me tonight.'],
+        effects: [
+          { kind: 'flag', flag: 'told-ruby' },
+          trust(-5),
+          { kind: 'morale', who: 'ruby', amount: -15 },
+          { kind: 'dayOff', who: 'ruby', hours: 18 },
+          { kind: 'text', key: 'ruby-back', delayHours: 20 },
+          { kind: 'journal', text: 'You told Ruby that it was Velma who gave the police her brother’s name.' },
+        ],
+      },
+      {
+        label: 'She asked how you are',
+        text: 'She said V always asked how you were.',
+        answer: ['She would.', '(I miss her, you know.)'],
+        effects: [
+          { kind: 'flag', flag: 'lied-to-ruby' },
+          trust(8),
+          { kind: 'morale', who: 'ruby', amount: 8 },
+          { kind: 'journal', text: 'Ruby asked what Calloway had said about Velma. You made something up, something kind.' },
+        ],
+      },
+      {
+        label: 'No',
+        text: 'No. Nothing about V.',
+        answer: ['Ok.', '(You’d tell me.)'],
+        effects: [
+          { kind: 'flag', flag: 'lied-to-ruby' },
+          trust(2),
+          { kind: 'journal', text: 'Ruby asked what Calloway had said about Velma. You said nothing about her came up.' },
+        ],
+      },
+    ],
+    noReply: { answer: ['Never mind.', '(That’s an answer too.)'], effects: [trust(-4)] },
+  },
+  {
+    // The day after you told her. She never mentions V again.
+    id: 'ruby-back',
+    onArrive: [trust(25), { kind: 'morale', who: 'ruby', amount: 15 }],
+    texts: ['I’m in. Book me.', 'You could have said no, and I’d have believed you.', '(Thank you for being bad at it.)'],
+    replies: [
+      { label: 'Are you all right?', text: 'Are you all right?', answer: ['No.', 'What time’s the first one?'], effects: [trust(2)] },
+      { label: 'Take the night off', text: 'Take another night.', answer: ['And do what with it?', '(But thanks.)'], effects: [trust(2)] },
+    ],
+  },
+  {
+    // She had lunch beside your wife (config/home.ts `bench`), and neither of them knows it.
+    id: 'bench-ruby',
+    when: { all: [{ texted: 'bench' }, { chapter: 'ch3' }, { time: [16, 24] }] },
+    texts: ['Met somebody at the Blue Anchor today.', 'Little boy, toy crane, soup everywhere. We talked about the weather.', '(She says her husband works too much.)'],
+    replies: [
+      { label: 'What was she like?', text: 'What was she like?', answer: ['Funny. Tired.', '(He’s a lucky man, whoever he is.)'], effects: [trust(2)] },
+      { label: 'Don’t talk to strangers', text: 'Be careful who you talk to.', answer: ['That’s rich, coming from you.', '(She gave me her bread.)'] },
+    ],
+    noReply: { answer: ['Anyway. It rained.'] },
+  },
+  {
+    // You said it to Silvio again, on the telephone (config/calls.ts `sorrel-voice`).
+    id: 'ruby-silvio',
+    texts: ['Silvio Sorrel’s in the Blue Anchor asking everybody about a house phone.', '(What did you DO?)'],
+    replies: [
+      { label: 'Gave him a message', text: 'I told his father to tell him his father was on the line.', answer: ['…', 'Ha.', '(Be careful now. I mean it.)'], effects: [trust(8)] },
+      { label: 'Lost my temper', text: 'I lost my temper.', answer: ['You have one?', '(Be careful now. I mean it.)'], effects: [trust(5)] },
+    ],
+    noReply: { answer: ['(Be careful now. I mean it.)'], effects: [trust(3)] },
+  },
+  {
+    // You sent her to Saltmarsh with the money (config/story.ts `velma-boat`): she doesn't know what Velma did…
+    id: 'ruby-boat',
+    texts: ['Done. Third jetty. She counted it twice.', '(She’s been there the whole time.)', 'She hugged me. She never does that.'],
+    replies: [
+      { label: 'How is she?', text: 'How is she?', answer: ['Small.', '(When did that happen?)'], effects: [trust(2)] },
+      {
+        label: 'Did she say anything?',
+        text: 'Did she say anything?',
+        answer: ['That she was sorry.', 'I asked her what for. She said the coffee.'],
+        effects: [trust(2)],
+        if: { flag: 'knows-debt' },
+      },
+    ],
+    noReply: { answer: ['She’s off on Friday.', '(Good.)'] },
+  },
+  {
+    // …or you told her where Velma is, and she does. What they said to each other stays between them.
+    id: 'ruby-thinner',
+    texts: ['I went.', 'She’s thinner.'],
+    replies: [
+      { label: 'What did she say?', text: 'What did she say?', answer: ['Ask me about the weather.'], effects: [trust(3)] },
+      {
+        label: 'Does she need the money?',
+        text: 'Does she still need the money?',
+        answer: ['Yes.', '(Send it.)', 'I’m not doing it for her. I just want her to be far away.'],
+        effects: [
+          { kind: 'cash', amount: -15000, memo: 'Boat repairs, cash' },
+          { kind: 'flag', flag: 'velma-paid' },
+          trust(6),
+          { kind: 'journal', text: 'Ruby went to see Velma, and came back, and asked you to pay for the boat.' },
+        ],
+        if: { cash: 15000 },
+      },
+    ],
+    noReply: { answer: ['Anyway. Work.'] },
+  },
+  {
+    // You told Sorrel where she was. Ruby only knows what's in the Herald.
+    id: 'ruby-saltmarsh',
+    when: { all: [{ received: 'sorrel-saltmarsh' }, { not: { flag: 'told-ruby' } }, { chapter: 'ch3' }, { time: [17, 24] }] },
+    texts: ['There’s a boat in the paper. Blue. Nobody on it.', '(V always liked blue.)'],
+    replies: [
+      { label: 'It’s just a boat', text: 'It’s just a boat.', answer: ['Sure.'], effects: [{ kind: 'flag', flag: 'lied-to-ruby' }, trust(-2)] },
+      { label: 'I’m sorry', text: 'I’m sorry, Ruby.', answer: ['For what?', '…', 'For what, boss?'], effects: [trust(-25), { kind: 'morale', who: 'ruby', amount: -20 }] },
+    ],
+    noReply: { answer: ['(Forget it.)'], effects: [trust(-5)] },
   },
 ];

@@ -1,4 +1,4 @@
-import { DEFAULT_FATES, ENDINGS, EPIGRAPHS, ROUTES, WIFE_CODA, type Ending, type EndingScreen, type Fate } from '../config/endings';
+import { DEFAULT_FATES, ENDINGS, EPIGRAPHS, FACES, ROUTES, WIFE_CODA, type Ending, type EndingScreen, type Fate } from '../config/endings';
 import { epigraph } from './cards';
 import { WIFE } from '../config/home';
 import { KID } from '../config/family';
@@ -6,7 +6,7 @@ import { sound } from '../audio/engine';
 import { t, type Params } from '../i18n';
 import type { World } from '../render/world';
 import type { Game } from '../sim/game';
-import { evalCond } from '../sim/plot';
+import { endingAsPlayed, evalCond } from '../sim/plot';
 import { isMet, PEOPLE, type Person } from '../sim/relations';
 import { fmtMoney, fmtMoneyShort } from '../util/format';
 import { personName } from './apps/relations';
@@ -19,11 +19,12 @@ import { readSeconds } from './subtitles';
 /**
  * The closing sequence every ending shares (content in config/endings.ts):
  *
- *   night    the desktop falls away; the camera drifts over the city at dusk; the ending's title,
+ *   night    the desktop falls away; the camera drifts over the city at dusk (or midnight); the title,
  *            then your last thoughts as subtitles, with The King of Rustport playing
  *   screen   the laptop's own end (shutdown, wipe, seizure…)
  *   herald   the next morning's front page, with a photo of the city
- *   fates    where everyone you met ended up, round you like the Relationships map
+ *   fates    where everyone you met ended up, round you like the Relationships map, and who has
+ *            ever seen your face
  *   gallery  every ending, the ones reached on this computer shown; keep playing or sign out
  *
  * It runs in real time over a held game. Click, Enter or Space moves on from a page; Esc skips
@@ -79,8 +80,9 @@ export class EndingSequence {
 
   /** Plays an ending's sequence. `replay`: watching it again from the Casebook. */
   play(id: string, replay = false) {
-    const e = ENDINGS.find((x) => x.id === id);
-    if (!e || this.active) return;
+    const found = ENDINGS.find((x) => x.id === id);
+    if (!found || this.active) return;
+    const e = endingAsPlayed(found, this.game.state.plot?.endingVariant);
     this.ending = e;
     this.firstTime = replay ? false : recordEnding(id, this.game.day);
     this.active = true;
@@ -128,7 +130,7 @@ export class EndingSequence {
   private night() {
     this.once('stinger', 0.15, () => sound.play('story.ending'));
     this.once('city', NIGHT.city, () => {
-      this.world.timeOverride = 19.3;
+      this.world.timeOverride = this.hour();
       this.world.cinematic(true);
     });
     this.once('reveal', NIGHT.reveal, () => this.el.querySelector('.end-black')?.classList.add('out'));
@@ -242,6 +244,11 @@ export class EndingSequence {
     sound.mix('ending', false);
   }
 
+  /** The hour of the last night: dusk, unless the ending names its own. */
+  private hour(): number {
+    return this.ending?.hour ?? 19.3;
+  }
+
   private vars(): Params {
     return { company: WIFE.company, kid: KID.name, cash: fmtMoney(this.game.state.cash), day: this.game.day };
   }
@@ -296,16 +303,33 @@ export class EndingSequence {
 
   private heraldHtml(e: Ending): string {
     const h = e.herald;
+    // The next morning's paper. After midnight, that's today's.
+    const day = this.game.day + (this.game.hour < 5 ? 0 : 1);
     return `<div class="end-paper">
-        <header class="hp-mast"><small>${esc(t('Rustport · Day {day} · Late edition', { day: this.game.day + 1 }))}</small><h1>The Nightly Herald</h1></header>
+        <header class="hp-mast"><small>${esc(t('Rustport · Day {day} · Late edition', { day }))}</small><h1>The Nightly Herald</h1></header>
         <h2 class="hp-head">${esc(t(h.headline))}</h2>
         <p class="hp-deck">${esc(t(h.deck))}</p>
         <div class="hp-cols">
-          ${this.photo ? `<figure class="hp-photo"><img src="${this.photo}" alt=""/><figcaption>${esc(t('Rustport at dusk. Photo: Herald staff'))}</figcaption></figure>` : ''}
+          ${this.pictureHtml(e)}
           <p class="hp-body">${esc(t(h.body))}</p>
         </div>
       </div>
       <button class="end-next" data-end="next">${esc(t('Continue'))} ›</button>`;
+  }
+
+  /** The front page's photograph: the city that night, or an empty frame where your face should be. */
+  private pictureHtml(e: Ending): string {
+    if (e.herald.faceless) return `<figure class="hp-photo blank"><div class="hp-blank"></div><figcaption>${esc(t('Nobody can describe him.'))}</figcaption></figure>`;
+    if (!this.photo) return '';
+    const h = this.hour();
+    return `<figure class="hp-photo"><img src="${this.photo}" alt=""/><figcaption>${esc(h >= 22 || h < 5 ? t('Rustport at midnight. Photo: Herald staff') : t('Rustport at dusk. Photo: Herald staff'))}</figcaption></figure>`;
+  }
+
+  /** Who has ever seen your face (config/endings.ts FACES). */
+  private facesHtml(): string {
+    const seen = FACES.filter((x) => !x.if || evalCond(this.game, x.if));
+    const names = seen.map((x) => this.personLabel(x.who)).join(' · ');
+    return `<p class="ef-faces"><small>${esc(seen.length === 2 ? t('Only two people have ever seen your face') : t('{n} people have seen your face', { n: seen.length }))}</small>${esc(names)}</p>`;
   }
 
   private fatesHtml(e: Ending): string {
@@ -323,15 +347,15 @@ export class EndingSequence {
       })
       .join('');
     return `<div class="end-fates">
-        <div class="ef-center"><small>${esc(t('Where they are now'))}</small><b>${esc(t(e.title))}</b></div>
+        <div class="ef-center"><small>${esc(t('Where they are now'))}</small><b>${esc(t(e.title))}</b>${this.facesHtml()}</div>
         ${cards}
       </div>
       <button class="end-next" data-end="next">${esc(t('Continue'))} ›</button>`;
   }
 
   private fateOf(e: Ending, p: Person): string {
-    const list: Fate[] = e.fates?.[p.id] ?? (p.id === 'wife' ? WIFE_CODA : DEFAULT_FATES[p.id]) ?? [];
-    const f = list.find((x) => !x.if || evalCond(this.game, x.if));
+    const pick = (list: Fate[] | undefined) => list?.find((x) => !x.if || evalCond(this.game, x.if));
+    const f = pick(e.fates?.[p.id]) ?? pick(p.id === 'wife' ? WIFE_CODA : DEFAULT_FATES[p.id]);
     return f ? t(f.text, this.vars()) : '';
   }
 

@@ -9,7 +9,7 @@ import type { Ctx } from './state';
 /**
  * The Crossroads (config/endings.ts): the last chapter is done, and the ways out you've earned are
  * laid out like a choice at the end of a film. Picking one takes two clicks; it plays out at dusk
- * the next day. “Decide later” closes it — the Casebook opens it again.
+ * the next day (the pier: at Friday's midnight). “Decide later” closes it — the Casebook opens it again.
  */
 export function crossroadsHtml({ game, ui }: Ctx): string {
   if (!ui.xrOpen) return '';
@@ -33,7 +33,7 @@ export function crossroadsHtml({ game, ui }: Ctx): string {
       <small class="xr-k">${esc(t('The story is done'))}</small>
       <h1>${esc(t('The Crossroads'))}</h1>
       ${epigraph(EPIGRAPHS.crossroads, 'xr-epi')}
-      <p class="xr-lead">${esc(t('Come a little closer and listen to the bay. Every way out of this life has a price; these are the ones you’ve earned. Choose one, and it plays out tomorrow at dusk.'))}</p>
+      <p class="xr-lead">${esc(t('Come a little closer and listen to the bay. Every way out of this life has a price; these are the ones you’ve earned. Choose one, and it plays out tomorrow at dusk, unless it names an hour of its own.'))}</p>
       <div class="xr-cards">${cards}</div>
       ${closed ? `<p class="xr-closed">${esc(t('{n, plural, one {# other way out stays closed: you didn’t earn it.} other {# other ways out stay closed: you didn’t earn them.}}', { n: closed }))}</p>` : ''}
       <button class="xr-later"${act('xr-later')}>${esc(t('Decide later'))}</button>

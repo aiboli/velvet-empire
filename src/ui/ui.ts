@@ -1187,7 +1187,8 @@ export class UI {
         this.result(g.chooseExit(d.id!), () => {
           st.xrOpen = false;
           sound.play('story.choice');
-          this.subs.push([t('Tomorrow at dusk, it’s over. One way or another.')]);
+          const midnight = s.plot!.exit!.due % 1440 === 0;
+          this.subs.push([midnight ? t('Friday at midnight, it’s over. One way or another.') : t('Tomorrow at dusk, it’s over. One way or another.')]);
         });
         break;
 

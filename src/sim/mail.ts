@@ -1,10 +1,10 @@
 import { CITIES } from '../config/cities';
-import { MAIL, PROMOS, SENDERS, STORY, STORY_PAYEES, type StoryMail } from '../config/story';
+import { MAIL, mailParts, PROMOS, SENDERS, STORY, STORY_PAYEES, type StoryMail } from '../config/story';
 import { FAVOR_TEMPLATES } from '../config/favors';
 import { FAMILY_MAIL, KID } from '../config/family';
 import { msg, t, type Params, type Text } from '../i18n';
 import { dayOf, fmtMoney, hashHue } from '../util/format';
-import { applyEffects, evalCond, journal, tickPlot } from './plot';
+import { applyEffects, chapterDeadline, evalCond, journal, tickPlot } from './plot';
 import { meet } from './relations';
 import { billSettled, FAMILY_MAIL_KEYS } from './family';
 import type { Game } from './game';
@@ -53,6 +53,16 @@ function push(game: Game, m: NewMail): MailMessage {
   return message;
 }
 
+/**
+ * A story email's text: the paragraphs whose condition holds as it's sent, each kept as its own
+ * message (they're translated one by one), put together with blank lines between them.
+ */
+function bodyText(game: Game, body: StoryMail['body'], vars: Params): Text {
+  const parts = mailParts(body).filter((x) => !x.if || evalCond(game, x.if));
+  if (parts.length === 1) return msg(parts[0].text, vars);
+  return { m: parts.map((_, i) => `{p${i}}`).join('\n\n'), p: Object.fromEntries(parts.map((x, i) => [`p${i}`, msg(x.text, vars)])) };
+}
+
 /** Adds a story contact to the bank's payee list. */
 export function ensurePayee(game: Game, key: string) {
   const def = STORY_PAYEES[key];
@@ -78,8 +88,10 @@ export function deliverStory(game: Game, key: string, opt: { body?: string; vars
     const { amount, dueDays } = opt.payment ?? tpl.payment;
     payment = { payee: tpl.payment.payee, amount, paid: 0, due: (game.day + dueDays) * 1440, status: 'open' };
   }
+  const deadline = chapterDeadline(game);
   const vars: Params = {
     city: msg(CITIES[s.currentCityId].name),
+    friday: deadline === undefined ? '' : dayOf(deadline - 1),
     kid: KID.name,
     amount: payment ? fmtMoney(payment.amount) : '',
     dueDay: payment ? dayOf(payment.due - 1) : '',
@@ -99,7 +111,7 @@ export function deliverStory(game: Game, key: string, opt: { body?: string; vars
     fromAddr: sender.address,
     hue: sender.hue,
     subject: msg(tpl.subject, vars),
-    body: msg(opt.body ?? tpl.body, vars),
+    body: bodyText(game, opt.body ?? tpl.body, vars),
     tab: tpl.tab ?? 'primary',
     labels,
     replies: replies?.length ? replies : undefined,

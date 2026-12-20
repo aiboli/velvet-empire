@@ -19,14 +19,12 @@ import type { StoryEffect } from './story';
  *   conditions  { texted: id } · { answered: id, choice? } (−1 = no answer) · { var, atLeast?, below? }
  *               · { busts } · { hired: role } · { day, hour } · { flag } · { cash } …
  *   effects     { kind: 'text', key, delayHours } · { kind: 'var', name, amount } · { kind: 'flag' } …
- * The demo keeps a `suspicion` variable (how much she suspects your cover story) for the real plot
- * to build on; nothing shows it on screen yet.
+ * `suspicion` (how much she suspects your cover story) decides how several endings go for the two of
+ * you (config/endings.ts); nothing shows it on screen.
  *
  * Text placeholders: {company} (the job she thinks you have), {city} (the city you live in), {kid} (your
  * son, config/family.ts). Money, bills and how she's doing are in config/family.ts.
  * Write texts like real texts: short, one thought per bubble.
- *
- * ⚠ DEMO CONTENT — placeholder beats that exercise the system. Write the real sub-plot here.
  */
 
 export const WIFE = {
@@ -185,6 +183,51 @@ export const BEATS: HomeBeat[] = [
     ],
     replies: PHOTO_REPLIES,
     noReply: PHOTO_NO_REPLY,
+  },
+  {
+    // She has lunch beside Ruby, who is wearing your coat. Neither of them knows who the other is;
+    // Ruby texts you about it the same evening (config/ruby.ts `bench-ruby`).
+    id: 'bench',
+    when: { all: [{ chapter: 'ch3' }, { hoursInChapter: 70 }, { works: 'ruby' }, { texted: 'ruby-coat' }, { time: [13, 17], weekday: true }, { not: { deadline: 24 } }] },
+    texts: [
+      'Took {kid} down to see the cranes. Soup at the Blue Anchor after 🏗️',
+      'Sat next to the nicest girl. We talked about the weather for like twenty minutes.',
+      'She had your coat!! Same one, same missing button 😂',
+    ],
+    replies: [
+      { label: 'It’s a common coat', text: 'Half of Rustport has that coat.', answer: ['With the same missing button? 🤨'], effects: [suspicion(4)] },
+      {
+        label: 'What did she say?',
+        text: 'What did she say?',
+        answer: ['That it was going to rain. It did.', 'And that somebody gave it to her when she was cold. Isn’t that nice?'],
+        effects: [suspicion(2)],
+        if: { not: { answered: 'coat', choice: 2 } },
+      },
+      {
+        // You told her the truth about the coat, back in chapter 1: here's what it was worth.
+        label: 'What did she say?',
+        text: 'What did she say?',
+        answer: ['That somebody gave it to her when she was cold.', '…wait', 'Was that YOU? ❤️'],
+        effects: [suspicion(-8)],
+        if: { answered: 'coat', choice: 2 },
+      },
+    ],
+    noReply: { answer: ['She reminded me of somebody. I can’t think who.'], effects: [suspicion(2)] },
+  },
+  {
+    // He has seen your face (you sold him his page across his own desk), and now he's seen your son's.
+    id: 'purdy-daycare',
+    when: { all: [{ chapter: 'ch3' }, { hoursInChapter: 48 }, { flag: 'seen-purdy' }, { not: { family: 'kidHome' } }, { time: [10, 15], weekday: true }, { not: { deadline: 24 } }] },
+    texts: [
+      'Councilman Purdy came to Little Anchors today to cut a ribbon. On a SANDBOX 😂',
+      '{kid} has our picture on his cubby, and the man took one look at it and went completely white.',
+      'Do you KNOW him??',
+    ],
+    replies: [
+      { label: 'Met him once', text: 'He toured {company} once. Shook everybody’s hand.', answer: ['He looked like you shook something else.'], effects: [suspicion(4)] },
+      { label: 'Never met him', text: 'Never met him. Maybe it was the sandbox.', answer: ['He asked {kid} what his daddy does.', '{kid} said “cranes” 🏗️'], effects: [suspicion(7)] },
+    ],
+    noReply: { answer: ['He asked {kid} what his daddy does. {kid} said “cranes”.'], effects: [suspicion(7)] },
   },
   {
     // You sat down with Nina yourself, and somebody took your picture (config/thoughts.ts `interview`).

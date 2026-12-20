@@ -474,7 +474,7 @@ function favorsPanel(game: Game, ui: UIState, p: Person): string {
   const cards = list
     .map((f) => {
       const st = favorStatus(game, f);
-      const rivals = rivalsOf(game, f.from)
+      const rivals = (f.secret ? [] : rivalsOf(game, f.from))
         .map((r) => {
           const a = person(r.tie.from);
           const b = person(r.tie.to);

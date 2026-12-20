@@ -21,8 +21,6 @@ import type { StoryEffect } from './story';
  *
  * Like the rest of the story they carry the theme song's images (config/plot.ts): Sorrel's nets,
  * Calloway's arrow and fog, and Sorrel writing once and phoning once — death knocks twice in Rustport.
- *
- * Chapter 3's call (`calloway-deal`) is still ⚠ demo.
  */
 
 export interface CallChoice {
@@ -185,11 +183,12 @@ export const CALLS: Call[] = [
     silence: { reply: ['Still there? Fine. Consider yourself warned.'], effects: [{ kind: 'trust', who: 'calloway', amount: -3 }] },
   },
   {
-    // War, whichever way it started: the unpaid notice, or a partner who talked to the police. The
-    // letter comes first (config/story.ts `sorrel-war`), then this, the same evening.
+    // War, whichever way it started: the unpaid notice, a partner who talked to the police, or a
+    // Friday you never turned up for. The letter comes first (config/story.ts `sorrel-war`,
+    // `sorrel-knock`), then this, the same evening.
     id: 'sorrel-pier',
     from: 'sorrel',
-    when: { all: [{ flag: 'sorrel-war' }, { received: 'sorrel-war' }, { time: [20, 23] }] },
+    when: { all: [{ flag: 'sorrel-war' }, { any: [{ received: 'sorrel-war' }, { received: 'sorrel-knock' }] }, { time: [20, 23] }] },
     mustAnswer: true,
     lines: [
       'You’ve cost me a great deal of money. And, worse, a great deal of face.',
@@ -221,30 +220,155 @@ export const CALLS: Call[] = [
     ],
     silence: { reply: ['Silence is an answer too. Not a clever one.'], effects: [{ kind: 'vandalism', condition: 40, why: 'You had nothing to say to Sorrel’s invitation.' }] },
   },
+  // =================================================== Chapter 3 — Pier Nine
   {
+    // Her word, and what it's worth. If you've read pages 41 to 48 you can say so; if you know whose
+    // arrest they begin with, she hits back with the one thing you didn't know (docs, section 1a).
     id: 'calloway-deal',
     from: 'calloway',
-    when: { all: [{ chapter: 'ch3' }, { hoursInChapter: 12 }, { met: 'calloway' }] },
+    when: { all: [{ chapter: 'ch3' }, { hoursInChapter: 12 }, { met: 'calloway' }, { time: [10, 22] }] },
     lines: [
-      'It’s Calloway. The fog over Lumen is lifting, and I want to see who’s still standing when it’s gone.',
-      'I’m building a case on the Countess, and I need someone on the inside.',
-      'Help me, and I keep your name out of it. You have my word.',
+      'Calloway. I read the paper this morning. So did everyone.',
+      'That’s my witness they’re asking about, and it’s my case you’re holding.',
+      'Bring me the book, and your name never comes up. You have my word.',
     ],
     choices: [
       {
         label: 'Deal',
-        say: 'Deal. What do you need?',
-        reply: ['Names, dates, money. I’ll be in touch. Don’t make me regret this.'],
-        effects: [{ kind: 'trust', who: 'calloway', amount: 5 }, { kind: 'journal', text: 'You agreed to help Calloway build a case against the Countess.' }],
+        say: 'Deal. Tell me how.',
+        reply: ['Not at the station, and not with anybody watching. I’ll write.', 'All of it, mind. Every page.'],
+        effects: [
+          { kind: 'flag', flag: 'calloway-deal' },
+          { kind: 'trust', who: 'calloway', amount: 5 },
+          { kind: 'email', key: 'calloway-terms', delayHours: 20 },
+          { kind: 'journal', text: 'You told Calloway she could have the book. She gave you her word.' },
+        ],
       },
       {
         label: 'I don’t inform',
         say: 'I don’t inform, Detective. Not on anyone.',
-        reply: ['Everybody informs. Just not always to me.'],
-        effects: [{ kind: 'trust', who: 'calloway', amount: -5 }],
+        reply: ['Everybody informs. Velma did it for twenty years.', 'You have until Friday to be more sensible than she was.'],
+        effects: [
+          { kind: 'trust', who: 'calloway', amount: -5 },
+          { kind: 'journal', text: 'You told Calloway you don’t inform.' },
+        ],
+      },
+      {
+        // The thought `first-name` follows: it's what makes Ruby ask.
+        label: 'I’ve read 41 to 48',
+        say: 'I’ve read pages 41 to 48, Rhea.',
+        reply: [
+          '…',
+          'So that’s where they went.',
+          'Don’t you dare be proud of yourself. You think I picked that boy?',
+          'Velma gave me his name. First one she ever gave me.',
+          '…I’ll write to you. You’ll have what you want.',
+        ],
+        if: { all: [{ flag: 'has-pages' }, { flag: 'knows-danny' }] },
+        effects: [
+          { kind: 'flag', flag: 'calloway-cornered' },
+          { kind: 'trust', who: 'calloway', amount: -5 },
+          { kind: 'email', key: 'calloway-price', delayHours: 3 },
+          { kind: 'journal', text: 'You told Calloway you’d read the torn pages. She has to keep her word now.' },
+        ],
+      },
+      {
+        label: 'I’ve read 41 to 48',
+        say: 'I’ve read pages 41 to 48, Rhea.',
+        reply: ['…', 'So that’s where they went.', '…I’ll write to you. Don’t talk about this on a telephone again.'],
+        if: { all: [{ flag: 'has-pages' }, { not: { flag: 'knows-danny' } }] },
+        effects: [
+          { kind: 'flag', flag: 'calloway-cornered' },
+          { kind: 'trust', who: 'calloway', amount: -5 },
+          { kind: 'email', key: 'calloway-price', delayHours: 3 },
+          { kind: 'journal', text: 'You told Calloway you’d read the torn pages. She has to keep her word now.' },
+        ],
       },
     ],
-    silence: { reply: ['I’ll take that as a no. For now.'] },
+    silence: { reply: ['Nothing? Fine. I’ll write it down, and I never write things down.'], effects: [{ kind: 'email', key: 'calloway-offer', delayHours: 3 }] },
+  },
+  {
+    // She never left (Ferry Point, like the postcard said). What she needs, and where she is, come by
+    // mail an hour later (config/story.ts `velma-boat`) unless you hang up on her.
+    id: 'velma-payphone',
+    from: 'velma',
+    when: { all: [{ chapter: 'ch3' }, { day: 19 }, { hoursInChapter: 60 }, { time: [20, 24] }] },
+    lines: [
+      'It’s me, sweetheart. I’m in the telephone box at Ferry Point, and I have two dimes.',
+      'I never left. I got as far as the end of the pier and I couldn’t afford the rest.',
+      'There’s a man with a boat and a real beach at the other end of it. He wants fifteen thousand dollars by Friday.',
+    ],
+    choices: [
+      {
+        label: 'Where are you?',
+        say: 'Where are you, Velma?',
+        reply: ['Close enough to see your sign. It’s rusting beautifully.', 'I’ll send you the rest. I don’t like this telephone.'],
+        effects: [
+          { kind: 'trust', who: 'velma', amount: 6 },
+          { kind: 'email', key: 'velma-boat', delayHours: 1 },
+        ],
+      },
+      {
+        label: 'Did you ever tell Ruby?',
+        say: 'Danny Tierney. Did you ever tell Ruby?',
+        reply: ['…', 'Did she read them?', 'No. Don’t answer that. That was my last dime.'],
+        if: { flag: 'knows-debt' },
+        effects: [
+          { kind: 'email', key: 'velma-boat', delayHours: 1 },
+          { kind: 'journal', text: 'You asked Velma whether she ever told Ruby who gave the police Danny’s name. She asked whether Ruby had read the pages.' },
+        ],
+      },
+      {
+        label: 'Hang up',
+        say: 'You left me holding all of this. Goodbye, Velma.',
+        reply: ['…Well. I did say you were quick.'],
+        effects: [
+          { kind: 'flag', flag: 'velma-ignored' },
+          { kind: 'trust', who: 'velma', amount: -25 },
+          { kind: 'journal', text: 'Velma called from a payphone at Ferry Point. You hung up on her.' },
+        ],
+      },
+    ],
+    silence: { reply: ['I can hear you breathing, darling. I’ll write it down for you.'], effects: [{ kind: 'email', key: 'velma-boat', delayHours: 1 }] },
+  },
+  {
+    // Two days to go. Silvio has heard you somewhere before: on a house phone, one morning.
+    id: 'sorrel-voice',
+    from: 'sorrel',
+    when: { all: [{ chapter: 'ch3' }, { flag: 'sorrel-friday' }, { deadline: 56 }, { not: { deadline: 32 } }, { time: [17, 20] }, { not: { any: [{ flag: 'sorrel-war' }, { flag: 'sorrel-arrested' }] } }] },
+    lines: [
+      'Aurelio Sorrel. I telephone to confirm our appointment. It’s only polite.',
+      'My youngest is here with me. He says he knows your voice, and he can’t say from where. It’s ruining his sleep.',
+      'Friday, midnight. You’ll bring what’s mine?',
+    ],
+    choices: [
+      {
+        label: 'I’ll be there',
+        say: 'Friday, midnight. I’ll be there.',
+        reply: ['Wonderful. Wear something warm. It gets cold on the water.'],
+        effects: [{ kind: 'trust', who: 'sorrel', amount: 6 }],
+      },
+      {
+        label: 'I haven’t decided',
+        say: 'I haven’t decided yet.',
+        reply: ['Of course you have. You just haven’t told yourself.'],
+        effects: [{ kind: 'trust', who: 'sorrel', amount: -3 }],
+      },
+      {
+        // The same words that made him let go of Ruby's arm. It's the best line you'll ever have, and it costs the pier.
+        label: 'His father’s on the line',
+        say: 'Tell him his father’s on the line.',
+        reply: ['…', 'He has gone quite white. How very interesting.', 'Do come on Friday. We’ll have so much more to talk about.'],
+        if: { answered: 'danny-silvio' },
+        effects: [
+          { kind: 'flag', flag: 'silvio-knows' },
+          { kind: 'trust', who: 'sorrel', amount: -20 },
+          { kind: 'text', key: 'ruby-silvio', delayHours: 5 },
+          { kind: 'journal', text: 'Silvio Sorrel knows now whose voice it was on the house phone that morning.' },
+        ],
+      },
+    ],
+    silence: { reply: ['Silence again. My son will be up all night.'], effects: [{ kind: 'trust', who: 'sorrel', amount: -3 }] },
   },
 ];
 

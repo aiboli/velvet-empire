@@ -11,9 +11,8 @@ import type { StoryEffect } from './story';
  * chapters: they arrive when their `when` condition holds and their replies set flags, change
  * trust with CHARACTERS, move money and so on. Everything branches on the same conditions.
  *
- * The real story is being written chapter by chapter from docs/STORY_RUSTPORT.md: Velma's little
- * black book, and everyone in Rustport who wants it. Chapters 1 and 2 are the real ones; chapter 3
- * is still the ⚠ DEMO STORY written to exercise the whole system.
+ * The story is written from docs/STORY_RUSTPORT.md: Velma's little black book, and everyone in
+ * Rustport who wants it, in three chapters and a Crossroads where you decide who gets it.
  *
  * The story follows the theme song, "Welcome to Rustport" (src/music/): each chapter is a part of
  * the song, opened by one of its lines (`epigraph`), and its images run through the writing —
@@ -21,10 +20,11 @@ import type { StoryEffect } from './story';
  *                  that takes your hand                              → Chapter 1, Your Name on Steel
  *   Verse 2        torn nets and who takes the bait; the arrow that's flown; cheating death with a
  *                  midnight laugh                                    → Chapter 2, Torn Nets
- *   Pre-chorus 2   fog that comes low and burns off; a heart that shakes and talks → Chapter 3
+ *   Pre-chorus 2   fog that comes low and burns off; a heart that shakes and talks → the heat, and
+ *                  what you tell her at the kitchen table
  *   Bridge         every broken thing here learns to keep time        → the Crossroads
- *   Pre-chorus 3   death knocks twice and we let him wait; another borrowed night → the fates and
- *                  the last night of every ending (config/endings.ts)
+ *   Pre-chorus 3   death knocks twice and we let him wait              → Chapter 3, Pier Nine
+ *                  another borrowed night → the last night of every ending (config/endings.ts)
  *   Chorus         stay for the weather, stay for the trouble; lose your way here and you'll find
  *                  me double — the double life at the heart of it all.
  * Velma is the song's voice: she brought you here and signs off with it.
@@ -44,6 +44,8 @@ export type Cond =
   | { chapterDone: string }
   /** At least this many game hours since the current chapter began. */
   | { hoursInChapter: number }
+  /** This many hours or fewer are left to the current chapter's deadline (Chapter.deadline); 0: it has passed. */
+  | { deadline: number }
   /** The clock has reached this day (and hour). */
   | { day: number; hour?: number }
   /** The hour is from the first up to (not including) the second, e.g. [17, 21] or [23, 4] — on a weekday only, if you like. */
@@ -113,7 +115,6 @@ export const CHARACTERS: Character[] = [
   { id: 'calloway', name: 'Det. Rhea Calloway', role: 'Rustport PD, Vice', hue: 215, trust: 0, blurb: 'Wants a quiet city and a clean desk. Pragmatic — up to a point.' },
   { id: 'nina', name: 'Nina Sol', role: 'Reporter, The Nightly Herald', hue: 350, trust: 10, blurb: 'Chasing the biggest story of her career, and not fussy about whose career it ends.' },
   { id: 'purdy', name: 'Dale Purdy', role: 'Rustport City Council', hue: 45, trust: 0, blurb: 'Believes in public service, especially when the public pays.' },
-  { id: 'countess', name: 'The Countess', role: 'Lumen City high society', hue: 280, trust: 0, blurb: 'Nobody knows her real name. Everybody knows her parties.' },
 ];
 
 /**
@@ -155,11 +156,22 @@ export interface Chapter {
   objectives: Objective[];
   onStart?: StoryEffect[];
   /**
+   * A midnight the chapter runs up to: the end of the first Friday at least `after` hours after the
+   * chapter began. Conditions count down to it with `{ deadline }`; emails name its day with {friday}.
+   */
+  deadline?: { weekday: 'Fri'; after: number };
+  /**
    * The first rule whose `if` holds decides what comes next: another chapter, an ending, or the
    * Crossroads (you choose your way out from the ones you've earned — config/endings.ts).
    */
   next: { if?: Cond; chapter?: string; ending?: string; crossroads?: true }[];
 }
+
+/**
+ * Sorrel's sons can work out where you live: your face has been at his table, or in the Herald
+ * (docs/STORY_RUSTPORT.md, section 1b). Otherwise all they have is Ruby.
+ */
+export const SORREL_KNOWS_HOME: Cond = { any: [{ flag: 'seen-sorrel' }, { flag: 'seen-nina' }] };
 
 export const CHAPTERS: Chapter[] = [
   {
@@ -218,15 +230,26 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'ch3',
-    title: 'Fog Over Lumen',
-    epigraph: 'Fog comes low, then it burns right off',
-    blurb: 'Lumen City is bigger, brighter and richer — and it belongs to a woman everyone calls the Countess. Her fog comes in low over the towers every night. Sooner or later, it burns off.',
+    title: 'Pier Nine',
+    epigraph: 'Death knocks twice, but we let him wait',
+    blurb: 'The whole harbour knows there’s a book now, and who must have it. Sorrel has named a day: Friday, midnight, Pier Nine. Until then, everyone in Rustport is going to be very reasonable.',
+    // Friday, midnight: what Sorrel wants, when he wants it. Never less than four days away.
+    deadline: { weekday: 'Fri', after: 96 },
     objectives: [
-      { id: 'c3-lumen', text: 'Expand into Lumen City', done: { unlocked: 'lumen' } },
-      { id: 'c3-gala', text: 'Attend the Countess’s gala', optional: true, done: { flag: 'attended-gala' }, fail: { flag: 'skipped-gala' } },
-      { id: 'c3-side', text: 'Decide who to trust: Nina or the Countess', done: { any: [{ flag: 'sided-nina' }, { flag: 'sided-countess' }, { flag: 'sided-none' }] } },
+      { id: 'c3-sorrel', text: 'Hear what Sorrel wants for the book', done: { any: [{ replied: 'sorrel-ultimatum' }, { all: [{ received: 'sorrel-ultimatum' }, { deadline: 30 }] }] } },
+      { id: 'c3-calloway', text: 'Hear what Calloway is offering', done: { any: [{ called: 'calloway-deal' }, { deadline: 30 }] } },
+      // The last to fall, on the Thursday evening: then the Crossroads, with a day left to choose in.
+      { id: 'c3-offers', text: 'Hear everyone out before Friday', done: { deadline: 30 } },
+      {
+        id: 'c3-velma',
+        text: 'Find out where Velma really is',
+        optional: true,
+        done: { received: 'velma-boat' },
+        fail: { called: 'velma-payphone', choice: 2 },
+      },
+      { id: 'c3-nina', text: 'Hear what Nina would do with the book', optional: true, done: { replied: 'nina-offer' } },
     ],
-    // Who you sided with opens some ways out; how you played opens the others.
+    // Who gets the book (config/endings.ts CROSSROADS).
     next: [{ crossroads: true }],
   },
 ];

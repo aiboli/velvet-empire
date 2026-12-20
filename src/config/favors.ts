@@ -26,8 +26,6 @@ import type { StoryEffect, StoryMail } from './story';
  * Text placeholders: {city} = the city you're in (descriptions and emails), {hot} = your city with the
  * most police heat (emails), {amount} / {dueDay} = an email's payment. Text is English source, collected
  * for translation by tools/i18n-data.ts.
- *
- * ⚠ DEMO CONTENT — written for the demo story. Grow it with the real one.
  */
 
 export const FAVOR_RULES = {
@@ -75,6 +73,8 @@ export interface Favor {
   /** Money it costs, and the bank memo. */
   cash?: number;
   memo?: string;
+  /** Stays between the two of you: nobody else holds it against you. */
+  secret?: true;
   /** You owe them: they call it in with this email (FAVOR_MAILS) this many hours later. */
   owe?: { email: string; afterHours: number };
   /** Days before you can ask again. */
@@ -84,6 +84,10 @@ export interface Favor {
 }
 
 const SORREL_FREE: Cond = { not: { any: [{ flag: 'sorrel-war' }, { flag: 'sorrel-arrested' }] } };
+/** Velma's debt is still open, and you aren't already on your way to Pier Nine with the book. */
+const PRINCIPAL_DUE: Cond = {
+  all: [{ any: [{ received: 'sorrel-principal' }, { received: 'sorrel-final' }] }, { not: { any: [{ flag: 'principal-paid' }, { flag: 'to-sorrel' }] } }, SORREL_FREE],
+};
 
 export const FAVORS: Favor[] = [
   // ------------------------------------------------------------------ Velma
@@ -92,6 +96,7 @@ export const FAVORS: Favor[] = [
     from: 'velma',
     title: 'Ask for advice',
     desc: 'She looks at how you’re doing and tells you what she’d do next. Free — she’s your mentor — once a day.',
+    when: { not: { any: [{ flag: 'velma-sold' }, { flag: 'velma-witness' }] } },
     minTrust: 20,
     cooldownDays: 1,
     reply: {
@@ -102,6 +107,24 @@ export const FAVORS: Favor[] = [
           text: `Darling,
 
 You're in the red. Three midnights in a row like that and the bank takes the lot: the keys, the book, everything. Switch off the expensive ads, put off the redecorating and fill the diary. Cash first, pride later.
+
+V.`,
+        },
+        {
+          // The one way the pier ends badly (config/endings.ts `pier`).
+          when: {
+            all: [
+              { chapter: 'ch3' },
+              { flag: 'sorrel-friday' },
+              { not: { deadline: 0 } },
+              { any: [{ flag: 'denied-book' }, { flag: 'informant' }, { flag: 'sorrel-war' }, { flag: 'sorrel-arrested' }, { flag: 'silvio-knows' }] },
+            ],
+          },
+          text: `Darling,
+
+Pier Nine, at midnight. There'll be a little fire, and he'll be charming.
+
+Did you ever lie to him? About me, about the book, about who you have coffee with? Then don't go. He never brings it up until you're standing at the end of the pier.
 
 V.`,
         },
@@ -164,18 +187,10 @@ Pay him or don't, but never give him what he's really asking for. A man like tha
 V.`,
         },
         {
-          when: { all: [{ chapter: 'ch3' }, { not: { unlocked: 'lumen' } }] },
-          text: `Darling,
-
-Lumen City is where the real money sleeps. Save up, expand, and wear something nice. They judge there.
-
-V.`,
-        },
-        {
           when: { chapter: 'ch3' },
           text: `Darling,
 
-About the Countess. Everyone in Lumen owes her something, and she never lets anyone forget it. Decide what you want from her before she decides for you.
+Everybody wants it now, don't they? I kept that book for twenty years, and I learned one thing from it. Don't ask what they'll do with the book. Ask what they'll do with you, once they have it.
 
 V.`,
         },
@@ -191,6 +206,30 @@ V.`,
   },
 
   // --------------------------------------------------------------- Calloway
+  {
+    // For when you didn't say it on the telephone (config/calls.ts `calloway-deal`).
+    id: 'calloway-pages',
+    from: 'calloway',
+    title: 'Tell her what you’ve read',
+    desc: 'Pages 41 to 48, with her initials on them. She’ll have to keep her word after that, and she won’t thank you for it.',
+    when: { all: [{ chapter: 'ch3' }, { flag: 'has-pages' }, { any: [{ called: 'calloway-deal' }, { received: 'calloway-offer' }] }, { not: { flag: 'calloway-cornered' } }] },
+    trust: 5,
+    secret: true,
+    cooldownDays: 1,
+    effects: [
+      { kind: 'flag', flag: 'calloway-cornered' },
+      { kind: 'email', key: 'calloway-price', delayHours: 3 },
+      { kind: 'journal', text: 'You told Calloway you’d read the torn pages. She has to keep her word now.' },
+    ],
+    reply: {
+      subject: 'Re: Pages 41 to 48',
+      body: `So that's where they went.
+
+Don't write to me about this. I'll write to you.
+
+R.C.`,
+    },
+  },
   {
     id: 'calloway-tipoff',
     from: 'calloway',
@@ -310,7 +349,7 @@ D.P.`,
     from: 'sorrel',
     title: 'Pay off Velma’s debt',
     desc: 'The whole principal, $40,000, paid today. The business is nobody’s security after that: he can’t take it from you.',
-    when: { all: [{ any: [{ received: 'sorrel-principal' }, { received: 'sorrel-final' }] }, { not: { flag: 'principal-paid' } }, SORREL_FREE] },
+    when: { all: [PRINCIPAL_DUE, { not: { flag: 'velma-sold' } }] },
     cash: 40000,
     memo: 'Principal, paid in full · Sorrel & Sons',
     cooldownDays: 1,
@@ -324,6 +363,30 @@ D.P.`,
       body: `Received. I have drawn a line under Madame Rousseau's account, in ink. I did not expect it of you, and I am not often wrong about people.
 
 You will be under the impression that this settles things between us. The debt was hers. The book is mine.
+
+A. Sorrel`,
+    },
+  },
+  {
+    // You told him where she was (config/story.ts `sorrel-saltmarsh`): half of it went with her.
+    id: 'sorrel-payoff-half',
+    from: 'sorrel',
+    title: 'Pay off what’s left of Velma’s debt',
+    desc: 'The $20,000 still on her account, paid today. The business is nobody’s security after that: he can’t take it from you.',
+    when: { all: [PRINCIPAL_DUE, { flag: 'velma-sold' }] },
+    cash: 20000,
+    memo: 'Principal, paid in full · Sorrel & Sons',
+    cooldownDays: 1,
+    effects: [
+      { kind: 'flag', flag: 'principal-paid' },
+      { kind: 'trust', who: 'sorrel', amount: 15 },
+      { kind: 'journal', text: 'You paid Sorrel what was left of Velma’s debt. He still wants the book.' },
+    ],
+    reply: {
+      subject: 'Paid in full',
+      body: `Received. Madame Rousseau's account is closed, in every sense.
+
+The book, however, is mine.
 
 A. Sorrel`,
     },
@@ -381,34 +444,6 @@ Sorrel & Sons`,
       body: `Two of my nephews will watch your doors for three days. They are polite, punctual and very large.
 
 A. Sorrel`,
-    },
-  },
-
-  // --------------------------------------------------------------- Countess
-  {
-    id: 'countess-guests',
-    from: 'countess',
-    title: 'Ask her to send friends',
-    desc: 'Three wealthy, genuine guests contact you in Lumen City right away. She’ll ask for something in return.',
-    minTrust: 15,
-    owe: { email: 'countess-callin', afterHours: 48 },
-    cooldownDays: 4,
-    effects: [
-      {
-        kind: 'clients',
-        count: 3,
-        tier: 2,
-        city: 'lumen',
-        text: 'Good evening. The Countess suggested I call on you: {dur} at {time}, and I was told {budget} would be appropriate. Discretion, naturally.',
-      },
-    ],
-    reply: {
-      subject: 'Re: A small favour',
-      body: `Darling, of course. Three of my dearest friends will be in touch tonight. They are generous, discreet and terribly bored, so do look after them.
-
-I'll think of something you can do for me. I always do.
-
-C.`,
     },
   },
 ];
@@ -486,39 +521,6 @@ Councilman Dale Purdy`,
         { kind: 'journal', text: 'You never paid Purdy back. City Hall remembers.' },
       ],
     },
-  },
-  {
-    key: 'countess-callin',
-    from: 'countess',
-    subject: 'A small favour in return',
-    labels: ['Favor'],
-    replyDays: 2,
-    body: `Darling,
-
-A guest of mine needs somewhere very discreet on Saturday: your best rooms in Lumen, no names, no questions, no paperwork. I'll take care of everything else.
-
-I knew I could count on you.
-
-C.`,
-    replies: [
-      {
-        label: 'Of course, Countess',
-        text: 'Of course. Consider it done.',
-        effects: [
-          { kind: 'trust', who: 'countess', amount: 10 },
-          { kind: 'heat', amount: 8, city: 'lumen' },
-          { kind: 'journal', text: 'You lent the Countess your best rooms for a guest with no name.' },
-        ],
-      },
-      {
-        label: 'I can’t this time',
-        text: 'I’m sorry, Countess. Not this time.',
-        effects: [
-          { kind: 'trust', who: 'countess', amount: -25 },
-          { kind: 'journal', text: 'You said no to the Countess. Lumen will hear about it.' },
-        ],
-      },
-    ],
   },
 ];
 

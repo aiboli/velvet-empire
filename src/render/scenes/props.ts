@@ -100,6 +100,18 @@ const WRITERS = {
       }
     }
   },
+  /** An oil drum with the lid off and holes punched round the foot, burning somebody's old papers. */
+  drum(g: Geo) {
+    g.prism(0, 0, 0, 0.84, 0.29, 12, 0x6b3f2c);
+    for (const y of [0.02, 0.28, 0.55, 0.8]) g.prism(0, 0, y, y + 0.045, 0.31, 12, 0x4c2f24);
+    g.prism(0, 0, 0.845, 0.855, 0.25, 12, 0x1c1512);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 + 0.3, x = Math.cos(a) * 0.285, z = Math.sin(a) * 0.285;
+      g.box(x - 0.035, 0.13, z - 0.035, x + 0.035, 0.2, z + 0.035, 0xff8a3a, true);
+    }
+    // What's left of a ledger, sticking out of the top.
+    para(g, [-0.16, 0.8, -0.05], [0.2, 0.05, 0.02], [-0.02, 0.2, 0.03], [0, 0, 0.03], 0xd8ccb0);
+  },
   /** A broom, held upright. */
   broom(g: Geo) {
     beam(g, [0, 0.1, 0], [0, 1.45, -0.1], 0.035, WOOD);

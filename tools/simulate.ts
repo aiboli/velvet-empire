@@ -124,8 +124,6 @@ function manage() {
     const left = a.amount - a.paid;
     if (a.due - s().minute < 12 * 60 && s().cash > left + 800) game.transfer(JOINT, left, 'bot');
   }
-  // The demo story's final chapter needs Lumen City; expand when there's money to spare.
-  if (s().plot?.chapter === 'ch3' && !s().cities.lumen.unlocked && s().cash > 25000) game.unlockCity('lumen');
   // Read the mail like a cooperative player: take the first reply, pay what's asked when affordable.
   for (const m of s().mail ?? []) {
     if (m.replies && m.replied === undefined) game.replyMail(m.id, 0);

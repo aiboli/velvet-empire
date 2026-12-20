@@ -3,7 +3,7 @@ import { reachedEndings } from '../endingLog';
 import { epigraph } from '../cards';
 import { CROSSROADS } from '../../config/endings';
 import { t, tx } from '../../i18n';
-import { chapterNumber } from '../../sim/plot';
+import { chapterNumber, endingAsPlayed } from '../../sim/plot';
 import { isMet } from '../../sim/relations';
 import type { Game } from '../../sim/game';
 import type { JournalEntry } from '../../sim/types';
@@ -59,7 +59,8 @@ function storyPage(game: Game): string {
   if (!p) return `${header('📖', t(STORY_TITLE), '', 'c1')}<p>${t('The story hasn’t started yet.')}</p></div>`;
   const ch = CHAPTERS.find((c) => c.id === p.chapter)!;
   const n = chapterNumber(ch.id);
-  const ending = p.ending ? ENDINGS.find((e) => e.id === p.ending) : undefined;
+  const reached = p.ending ? ENDINGS.find((e) => e.id === p.ending) : undefined;
+  const ending = reached && endingAsPlayed(reached, p.endingVariant);
   const required = ch.objectives.filter((o) => !o.optional);
   const doneReq = required.filter((o) => p.objectives[o.id]).length;
   const props = `<div class="nb-props">
@@ -83,11 +84,11 @@ function storyPage(game: Game): string {
   return `${header('📖', t(STORY_TITLE), props, `c${Math.min(3, n)}`)}
     ${
       ending
-        ? `<div class="nb-callout end"><span class="nb-emoji">🏁</span><div><b>${esc(t('Ending: {title}', { title: t(ending.title) }))}</b><p>${esc(t(ending.text))}</p><p class="nb-muted">${t('That’s the end of the demo story — your business keeps running in sandbox mode.')}</p></div></div>`
+        ? `<div class="nb-callout end"><span class="nb-emoji">🏁</span><div><b>${esc(t('Ending: {title}', { title: t(ending.title) }))}</b><p>${esc(t(ending.text))}</p><p class="nb-muted">${t('That’s the end of the story. Your business keeps running.')}</p></div></div>`
         : p.exit
-          ? `<div class="nb-callout xr"><span class="nb-emoji">🌆</span><div><b>${esc(t('Your last day: {way}', { way: t(CROSSROADS.find((x) => x.id === p.exit!.id)?.label ?? '') }))}</b><p>${esc(t('It plays out at dusk, Day {day}, 19:00. Until then, anything can still happen.', { day: dayOf(p.exit.due) }))}</p></div></div>`
+          ? `<div class="nb-callout cross"><span class="nb-emoji">🌆</span><div><b>${esc(t('Your last day: {way}', { way: t(CROSSROADS.find((x) => x.id === p.exit!.id)?.label ?? '') }))}</b><p>${esc(lastDay(p.exit))}</p></div></div>`
           : p.crossroads !== undefined
-            ? `<div class="nb-callout xr"><span class="nb-emoji">🔀</span><div><b>${esc(t('The Crossroads'))}</b><p>${esc(t('The story is done. Every way out of this life has a price; choose the one you’ve earned.'))}</p><button class="nb-btn"${act('xr-open')}>${t('Choose your way out')}</button></div></div>`
+            ? `<div class="nb-callout cross"><span class="nb-emoji">🔀</span><div><b>${esc(t('The Crossroads'))}</b><p>${esc(t('The story is done. Every way out of this life has a price; choose the one you’ve earned.'))}</p><button class="nb-btn"${act('xr-open')}>${t('Choose your way out')}</button></div></div>`
             : `<div class="nb-callout"><span class="nb-emoji">💡</span><div><b>${esc(t('Chapter {n}: {title}', { n, title: t(ch.title) }))}</b>${ch.epigraph ? epigraph(ch.epigraph, 'nb-epi') : ''}<p>${esc(t(ch.blurb))}</p></div></div>`
     }
     <h2>${t('Objectives')}</h2>
@@ -96,6 +97,13 @@ function storyPage(game: Game): string {
     <h2>${t('Story so far')}</h2>
     <div class="nb-journal">${so ? `<ul>${so}</ul>` : `<p class="nb-muted">${t('Nothing yet.')}</p>`}</div>
   </div>`;
+}
+
+/** When the way out you chose plays out: at dusk, or at the midnight it names. */
+function lastDay(exit: { due: number }): string {
+  return exit.due % 1440 === 0
+    ? t('It plays out at midnight, at the end of Day {day}. Until then, anything can still happen.', { day: dayOf(exit.due - 1) })
+    : t('It plays out at dusk, Day {day}, 19:00. Until then, anything can still happen.', { day: dayOf(exit.due) });
 }
 
 function peoplePage(game: Game): string {
@@ -148,7 +156,7 @@ function chaptersPage(game: Game): string {
     const got = p?.ending === e.id;
     return `<li class="${got ? 'done' : 'locked'}"><span class="nb-ch-n">${got ? '🏁' : I.lock}</span><div><b>${got ? esc(t(e.title)) : '???'}</b><small>${got ? t('Your ending') : t('Not reached')}</small></div></li>`;
   }).join('');
-  return `${header('📚', t('Chapters'), `<p class="nb-sub">${esc(t('{story} — a demo story in {chapters} chapters with {endings} endings.', { story: t(STORY_TITLE), chapters: CHAPTERS.length, endings: ENDINGS.length }))}</p>`, 'c1')}
+  return `${header('📚', t('Chapters'), `<p class="nb-sub">${esc(t('{story}: a story in {chapters} chapters, with {endings} endings.', { story: t(STORY_TITLE), chapters: CHAPTERS.length, endings: ENDINGS.length }))}</p>`, 'c1')}
     <h2>${t('Chapters')}</h2><ul class="nb-chapters">${rows}</ul>
     <h2>${t('Endings')}</h2><ul class="nb-chapters">${endings}</ul>
   </div>`;
@@ -167,7 +175,7 @@ function endingsPage(game: Game): string {
         const reached = !!got[e.id] || e.id === mine;
         const sub = e.id === mine ? t('Your ending in this story') : reached ? t('Reached on Day {day}', { day: got[e.id].day }) : t(e.hint);
         return `<li class="${reached ? 'done' : 'locked'}${e.id === mine ? ' cur' : ''}"><span class="nb-ch-n">${reached ? '🏁' : I.lock}</span><div><b>${reached ? esc(t(e.title)) : '???'}</b><small>${esc(sub)}</small>${
-          reached ? `<p class="nb-end-t">${esc(t(e.text))}</p>` : ''
+          reached ? `<p class="nb-end-t">${esc(t((e.id === mine ? endingAsPlayed(e, game.state.plot?.endingVariant) : e).text))}</p>` : ''
         }</div>${e.id === mine ? `<button class="nb-btn"${act('ending-replay')}>${t('Watch again')}</button>` : ''}</li>`;
       })
       .join('');

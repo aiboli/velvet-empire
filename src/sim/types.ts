@@ -598,9 +598,11 @@ export interface PlotState {
   /** Chapter title cards already shown. */
   cards: string[];
   ending?: string;
+  /** Which version of the ending it was (config/endings.ts `variants`), if it has any. */
+  endingVariant?: string;
   /** The game minute the story reached the Crossroads (config/endings.ts); a way out is still to be chosen. */
   crossroads?: number;
-  /** The way out you chose, and when (dusk the next day) it plays out. */
+  /** The way out you chose, and when it plays out (dusk the next day, or the chapter's deadline). */
   exit?: { id: string; due: number };
 }
 

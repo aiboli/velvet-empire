@@ -1,7 +1,8 @@
 import { CITIES, START_CITY } from '../config/cities';
+import { WEEKDAYS } from '../config/game';
 import { TRACKS } from '../config/music';
 import { CHAPTERS, CHARACTERS, COMPANION_TRUST, ENDINGS, type Cond } from '../config/plot';
-import { CROSSROADS, CROSSROADS_RULES, FATE_RULES, type Exit } from '../config/endings';
+import { CROSSROADS, CROSSROADS_RULES, FATE_RULES, type Ending, type Exit } from '../config/endings';
 import { saveGame } from './save';
 import type { StoryEffect } from '../config/story';
 import { msg, type Text } from '../i18n';
@@ -23,6 +24,21 @@ const CHAPTER_BY_ID = new Map(CHAPTERS.map((c) => [c.id, c]));
 
 export const chapterNumber = (id: string) => CHAPTERS.findIndex((c) => c.id === id) + 1;
 
+/**
+ * The midnight the current chapter runs up to (config/plot.ts Chapter.deadline), as a game minute:
+ * the end of the first Friday at least `after` hours after the chapter began.
+ */
+export function chapterDeadline(game: Game): number | undefined {
+  const p = game.state.plot;
+  const rule = p && CHAPTER_BY_ID.get(p.chapter)?.deadline;
+  if (!p || !rule) return undefined;
+  const from = p.chapterStart + rule.after * 60;
+  // A day's midnight is the minute the next one starts; Day 1 is WEEKDAYS[0].
+  let day = Math.ceil(from / 1440);
+  while (WEEKDAYS[(day - 1) % 7] !== rule.weekday) day++;
+  return day * 1440;
+}
+
 function mailByKey(s: GameState, key: string): MailMessage | undefined {
   return s.mail?.find((m) => m.key === key);
 }
@@ -41,6 +57,10 @@ export function evalCond(game: Game, c: Cond): boolean {
   if ('morale' in c) return s.companions.length > 0 && s.companions.reduce((sum, x) => sum + x.morale, 0) / s.companions.length >= c.morale;
   if ('chapter' in c) return !!p && !p.ending && p.chapter === c.chapter;
   if ('hoursInChapter' in c) return !!p && s.minute - p.chapterStart >= c.hoursInChapter * 60;
+  if ('deadline' in c) {
+    const at = chapterDeadline(game);
+    return at !== undefined && s.minute >= at - c.deadline * 60;
+  }
   if ('day' in c) return game.day > c.day || (game.day === c.day && game.hour >= (c.hour ?? 0));
   if ('time' in c) {
     const [from, to] = c.time;
@@ -162,6 +182,14 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
         if (c) game.addMorale(c, e.amount);
         break;
       }
+      case 'dayOff': {
+        const c = s.companions.find((x) => x.storyId === e.who);
+        if (c && !c.unavailableReason) {
+          c.unavailableUntil = s.minute + e.hours * 60;
+          c.unavailableReason = 'dayoff';
+        }
+        break;
+      }
       case 'declineOrder':
         declineOrder(game, e.order);
         break;
@@ -256,14 +284,8 @@ export function ensurePlot(game: Game) {
     if (interview?.replies?.length === 2 && (interview.replies[1].t ?? 1) === 1) interview.replies.forEach((r, i) => (r.t = [0, 3][i]));
     if (interview?.replied === 0 && !flags.includes('gave-interview')) flags.push('gave-interview', 'seen-nina');
     // …and Sorrel's proposition and Purdy's campaign fund have become other letters: these two need no answer.
-    for (const key of ['sorrel-offer', 'purdy-offer']) {
-      const m = mailByKey(s, key);
-      if (!m) continue;
-      if (m.payment?.status === 'open') m.payment.status = 'cancelled';
-      if (m.replies && m.replied === undefined) m.replies = undefined;
-      m.expires = undefined;
-      m.labels = m.labels.filter((l) => l !== 'Decision' || m.replies);
-    }
+    retireMail(s, ['sorrel-offer', 'purdy-offer']);
+    realChapter3(game);
     tickMusic(game, true);
     return;
   }
@@ -279,6 +301,49 @@ export function ensurePlot(game: Game) {
   journal(game, 'chapter', msg('Chapter {n} — {title}', { n: 1, title: msg(CHAPTERS[0].title) }));
   // An old save may already meet early objectives: catch up without fanfare.
   tickPlot(game, true);
+}
+
+/** Letters from a version of the story that's gone: still in the mailbox, with nothing left to answer or pay. */
+function retireMail(s: GameState, keys: string[]) {
+  for (const key of keys) {
+    const m = mailByKey(s, key);
+    if (!m) continue;
+    if (m.payment?.status === 'open') m.payment.status = 'cancelled';
+    if (m.replies && m.replied === undefined) m.replies = undefined;
+    m.expires = undefined;
+    m.labels = m.labels.filter((l) => l !== 'Decision' || m.replies);
+  }
+}
+
+/**
+ * A save from the demo's third chapter (Lumen and the Countess): it starts the real one instead,
+ * today, even from the demo's Crossroads, whose ways out no longer exist. A story that had already
+ * ended stays ended, except at the Countess's side, an ending that's gone too.
+ */
+function realChapter3(game: Game) {
+  const s = game.state;
+  const p = s.plot!;
+  const done = (s.storyDone ??= []);
+  const DEMO = ['ch3-velma', 'countess-invite', 'nina-countess', 'end-favourite'];
+  if (!DEMO.some((k) => done.includes(k))) return;
+  retireMail(s, DEMO);
+  s.storyDone = done.filter((k) => !DEMO.includes(k));
+  s.mailQueue = (s.mailQueue ?? []).filter((q) => !DEMO.includes(q.key));
+  if (p.ending === 'favourite') p.ending = undefined;
+  if (p.ending || p.chapter !== 'ch3') return;
+  p.crossroads = undefined;
+  p.exit = undefined;
+  p.done = p.done.filter((id) => id !== 'ch3');
+  p.cards = p.cards.filter((id) => id !== 'ch3');
+  for (const k of Object.keys(p.objectives)) if (k.startsWith('c3-')) delete p.objectives[k];
+  // Calloway's call was about the Countess.
+  if (s.calls) {
+    delete s.calls.done['calloway-deal'];
+    s.calls.queue = s.calls.queue.filter((q) => q.key !== 'calloway-deal');
+  }
+  p.journal = p.journal.filter((j) => j.kind !== 'chapter' || j.minute < p.chapterStart);
+  p.chapterStart = s.minute;
+  journal(game, 'chapter', msg('Chapter {n} — {title}', { n: chapterNumber('ch3'), title: msg(CHAPTER_BY_ID.get('ch3')!.title) }));
 }
 
 function startChapter(game: Game, id: string, silent: boolean) {
@@ -302,6 +367,8 @@ export function reachEnding(game: Game, id: string, silent = false) {
   const p = game.state.plot;
   if (!p || p.ending) return;
   const e = ENDINGS.find((x) => x.id === id);
+  // Read before the story counts as over: how you played decides which version of it this is.
+  p.endingVariant = e?.variants?.find((v) => evalCond(game, v.if))?.id;
   p.ending = id;
   journal(game, 'chapter', msg('Ending — {title}', { title: msg(e?.title ?? id) }));
   if (e?.email && !e.final) scheduleEmail(game, e.email, 0);
@@ -314,6 +381,13 @@ export function reachEnding(game: Game, id: string, silent = false) {
   }
   if (!silent) game.emit({ type: 'ending', id });
   game.changed();
+}
+
+/** An ending as it went for you: its own text, with whatever this version of it changes. */
+export function endingAsPlayed(e: Ending, variant: string | undefined): Ending {
+  const v = e.variants?.find((x) => x.id === variant);
+  if (!v) return e;
+  return { ...e, ...v, id: e.id, fates: { ...e.fates, ...v.fates } };
 }
 
 const EXIT_BY_ID = new Map(CROSSROADS.map((x) => [x.id, x]));
@@ -336,12 +410,12 @@ function nextDusk(minute: number): number {
   return due;
 }
 
-/** You chose your way out at the Crossroads; it plays out at dusk tomorrow. False if it isn't open to you. */
+/** You chose your way out at the Crossroads; it plays out at dusk tomorrow, or at the hour it names. False if it isn't open to you. */
 export function chooseExit(game: Game, id: string): boolean {
   const p = game.state.plot;
   const x = earnedExits(game).find((e) => e.id === id);
   if (!p || !x) return false;
-  p.exit = { id, due: nextDusk(game.state.minute) };
+  p.exit = { id, due: (x.at === 'deadline' && chapterDeadline(game)) || nextDusk(game.state.minute) };
   journal(game, 'decision', msg('At the Crossroads: {choice}', { choice: msg(x.label) }));
   if (x.onChoose) applyEffects(game, x.onChoose);
   game.changed();

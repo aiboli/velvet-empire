@@ -13,14 +13,14 @@
  * Game-state conditions (day, cash, reputation…) have no node: they show as chips on the node.
  */
 import { CHARACTERS, CHAPTERS, ENDINGS, type Chapter, type Cond, type Ending } from '../../config/plot';
-import { SENDERS, STORY, STORY_PAYEES, type StoryEffect, type StoryMail } from '../../config/story';
+import { mailParts, SENDERS, STORY, STORY_PAYEES, type StoryEffect, type StoryMail } from '../../config/story';
 import { BEATS, type HomeBeat } from '../../config/home';
 import { FAMILY_BEATS, FAMILY_MAIL, FIRST_FLARE_CALL } from '../../config/family';
 import { RUBY_BEATS } from '../../config/ruby';
 import { TRACKS, type Track } from '../../config/music';
 import { THOUGHTS, type Thought } from '../../config/thoughts';
 import { CALLS, type Call } from '../../config/calls';
-import { CROSSROADS, FATE_RULES } from '../../config/endings';
+import { CROSSROADS, DEFAULT_FATES, FACES, FATE_RULES, WIFE_CODA, type Fate } from '../../config/endings';
 import { CONTACTS, TIES } from '../../config/relationships';
 import { FAVORS, FAVOR_MAILS, FAVOR_RULES, type Favor } from '../../config/favors';
 import { ORDERS, ORDER_BY_ID, type StoryOrder } from '../../config/orders';
@@ -128,6 +128,7 @@ export function describeLeaf(c: Cond): string {
   if ('ended' in c) return 'the story has ended';
   if ('chapter' in c) return `during ${chapterName(c.chapter)}`;
   if ('hoursInChapter' in c) return `≥ ${c.hoursInChapter} h into the chapter`;
+  if ('deadline' in c) return c.deadline ? `≤ ${c.deadline} h to the chapter’s deadline` : 'the chapter’s deadline has passed';
   if ('time' in c) return `${clock(c.time[0])}–${clock(c.time[1])}${c.weekday ? ' on a weekday' : ''}`;
   if ('day' in c) return `Day ${c.day} · ${clock(c.hour)} or later`;
   if ('cash' in c) return `cash ≥ ${fmtMoney(c.cash)}`;
@@ -179,7 +180,7 @@ export function leaves(c: Cond, out: Cond[] = []): Cond[] {
 
 /** Conditions on the world rather than on another node. */
 const isStateLeaf = (c: Cond) =>
-  ['day', 'time', 'cash', 'served', 'venues', 'unlocked', 'rep', 'heat', 'trust', 'goal', 'busts', 'hired', 'hoursInChapter', 'met', 'family'].some((k) => k in c);
+  ['day', 'time', 'cash', 'served', 'venues', 'unlocked', 'rep', 'heat', 'trust', 'goal', 'busts', 'hired', 'hoursInChapter', 'deadline', 'met', 'family'].some((k) => k in c);
 
 export function describeEffect(e: StoryEffect): string {
   switch (e.kind) {
@@ -197,6 +198,8 @@ export function describeEffect(e: StoryEffect): string {
       return `🤝 trust ${who(e.who)} ${e.amount >= 0 ? '+' : ''}${e.amount}`;
     case 'morale':
       return `💛 morale of ${who(e.who)} ${e.amount >= 0 ? '+' : ''}${e.amount}`;
+    case 'dayOff':
+      return `🛏️ ${who(e.who)} takes ${e.hours} h off`;
     case 'declineOrder':
       return `🛎️ turn down order “${e.order}”, if it’s still open`;
     case 'journal':
@@ -236,6 +239,12 @@ export function describeEffect(e: StoryEffect): string {
 
 // ---------------------------------------------------------------- building
 
+/** An email's whole text, for search: every paragraph it can have. */
+const mailText = (m: StoryMail) =>
+  mailParts(m.body)
+    .map((x) => x.text)
+    .join(' ');
+
 const laneOfMail = (m: StoryMail): Lane => (m.labels?.includes('Side plot') ? 'side' : m.labels?.includes('Story') ? 'main' : 'system');
 
 export function buildGraph(): StoryGraph {
@@ -270,7 +279,7 @@ export function buildGraph(): StoryGraph {
     if (!from) issues.push({ level: 'error', text: `Email “${m.key}” is from “${m.from}”, who isn’t in SENDERS.`, node: `mail:${m.key}` });
     add(
       { id: `mail:${m.key}`, kind: 'mail', key: m.key, lane: laneOfMail(m), title: m.subject, sub: `${from?.name ?? m.from} · ${m.key}`, when: m.when, file: 'config/story.ts', src: m },
-      `${m.body} ${(m.replies ?? []).map((r) => `${r.label} ${r.text}`).join(' ')}`,
+      `${mailText(m)} ${(m.replies ?? []).map((r) => `${r.label} ${r.text}`).join(' ')}`,
     );
   }
   for (const b of ALL_BEATS) {
@@ -293,7 +302,7 @@ export function buildGraph(): StoryGraph {
   }
   // Household bills (config/family.ts): sent by the family system, so they have no trigger.
   for (const m of FAMILY_MAIL) {
-    add({ id: `mail:${m.key}`, kind: 'mail', key: m.key, lane: 'system', title: m.subject, sub: `${SENDERS[m.from]?.name ?? m.from} · household bill`, file: 'config/family.ts', src: m }, m.body);
+    add({ id: `mail:${m.key}`, kind: 'mail', key: m.key, lane: 'system', title: m.subject, sub: `${SENDERS[m.from]?.name ?? m.from} · household bill`, file: 'config/family.ts', src: m }, mailText(m));
   }
   for (const th of THOUGHTS) {
     add(
@@ -353,8 +362,8 @@ export function buildGraph(): StoryGraph {
       else if (e.kind === 'trust') {
         if (!CHARACTERS.some((c) => c.id === e.who)) issues.push({ level: 'error', text: `${node} (${ctx}) changes trust of “${e.who}”, who isn’t a character.`, node });
         use('trust', e.who).setters.push({ node, ctx, detail: `${e.amount >= 0 ? '+' : ''}${e.amount}` });
-      } else if (e.kind === 'morale') {
-        if (!CHARACTERS.some((c) => c.id === e.who)) issues.push({ level: 'error', text: `${node} (${ctx}) changes morale of “${e.who}”, who isn’t a character.`, node });
+      } else if (e.kind === 'morale' || e.kind === 'dayOff') {
+        if (!CHARACTERS.some((c) => c.id === e.who)) issues.push({ level: 'error', text: `${node} (${ctx}) changes the mood of “${e.who}”, who isn’t a character.`, node });
       } else if (e.kind === 'declineOrder') {
         if (!ORDER_BY_ID.has(e.order)) issues.push({ level: 'error', text: `${node} (${ctx}) turns down order “${e.order}”, which doesn’t exist.`, node });
       }
@@ -431,6 +440,10 @@ export function buildGraph(): StoryGraph {
     else issues.push({ level: 'error', text: `Ending “${e.id}” sends email “${e.email}”, which doesn’t exist.`, node: `ending:${e.id}` });
   }
 
+  // What choosing a way out sets off (config/endings.ts CROSSROADS): it belongs to the chapter that leads there.
+  const lastChapter = CHAPTERS.find((ch) => ch.next.some((r) => r.crossroads));
+  if (lastChapter) for (const x of CROSSROADS) effects(`chapter:${lastChapter.id}`, `Crossroads: ${x.label}`, x.onChoose);
+
   // ---- conditions: what each trigger waits for
   /** `targets` read the condition; `kind` is the edge kind for node references. */
   const reads = (targets: string[], ctx: string, c: Cond | undefined, kind: EdgeKind = 'requires') => {
@@ -486,6 +499,22 @@ export function buildGraph(): StoryGraph {
   for (const m of STORY) {
     reads([`mail:${m.key}`], 'trigger', m.when);
     m.replies?.forEach((r, i) => reads([`mail:${m.key}`], `reply #${i} offered if`, r.if, 'offers'));
+    mailParts(m.body).forEach((x, i) => reads([`mail:${m.key}`], `paragraph ${i + 1} is there if`, x.if, 'offers'));
+  }
+  // An ending's versions, and where everyone ends up in it.
+  const fates = (target: string[], where: string, list: Record<string, Fate[]> | undefined) => {
+    for (const [id, lines] of Object.entries(list ?? {})) {
+      if (!CONTACT_IDS.has(id)) issues.push({ level: 'error', text: `${where} has a fate for “${id}”, who isn’t a character or contact.` });
+      lines.forEach((f) => reads(target, `what becomes of ${id === 'wife' ? 'your wife' : who(id)}`, f.if, 'offers'));
+    }
+  };
+  for (const e of ENDINGS) {
+    const id = `ending:${e.id}`;
+    fates([id], `Ending “${e.id}”`, e.fates);
+    for (const v of e.variants ?? []) {
+      reads([id], `version “${v.id}” if`, v.if, 'offers');
+      fates([id], `Ending “${e.id}” (${v.id})`, v.fates);
+    }
   }
   for (const b of ALL_BEATS) {
     reads([`beat:${b.id}`], 'trigger', b.when);
@@ -555,6 +584,10 @@ export function buildGraph(): StoryGraph {
     relReads(name, 'met when', c.met);
     c.bonds?.forEach((b) => relReads(name, `label “${b.label}”`, b.when));
   }
+  // What every ending's fates page falls back on, and its list of who has seen your face.
+  for (const [id, lines] of Object.entries(DEFAULT_FATES)) lines.forEach((f) => relReads(who(id), 'what becomes of them', f.if));
+  WIFE_CODA.forEach((f) => relReads('your wife', 'what becomes of her', f.if));
+  FACES.forEach((f) => relReads(who(f.who), 'has seen your face if', f.if));
   for (const x of TIES) relReads(`${who(x.from)} → ${who(x.to)}`, `arrow “${x.label}”`, x.when);
 
   // ---- lint

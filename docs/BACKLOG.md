@@ -26,10 +26,10 @@
 | ID | 项目 | 内容 | 规模 |
 |---|---|---|---|
 | S1 | 结局演出流程 | ✔ 已完成：选定出口后“最后一天”（到第二天黄昏，期间命运仍可能找上门）→ 黄昏城市夜（The King of Rustport + 心里话）→ 电脑的结束画面（9 种）→ Herald 头版（城市实景照片）→ 关系图式的众人下场（妻子尾声按怀疑值）→ 结局图鉴（跨存档保存，Casebook 可重看） | — |
-| S2 | Noir 结局 | ✔ 已完成：Whistleblower、Countess's Favourite、Lone Wolf、Walk Away（开始菜单 › 电源，随时可走）、Busted（四次突击 + 热度 90）、The Harbor（Sorrel 的码头电话）、Fall Guy（和不信任你的警探做交易）；破产也进图鉴 | — |
-| S3 | “人生路线”层 | ✔ 已完成：Crossroads（只给挣到的出口，两次点击确认，第二天黄昏上演，玩法决定具体结局）+ 双面人生（Clean Hands / The Second Phone / Partners / Served）、帝国（King of the City / Crown and Cuffs）、线人（New Name）、传承（Going Legit / Passing the Keys）。共 17 个结局 | — |
+| S2 | Noir 结局 | ✔ 已完成：Whistleblower、Lone Wolf、Walk Away（开始菜单 › 电源，随时可走）、Busted（四次突击 + 热度 90）、The Harbor（Sorrel 的码头电话）、Fall Guy（和不信任你的警探做交易）；破产也进图鉴 | — |
+| S3 | “人生路线”层 | ✔ 已完成：Crossroads（只给挣到的出口，两次点击确认，第二天黄昏上演，码头的出口在星期五午夜，玩法决定具体结局）+ 双面人生（Clean Hands / The Second Phone / Partners / Served）、帝国（& Sons / The King of Rustport / Crown and Cuffs）、线人（New Name）、传承（Going Legit / Passing the Keys）。共 17 个结局 | — |
 | S4 | 字幕式电话 | ✔ 已完成：来电（接听 / 拒接，响 14 秒算未接）→ 说话人字幕 → 10 秒内选 2–3 个回答（键 1–3，沉默也算回答）；通话时时间暂停；5 个演示电话 | — |
-| S5 ⭐ | 正式主线：Rustport | 方向已定（2026-12-14）：Velma 的小黑本当主线脊柱，Rustport 三章 + Crossroads 自成完整故事，Lumen/Countess 暂时拿出主线。第一、二章已写进游戏（2026-12-20），下一步是第三章 + Crossroads + 结局改写。大纲见 [STORY_RUSTPORT.md](STORY_RUSTPORT.md) | L |
+| S5 ⭐ | 正式主线：Rustport | 方向已定（2026-12-14）：Velma 的小黑本当主线脊柱，Rustport 三章 + Crossroads 自成完整故事，Lumen/Countess 暂时拿出主线。✔ 三章、Crossroads 和 18 个结局都已写进游戏（2026-12-20），演示剧情已移除。剩下的可选机制：Casebook 里能翻的本子、Sorrel 买下房贷、会生锈的招牌。大纲见 [STORY_RUSTPORT.md](STORY_RUSTPORT.md) | L |
 
 ### 结局清单（构想约 16 个）
 
@@ -39,12 +39,12 @@
 | | The Second Phone ✔ | 卖了生意但怀疑高。她发来 “Who is Ruby?” |
 | | Partners ✔ | 趁她还信任你时坦白，她要求把账本带回家 |
 | | Served ✔ | 坦白太晚，离婚文件出现在 Vmail |
-| 帝国 | King of the City ✔ | 拿下四城、扳倒 Countess；手机里没有她的消息了 |
+| 帝国 | The King of Rustport ✔ | 留下整个本子，自己当下一个 Velma；没人见过你时，报上是空白画像框 |
 | | Crown and Cuffs ✔ | 登顶但证据太多，设备被查封 |
-| | The Favourite ✔ | 成为 Countess 的继承人 |
+| | & Sons ✔ | 把本子交给 Sorrel，而且从没骗过他；他叫你“儿子” |
 | 线人 | The Whistleblower ✔ | 把料交给 Nina |
-| | New Name ✔ | 出庭指证，换身份重新开机；她是否跟来看怀疑值 |
-| | Fall Guy ✔ | 信错了警察，替所有人背锅 |
+| | New Name ✔ | 把本子交给守信的 Calloway，换身份重新开机；她是否跟来看怀疑值 |
+| | Fall Guy ✔ | 信错了警察，替所有人背锅；她没见过你，背锅的就是 Ruby |
 | 传承 | Going Legit ✔ | 合法化法案通过（Purdy 的票），善待员工 |
 | | Passing the Keys ✔ | 交给忠诚的 Ruby，像 Velma 当年那样写信退场 |
 | Noir 宿命 | Bankrupt ✔已有 | 蓝屏 |

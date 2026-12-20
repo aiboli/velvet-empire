@@ -10,7 +10,7 @@
  */
 import './storyMap.css';
 import { CHAPTERS, type Chapter, type Cond, type Ending } from '../../config/plot';
-import { MAIL, PROMOS, STORY_PAYEES, type StoryEffect, type StoryMail } from '../../config/story';
+import { MAIL, mailParts, PROMOS, STORY_PAYEES, type StoryEffect, type StoryMail } from '../../config/story';
 import { CHATTER, WIFE, type HomeBeat } from '../../config/home';
 import { RUBY } from '../../config/ruby';
 import { chatOfBeat, chatState } from '../../sim/chats';
@@ -478,6 +478,13 @@ function renderDetail() {
   </div>`;
 }
 
+/** An email's text; paragraphs that are only there sometimes say when. */
+function bodyHtml(m: StoryMail): string {
+  return mailParts(m.body)
+    .map((x) => (x.if ? `<div class="sm-reply"><div class="sm-if">If ${condHtml(x.if)}</div><pre>${esc(x.text)}</pre></div>` : `<pre>${esc(x.text)}</pre>`))
+    .join('');
+}
+
 function kindDetail(n: StoryNode): string {
   const s = st.live?.state;
   switch (n.kind) {
@@ -499,7 +506,7 @@ function kindDetail(n: StoryNode): string {
             <h5>If paid</h5>${fxHtml(m.payment.onPaid)}<h5>If missed</h5>${fxHtml(m.payment.onMissed)}`,
           )
         : '';
-      return `${sec('Email', `<p><b>${esc(m.subject)}</b><br><span class="sm-muted">Labels: ${esc((m.labels ?? []).join(', ') || '—')} · tab ${esc(m.tab ?? 'primary')}${m.attachments?.length ? ` · 📎 ${esc(m.attachments.join(', '))}` : ''}</span></p><details><summary>Body</summary><pre>${esc(m.body)}</pre></details>`)}
+      return `${sec('Email', `<p><b>${esc(m.subject)}</b><br><span class="sm-muted">Labels: ${esc((m.labels ?? []).join(', ') || '—')} · tab ${esc(m.tab ?? 'primary')}${m.attachments?.length ? ` · 📎 ${esc(m.attachments.join(', '))}` : ''}</span></p><details><summary>Body</summary>${bodyHtml(m)}</details>`)}
         ${m.onArrive?.length ? sec('When it arrives', fxHtml(m.onArrive)) : ''}
         ${m.replies?.length ? sec(`Replies${m.replyDays ? ` · no answer in ${m.replyDays} d → the last one is chosen` : ''}`, replies) : ''}
         ${pay}`;
@@ -534,7 +541,7 @@ function kindDetail(n: StoryNode): string {
             ? `<li>${r.if ? `If ${condHtml(r.if)}` : 'Otherwise'} → the Crossroads: ${CROSSROADS.map(
                 (x) => `<div class="sm-reply"><b>${esc(x.label)}</b>${x.earned ? ` — offered if ${condHtml(x.earned)}` : ' — always offered'}<ul>${x.endings
                   .map((e) => `<li>${e.if ? `If ${condHtml(e.if)}` : 'Otherwise'} → ${go(`ending:${e.ending}`, nodeLabel(`ending:${e.ending}`))}</li>`)
-                  .join('')}</ul></div>`,
+                  .join('')}</ul>${x.at === 'deadline' ? '<p class="sm-muted">Plays out at the chapter’s deadline.</p>' : ''}${x.onChoose?.length ? fxHtml(x.onChoose) : ''}</div>`,
               ).join('')}</li>`
             : `<li>${r.if ? `If ${condHtml(r.if)}` : 'Otherwise'} → ${r.chapter ? go(`chapter:${r.chapter}`, nodeLabel(`chapter:${r.chapter}`)) : go(`ending:${r.ending}`, nodeLabel(`ending:${r.ending}`))}</li>`,
         )
@@ -546,7 +553,8 @@ function kindDetail(n: StoryNode): string {
     }
     case 'ending': {
       const e = n.src as Ending;
-      return `${sec('Text', `<p>${esc(e.text)}</p>`)}${e.email ? sec('Email', go(`mail:${e.email}`, nodeLabel(`mail:${e.email}`))) : ''}`;
+      const versions = (e.variants ?? []).map((v) => `<div class="sm-reply"><b>${esc(v.id)}</b><div class="sm-if">If ${condHtml(v.if)}</div>${v.text ? `<p>${esc(v.text)}</p>` : ''}${v.herald ? `<p class="sm-muted">📰 ${esc(v.herald.headline)}</p>` : ''}</div>`).join('');
+      return `${sec('Text', `<p>${esc(e.text)}</p>`)}${versions ? sec('Other ways it can have gone · the first that holds', versions) : ''}${e.email ? sec('Email', go(`mail:${e.email}`, nodeLabel(`mail:${e.email}`))) : ''}`;
     }
     case 'call': {
       const c = n.src as Call;
@@ -591,7 +599,7 @@ function kindDetail(n: StoryNode): string {
       const callIn = m
         ? sec(
             `Called in: “${esc(m.subject)}”${m.replyDays ? ` · no answer in ${m.replyDays} d → the last reply` : ''}`,
-            `<details><summary>Body</summary><pre>${esc(m.body)}</pre></details>${(m.replies ?? []).map((r, i) => `<div class="sm-reply"><b>#${i} “${esc(r.label)}”</b><q>${esc(r.text)}</q>${fxHtml(r.effects)}</div>`).join('')}${
+            `<details><summary>Body</summary>${bodyHtml(m)}</details>${(m.replies ?? []).map((r, i) => `<div class="sm-reply"><b>#${i} “${esc(r.label)}”</b><q>${esc(r.text)}</q>${fxHtml(r.effects)}</div>`).join('')}${
               m.payment ? `<p>${fmtMoney(m.payment.amount)} within ${m.payment.dueDays} days.</p><h5>If paid</h5>${fxHtml(m.payment.onPaid)}<h5>If missed</h5>${fxHtml(m.payment.onMissed)}` : ''
             }`,
           )

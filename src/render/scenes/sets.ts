@@ -364,8 +364,18 @@ export const SETS: Partial<Record<SceneKind, (s: SceneSet) => void>> = {
       ]);
       return;
     }
-    for (const [i, u] of [1.9, 2.85, 4.5].entries())
-      s.person({ coat: CHARCOAL, scale: BIG, car, door: i === 1 ? -1 : 1, enter: 0.5 + i * 0.6 }, [{ at: [u, i === 2 ? 1 : kerb], face: [8, i === 2 ? 3 : 7] }]);
+    // Friday: the fire's been lit already, and two of them are warming their hands at it.
+    const friday = s.look === 'friday', drum: Spot = [3.75, 0.6];
+    if (friday) {
+      s.thing('drum', drum);
+      s.fire = drum;
+    }
+    for (const [i, u] of [1.9, friday ? 2.95 : 2.85, 4.5].entries())
+      s.person({ coat: CHARCOAL, scale: BIG, car, door: i === 1 ? -1 : 1, enter: 0.5 + i * 0.6 }, [
+        // Round the drum, not through it.
+        ...(friday && i === 2 ? [{ at: [u, kerb] as Spot }] : []),
+        { at: [u, i === 2 ? 1 : kerb], face: friday && i ? drum : [8, i === 2 ? 3 : 7] },
+      ]);
   },
 
   gala(s) {

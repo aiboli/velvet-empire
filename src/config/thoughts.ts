@@ -1,4 +1,4 @@
-import type { Cond } from './plot';
+import { SORREL_KNOWS_HOME, type Cond } from './plot';
 import type { StoryEffect } from './story';
 
 /**
@@ -27,8 +27,6 @@ import type { StoryEffect } from './story';
  *
  * The story follows the theme song, “Welcome to Rustport” (see config/plot.ts): thoughts carry its
  * images — the name on the sign, the cranes, the tide, torn nets, the fog, death knocking twice.
- *
- * Chapter 3's thoughts (Lumen, Nina and the Countess) are still ⚠ demo.
  */
 
 export interface Thought {
@@ -418,18 +416,94 @@ export const THOUGHTS: Thought[] = [
     lines: ['Midnight at Pier Nine, and I wasn’t on it.', 'Cheated death again. I laughed about it, alone, with every light off.'],
   },
   {
+    // The Countess, whose story isn't this one: all there is of her is an initial.
     id: 'lumen',
     when: { unlocked: 'lumen' },
-    lines: ['Lumen City. Glass towers, old money, and a woman nobody calls by her real name.', 'The fog comes in low over Lumen every night. By noon, nobody admits it was there.'],
+    lines: ['Lumen City. Glass towers, old money, and nobody who knows my name yet.', 'There’s one line about it in Velma’s book. “C.”, and no amount. She underlined it twice.'],
+  },
+
+  // =================================================== Chapter 3 — Pier Nine
+  {
+    id: 'chapter-3',
+    when: { all: [{ chapter: 'ch3' }, { hoursInChapter: 1 }] },
+    lines: ['Velma kept this town quiet for twenty years with that book.', 'I’ve had it two weeks, and it’s on page one.'],
   },
   {
-    id: 'heart-shakes',
-    when: { received: 'nina-countess' },
-    lines: ['Nina or the Countess. My hands won’t keep still.', 'Velma said: if your heart shakes, let it shake. Let it talk. Then decide.'],
+    // Sorrel's letter (config/story.ts `sorrel-ultimatum`): what he knows about you…
+    id: 'gull-lane',
+    when: { all: [{ chapter: 'ch3' }, { flag: 'sorrel-friday' }, { hoursInChapter: 4 }, SORREL_KNOWS_HOME] },
+    lines: ['Gull Lane. He didn’t write the number. He wanted me to notice that he didn’t.', 'Velma told me to keep my face to myself. It was the only thing she ever told me twice.'],
   },
   {
-    id: 'arrow',
-    when: { flag: 'sided-nina' },
-    lines: ['The arrow’s flown. Nina’s story is set for the front page.', 'Now we find out who stands in its way.'],
+    // …or who he knows instead.
+    id: 'miss-tierney',
+    when: { all: [{ chapter: 'ch3' }, { flag: 'sorrel-friday' }, { hoursInChapter: 4 }, { not: SORREL_KNOWS_HOME }] },
+    lines: ['Miss Tierney. That’s the name on Ruby’s letters from upriver.', 'Nobody in this city knows my face, so he’s picked the one everybody knows.'],
+  },
+  {
+    // Whose name it was (docs/STORY_RUSTPORT.md, section 1a): Calloway told you on the telephone, or
+    // in her letter. Ruby asks a few hours later (config/ruby.ts `ruby-asks`).
+    id: 'first-name',
+    when: { any: [{ called: 'calloway-deal', choice: 2 }, { all: [{ received: 'calloway-price' }, { flag: 'knows-danny' }] }] },
+    lines: [
+      'Velma gave them Danny. The first name she ever gave.',
+      'Then she found his sister a job, and sent two hundred a month upriver for six years.',
+      '“D., upriver.” It was never charity. It was interest.',
+    ],
+    onPlay: [
+      { kind: 'flag', flag: 'knows-debt' },
+      { kind: 'text', key: 'ruby-asks', delayHours: 5 },
+      { kind: 'journal', text: 'It was Velma who gave the police Danny’s name. Ruby doesn’t know.' },
+    ],
+  },
+  {
+    // She's asking you what Velma never told her.
+    id: 'ruby-asks',
+    lines: ['She’s asking me the one thing Velma never told her.', 'At home I decide every day what somebody else gets to know. I’ve become very good at it.'],
+  },
+  {
+    // Nina's offer sends you to the last page with writing on it. It explains `velma-knows`.
+    id: 'page-211',
+    lines: [
+      'Page 211, the last one with ink on it. No name, only “my successor”.',
+      '“Never met. Kind voice. Married, one boy, Harbor Hill. He’ll do.”',
+      'It’s dated three weeks before I ever rang her.',
+    ],
+  },
+  {
+    // You tore it out before anyone else could read it.
+    id: 'own-page',
+    lines: ['I tore it out neatly, close to the spine.', 'So that’s how that feels.'],
+  },
+  {
+    // The day she and Ruby had lunch side by side (config/home.ts `bench`, config/ruby.ts `bench-ruby`).
+    id: 'bench',
+    when: { answered: 'bench-ruby' },
+    lines: ['The two women who know my face had lunch together today.', 'They talked about the weather, and they liked each other.', 'I’ve never been so frightened in my life.'],
+  },
+  {
+    // You took Velma the money yourself (`velma-boat`): the first time she sees you, and the last.
+    id: 'patience',
+    lines: [
+      'A blue boat, a kettle, a coat two sizes too big for her.',
+      'She held the lamp up to me for a long time. “So that’s what you look like.”',
+      '“I did tell you not to show anybody,” she said. And then she put the lamp out.',
+    ],
+  },
+  {
+    // You told Sorrel where she was (`sorrel-saltmarsh`).
+    id: 'sold-velma',
+    lines: ['The Herald gave it five lines. An empty boat off Saltmarsh.', 'The kettle was still warm.', 'I keep telling myself it was only an address.'],
+  },
+  {
+    // Thursday evening, as the Crossroads opens (config/plot.ts `c3-offers`).
+    id: 'thursday',
+    when: { all: [{ chapter: 'ch3' }, { deadline: 31 }, { not: { deadline: 0 } }] },
+    lines: ['Tomorrow’s Friday.', 'Everyone in Rustport has told me what they’d do with the book. Nobody’s asked what it’s doing to me.'],
+  },
+  {
+    // Friday's midnight went by without you (`sorrel-knock`).
+    id: 'let-him-wait',
+    lines: ['Friday, midnight, Pier Nine. I let him wait.', 'He did warn me how it goes. First he writes. Then he telephones.'],
   },
 ];

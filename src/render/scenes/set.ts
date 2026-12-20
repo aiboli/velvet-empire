@@ -199,7 +199,7 @@ const BRAKE = 11, PULL = 5.5;
 const BOARDING = 7;
 /** Headlamps and their light on the road. */
 const HEADLAMP = 0xffe2b0;
-const LANTERN = 0xffc070;
+const LANTERN = 0xffc070, FIRE = 0xff7a28;
 const TAU = Math.PI * 2;
 /** Turns of a beacon per second. Slow enough to be easy on the eyes. */
 export const SPIN = 0.85;
@@ -252,6 +252,8 @@ export class SceneSet implements Playing {
   smoulder = -1;
   /** Lanterns out at the door for the evening: how far each side of it. */
   lanterns = 0;
+  /** A fire in a drum, if there's one: where it stands. */
+  fire: Spot | null = null;
   /** Where to watch it from: the door and the street in front of it, unless a set says otherwise. */
   readonly shot: Shot;
   flare = 0;
@@ -484,6 +486,7 @@ export class SceneSet implements Playing {
     this.flare = 0;
     if (this.ending && this.boarded === null && (this.clock > this.struck! + BOARDING || this.people.every((p) => p.o.car === undefined || p.gone))) this.depart(this.clock + 0.6);
     if (this.lanterns && !this.ending) this.lightUp(night);
+    if (this.fire && !this.ending) this.burn(this.fire, time, night);
     const others = this.b.others(this);
     this.lit.length = 0;
     for (const c of this.cars) this.drive(c, time, night, eye, others);
@@ -511,6 +514,18 @@ export class SceneSet implements Playing {
     }
     this.flare = 0.5;
     this.flareAt = spot(this.f, 0, 1.5);
+  }
+
+  /** Flames over the rim that never hold still, and the light they throw round the drum. */
+  private burn(at: Spot, time: number, night: number) {
+    const p = this.at(at), y = this.floor(p), k = 0.3 + 0.7 * night, flicker = 0.82 + 0.18 * Math.sin(time * 9.1) * Math.sin(time * 5.3);
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2.4, r = i ? 0.12 : 0, up = 0.5 + 0.5 * Math.sin(time * (6 + i * 1.3) + i * 2);
+      this.b.glow.lamp(p.x + Math.cos(a) * r, y + 0.9 + (i ? 0.1 : 0.2) * up, p.y + Math.sin(a) * r, (i ? 0.1 : 0.17) * (0.7 + 0.5 * up), i % 2 ? LANTERN : FIRE, 2.4 * k * flicker, time * 2 + a);
+    }
+    this.b.glow.disc(p.x, y + 0.03, p.y, 3.2, FIRE, 0.42 * night * flicker);
+    this.flare = 0.5;
+    this.flareAt = p;
   }
 
   /** Everybody's in. They back out in their own time, and drive off one behind the other. */

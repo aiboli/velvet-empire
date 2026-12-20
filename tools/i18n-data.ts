@@ -7,8 +7,8 @@
  * When you add a new kind of content, add it here so `npm run i18n -- extract` picks it up.
  */
 import { CHAPTERS, CHARACTERS, ENDINGS, STORY_TITLE } from '../src/config/plot';
-import { CROSSROADS, DEFAULT_FATES, EPIGRAPHS, ROUTES, WIFE_CODA, type Fate } from '../src/config/endings';
-import { PROMOS, STORY, type StoryEffect } from '../src/config/story';
+import { CROSSROADS, DEFAULT_FATES, EPIGRAPHS, ROUTES, WIFE_CODA, type Ending, type Fate } from '../src/config/endings';
+import { mailParts, PROMOS, STORY, type StoryEffect } from '../src/config/story';
 import { AUTHORS, CONVENTIONS, NEWS_TEMPLATES, ODD_NEWS, OPERATIONS } from '../src/config/news';
 import { BEATS, CHATTER, type HomeBeat } from '../src/config/home';
 import { RUBY_BEATS } from '../src/config/ruby';
@@ -64,7 +64,15 @@ export function collectData(add: Add) {
   for (const m of STORY) {
     const ref = `config/story.ts ${m.key}`;
     add(m.subject, 'story', `${ref}.subject`, 'Email subject line.');
-    add(m.body, 'story', `${ref}.body`, 'Email body. Keep the line breaks and “• ” bullets.');
+    const parts = mailParts(m.body);
+    parts.forEach((x, i) =>
+      add(
+        x.text,
+        'story',
+        `${ref}.body${parts.length > 1 ? `[${i}]` : ''}`,
+        `Email body. Keep the line breaks and “• ” bullets. Placeholders: {city} {amount} {dueDay}, {friday} (a day number).${parts.length > 1 ? ' One paragraph of it; some are only there depending on how the player has played.' : ''}`,
+      ),
+    );
     for (const [i, r] of (m.replies ?? []).entries()) {
       add(r.label, 'story', `${ref}.replies[${i}].label`, 'Short reply button (Gmail smart-reply style).');
       if (r.text) add(r.text, 'story', `${ref}.replies[${i}].text`, 'The reply the player sends.');
@@ -99,14 +107,23 @@ export function collectData(add: Add) {
     add(e.title, 'story', `${ref}.title`, 'Ending title.');
     add(e.text, 'story', `${ref}.text`);
     add(e.hint, 'story', `${ref}.hint`, 'Hint for an ending the player hasn’t reached yet: vague, no spoilers.');
-    for (const [i, x] of e.thoughts.entries()) add(x, 'story', `${ref}.thoughts[${i}]`, 'Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}.');
-    add(e.herald.headline, 'news', `${ref}.herald.headline`, 'Front-page newspaper headline, in capitals.');
-    add(e.herald.deck, 'news', `${ref}.herald.deck`, 'Newspaper sub-headline.');
-    add(e.herald.body, 'news', `${ref}.herald.body`);
+    endingParts(e, ref);
+    for (const v of e.variants ?? []) {
+      if (v.text) add(v.text, 'story', `${ref}.variants.${v.id}.text`);
+      endingParts(v, `${ref}.variants.${v.id}`);
+    }
+  }
+  function endingParts(e: Partial<Pick<Ending, 'thoughts' | 'herald' | 'screen' | 'fates'>>, ref: string) {
+    for (const [i, x] of (e.thoughts ?? []).entries()) add(x, 'story', `${ref}.thoughts[${i}]`, 'Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}.');
+    if (e.herald) {
+      add(e.herald.headline, 'news', `${ref}.herald.headline`, 'Front-page newspaper headline, in capitals.');
+      add(e.herald.deck, 'news', `${ref}.herald.deck`, 'Newspaper sub-headline.');
+      add(e.herald.body, 'news', `${ref}.herald.body`);
+    }
     const sc = e.screen;
-    if (sc.kind === 'shutdown') sc.blockers?.forEach((b, i) => add(b, 'story', `${ref}.screen.blockers[${i}]`, 'An app or company name that refuses to let the computer shut down.'));
-    if (sc.kind === 'ringing') sc.messages.forEach((m, i) => add(m, 'story', `${ref}.screen.messages[${i}]`, 'A text message on a phone nobody answers anymore.'));
-    if (sc.kind === 'letter') sc.lines.forEach((m, i) => add(m, 'story', `${ref}.screen.lines[${i}]`, 'A line of a farewell letter, typed out on screen.'));
+    if (sc?.kind === 'shutdown') sc.blockers?.forEach((b, i) => add(b, 'story', `${ref}.screen.blockers[${i}]`, 'An app or company name that refuses to let the computer shut down.'));
+    if (sc?.kind === 'ringing') sc.messages.forEach((m, i) => add(m, 'story', `${ref}.screen.messages[${i}]`, 'A text message on a phone nobody answers anymore.'));
+    if (sc?.kind === 'letter') sc.lines.forEach((m, i) => add(m, 'story', `${ref}.screen.lines[${i}]`, 'A line of a farewell letter, typed out on screen.'));
     for (const [who, list] of Object.entries(e.fates ?? {})) fates(list, `${ref}.fates.${who}`);
   }
   for (const [who, list] of Object.entries(DEFAULT_FATES)) fates(list, `config/endings.ts DEFAULT_FATES.${who}`);
