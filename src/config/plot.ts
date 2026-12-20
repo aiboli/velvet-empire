@@ -12,8 +12,8 @@ import type { StoryEffect } from './story';
  * trust with CHARACTERS, move money and so on. Everything branches on the same conditions.
  *
  * The real story is being written chapter by chapter from docs/STORY_RUSTPORT.md: Velma's little
- * black book, and everyone in Rustport who wants it. Chapter 1 is the real one; chapters 2 and 3
- * are still the ⚠ DEMO STORY written to exercise the whole system.
+ * black book, and everyone in Rustport who wants it. Chapters 1 and 2 are the real ones; chapter 3
+ * is still the ⚠ DEMO STORY written to exercise the whole system.
  *
  * The story follows the theme song, "Welcome to Rustport" (src/music/): each chapter is a part of
  * the song, opened by one of its lines (`epigraph`), and its images run through the writing —
@@ -46,6 +46,8 @@ export type Cond =
   | { hoursInChapter: number }
   /** The clock has reached this day (and hour). */
   | { day: number; hour?: number }
+  /** The hour is from the first up to (not including) the second, e.g. [17, 21] or [23, 4] — on a weekday only, if you like. */
+  | { time: [number, number]; weekday?: true }
   | { cash: number }
   | { served: number }
   | { venues: number }
@@ -169,12 +171,12 @@ export const CHAPTERS: Chapter[] = [
       { id: 'c1-velma', text: 'Answer Velma’s letter (Vmail)', done: { replied: 'prologue' } },
       { id: 'c1-client', text: 'Serve your first client', done: { goal: 'first-client' } },
       {
-        // Ruby brings it after your first night (config/story.ts ruby-book); you find the torn pages
-        // a day or two later (config/thoughts.ts torn-pages).
+        // Ruby brings it after your first night (config/story.ts ruby-book), or leaves it behind if
+        // she's gone by then (config/thoughts.ts book-left); you find the torn pages a day or two
+        // later (torn-pages).
         id: 'c1-book',
         text: 'Go through the book Velma left you',
         done: { flag: 'torn-pages' },
-        fail: { all: [{ not: { works: 'ruby' } }, { not: { received: 'ruby-book' } }] },
       },
       { id: 'c1-sorrel', text: 'Deal with Sorrel’s demand — pay by the deadline, or don’t', done: { any: [{ paid: 'sorrel-debt' }, { missed: 'sorrel-debt' }] } },
       {
@@ -191,11 +193,25 @@ export const CHAPTERS: Chapter[] = [
     id: 'ch2',
     title: 'Torn Nets',
     epigraph: 'Casting torn nets, who’ll take the bait?',
-    blurb: 'Rustport is starting to notice you. Everyone who makes money from Rustport is casting a net — a loan shark, a detective, a newspaper. Every net here is torn somewhere. Mind which one you swim into.',
+    blurb: 'Rustport is starting to notice you, and what Velma left you. A loan shark, a detective, a newspaper, a councilman: everyone’s casting a net for the same little black book. Every net here is torn somewhere. Mind which one you swim into.',
     objectives: [
       { id: 'c2-venue', text: 'Run two venues', done: { venues: 2 } },
       { id: 'c2-rep', text: 'Reach 40 reputation in Rustport', done: { rep: 40, city: 'rustport' } },
-      { id: 'c2-sorrel', text: 'Settle things with Sorrel for good', done: { flag: 'sorrel-resolved' } },
+      {
+        id: 'c2-sorrel',
+        text: 'Find out what Velma owed Sorrel',
+        done: { any: [{ replied: 'sorrel-principal' }, { replied: 'sorrel-final' }, { paid: 'sorrel-final' }, { missed: 'sorrel-final' }] },
+      },
+      // The last to fall: the Herald's front page, once the others are done and it's Day 16 (config/story.ts nina-front).
+      { id: 'c2-velma', text: 'Find out what Rustport is saying about Velma', done: { received: 'nina-front' } },
+      {
+        // Ruby has them (config/story.ts ruby-pages).
+        id: 'c2-pages',
+        text: 'Get back the pages torn from Velma’s book',
+        optional: true,
+        done: { flag: 'has-pages' },
+        fail: { all: [{ not: { works: 'ruby' } }, { not: { texted: 'ruby-gives' } }] },
+      },
       { id: 'c2-herald', text: 'Answer the Herald’s interview request', optional: true, done: { replied: 'herald-interview' } },
     ],
     next: [{ chapter: 'ch3' }],

@@ -202,6 +202,7 @@
   "The garage in {city} has room for {n} drivers.": "{city}的车库可容纳 {n} 位司机。",
   "The security you hired for {venue} earned its wages.": "你给{venue}请的保安，工资没白拿。",
   "There’s nothing to reply to.": "没有可回复的内容。",
+  "They asked for {name}": "对方指名要 {name}",
   "three hours": "三小时",
   "Transfer to {name}": "转账给{name}",
   "Transfer to {name} · {note}": "转账给{name} · {note}",

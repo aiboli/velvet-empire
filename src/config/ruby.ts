@@ -15,7 +15,11 @@ import type { StoryEffect } from './story';
  *
  * What she and you both know but never explain: that morning, weeks before Day 1, when you made a
  * client let go of her with one phone call and gave her your coat. Until the player has earned it,
- * it's only ever “that morning” or “last time”.
+ * it's only ever “that morning” or “last time”. She tells it twice: once you've turned down
+ * `that-client` for her (`that-morning`), and again, with the names in, once she has given you the
+ * torn pages (`danny`, then `danny-silvio`).
+ *
+ * What she doesn't know, and nobody may hint at before chapter 3: who gave the police Danny's name.
  */
 export const RUBY = {
   // i18n: How Ruby is saved in the phone: a cover name, as if she were the plumber (her real name must not show). R. is her initial.
@@ -24,9 +28,9 @@ export const RUBY = {
   unnamed: 'R.',
   emoji: '🔧',
   hue: 170,
-  /** She works nights: she texts from late morning until four (hours past midnight are fine). */
+  /** She works nights: she texts from late morning until five (hours past midnight are fine). */
   awakeFrom: 11,
-  awakeTo: 4,
+  awakeTo: 5,
   /** Hours she waits for an answer (beats can override). */
   replyHours: 6,
   /** Quiet minutes between conversations. */
@@ -36,6 +40,9 @@ export const RUBY = {
 };
 
 const trust = (amount: number): StoryEffect => ({ kind: 'trust', who: 'ruby', amount });
+
+/** The end of the first version of that morning: it was she who gave Velma your name. */
+const GAVE_YOUR_NAME = '(You made him disappear and nobody saw you do it. That’s why I gave V your name.)';
 
 export const RUBY_BEATS: HomeBeat[] = [
   // ============================================== Chapter 1 — Your Name on Steel
@@ -105,5 +112,150 @@ export const RUBY_BEATS: HomeBeat[] = [
       { label: 'I owe you one', text: 'Thank you. I owe you one.', answer: ['Two. It was nine in the morning.'], effects: [trust(2)] },
       { label: 'What did she want?', text: 'What did she want to know?', answer: ['What you look like.', 'I said tired.'] },
     ],
+  },
+
+  // ================================================== Chapter 2 — Torn Nets
+  {
+    // Velma's postcard (config/story.ts `ch2-velma`). What V was to her: another answer every time.
+    id: 'ruby-postcard',
+    when: { all: [{ chapter: 'ch2' }, { received: 'ch2-velma' }, { hoursInChapter: 28 }] },
+    texts: ['V sent me a postcard too.', '(Same beach. Same chair.)'],
+    replies: [
+      { label: 'What was V to you?', text: 'You never said what she was to you.', answer: ['My boss.', 'That’s you now. Go to work.'] },
+      { label: 'Do you miss her?', text: 'Do you miss her?', answer: ['I miss her coffee.', '(It was terrible coffee.)'], effects: [trust(1)] },
+    ],
+  },
+  {
+    // You sent her to the Herald's interview (config/story.ts `herald-interview`).
+    id: 'ruby-nina',
+    texts: ['Did your interview. (She liked my jacket.)', 'She asked me if V really retired. I said she sends postcards.'],
+    replies: [
+      { label: 'Thank you', text: 'Thank you for going.', answer: ['That’s another morning you owe me.'], effects: [trust(2)] },
+      { label: 'Did she believe you?', text: 'Did she believe you?', answer: ['No.', '(I wouldn’t either.)'] },
+    ],
+  },
+  {
+    // You sent her to dinner with the Sorrels (`sorrel-dinner`). She has met the youngest before.
+    id: 'ruby-sorrel',
+    onArrive: [{ kind: 'flag', flag: 'sorrel-dined' }],
+    texts: ['Had your dinner. It was fish.', 'They put the youngest one next to me.', '(We’ve met.)'],
+    replies: [
+      { label: 'Met how?', text: 'Met how?', answer: ['Eat your own fish, boss.'], effects: [trust(-2)] },
+      { label: 'I’m sorry', text: 'I’m sorry. I should have gone.', answer: ['Yes.'], effects: [trust(3)] },
+    ],
+  },
+  {
+    // A client asks for her by name (config/orders.ts). You can settle it here or in his own thread.
+    id: 'that-client',
+    texts: ['No.'],
+    replies: [
+      { label: 'Then it’s no', text: 'Then it’s no. I’ll tell him.', answer: ['Ok.', '(Thanks.)'], effects: [{ kind: 'declineOrder', order: 'that-client' }] },
+      { label: 'Who is he?', text: 'Who is he?', answer: ['Nobody you want to meet.', 'It’s still no.'] },
+      { label: 'It’s $5,000', text: 'It’s five thousand dollars, Ruby.', answer: ['I can count.'], effects: [trust(-4)] },
+    ],
+    noReply: { answer: ['It’s still no.'] },
+  },
+  {
+    // You booked her with him anyway.
+    id: 'that-client-yes',
+    texts: ['Nine o’clock. Fine.', '(I thought you of all people.)'],
+    replies: [
+      { label: 'I’m sorry', text: 'I’m sorry.', answer: ['No you’re not. You’re paid.'] },
+      { label: 'It’s one morning', text: 'It’s one morning.', answer: ['So was the last one.'], effects: [trust(-4)] },
+    ],
+  },
+  {
+    // The first version of that morning, in the small hours after you turned him down.
+    id: 'that-morning',
+    when: { all: [{ flag: 'refused-that-client' }, { time: [2, 5] }] },
+    onArrive: [{ kind: 'journal', text: 'Ruby told you about that morning at Rustport House, and why she gave Velma your name.' }],
+    texts: [
+      'You awake?',
+      'That was a lot of money.',
+      'That morning I’d had too much to drink. He had hold of my arm, he wasn’t letting go, and that whole lobby was looking at its shoes.',
+      'You picked up the house phone.',
+    ],
+    replies: [
+      { label: 'Anyone would have', text: 'Anyone would have.', answer: ['Nobody did.', GAVE_YOUR_NAME], effects: [trust(5)] },
+      { label: 'You didn’t know me', text: 'You didn’t even know who I was.', answer: ['There’s a card in your coat pocket.', GAVE_YOUR_NAME], effects: [trust(5)] },
+    ],
+    replyHours: 3,
+    noReply: { answer: ['You’re asleep. Good.', GAVE_YOUR_NAME], effects: [trust(2)] },
+  },
+  {
+    // The torn pages (config/story.ts `ruby-pages`): you asked too soon…
+    id: 'ruby-not-yet',
+    texts: ['Not yet.', '(Ask me again by not asking.)'],
+  },
+  {
+    // …or you gave her an order…
+    id: 'ruby-no',
+    texts: ['No.', 'She said whoever deserves the place.', '(That wasn’t it.)'],
+  },
+  {
+    // …and once she trusts you enough, they're yours.
+    id: 'ruby-gives',
+    when: { all: [{ replied: 'ruby-pages' }, { trust: 'ruby', atLeast: 75 }, { not: { replied: 'ruby-pages', choice: 3 } }, { not: { flag: 'has-pages' } }] },
+    onArrive: [{ kind: 'think', key: 'the-pages', delayHours: 2 }],
+    texts: ['4B. Behind the towels.', '(You’ve read everything else on that shelf.)'],
+    replies: [
+      { label: 'Why now?', text: 'Why now?', answer: ['She said whoever deserves the place.', '(I decided.)'] },
+      { label: 'Thank you', text: 'Thank you, Ruby.', answer: ['Read them sitting down.'], effects: [trust(3)] },
+    ],
+    noReply: { answer: ['Read them sitting down.'] },
+  },
+  {
+    // The second version (section 1a): whose arrest that first date is…
+    id: 'danny',
+    onArrive: [
+      { kind: 'flag', flag: 'knows-danny' },
+      { kind: 'journal', text: 'Ruby’s brother Danny is serving eight years for a theft at Pier Nine that he had no part in. Page 41 starts on the day he was arrested.' },
+    ],
+    texts: [
+      'So you read them. (So did I. The night she left.)',
+      'Look at the first date on page 41.',
+      'My brother’s name is Danny. That’s the day they came for him.',
+      'He worked nights at Pier Nine. Forty radios went out of the building and somebody put the watchman in the hospital.',
+      'It wasn’t Danny. Your detective knew it wasn’t. Then the first envelope came, and she stopped knowing it.',
+    ],
+    replies: [
+      { label: 'How long did he get?', text: 'How long did he get?', answer: ['Eight years.', 'Six of them are gone.'], effects: [trust(3)] },
+      { label: 'Why not tell me?', text: 'Why didn’t you tell me before?', answer: ['People help you differently when they know why.', '(I liked how you did it the first time.)'], effects: [trust(3)] },
+    ],
+    noReply: { answer: ['You don’t have to say anything.'] },
+  },
+  {
+    // …and who had hold of her arm. An hour later: it took her that long.
+    id: 'danny-silvio',
+    when: { all: [{ answered: 'danny' }, { not: { flag: 'took-that-client' } }] },
+    texts: [
+      'One more thing and then I’ll go to work.',
+      'That morning was six years to the day. That’s why I’d been drinking.',
+      'The man who had my arm was Silvio Sorrel. He was telling me about the idiot upriver who’s doing his time for him.',
+      '(He had no idea whose sister he was telling.)',
+      'And then the front desk told him his father was on the line.',
+    ],
+    replies: [
+      { label: 'I had no idea', text: 'I just wanted him to let go of you.', answer: ['I know.', '(That’s why it was you.)'], effects: [trust(3)] },
+      { label: 'What do we do now?', text: 'What do we do now?', answer: ['Work.', '(And keep those pages dry.)'], effects: [trust(2)] },
+    ],
+    noReply: { answer: ['Anyway. Work.'] },
+  },
+  {
+    // The same, if you booked her with him (config/orders.ts `that-client`): she never told you the first version.
+    id: 'danny-silvio-booked',
+    when: { all: [{ answered: 'danny' }, { flag: 'took-that-client' }] },
+    texts: [
+      'One more thing and then I’ll go to work.',
+      'The morning you gave me your coat was six years to the day. I’d been drinking.',
+      'The man who had hold of my arm was telling me about the idiot upriver who’s doing his time for him. Then you picked up the house phone.',
+      'His name is Silvio Sorrel.',
+      '(You’ve done business with him since. Room 512.)',
+    ],
+    replies: [
+      { label: 'I’m sorry', text: 'I’m sorry, Ruby. I didn’t know.', answer: ['No. You didn’t ask.', '(Now you know.)'], effects: [trust(2)] },
+      { label: 'Why did you go?', text: 'Why did you go?', answer: ['You’d booked it.'] },
+    ],
+    noReply: { answer: ['Anyway. Work.'] },
   },
 ];

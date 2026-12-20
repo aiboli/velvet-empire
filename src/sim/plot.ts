@@ -13,6 +13,7 @@ import { meet } from './relations';
 import { effectCity, endModifiers, grantPerk, reopenVenues } from './favors';
 import { addScene, startScene } from './scenes';
 import { spawnReferrals } from './inquiries';
+import { declineOrder } from './orders';
 import { familyCond, owedHome, sendHome } from './family';
 import type { Game } from './game';
 import { chatOfBeat, chatState } from './chats';
@@ -41,6 +42,11 @@ export function evalCond(game: Game, c: Cond): boolean {
   if ('chapter' in c) return !!p && !p.ending && p.chapter === c.chapter;
   if ('hoursInChapter' in c) return !!p && s.minute - p.chapterStart >= c.hoursInChapter * 60;
   if ('day' in c) return game.day > c.day || (game.day === c.day && game.hour >= (c.hour ?? 0));
+  if ('time' in c) {
+    const [from, to] = c.time;
+    if (c.weekday && (game.weekday === 'Sat' || game.weekday === 'Sun')) return false;
+    return from < to ? game.hour >= from && game.hour < to : game.hour >= from || game.hour < to;
+  }
   if ('cash' in c) return s.cash >= c.cash;
   if ('served' in c) return s.stats.served >= c.served;
   if ('venues' in c) return s.venues.length >= c.venues;
@@ -151,6 +157,14 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
       case 'trust':
         addTrust(game, e.who, e.amount);
         break;
+      case 'morale': {
+        const c = s.companions.find((x) => x.storyId === e.who);
+        if (c) game.addMorale(c, e.amount);
+        break;
+      }
+      case 'declineOrder':
+        declineOrder(game, e.order);
+        break;
       case 'journal':
         journal(game, kind, msg(e.text));
         break;
@@ -168,7 +182,7 @@ export function applyEffects(game: Game, effects: StoryEffect[], mail?: MailMess
       }
       case 'article': {
         const vars = { city: msg(CITIES[city].name) };
-        publishCustom(game, { category: e.category, headline: msg(e.headline, vars), deck: msg(e.deck, vars), body: msg(e.body, vars), cityId: city });
+        publishCustom(game, { category: e.category, headline: msg(e.headline, vars), deck: msg(e.deck, vars), body: msg(e.body, vars), cityId: city, front: e.front, author: e.by, art: e.art });
         break;
       }
       case 'cancelPayment':
@@ -236,6 +250,20 @@ export function ensurePlot(game: Game) {
     if (coffee?.replies?.length === 3 && (coffee.replies[1].t ?? 1) === 1) coffee.replies.forEach((r, i) => (r.t = [0, 3, 4][i]));
     const flags = (s.flags ??= []);
     if (flags.includes('met-calloway') && !['seen-calloway', 'sent-ruby-calloway', 'phoned-calloway'].some((x) => flags.includes(x))) flags.push('seen-calloway');
+    // Chapter 2 as it was before the real one: the interview had two answers (yes, in person, and no
+    // comment), with “Send Ruby” and “Only by phone” between them now…
+    const interview = mailByKey(s, 'herald-interview');
+    if (interview?.replies?.length === 2 && (interview.replies[1].t ?? 1) === 1) interview.replies.forEach((r, i) => (r.t = [0, 3][i]));
+    if (interview?.replied === 0 && !flags.includes('gave-interview')) flags.push('gave-interview', 'seen-nina');
+    // …and Sorrel's proposition and Purdy's campaign fund have become other letters: these two need no answer.
+    for (const key of ['sorrel-offer', 'purdy-offer']) {
+      const m = mailByKey(s, key);
+      if (!m) continue;
+      if (m.payment?.status === 'open') m.payment.status = 'cancelled';
+      if (m.replies && m.replied === undefined) m.replies = undefined;
+      m.expires = undefined;
+      m.labels = m.labels.filter((l) => l !== 'Decision' || m.replies);
+    }
     tickMusic(game, true);
     return;
   }

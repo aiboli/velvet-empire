@@ -7,7 +7,7 @@ import type { Tie } from '../../config/relationships';
 import { t, tx } from '../../i18n';
 import type { Game } from '../../sim/game';
 import { WIFE_CONTACT, bondOf, isMet, knownTies, metPeople, person, trustOf, type Person } from '../../sim/relations';
-import { activePerks, debtTo, effectCity, favorStatus, favorsOf, favorsReady, openDebts, rivalsOf, warnedRaids } from '../../sim/favors';
+import { activePerks, debtTo, effectCity, favorStatus, favorTrust, favorsOf, favorsReady, openDebts, rivalsOf, warnedRaids } from '../../sim/favors';
 import { chatState } from '../../sim/chats';
 import type { ChatId, FavorState } from '../../sim/types';
 import { dayOf, fmtMoney, fmtTime } from '../../util/format';
@@ -426,10 +426,11 @@ const charName = (id: string) => {
   return p ? personName(p) : id;
 };
 
-/** What asking costs, as small chips. */
-function costChips(f: Favor): string {
+/** What asking costs right now, as small chips. */
+function costChips(game: Game, f: Favor): string {
   const chips: string[] = [];
-  if (f.trust) chips.push(`<span class="rel-cost trust">${esc(t('Trust −{n}', { n: f.trust }))}</span>`);
+  const trust = favorTrust(game, f);
+  if (trust) chips.push(`<span class="rel-cost trust">${esc(t('Trust −{n}', { n: trust }))}</span>`);
   if (f.cash) chips.push(`<span class="rel-cost cash">${esc(fmtMoney(f.cash))}</span>`);
   if (f.owe || f.reply.payment) chips.push(`<span class="rel-cost iou" title="${esc(t('You’ll owe them: they’ll ask for something back'))}">${t('IOU')}</span>`);
   if (!chips.length) chips.push(`<span class="rel-cost free">${t('Free')}</span>`);
@@ -496,7 +497,7 @@ function favorsPanel(game: Game, ui: UIState, p: Person): string {
         foot = `<span class="rel-fav-why">${st.state === 'locked' ? I.lock : I.clock}<span>${esc(why)}</span></span>`;
       }
       return `<div class="rel-fav s-${st.state}">
-        <div class="rel-fav-h"><b>${esc(t(f.title))}</b><span>${costChips(f)}</span></div>
+        <div class="rel-fav-h"><b>${esc(t(f.title))}</b><span>${costChips(game, f)}</span></div>
         <p>${esc(t(f.desc, { city: cityName(effectCity(game, 'here')) }))}</p>
         ${rivals ? `<ul class="rel-rivals">${rivals}</ul>` : ''}
         <div class="rel-fav-f">${foot}</div>

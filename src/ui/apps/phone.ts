@@ -6,7 +6,7 @@ import { t, tx } from '../../i18n';
 import { CHAT_IDS, chatState } from '../../sim/chats';
 import { chatsUnread, homeUnread } from '../../sim/home';
 import { autoAssignCompanion, canCheck } from '../../sim/inquiries';
-import { effectiveClass, planBooking, rideCost } from '../../sim/schedule';
+import { effectiveClass, planInquiry, rideCost } from '../../sim/schedule';
 import type { Game } from '../../sim/game';
 import type { ChatId, HomeAsk, HomeText, Inquiry } from '../../sim/types';
 import { dayOf, fmtDuration, fmtMoney, fmtTime, hashHue, initials, pct } from '../../util/format';
@@ -173,6 +173,8 @@ function senderCard(i: Inquiry): string {
   if (i.accountAgeDays < 0) {
     return `<div class="th-card">${I.door}<div><b>${t('Walk-in')}</b><span>${t('No online profile to look up — your doorman relayed this.')}</span></div></div>`;
   }
+  // A story order (config/orders.ts): no profile, no references, nothing to check.
+  if (i.story) return `<div class="th-card unknown"><p>${t('This sender is not in your contacts.')}</p></div>`;
   return `<div class="th-card unknown">
     <p>${t('This sender is not in your contacts.')}</p>
     <ul>
@@ -191,6 +193,7 @@ function requestCard(game: Game, i: Inquiry): string {
       <div><span>${t('When')}</span><b>${esc(whenLong(i.requestedStart, game.minute))}</b></div>
       <div><span>${t('Length')}</span><b>${esc(durLabel(i.durationH))}</b></div>
       <div><span>${t('Offer')}</span><b>${fmtMoney(i.budget)}</b></div>
+      ${i.place ? `<div class="where"><span>${t('Where')}</span><b>${esc(i.place)}</b></div>` : ''}
     </div>
     <div class="th-req-f">${esc(t('{city} · via {platform}', { city: cityName(i.cityId), platform: platformName(i.platformId) }))}</div>
   </div>`;
@@ -246,7 +249,7 @@ function compose(game: Game, i: Inquiry): string {
   const busy = !!i.pendingAction;
   const dep = Math.round(i.budget * BALANCE.depositShare);
   const chips: string[] = [];
-  if (i.verify === 'none' && i.pendingAction !== 'verify') {
+  if (!i.story && i.verify === 'none' && i.pendingAction !== 'verify') {
     const ok = !busy && canCheck(game, i, BALANCE.verifyMinutes);
     const why = busy
       ? t('Wait for their reply first')
@@ -257,7 +260,7 @@ function compose(game: Game, i: Inquiry): string {
       `<button class="qr"${act('verify', { id: i.id })}${ok ? '' : ' disabled'} title="${esc(why)}">${I.idcard}<span>${t('ID check')}</span><small>${esc(t('{m}m', { m: BALANCE.verifyMinutes }))}</small></button>`,
     );
   }
-  if (i.deposit === 'none' && i.pendingAction !== 'deposit') {
+  if (!i.story && i.deposit === 'none' && i.pendingAction !== 'deposit') {
     const ok = !busy && canCheck(game, i, BALANCE.depositMinutes);
     const why = busy
       ? t('Wait for their reply first')
@@ -381,7 +384,7 @@ function assignSheet(game: Game, i: Inquiry): string {
   const comps = game.companionsIn(i.cityId).sort((a, b) => (a.id === best ? -1 : b.id === best ? 1 : 0));
   for (const c of comps) {
     // Where this booking would really happen: their own venue, or a driver's ride to a free room elsewhere.
-    const planned = planBooking(game, c, i.requestedStart, end, i.tier);
+    const planned = planInquiry(game, c, i);
     const home = game.venue(c.venueId);
     const blocked = !planned.ok;
     const notes: string[] = [];
@@ -394,7 +397,7 @@ function assignSheet(game: Game, i: Inquiry): string {
         notes.push(`<span class="as-ride">${I.car}${esc(t('{driver} drives them to {venue} · {m} min each way', { driver: driver?.name ?? '', venue: venue.name, m: ride.minutes }))}</span>`);
       }
       if (c.energy < BALANCE.exhaustedEnergy) notes.push(`<span class="as-warn">${t('Exhausted — the client will notice')}</span>`);
-      else if (effectiveClass(venue) < i.tier) notes.push(`<span class="as-warn">${esc(t('A {tier} client may find {venue} too modest', { tier: t(TIERS[i.tier].name).toLowerCase(), venue: venue.name }))}</span>`);
+      else if (!i.place && effectiveClass(venue) < i.tier) notes.push(`<span class="as-warn">${esc(t('A {tier} client may find {venue} too modest', { tier: t(TIERS[i.tier].name).toLowerCase(), venue: venue.name }))}</span>`);
     }
     const house = Math.round(i.budget * (1 - c.cut)) - fuel;
     const houseTitle = fuel ? t('What the house keeps, after {fuel} of fuel', { fuel: fmtMoney(fuel) }) : t('What the house keeps');

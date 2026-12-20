@@ -145,7 +145,7 @@ export function renderNews({ game, ui }: Ctx): string {
   );
   const sel = ui.newsSel !== null ? all.find((a) => a.id === ui.newsSel) : undefined;
   const unread = all.filter((a) => !a.read).length;
-  const breaking = all.find((a) => a.impact.length && s.minute - a.minute < 6 * 60);
+  const breaking = all.find((a) => (a.impact.length || a.front) && s.minute - a.minute < 6 * 60);
   const city = cityName(s.currentCityId);
   const day = game.hour >= 6 && game.hour < 19;
   const temp = 12 + (hashHue(`${s.currentCityId}${game.day}`) % 14);
@@ -175,7 +175,7 @@ export function renderNews({ game, ui }: Ctx): string {
 function front(game: Game, _ui: UIState, list: NewsArticle[]): string {
   if (!list.length) return `<div class="nh-empty"><b>${t('No stories in this section yet.')}</b><span>${t('Check back later — the presses run all day.')}</span></div>`;
   const now = game.minute;
-  const lead = list.find((a) => a.impact.length) ?? list[0];
+  const lead = list.find((a) => a.front && now - a.minute < 1440) ?? list.find((a) => a.impact.length) ?? list[0];
   const rest = list.filter((a) => a !== lead);
   const top = rest.slice(0, 4);
   const more = rest.slice(4);

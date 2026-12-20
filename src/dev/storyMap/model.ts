@@ -2,7 +2,8 @@
  * Story map model: reads every scripted storyline from config and works out what triggers what.
  *
  * Nodes are the things that happen (chapters, endings, story emails, the beats of your wife's chat and Ruby's,
- * your thoughts, soundtrack unlocks, favors people do for you). Edges say why one leads to another:
+ * your thoughts, soundtrack unlocks, favors people do for you, booking requests the story sends).
+ * Edges say why one leads to another:
  *   next       a chapter moves on to the next chapter or an ending
  *   sends      an effect sends an email, starts a chat beat or plays a thought (a reply, a payment…)
  *   requires   a trigger condition reads something another node sets (a flag, a variable, a reply…)
@@ -22,6 +23,7 @@ import { CALLS, type Call } from '../../config/calls';
 import { CROSSROADS, FATE_RULES } from '../../config/endings';
 import { CONTACTS, TIES } from '../../config/relationships';
 import { FAVORS, FAVOR_MAILS, FAVOR_RULES, type Favor } from '../../config/favors';
+import { ORDERS, ORDER_BY_ID, type StoryOrder } from '../../config/orders';
 import { CITIES, START_CITY } from '../../config/cities';
 import { chatOfBeat } from '../../sim/chats';
 import { GOALS } from '../../sim/events';
@@ -31,7 +33,7 @@ export type Lane = 'main' | 'side' | 'home' | 'thoughts' | 'calls' | 'favors' | 
 
 export const LANES: { id: Lane; name: string; hint: string }[] = [
   { id: 'main', name: 'Main story', hint: 'Chapters, endings and story emails' },
-  { id: 'side', name: 'Side plots', hint: 'Story emails labelled “Side plot”' },
+  { id: 'side', name: 'Side plots', hint: 'Story emails labelled “Side plot”, and story orders (booking requests in Messages)' },
   { id: 'home', name: 'Texts · wife, Ruby', hint: 'Beats of the two pinned chats: your wife’s and Ruby’s' },
   { id: 'thoughts', name: 'Thoughts', hint: 'What you think to yourself, shown as subtitles' },
   { id: 'calls', name: 'Calls', hint: 'Phone calls: their lines as subtitles, then a timed answer' },
@@ -40,7 +42,7 @@ export const LANES: { id: Lane; name: string; hint: string }[] = [
   { id: 'system', name: 'System mail', hint: 'Other scripted emails (bank…)' },
 ];
 
-export type NodeKind = 'chapter' | 'ending' | 'mail' | 'beat' | 'thought' | 'call' | 'track' | 'favor';
+export type NodeKind = 'chapter' | 'ending' | 'mail' | 'beat' | 'thought' | 'call' | 'track' | 'favor' | 'order';
 
 export interface StoryNode {
   id: string;
@@ -56,7 +58,7 @@ export interface StoryNode {
   chips: string[];
   /** Config file it's defined in. */
   file: string;
-  src: StoryMail | HomeBeat | Chapter | Ending | Thought | Call | Track | Favor;
+  src: StoryMail | HomeBeat | Chapter | Ending | Thought | Call | Track | Favor | StoryOrder;
   /** Lower-cased text for search. */
   hay: string;
 }
@@ -126,6 +128,7 @@ export function describeLeaf(c: Cond): string {
   if ('ended' in c) return 'the story has ended';
   if ('chapter' in c) return `during ${chapterName(c.chapter)}`;
   if ('hoursInChapter' in c) return `≥ ${c.hoursInChapter} h into the chapter`;
+  if ('time' in c) return `${clock(c.time[0])}–${clock(c.time[1])}${c.weekday ? ' on a weekday' : ''}`;
   if ('day' in c) return `Day ${c.day} · ${clock(c.hour)} or later`;
   if ('cash' in c) return `cash ≥ ${fmtMoney(c.cash)}`;
   if ('served' in c) return `≥ ${c.served} clients served`;
@@ -176,7 +179,7 @@ export function leaves(c: Cond, out: Cond[] = []): Cond[] {
 
 /** Conditions on the world rather than on another node. */
 const isStateLeaf = (c: Cond) =>
-  ['day', 'cash', 'served', 'venues', 'unlocked', 'rep', 'heat', 'trust', 'goal', 'busts', 'hired', 'hoursInChapter', 'met', 'family'].some((k) => k in c);
+  ['day', 'time', 'cash', 'served', 'venues', 'unlocked', 'rep', 'heat', 'trust', 'goal', 'busts', 'hired', 'hoursInChapter', 'met', 'family'].some((k) => k in c);
 
 export function describeEffect(e: StoryEffect): string {
   switch (e.kind) {
@@ -192,6 +195,10 @@ export function describeEffect(e: StoryEffect): string {
       return `🚩 set flag ${e.flag}`;
     case 'trust':
       return `🤝 trust ${who(e.who)} ${e.amount >= 0 ? '+' : ''}${e.amount}`;
+    case 'morale':
+      return `💛 morale of ${who(e.who)} ${e.amount >= 0 ? '+' : ''}${e.amount}`;
+    case 'declineOrder':
+      return `🛎️ turn down order “${e.order}”, if it’s still open`;
     case 'journal':
       return `📓 Casebook: “${short(e.text, 70)}”`;
     case 'email':
@@ -199,7 +206,7 @@ export function describeEffect(e: StoryEffect): string {
     case 'vandalism':
       return `🪟 smash a venue’s windows (cleanliness −${e.condition})`;
     case 'article':
-      return `📰 Herald article: “${short(e.headline, 60)}”`;
+      return `📰 Herald ${e.front ? 'front page' : 'article'}: “${short(e.headline, 60)}”`;
     case 'cancelPayment':
       return '✖ withdraw this email’s payment request';
     case 'var':
@@ -307,6 +314,12 @@ export function buildGraph(): StoryGraph {
       `${f.desc} ${body}`,
     );
   }
+  for (const o of ORDERS) {
+    add(
+      { id: `order:${o.id}`, kind: 'order', key: o.id, lane: 'side', title: `${o.handle} asks for ${who(o.wants)}`, sub: `Order · ${fmtMoney(o.budget)} · ${o.place}`, when: o.when, file: 'config/orders.ts', src: o },
+      o.text,
+    );
+  }
   for (const tr of TRACKS) {
     add({ id: `track:${tr.id}`, kind: 'track', key: tr.id, lane: 'music', title: tr.title, sub: tr.unlock ? `Song · ${tr.hint ?? 'unlockable'}` : 'Song · from the start', when: tr.unlock, file: 'config/music.ts', src: tr });
   }
@@ -340,6 +353,10 @@ export function buildGraph(): StoryGraph {
       else if (e.kind === 'trust') {
         if (!CHARACTERS.some((c) => c.id === e.who)) issues.push({ level: 'error', text: `${node} (${ctx}) changes trust of “${e.who}”, who isn’t a character.`, node });
         use('trust', e.who).setters.push({ node, ctx, detail: `${e.amount >= 0 ? '+' : ''}${e.amount}` });
+      } else if (e.kind === 'morale') {
+        if (!CHARACTERS.some((c) => c.id === e.who)) issues.push({ level: 'error', text: `${node} (${ctx}) changes morale of “${e.who}”, who isn’t a character.`, node });
+      } else if (e.kind === 'declineOrder') {
+        if (!ORDER_BY_ID.has(e.order)) issues.push({ level: 'error', text: `${node} (${ctx}) turns down order “${e.order}”, which doesn’t exist.`, node });
       }
     }
   };
@@ -367,6 +384,15 @@ export function buildGraph(): StoryGraph {
     effects(id, 'said nothing', c.silence?.effects);
     effects(id, 'declined or missed', c.missed?.effects);
     if (c.from !== 'wife' && !CONTACT_IDS.has(c.from)) issues.push({ level: 'error', text: `Call “${c.id}” is from “${c.from}”, who isn’t a character or contact.`, node: id });
+  }
+  for (const o of ORDERS) {
+    const id = `order:${o.id}`;
+    effects(id, 'arrives', o.onArrive);
+    effects(id, 'accepted', o.onAccept);
+    effects(id, 'declined', o.onDecline);
+    effects(id, 'never answered', o.onExpire);
+    if (!CHARACTERS.some((c) => c.id === o.wants)) issues.push({ level: 'error', text: `Order “${o.id}” asks for “${o.wants}”, who isn’t a character.`, node: id });
+    if (o.beat && !BEAT_BY_ID.has(o.beat)) issues.push({ level: 'error', text: `Order “${o.id}” settles chat beat “${o.beat}”, which doesn’t exist.`, node: id });
   }
   const FAVOR_MAIL_BY_KEY = new Map(FAVOR_MAILS.map((m) => [m.key, m]));
   const calledIn = new Set<string>([FAVOR_RULES.raidWarning]);
@@ -475,7 +501,11 @@ export function buildGraph(): StoryGraph {
     reads([`call:${c.id}`], 'trigger', c.when);
     c.choices.forEach((ch, i) => reads([`call:${c.id}`], `answer #${i} offered if`, ch.if, 'offers'));
   }
-  for (const f of FAVORS) reads([`favor:${f.id}`], 'offered while', f.when, 'offers');
+  for (const o of ORDERS) reads([`order:${o.id}`], 'trigger', o.when);
+  for (const f of FAVORS) {
+    reads([`favor:${f.id}`], 'offered while', f.when, 'offers');
+    reads([`favor:${f.id}`], 'cheaper once', f.cheaper?.if, 'offers');
+  }
   for (const tr of TRACKS) reads([`track:${tr.id}`], 'trigger', tr.unlock);
   for (const ch of CHAPTERS) {
     const next = ch.next.flatMap((r) => (r.crossroads ? CROSSROADS.flatMap((x) => x.endings.map((e) => `ending:${e.ending}`)) : [r.chapter ? `chapter:${r.chapter}` : `ending:${r.ending}`]));

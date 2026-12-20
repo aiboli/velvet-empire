@@ -17,6 +17,7 @@ import { THOUGHTS } from '../src/config/thoughts';
 import { CALLS } from '../src/config/calls';
 import { CONTACTS, TIES } from '../src/config/relationships';
 import { FAVORS, FAVOR_MAILS, PERKS } from '../src/config/favors';
+import { ORDERS } from '../src/config/orders';
 import { TRACKS } from '../src/config/music';
 import { BILLS } from '../src/config/bills';
 import { SCENES } from '../src/config/scenes';
@@ -195,6 +196,16 @@ export function collectData(add: Add) {
     for (const [i, b] of (c.bonds ?? []).entries()) add(b.label, 'story', `${ref}.bonds[${i}]`, 'What this person is to you right now, a few words on a small label (“Creditor”, “Business partner”).');
   }
   for (const x of TIES) add(x.label, 'story', `config/relationships.ts ties.${x.id}`, 'Short label on an arrow between two people on the relationships map, read “person A → label → person B”. A few words.');
+
+  // ---- Story orders (config/orders.ts): booking requests the story sends
+  for (const o of ORDERS) {
+    const ref = `config/orders.ts ${o.id}`;
+    add(o.text, 'story', `${ref}.text`, `A client’s text message asking for ${CHARACTERS.find((c) => c.id === o.wants)?.name ?? o.wants} by name. Placeholders: {time} {dur} {budget}. Names of people and hotels stay as they are.`);
+    effects(add, o.onArrive, `${ref}.onArrive`);
+    effects(add, o.onAccept, `${ref}.onAccept`);
+    effects(add, o.onDecline, `${ref}.onDecline`);
+    effects(add, o.onExpire, `${ref}.onExpire`);
+  }
 
   // ---- Favors (config/favors.ts): what people on the relationships map do for you.
   for (const f of FAVORS) {

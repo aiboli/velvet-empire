@@ -8,6 +8,7 @@ import * as TXT from '../config/text';
 import { fmtMoney, fmtTime, hashHue, round10 } from '../util/format';
 import { clientRef } from './bookings';
 import { effectiveClass, planBooking } from './schedule';
+import { orderAnswered } from './orders';
 import { tipOff } from './favors';
 import type { Rng } from './rng';
 import type { Game } from './game';
@@ -59,7 +60,8 @@ export function tickInquiries(game: Game) {
       if (s.minute >= inq.pendingUntil) resolvePending(game, inq);
     } else if (s.minute >= inq.expiresAt) {
       removeInquiry(game, inq.id);
-      s.night.missed++;
+      if (inq.story) orderAnswered(game, inq, 'expire');
+      else s.night.missed++;
       game.changed();
     }
   }
@@ -170,7 +172,7 @@ function makeHandle(rng: Rng, t: ClientType, cityName: string): string {
   }
 }
 
-function durText(h: number): Msg {
+export function durText(h: number): Msg {
   // Long bookings can start during the day, so describe their length literally.
   if (h === 1) return msg('an hour');
   if (h === 2) return msg('two hours');
@@ -179,7 +181,7 @@ function durText(h: number): Msg {
 }
 
 /** The English text of a template filled with its params (kept for older saves and for logs). */
-const fill = (tpl: string, vars: Params) => enText(msg(tpl, vars));
+export const fill = (tpl: string, vars: Params) => enText(msg(tpl, vars));
 
 const OWN_POOL: Record<ClientType, string[]> = {
   real: TXT.MSG_REAL,
@@ -321,6 +323,8 @@ export function spawnInquiry(game: Game, cityId: string, platformId: string, ref
  * tip-off (a favor) overrules them for undercover officers — that read is never wrong.
  */
 export function computeHint(game: Game, inq: Inquiry) {
+  // Story orders are for you to judge (config/orders.ts).
+  if (inq.story) return;
   const r = game.bestStaff(inq.cityId, 'receptionist');
   if (!r) {
     inq.hint = null;
@@ -351,7 +355,7 @@ export function refreshHints(game: Game, cityId: string) {
 }
 
 export function canCheck(game: Game, inq: Inquiry, minutes: number): boolean {
-  return inq.pendingUntil === 0 && game.state.minute + minutes <= inq.requestedStart - 10;
+  return !inq.story && inq.pendingUntil === 0 && game.state.minute + minutes <= inq.requestedStart - 10;
 }
 
 export function startCheck(game: Game, inq: Inquiry, action: 'verify' | 'deposit'): string | undefined {
@@ -431,8 +435,10 @@ function autoDecide(game: Game, inq: Inquiry) {
 /**
  * Picks the best available companion for an inquiry, or null if nobody can take it. Each
  * candidate is scored at the venue the booking would really use (their own, or a driver's ride).
+ * Never for a story order: whether she goes is your decision.
  */
 export function autoAssignCompanion(game: Game, inq: Inquiry): number | null {
+  if (inq.story) return null;
   const end = inq.requestedStart + inq.durationH * 60;
   let bestId: number | null = null;
   let bestScore = -Infinity;

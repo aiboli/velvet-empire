@@ -26,7 +26,7 @@ import type { Cond } from './plot';
  * Text is English source, collected for translation by tools/i18n-data.ts. Roles and blurbs of
  * people who aren't story characters can use {company}.
  *
- * ⚠ DEMO CONTENT — written for the demo story. Grow it with the real one.
+ * The Countess's lines are still ⚠ demo, like her chapter.
  */
 
 export interface Bond {
@@ -85,7 +85,7 @@ export const CONTACTS: Contact[] = [
       { label: 'At war', when: { flag: 'sorrel-war' } },
       { label: 'You turned him in', when: { flag: 'sorrel-arrested' } },
       { label: 'Business partner', when: { flag: 'sorrel-partner' } },
-      { label: 'Settled up', when: { flag: 'sorrel-resolved' } },
+      { label: 'Wants Velma’s book', when: { any: [{ received: 'sorrel-principal' }, { received: 'sorrel-final' }] } },
       { label: 'Debt paid', when: { flag: 'sorrel-paid' } },
       { label: 'Creditor' },
     ],
@@ -94,6 +94,7 @@ export const CONTACTS: Contact[] = [
     id: 'calloway',
     angle: 126,
     bonds: [
+      { label: 'On Sorrel’s payroll', when: { flag: 'has-pages' } },
       { label: 'Your contact on the force', when: { flag: 'informant' } },
       { label: 'An understanding', when: { flag: 'met-calloway' } },
       { label: 'Sent to your lawyers', when: { flag: 'lawyered-calloway' } },
@@ -127,7 +128,8 @@ export const CONTACTS: Contact[] = [
     angle: 248,
     bonds: [
       { label: 'You exposed him', when: { flag: 'exposed-purdy' } },
-      { label: 'You fund his campaign', when: { flag: 'paid-purdy' } },
+      { label: 'Afraid of you', when: { flag: 'kept-purdy-page' } },
+      { label: 'Bought his page back', when: { flag: 'sold-purdy-page' } },
     ],
   },
   {
@@ -135,7 +137,7 @@ export const CONTACTS: Contact[] = [
     angle: 286,
     bonds: [
       { label: 'You’re her source', when: { any: [{ flag: 'sided-nina' }, { flag: 'exposed-purdy' }] } },
-      { label: 'Gave her an interview', when: { replied: 'herald-interview', choice: 0 } },
+      { label: 'Gave her an interview', when: { flag: 'gave-interview' } },
     ],
   },
   {
@@ -160,8 +162,12 @@ export const TIES: Tie[] = [
     to: 'sorrel',
     label: 'Building a case against',
     tone: 'hostile',
-    when: { any: [{ received: 'calloway-ask' }, { flag: 'sorrel-arrested' }] },
+    // …until pages 41 to 48 tell you otherwise.
+    when: { all: [{ any: [{ received: 'calloway-ask' }, { flag: 'sorrel-arrested' }] }, { not: { flag: 'has-pages' } }] },
   },
+  { id: 'sorrel-calloway', from: 'sorrel', to: 'calloway', label: 'Pays every month', tone: 'friendly', when: { flag: 'has-pages' } },
+  { id: 'sorrel-ruby', from: 'sorrel', to: 'ruby', label: 'Let her brother take the blame', tone: 'hostile', when: { flag: 'knows-danny' } },
+  { id: 'nina-velma', from: 'nina', to: 'velma', label: 'Looking for', tone: 'neutral', when: { received: 'nina-velma' } },
   { id: 'velma-countess', from: 'velma', to: 'countess', label: 'Warned you about', tone: 'neutral', when: { received: 'ch3-velma' } },
   { id: 'nina-countess', from: 'nina', to: 'countess', label: 'Investigating', tone: 'hostile', when: { received: 'nina-countess' } },
   { id: 'nina-purdy', from: 'nina', to: 'purdy', label: 'Exposed', tone: 'hostile', when: { flag: 'exposed-purdy' } },

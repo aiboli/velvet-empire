@@ -29,7 +29,7 @@
 | S2 | Noir 结局 | ✔ 已完成：Whistleblower、Countess's Favourite、Lone Wolf、Walk Away（开始菜单 › 电源，随时可走）、Busted（四次突击 + 热度 90）、The Harbor（Sorrel 的码头电话）、Fall Guy（和不信任你的警探做交易）；破产也进图鉴 | — |
 | S3 | “人生路线”层 | ✔ 已完成：Crossroads（只给挣到的出口，两次点击确认，第二天黄昏上演，玩法决定具体结局）+ 双面人生（Clean Hands / The Second Phone / Partners / Served）、帝国（King of the City / Crown and Cuffs）、线人（New Name）、传承（Going Legit / Passing the Keys）。共 17 个结局 | — |
 | S4 | 字幕式电话 | ✔ 已完成：来电（接听 / 拒接，响 14 秒算未接）→ 说话人字幕 → 10 秒内选 2–3 个回答（键 1–3，沉默也算回答）；通话时时间暂停；5 个演示电话 | — |
-| S5 ⭐ | 正式主线：Rustport | 方向已定（2026-12-14）：Velma 的小黑本当主线脊柱，Rustport 三章 + Crossroads 自成完整故事，Lumen/Countess 暂时拿出主线。大纲见 [STORY_RUSTPORT.md](STORY_RUSTPORT.md) | L |
+| S5 ⭐ | 正式主线：Rustport | 方向已定（2026-12-14）：Velma 的小黑本当主线脊柱，Rustport 三章 + Crossroads 自成完整故事，Lumen/Countess 暂时拿出主线。第一、二章已写进游戏（2026-12-20），下一步是第三章 + Crossroads + 结局改写。大纲见 [STORY_RUSTPORT.md](STORY_RUSTPORT.md) | L |
 
 ### 结局清单（构想约 16 个）
 
@@ -157,5 +157,5 @@
 
 1. ~~S1 → S2 → S4 → S3~~ ✔ 已完成（2026-12-04）
 2. H1 + H2 双面人生（现在结局里已有妻子线，H1/H2 会让怀疑值更有戏）
-3. 把演示剧情换成正式剧情：结局、电话和出口条件都是数据，正式剧情直接替换（S5，从 Rustport 第一章开始）
+3. 把演示剧情换成正式剧情：结局、电话和出口条件都是数据，正式剧情直接替换（S5，第一、二章 ✔，下一步第三章）
 4. T1 竞争对手，或 T2 内鬼

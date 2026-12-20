@@ -28,7 +28,7 @@ import type { StoryEffect } from './story';
  * The story follows the theme song, “Welcome to Rustport” (see config/plot.ts): thoughts carry its
  * images — the name on the sign, the cranes, the tide, torn nets, the fog, death knocking twice.
  *
- * ⚠ DEMO CONTENT — a few thoughts that exercise the system. Write the real ones here.
+ * Chapter 3's thoughts (Lumen, Nina and the Countess) are still ⚠ demo.
  */
 
 export interface Thought {
@@ -40,6 +40,9 @@ export interface Thought {
   /** Applied when it starts playing (e.g. a Casebook `journal` line, a flag). */
   onPlay?: StoryEffect[];
 }
+
+/** Ruby has told you who had hold of her arm (config/ruby.ts). */
+const TOLD_SILVIO: Cond = { any: [{ answered: 'danny-silvio' }, { answered: 'danny-silvio-booked' }] };
 
 export const THOUGHTS: Thought[] = [
   // ----------------------------------------------------------- the opening (Day 1, 15:00)
@@ -174,6 +177,20 @@ export const THOUGHTS: Thought[] = [
     ],
   },
   {
+    // Ruby left before she could hand it over: she left it behind. The story needs the book.
+    id: 'book-left',
+    when: { all: [{ not: { works: 'ruby' } }, { not: { received: 'ruby-book' } }, { not: { flag: 'book-read' } }, { day: 2, hour: 10 }] },
+    lines: [
+      'Ruby left something behind the towels in 4B, with a note on it: “From V.”',
+      'A little black book. Twenty years of Rustport in Velma’s handwriting.',
+      'Names, dates, amounts. Half the harbour is in here, and some of the other half.',
+    ],
+    onPlay: [
+      { kind: 'flag', flag: 'book-read' },
+      { kind: 'journal', text: 'You went through Velma’s little black book: twenty years of Rustport, in her handwriting.' },
+    ],
+  },
+  {
     // You went to have coffee with Calloway yourself (config/story.ts `calloway`): nine o'clock, Ferry Street.
     id: 'seen-calloway',
     when: { all: [{ flag: 'seen-calloway' }, { day: 4, hour: 9 }, { not: { day: 6 } }] },
@@ -226,6 +243,174 @@ export const THOUGHTS: Thought[] = [
     id: 'chapter-2',
     when: { chapter: 'ch2' },
     lines: ['{city} has started to notice me.', 'Everybody here casts a net. Every net here is torn somewhere.'],
+  },
+  {
+    // Velma's postcard (config/story.ts `ch2-velma`): she never left.
+    id: 'postcard',
+    lines: ['The postcard’s stamped Ferry Point sorting office.', 'That’s a long way from any beach.'],
+  },
+  {
+    // Sorrel's letter about the principal (`sorrel-principal`, or `sorrel-final`).
+    id: 'forty-thousand',
+    lines: ['Forty thousand dollars. Velma never mentioned it.', 'And he’d swap all of it for one little black book. So that’s what it’s worth, at least.'],
+    onPlay: [{ kind: 'journal', text: 'Velma borrowed $40,000 from Sorrel, with the business as security. He’d take her book instead.' }],
+  },
+  {
+    // You went to dinner yourself (`sorrel-dinner`). The youngest has only ever heard your voice.
+    id: 'sorrel-dinner',
+    lines: [
+      'Sorrel carves the fish himself, and asks if I have a family. I said no.',
+      'His youngest never looked at my face. He listened to me, like a man trying to place a song.',
+    ],
+    onPlay: [{ kind: 'flag', flag: 'sorrel-dined' }],
+  },
+  {
+    // The order that asks for Ruby by name (config/orders.ts `that-client`).
+    id: 'that-client',
+    lines: ['He wants Ruby by name, at the one place she won’t go before noon.', 'I sent it on to her. She answered before I’d put the phone down.'],
+  },
+  {
+    id: 'd-upriver',
+    when: { all: [{ chapter: 'ch2' }, { flag: 'book-read' }, { hoursInChapter: 56 }] },
+    lines: ['There’s a line in the book I can’t place. “D., upriver.” Two hundred a month, every month, for six years.', 'Velma didn’t do charity.'],
+  },
+  {
+    // Ruby's surname, and her brother's (docs/STORY_RUSTPORT.md, section 1a). Nothing more than that yet.
+    id: 'tierney-letter',
+    when: { all: [{ chapter: 'ch2' }, { works: 'ruby' }, { day: 9, hour: 12 }, { not: { flag: 'knows-danny' } }] },
+    lines: ['There was a letter at 4B for a “Miss R. Tierney”, postmarked upriver. The state prison is upriver.', 'I left it on Ruby’s chair and didn’t ask.'],
+  },
+  {
+    // The Herald's interview (`herald-interview`), with the article it leads to: you went yourself…
+    id: 'interview',
+    lines: [
+      'Nina Sol asked about the curtains, the music, the neighbours. Then she put her pen away.',
+      '“Off the record. Did Velma really retire?”',
+      'I said she sends postcards. Then somebody took my picture.',
+    ],
+    onPlay: [
+      { kind: 'rep', amount: 6 },
+      { kind: 'heat', amount: 6 },
+      {
+        kind: 'article',
+        category: 'Nightlife',
+        headline: 'Meet the discreet new name in Rustport nightlife',
+        deck: 'A rare interview with the person the whole harbor district is whispering about.',
+        body: 'Over coffee that went cold, Rustport’s newest nightlife operator talked about hospitality, safety and “treating people like adults”. Business, he says, is good. He is pictured above, against his better judgement.',
+      },
+      { kind: 'text', key: 'herald-photo', delayHours: 2 },
+      { kind: 'journal', text: 'Nina Sol’s profile ran in the Herald, with your photograph.' },
+    ],
+  },
+  {
+    // …you sent Ruby…
+    id: 'interview-ruby',
+    lines: ['Ruby talked to the Herald for me. I read it in the paper, like everybody else.'],
+    onPlay: [
+      { kind: 'rep', amount: 5 },
+      { kind: 'heat', amount: 4 },
+      {
+        kind: 'article',
+        category: 'Nightlife',
+        headline: 'The woman who answers the door',
+        deck: 'Rustport’s newest night spot sends its best to speak for it.',
+        body: 'She gave her name as R., took two sugars, and answered every question but three. Her employer, she says, is “tired, polite, and not here”. Asked whether anybody has ever seen him, she looked at the clock.',
+      },
+      { kind: 'text', key: 'ruby-nina', delayHours: 2 },
+      { kind: 'journal', text: 'Nina Sol’s profile ran in the Herald. Ruby did the talking.' },
+    ],
+  },
+  {
+    // …or you were a voice on the telephone, which made the city curious.
+    id: 'interview-phone',
+    lines: [
+      'Ten minutes on the phone with Nina Sol. At nine, I heard her stop typing.',
+      '“Off the record. Did Velma really retire?”',
+      'I said she sends postcards. It was quiet on the line for a while.',
+    ],
+    onPlay: [
+      { kind: 'rep', amount: 4 },
+      { kind: 'heat', amount: 3 },
+      { kind: 'modifier', mod: 'demand', mult: 1.1, days: 4, label: '📰 A voice on the telephone' },
+      {
+        kind: 'article',
+        category: 'Nightlife',
+        headline: 'A voice on the telephone',
+        deck: 'Who runs Rustport’s newest night spot? The Herald asked. He rang back from a number that doesn’t exist.',
+        body: 'He talked for ten minutes about hospitality, safety and “treating people like adults”, and for none about himself. Nobody the Herald spoke to has ever seen him. The florist says he’s tall. The barber says he’s two people.',
+      },
+      { kind: 'journal', text: 'Nina Sol’s profile ran in the Herald. To the city, you’re a voice on the telephone.' },
+    ],
+  },
+  {
+    // The man with the nice suit (config/home.ts `pickup-man`).
+    id: 'harbor-hill',
+    lines: ['Sorrel doesn’t break windows on Harbor Hill.', 'He doesn’t need to.'],
+    onPlay: [{ kind: 'journal', text: 'A man in a nice suit asked your wife for a photo of you.' }],
+  },
+  {
+    // Councilman Purdy's letter (`purdy-nervous`).
+    id: 'purdy-page',
+    lines: ['I looked him up. Page 112: “D.P.”, every Tuesday for nine years, in through the laundry.', 'And in the margin, in Velma’s hand: “Tips badly. Talks about housing.”'],
+  },
+  {
+    // Ruby told you how Velma left (`ruby-ferry`). The flag is what lets her offer the pages next.
+    id: 'ferry-point',
+    lines: ['Ferry Point, three in the morning, headlights off. One bag.', 'The postcard was stamped there too.', 'People don’t retire like that. They hide like that.'],
+    onPlay: [{ kind: 'flag', flag: 'ferry-point' }],
+  },
+  {
+    // Pages 41 to 48 (config/ruby.ts `ruby-gives`): what Calloway really wants.
+    id: 'the-pages',
+    lines: [
+      'Pages 41 to 48. “R.C.”, every month for six years. Sorrel’s envelopes.',
+      'Calloway doesn’t want the book.',
+      'She wants these eight pages gone.',
+    ],
+    onPlay: [
+      { kind: 'flag', flag: 'has-pages' },
+      { kind: 'text', key: 'danny', delayHours: 20 },
+      { kind: 'journal', text: 'Ruby gave you pages 41 to 48: what Sorrel has paid Detective Calloway, every month for six years.' },
+    ],
+  },
+  {
+    // Ruby has told you who Silvio is: you have heard of him before.
+    id: 'silvio',
+    when: { all: [TOLD_SILVIO, { any: [{ texted: 'pickup-man' }, { texted: 'playground-man' }] }] },
+    lines: ['Nice suit. Weird smile. An old friend from {company} who’d like a photograph.', 'Now I know whose son was talking to my wife.'],
+  },
+  {
+    // And the next morning at nine, the other thing you know about him.
+    id: 'silvio-s',
+    when: { all: [TOLD_SILVIO, { flag: 'that-client-wrote' }, { time: [9, 10] }] },
+    lines: ['S., room 512, nine in the morning. No questions about his name.', 'I don’t have any left.'],
+  },
+  {
+    // She quit, or you let her go, with the torn pages…
+    id: 'ruby-gone-pages',
+    when: { all: [{ not: { works: 'ruby' } }, { all: [{ received: 'ruby-pages' }, { not: { texted: 'ruby-gives' } }] }] },
+    lines: [
+      'Ruby’s gone. So are pages 41 to 48.',
+      'There’s a grey coat on the hook in 4B. My old {company} card is still in the pocket.',
+      'She always knew exactly who I was.',
+    ],
+    onPlay: [{ kind: 'journal', text: 'Ruby left, and the torn pages went with her. There was a coat on the hook in 4B, and it was yours.' }],
+  },
+  {
+    // …or with whatever she never got round to telling you.
+    id: 'ruby-gone',
+    when: { all: [{ not: { works: 'ruby' } }, { day: 2 }, { not: { all: [{ received: 'ruby-pages' }, { not: { texted: 'ruby-gives' } }] } }] },
+    lines: [
+      'Ruby’s gone. One bag, no note.',
+      'There’s a grey coat on the hook in 4B. My old {company} card is still in the pocket.',
+      'She always knew exactly who I was.',
+    ],
+    onPlay: [{ kind: 'journal', text: 'Ruby left. There was a coat on the hook in 4B, and it was yours.' }],
+  },
+  {
+    // The Herald's front page (config/story.ts `nina-front`): the end of chapter 2.
+    id: 'front-page',
+    lines: ['“Where is Velma Rousseau?” Page one, above the fold.', 'So now everyone knows there’s a book. And everyone can guess who has it.', 'Every net in Rustport just turned round.'],
   },
   {
     id: 'midnight-laugh',

@@ -164,7 +164,7 @@ export const SCENES: Record<SceneKind, SceneSpec> = {
   scandal: {
     title: 'Shouting at City Hall',
     text: 'Reporters on the steps of City Hall, all calling for the Councilman. He’s using the side door.',
-    why: 'You sent his email to the Herald.',
+    why: 'You sent his page of Velma’s book to the Herald.',
     tone: 'info',
     hours: 22,
   },

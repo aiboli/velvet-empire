@@ -135,9 +135,10 @@ for (const seed of SEEDS) {
           const cid = autoAssignCompanion(game, inq);
           if (cid === null) {
             // Check: when no one can take it, is that really true? Every companion's plan must fail.
+            // (Story orders, config/orders.ts, are never auto-assigned: whether she goes is the player's decision.)
             const end = inq.requestedStart + inq.durationH * 60;
             const anyOk = game.companionsIn(inq.cityId).some((c) => planBooking(game, c, inq.requestedStart, end, inq.tier).ok);
-            if (anyOk && game.companionsIn(inq.cityId).some((c) => c.energy >= 0)) {
+            if (anyOk && !inq.story && game.companionsIn(inq.cityId).some((c) => c.energy >= 0)) {
               // autoAssign may skip exhausted/low-morale picks; only flag if a plan existed for a rested companion.
               const rested = game.companionsIn(inq.cityId).some((c) => planBooking(game, c, inq.requestedStart, end, inq.tier).ok && c.energy > 30);
               if (rested) problems.push({ seed, minute: s.minute, what: `autoAssign found nobody for inquiry #${inq.id} though a plan exists` });

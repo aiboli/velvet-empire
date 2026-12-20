@@ -604,7 +604,8 @@ export const CROSSROADS: Exit[] = [
     route: 'legacy',
     label: 'Go legit',
     blurb: 'Councillor Purdy has a bill that would make it all legal. He needs your money; your staff need contracts.',
-    earned: { all: [{ trust: 'purdy', atLeast: 20 }, { morale: 70 }, { venues: 3 }] },
+    // He votes for friends, or for whoever has his page of the book.
+    earned: { all: [{ any: [{ trust: 'purdy', atLeast: 20 }, { flag: 'kept-purdy-page' }] }, { morale: 70 }, { venues: 3 }] },
     endings: [{ ending: 'going-legit' }],
     onChoose: [{ kind: 'journal', text: 'You backed Purdy’s bill. The council votes tomorrow evening.' }],
   },
@@ -613,7 +614,7 @@ export const CROSSROADS: Exit[] = [
     route: 'legacy',
     label: 'Give Ruby the keys',
     blurb: 'Velma gave it to you. You give it to the best you ever had — and write her a letter.',
-    earned: { all: [{ morale: 65 }, { served: 60 }] },
+    earned: { all: [{ works: 'ruby' }, { morale: 65 }, { served: 60 }] },
     endings: [{ ending: 'passing-keys' }],
     onChoose: [{ kind: 'journal', text: 'You decided to hand the business to Ruby. One last day.' }],
   },
@@ -676,7 +677,11 @@ export const DEFAULT_FATES: Record<string, Fate[]> = {
     { if: { trust: 'calloway', atLeast: 25 }, text: 'Calloway made lieutenant. She still drives past your door on the way home, just to check.' },
     { text: 'Calloway keeps a file on you in her bottom drawer. It gets heavier every year.' },
   ],
-  purdy: [{ text: 'Councillor Purdy ran for mayor on clean streets and safe nights. You helped pay for the posters.' }],
+  purdy: [
+    { if: { flag: 'exposed-purdy' }, text: 'Councillor Purdy resigned to spend more time with his lawyers. He still says it was a forgery.' },
+    { if: { flag: 'kept-purdy-page' }, text: 'Councillor Purdy ran for mayor on clean streets and safe nights. He sends you a very polite card every Christmas, unsigned.' },
+    { text: 'Councillor Purdy ran for mayor on clean streets and safe nights. Nobody asked what it cost him to clean up.' },
+  ],
   nina: [
     { if: { trust: 'nina', atLeast: 25 }, text: 'Nina Sol got her big story in the end — just not yours. She sends a copy of everything she writes.' },
     { text: 'Nina Sol is still digging. One day she’ll find the right shovel.' },

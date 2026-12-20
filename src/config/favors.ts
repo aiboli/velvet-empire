@@ -70,6 +70,8 @@ export interface Favor {
   minTrust?: number;
   /** Trust it costs. */
   trust?: number;
+  /** It costs less trust once this holds (you struck a bargain). */
+  cheaper?: { if: Cond; trust: number };
   /** Money it costs, and the bank memo. */
   cash?: number;
   memo?: string;
@@ -152,6 +154,16 @@ Rustport needs to hear your name more often. Happy clients talk, regulars come b
 V.`,
         },
         {
+          when: { all: [{ any: [{ received: 'sorrel-principal' }, { received: 'sorrel-final' }] }, { chapter: 'ch2' }, { not: { flag: 'principal-paid' } }] },
+          text: `Darling,
+
+So he told you about the forty thousand. I did mean to mention it.
+
+Pay him or don't, but never give him what he's really asking for. A man like that doesn't take one thing. He takes the first thing.
+
+V.`,
+        },
+        {
           when: { all: [{ chapter: 'ch3' }, { not: { unlocked: 'lumen' } }] },
           text: `Darling,
 
@@ -186,6 +198,8 @@ V.`,
     desc: 'For 3 days she points out undercover officers who contact you in Rustport, and warns you a day before any raid there. Lay low in time and the raid is called off.',
     minTrust: 20,
     trust: 10,
+    // You asked her what the book was worth to her (config/story.ts calloway-ask).
+    cheaper: { if: { flag: 'calloway-bargain' }, trust: 4 },
     cooldownDays: 4,
     effects: [{ kind: 'perk', perk: 'tipoff', days: 3, city: 'rustport' }],
     reply: {
@@ -290,6 +304,30 @@ D.P.`,
   },
 
   // ----------------------------------------------------------------- Sorrel
+  {
+    // The principal (config/story.ts sorrel-principal): the money was never the point.
+    id: 'sorrel-payoff',
+    from: 'sorrel',
+    title: 'Pay off Velma’s debt',
+    desc: 'The whole principal, $40,000, paid today. The business is nobody’s security after that: he can’t take it from you.',
+    when: { all: [{ any: [{ received: 'sorrel-principal' }, { received: 'sorrel-final' }] }, { not: { flag: 'principal-paid' } }, SORREL_FREE] },
+    cash: 40000,
+    memo: 'Principal, paid in full · Sorrel & Sons',
+    cooldownDays: 1,
+    effects: [
+      { kind: 'flag', flag: 'principal-paid' },
+      { kind: 'trust', who: 'sorrel', amount: 30 },
+      { kind: 'journal', text: 'You paid Sorrel the $40,000 Velma owed him. He took it, and he still wants the book.' },
+    ],
+    reply: {
+      subject: 'Paid in full',
+      body: `Received. I have drawn a line under Madame Rousseau's account, in ink. I did not expect it of you, and I am not often wrong about people.
+
+You will be under the impression that this settles things between us. The debt was hers. The book is mine.
+
+A. Sorrel`,
+    },
+  },
   {
     id: 'sorrel-loan',
     from: 'sorrel',

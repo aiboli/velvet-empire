@@ -10,7 +10,8 @@ import { Rng } from './rng';
 import { createNewState } from './newGame';
 import { refreshHints, removeInquiry, startCheck, tickInquiries } from './inquiries';
 import { cancelCompanionBookings, clientRef, isLive, raidCheck, tickBookings } from './bookings';
-import { companionClash, driversIn, planBooking, reassignRides } from './schedule';
+import { orderAnswered, tickOrders } from './orders';
+import { companionClash, driversIn, planInquiry, reassignRides } from './schedule';
 import { morningPeople, refreshPools } from './people';
 import { applyChoice, checkGoals, rollDailyEvent } from './events';
 import { celebHired, ensureNews, tickNews } from './news';
@@ -228,6 +229,7 @@ export class Game {
     checkGoals(this);
     tickPlot(this);
     tickMail(this);
+    tickOrders(this);
     tickFavors(this);
     tickFamily(this);
     hourlyHome(this);
@@ -408,7 +410,7 @@ export class Game {
     return Math.round(BALANCE.cleanCostPerRoom * VENUE_TYPES[v.typeId].rooms * CITIES[v.cityId].rentMult);
   }
   busyRooms(v: Venue) {
-    return this.state.bookings.filter((b) => b.venueId === v.id && b.status === 'active').length;
+    return this.state.bookings.filter((b) => b.venueId === v.id && b.status === 'active' && !b.place).length;
   }
   /** Total of tonight's midnight bill at current settings. */
   dailyCosts() {
@@ -806,6 +808,7 @@ export class Game {
     const inq = this.state.inquiries.find((i) => i.id === id);
     if (!inq) return t('That inquiry is gone.');
     removeInquiry(this, id);
+    if (inq.story) orderAnswered(this, inq, 'decline');
     this.changed();
     return undefined;
   }
@@ -818,7 +821,7 @@ export class Game {
     const c = this.companion(companionId);
     if (!c || c.cityId !== inq.cityId) return t('Pick a companion in that city.');
     const end = inq.requestedStart + inq.durationH * 60;
-    const planned = planBooking(this, c, inq.requestedStart, end, inq.tier);
+    const planned = planInquiry(this, c, inq);
     if (!planned.ok) return t('{name}: {reason}.', { name: c.name, reason: planned.reason });
     const { venue: v, ride, driver } = planned.plan;
     s.bookings.push({
@@ -841,13 +844,15 @@ export class Game {
       note: '',
       screened: auto ? 'desk' : inq.verify,
       ...(ride ? { ride } : {}),
+      ...(inq.place ? { place: inq.place } : {}),
     });
     removeInquiry(this, inq.id);
-    const p = { client: clientRef(inq), name: c.name, venue: v.name, time: fmtTime(inq.requestedStart), share: pct(c.cut) };
+    const p = { client: clientRef(inq), name: c.name, venue: inq.place ?? v.name, time: fmtTime(inq.requestedStart), share: pct(c.cut) };
     this.log('info', auto ? msg('Receptionist booked {client} with {name} at {venue}, {time} ({share} to {name}).', p) : msg('Booked {client} with {name} at {venue}, {time} ({share} to {name}).', p), inq.cityId);
     if (ride && driver) {
       this.log('info', msg('🚗 {driver} will drive {name} to {venue} and back ({m} min each way).', { driver: driver.name, name: c.name, venue: v.name, m: ride.minutes }), inq.cityId);
     }
+    if (inq.story) orderAnswered(this, inq, 'accept');
     this.changed();
     return undefined;
   }

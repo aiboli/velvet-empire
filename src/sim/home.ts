@@ -4,7 +4,7 @@ import { FAMILY_BEATS, HEALTH_CHATTER, KID } from '../config/family';
 import { RUBY, RUBY_BEATS } from '../config/ruby';
 import { msg, t, type Params } from '../i18n';
 import { clamp, fmtMoney } from '../util/format';
-import { CHAT_IDS, chatState } from './chats';
+import { CHAT_IDS, chatOfBeat, chatState } from './chats';
 import { applyEffects, evalCond } from './plot';
 import { WIFE_CONTACT, meet } from './relations';
 import { nextFamilyBeat, owedHome, sendHome } from './family';
@@ -216,6 +216,15 @@ function noAnswer(game: Game, who: ChatId) {
   if (no?.answer?.length) say(game, who, no.answer);
   if (no?.effects) applyEffects(game, no.effects);
   game.changed();
+}
+
+/** The question was settled some other way (a story order you answered yourself): she stops waiting, or never asks. */
+export function dropAsk(game: Game, beat: string) {
+  const h = chatState(game.state, chatOfBeat(beat));
+  if (!h) return;
+  h.queue = h.queue.filter((q) => q.key !== beat);
+  if (h.ask?.beat === beat) h.ask = undefined;
+  for (const o of h.outbox) if (o.ask?.beat === beat) o.ask = undefined;
 }
 
 /** Her messages you haven't seen yet. */

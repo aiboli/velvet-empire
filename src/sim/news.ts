@@ -71,7 +71,7 @@ function pushArticle(game: Game, a: NewsArticle) {
 /** Publishes a hand-written story (used by the email storyline). No effects of its own. */
 export function publishCustom(
   game: Game,
-  a: { category: NewsArticle['category']; headline: Text; deck: Text; body: Text; cityId: string | null },
+  a: { category: NewsArticle['category']; headline: Text; deck: Text; body: Text; cityId: string | null; front?: true; author?: string; art?: string },
 ) {
   const authors = N.AUTHORS[a.category];
   pushArticle(game, {
@@ -82,11 +82,12 @@ export function publishCustom(
     headline: a.headline,
     deck: a.deck,
     body: a.body,
-    author: authors[0],
+    author: a.author ?? authors[0],
     impact: [],
     tone: 'none',
-    art: a.category === 'Politics' ? 'politics' : a.category === 'Police' ? 'police' : 'city',
+    art: a.art ?? (a.category === 'Politics' ? 'politics' : a.category === 'Police' ? 'police' : 'city'),
     read: false,
+    ...(a.front && { front: true }),
   });
 }
 

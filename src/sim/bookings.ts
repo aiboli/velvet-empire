@@ -82,7 +82,7 @@ function startBooking(game: Game, b: Booking) {
   const v = game.venue(b.venueId);
   const c = game.companion(b.companionId);
   if (!v || !c) return cancel(game, b, msg('Cancelled — venue or companion no longer available.'), 0.5);
-  if (v.closedUntil > s.minute) return cancel(game, b, msg('Cancelled — venue closed.'));
+  if (v.closedUntil > s.minute && !b.place) return cancel(game, b, msg('Cancelled — venue closed.'));
   if (c.unavailableUntil > s.minute) return cancel(game, b, msg('Cancelled — {name} was unavailable.', { name: c.name }), 0.5);
   if (b.ride) takeRide(game, b, v, c);
   const client = clientRef(b);
@@ -171,7 +171,7 @@ function startBooking(game: Game, b: Booking) {
     default: {
       b.status = 'active';
       b.exhausted = c.energy < BALANCE.exhaustedEnergy;
-      game.emit({ type: 'arrive', cityId: b.cityId, lot: v.lot, kind: 'real' });
+      if (!b.place) game.emit({ type: 'arrive', cityId: b.cityId, lot: v.lot, kind: 'real' });
       game.changed();
     }
   }
@@ -209,7 +209,7 @@ function finishBooking(game: Game, b: Booking) {
 
   const share = Math.round(b.budget * c.cut);
   const house = b.budget - share;
-  game.book('Bookings', house, msg('Booking · {client} with {name}, {venue}', { client: clientRef(b), name: c.name, venue: v.name }));
+  game.book('Bookings', house, msg('Booking · {client} with {name}, {venue}', { client: clientRef(b), name: c.name, venue: b.place ?? v.name }));
   c.earned += share;
   c.bookingsShift++;
   c.bookingsTotal++;
@@ -223,13 +223,13 @@ function finishBooking(game: Game, b: Booking) {
   const repDelta = clamp((sat - 55) / 20, -2, 1.2);
   game.addRep(b.cityId, repDelta > 0 ? repDelta * Math.max(0.05, 1 - s.cities[b.cityId].rep / 110) : repDelta);
   game.addHeat(b.cityId, 0.35 * vt.visibility * (1.25 - c.discretion / 100));
-  v.condition = Math.max(0, v.condition - BALANCE.conditionLossPerBooking);
+  if (!b.place) v.condition = Math.max(0, v.condition - BALANCE.conditionLossPerBooking);
 
   const cs = s.cities[b.cityId];
   if (b.regular) {
     const r = cs.regulars.find((x) => x.handle === b.handle);
     if (r) r.visits++;
-  } else if (b.platformId !== 'walkin' && sat >= 75 && cs.regulars.length < 25 && game.rng.chance(0.35)) {
+  } else if (b.platformId !== 'walkin' && !b.place && sat >= 75 && cs.regulars.length < 25 && game.rng.chance(0.35)) {
     cs.regulars.push({ handle: b.handle, tier: b.tier, visits: 1 });
     s.night.regulars = (s.night.regulars ?? 0) + 1;
     game.log('good', msg('⭐ {client} loved it and became a regular.', { client: b.handle }), b.cityId);
@@ -255,7 +255,7 @@ export function closeVenue(game: Game, v: Venue, days: number) {
   const now = game.state.minute;
   v.closedUntil = now + days * 1440;
   for (const o of game.state.bookings) {
-    if (o.venueId !== v.id || !isLive(o)) continue;
+    if (o.venueId !== v.id || o.place || !isLive(o)) continue;
     if (o.status === 'active' || o.start < v.closedUntil) {
       if (o.status === 'scheduled' && reroute(game, o)) continue;
       // Under way (in session, or already on the road there)? They stop now and head back.
@@ -362,7 +362,7 @@ function raid(game: Game, v: Venue, warned = false) {
   const detainDays = lawyerDays(game, 2);
   // Anyone working at the venue right now gets picked up.
   const caught = s.bookings
-    .filter((b) => b.venueId === v.id && b.status === 'active')
+    .filter((b) => b.venueId === v.id && !b.place && b.status === 'active')
     .map((b) => game.companion(b.companionId))
     .filter((c): c is Companion => !!c);
   for (const c of caught) {

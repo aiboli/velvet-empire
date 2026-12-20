@@ -1,6 +1,7 @@
 # Rustport 主线：Velma 的小黑本（大纲 v0.1）
 
-正式主线的第一稿大纲，用来替换现在的演示剧情（`config/plot.ts`、`config/story.ts` 里标着 ⚠ DEMO 的部分）。
+正式主线的第一稿大纲，用来替换演示剧情（`config/plot.ts`、`config/story.ts` 里标着 ⚠ DEMO 的部分）。
+**第一、二章已经写进游戏**；第三章、Crossroads 和结局还是演示。
 **这里还是讨论稿**：人物、节拍、数字都可以改，定下来再写进配置。
 
 现行的剧情系统（章节、目标、邮件、电话、心里话、妻子聊天、人情、Crossroads、结局演出）见
@@ -178,7 +179,7 @@ you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条�
 | 3 | 日 | Calloway 的咖啡；她问起“文件” | 晚饭电话 |
 | 4–5 | | 发现缺页 → 第一章结束 | |
 | 6–16 | | 第二章：几张网收紧，Ruby 的两段话 | 第 8、15 天家用；房贷第 12 天到期，医保第 18 天 |
-| 17 | | Herald：“WHERE IS VELMA ROUSSEAU?” → 第三章 | |
+| 16 早上 | 六 | Herald：“WHERE IS VELMA ROUSSEAU?” → 第三章 | |
 | 19–21 | | 各方开价；Velma 从 Ferry Point 打电话 | 房贷第一次催缴第 19 天到期 |
 | 22 | 五 | Sorrel 的期限：午夜，Pier Nine | 车贷第 23 天 |
 | 22–25 | | Crossroads → 最后一天 → 结局 | 违约通知第 26 天到期，之后可能被收房 |
@@ -196,7 +197,7 @@ you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条�
 - 旧存档：见过 Calloway 的算亲自去过；还没回的那封信，原来的三个回答照样有效。
 - Ruby 的信在第 2 天 08:00 之后、接过第一个客人、Ruby 还在时到（`ruby-book`），1 天内不回就自动选“谢谢”。问“她还说了什么”会多一封回信（`ruby-velma-said`）：*Don't read it in bed, and be nice to you. I'm still deciding about the second one.*
 - 回信 3 小时后读本子（心里话 `the-book`）。缺页有两个版本：Calloway 的信到了就是 `torn-pages-calloway`；否则第 4 天 20:00 以后，由 Sorrel 的信引出 `torn-pages`。
-- 目标 “Go through the book Velma left you” 在 Ruby 没交出本子就离开时算失败，章节照常往下走。
+- Ruby 没交出本子就离开时，本子留在 4B 的架子上，他自己找到（心里话 `book-left`），目标照样能完成（2026-12-20 改；以前算失败）。
 - 付了利息、和 Calloway 谈过：第 4 天 12:00 第一章结束（只打电话是 10:00）；不理她是第 4 天 21:00。没付利息的话，要等到第 5 天的期限过去。
 
 题词沿用：*Down by the docks, I saw your name, painted on steel, half-rusted frame*
@@ -220,6 +221,28 @@ you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条�
 家里照常：第 1 天的家用、第 3 天的晚饭电话。
 
 ## 4. 第二章 Torn Nets（约第 6–16 天）
+
+**✔ 已写进配置（2026-12-20）。** 实际做法和下表的差别：
+- **章节节奏**：必做目标是两个场所、声望 40、弄清 Velma 欠了 Sorrel 什么、弄清锈港怎么议论 Velma。最后一个就是结尾的头版
+  `nina-front`：前三个都完成、第 16 天以后、本章至少过了 120 小时，早上 7–11 点登出。所以第二章最早第 16 天结束，玩得再快也不会漏掉中间的节拍。
+- **Sorrel 的本金**：`sorrel-principal` 的三个回答是合伙、说没有本子、让我想想。`sorrel-nobook` / `sorrel-time` 是他的回信。第一章没付利息的走
+  `sorrel-final`（$2,500 加上同一个要求）。**一次还清 $40,000 做成了人情**（关系图里的 `sorrel-payoff`，设 `principal-paid`），攒够钱随时可以还，
+  他的回信是 *The debt was hers. The book is mine.*
+- **他家的晚饭**（新，`sorrel-dinner`）：合伙以后他请你吃饭：自己去（设 `seen-sorrel`）、让 Ruby 去（Ruby 信任 −12，他小儿子坐在她旁边：*(We've met.)*）、不去。
+- **合伙后又递了料**：`sorrel-betrayal` 会等到晚饭之后，或本章 130 小时。付不出 $5,000 就开战。
+- **开战的两条路都能接到码头电话了**：先来信（`sorrel-war`），当晚 20–23 点再来电话。*First I write. Then I telephone. There is no third thing.*
+- **Calloway**：问 *What do I get?* 会设 `calloway-bargain`，“提前通气”从信任 −10 降到 −4。给她几页要先读过本子。
+- **Nina 的采访**有四个回答：见面（设 `seen-nina`）、让 Ruby 去（Ruby −6）、只打电话、不接受。`nina-velma` 在采访 72 小时后到，没采访就是第 12 天 10:00。
+  拿明信片跟她换，会收到一份旧剪报（`nina-clipping`）。
+- **Purdy** 第 9 天 15:00 来信，四个回答：当面卖（$8,000，设 `seen-purdy`）、放进储物柜卖（$8,000，人情少一些）、捅给 Nina、留着。
+- **剧情订单** `that-client`（第 8 天以后，18–22 点）：署名 “S.”，$5,000，第二天 09:00，Rustport House 512 号房。接单 Ruby −25、士气 −15；拒绝 +15；不理 +7。
+  问“他是谁”她不说，订单还在，仍要你决定。
+- **那天早上**（`that-morning`）在拒绝之后的凌晨 2–5 点。不回她也会说完：*You're asleep. Good.*
+- **Ferry Point 和那几页**：`ruby-ferry` 要信任 40，并且聊过那天早上（或 Nina 来过信、第 11 天以后）。`ruby-pages` 要信任 60。请她交出来：信任 70 就给，
+  不够先说 *Not yet*，到 75 自己给。让她留着：+8，60 小时后给。逼她：−35、士气 −30，除非信任重新攒到 75，否则拿不到。
+- **Danny** 的第二版有两个：拒绝过订单的是 `danny-silvio`；接过的是 `danny-silvio-booked`，你才知道那天早上把她送到了谁面前。
+- **家里**：儿子去托儿所是 `pickup-man`，在家带是 `playground-man`。当面受访过，妻子会看见 Herald 上那张“特别像你”的照片（`herald-photo`，怀疑 +）。
+- **旧存档**：没回的旧提议和 Purdy 的竞选捐款会作废，换成新的信；采访原来的两个回答照样有效。
 
 题词沿用：*Casting torn nets, who'll take the bait?*
 
@@ -380,8 +403,8 @@ you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条�
    `COMPANION_TRUST`）：初值 25；每天早上她士气 ≥ 70 时 +2，≤ 35 时 −3；奖金（或至少同样多的银行转账）+5；
    加分成 +2；降分成 −8；被警察带走 −5。阈值还没用 `npm run simulate` 调过。
    她还在不在用条件 `{ works: 'ruby' }` 判断（不是标志位）。
-   （第 1a 节的新内容还需要：指名要 Ruby 的**剧情订单**；Unit 4B 的**招牌**模型。短信支持多个联系人 ✔ 已做：`sim/chats.ts`。）
-   （第 1b 节还需要：后面每次见面的三种选择、结局末尾“见过你的人”一行。Calloway 的三种选择和 `seen-calloway` ✔ 已做。都能用现有的标志和条件做，
+   （第 1a 节的新内容还需要：Unit 4B 的**招牌**模型。指名要 Ruby 的**剧情订单** ✔ 已做：`config/orders.ts`。短信支持多个联系人 ✔ 已做：`sim/chats.ts`。）
+   （第 1b 节还需要：第三章见面的选择、结局末尾“见过你的人”一行。Calloway、Sorrel、Nina、Purdy 的选择和 `seen-*` 标志 ✔ 已做，第三章来读。
    只有最后一行要动结局画面。）
 2. **本子在 Casebook 里的一页**（可以后做）：先用日志和心里话表现，之后再做成能翻的本子，页上的名字随剧情解锁。
 3. **Sorrel 买下房贷**（可选，见第 5 节）。
@@ -407,7 +430,7 @@ you own.* 玩家会当成一句俏皮话。它不是目标，也没有进度条�
 ## 11. 建议的实现顺序
 
 1. ✔ 第一章：改写已有邮件 + Ruby 的信 + 本子的心里话 + Ruby 成为剧情人物 + Ruby 的短信 + 外套 + 见 Calloway 的三种方式。
-2. 第二章：Sorrel 的本金、Purdy 反转、Nina 的线、Ruby 的两段话、`pickup-man` 短信。
+2. ✔ 第二章：Sorrel 的本金、Purdy 反转、Nina 的线、Ruby 的两段话、`pickup-man` 短信（差别见第 4 节）。
 3. 第三章 + Crossroads 出口 + 结局改写；移除第三章的 Lumen 节拍。
 4. 可选机制：Casebook 的本子、Sorrel 买下房贷、午夜上演。
 

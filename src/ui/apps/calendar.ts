@@ -145,7 +145,7 @@ function column(game: Game, ui: UIState, c: Companion, list: Booking[], d0: numb
       }
     }
     const venue = game.venue(b.venueId);
-    const where = b.ride && venue ? ` · ${venue.name}` : '';
+    const where = b.place ? ` · ${b.place}` : b.ride && venue ? ` · ${venue.name}` : '';
     parts.push(
       `<div class="gc-ev st-${b.status}${b.ride ? ' ride' : ''}${ui.calSel === b.id ? ' sel' : ''}${h < 40 ? ' short' : ''}" id="ev-${b.id}" style="top:${top.toFixed(1)}px;height:${h.toFixed(1)}px;--lane:${lane}"${act('cal-sel', { id: b.id })}><b>${b.ride ? I.car : ''}${esc(clientName(b))}</b><span>${fmtTime(b.start)} – ${fmtTime(b.end)}${esc(where)}${esc(status)}</span></div>`,
     );
@@ -175,7 +175,7 @@ function scheduleView(game: Game, ui: UIState, bookings: Booking[]): string {
         const line = t('<b>{client}</b> with {companion} · {venue}', {
           client: esc(clientName(b)),
           companion: c ? esc(c.name) : t('a former companion'),
-          venue: v ? esc(v.name) : t('closed venue'),
+          venue: b.place ? esc(b.place) : v ? esc(v.name) : t('closed venue'),
         });
         return `<div class="gs-it${ui.calSel === b.id ? ' sel' : ''}" id="gs-${b.id}"${act('cal-sel', { id: b.id })}>
           <span class="gs-dot" style="--h:${c ? hashHue(c.name) : 0}"></span>
@@ -205,7 +205,7 @@ function detail(game: Game, ui: UIState): string {
     <div class="gcd-title"><span class="gcd-sq" style="--h:${c ? hashHue(c.name) : 0}"></span><div><h3>${esc(clientName(b))}</h3><p>${esc(dayTitle(d))} · ${fmtTime(b.start)} – ${fmtTime(b.end)}</p></div></div>
     <div class="gcd-row">${I.tag}<div><span class="gc-chip st-${b.status}">${esc(statusLabel(b.status))}</span>${b.regular ? `<span class="gc-chip reg">${t('Regular')}</span>` : ''}</div></div>
     <div class="gcd-row">${I.user}<div>${c ? esc(c.name) : t('Former companion')}<small>${c ? esc(t('Companion · keeps {share}', { share: pct(c.cut) })) : ''}</small></div></div>
-    <div class="gcd-row">${I.pin}<div>${v ? esc(v.name) : t('Closed venue')}<small>${v ? `${esc(lotAddress(v.cityId, v.lot))}, ${esc(cityName(v.cityId))}` : ''}</small></div></div>
+    <div class="gcd-row">${I.pin}<div>${b.place ? esc(b.place) : v ? esc(v.name) : t('Closed venue')}<small>${b.place ? esc(cityName(b.cityId)) : v ? `${esc(lotAddress(v.cityId, v.lot))}, ${esc(cityName(v.cityId))}` : ''}</small></div></div>
     <div class="gcd-row">${I.dollar}<div>${fmtMoney(b.budget)}<small>${esc(money)}</small></div></div>
     ${rideRow(game, b)}
     <div class="gcd-row">${I.bubble}<div>${esc(platformName(b.platformId))}<small>${t('Booked via')}</small></div></div>

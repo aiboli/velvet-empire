@@ -183,6 +183,10 @@ export interface Inquiry {
   asked?: { kind: 'verify' | 'deposit'; at: number }[];
   /** The read (`hint`) comes from a police tip-off, not the front desk (a favor — sim/favors.ts). */
   tip?: boolean;
+  /** A story order (config/orders.ts id): only the companion they ask for can take it, and nobody screens it but you. */
+  story?: string;
+  /** Somewhere that isn't one of your venues: the client's hotel (a name). */
+  place?: string;
 }
 
 export interface Booking {
@@ -206,6 +210,8 @@ export interface Booking {
   note: Text;
   /** Set when a driver takes the companion to this venue (which isn't their own). */
   ride?: Ride;
+  /** It isn't at `venueId` (their own venue, where they come back to) but somewhere of the client's: a hotel's name. Takes up no room. */
+  place?: string;
   /** Minute the booking stopped early: a no-show or sting at the start, or police closing the venue mid-way. */
   endedAt?: number;
   /** How the client was screened when you took the booking: their ID check, or the front desk's word. Absent in old saves. */
@@ -319,6 +325,8 @@ export interface NewsArticle {
   tone: 'good' | 'bad' | 'mixed' | 'none';
   art: string;
   read: boolean;
+  /** A story front page (config/story.ts): leads the Herald for a day, with a breaking-news bar. */
+  front?: true;
 }
 
 export interface ChoiceOption {

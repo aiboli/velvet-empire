@@ -269,6 +269,7 @@ are the decisions. Everything branches on the same **conditions** (`Cond`):
 | `all` / `any` / `not` | Combine other conditions |
 | `flag` | A story flag was set by a reply, payment or event |
 | `day` (+ `hour`) | The clock has reached that day/hour |
+| `time` (+ `weekday`) | It's between these two hours (`[20, 23]`, also past midnight: `[23, 4]`), on a weekday only if you like |
 | `chapter`, `chapterDone`, `hoursInChapter` | Story progress |
 | `cash`, `served`, `venues`, `unlocked`, `rep`, `goal` | Business progress |
 | `heat` (+ `city`) | Police heat has reached that much in the city (or, without `city`, in any city) |
@@ -303,7 +304,8 @@ Story email fields:
 
 Effects: cash, reputation, heat, demand/police/price multipliers, flags, trust, a Casebook
 journal line, schedule another email, vandalise a venue (with a `why` for the card over the broken
-glass), start a street scene (`scene`), publish a Herald article, withdraw a
+glass), start a street scene (`scene`), publish a Herald article (`front`: it leads the paper for a day; `by`: whose byline; `art`:
+which picture), a companion's `morale`, turn down a story order (`declineOrder`), withdraw a
 payment request, start a beat in your wife's chat or Ruby's (`text`), play one of your thoughts (`think`), phone you (`call`), meet someone
 (`meet` — they join the Relationships map), and the help favors give: a few days of `perk`
 (police tip-off, guards, a cheap lease), `reopen` police-closed venues, `endMods` (end a
@@ -318,7 +320,7 @@ gallery of endings.
 
 **The story — "The Rousseau Inheritance".** The real story is being written chapter by chapter from
 [STORY_RUSTPORT.md](STORY_RUSTPORT.md): Velma's little black book, and everyone in Rustport who wants
-it. **Chapter 1 is the real one**; chapters 2 and 3 and the endings are still the demo, written to
+it. **Chapters 1 and 2 are the real ones**; chapter 3 and the endings are still the demo, written to
 exercise every feature.
 
 It follows the theme song, **“Welcome to Rustport”** (`src/music/`), as metaphor rather than plot:
@@ -343,11 +345,21 @@ yes, and signs off “Stay for the weather”.
    Detective Calloway: go yourself, send Ruby or only talk on the phone (snub her or lawyer up and
    that objective fails). Ruby texts you too, and your wife wonders where your coat went. The chapter ends on the torn pages 41–48: found
    when Calloway asks for Velma's “notes”, or else on the evening of Day 4.
-2. *Torn Nets* — run two venues, reach 40 reputation, settle Sorrel for good (partner with him, pay
-   him off, go to Calloway if she trusts you, or let it turn into a feud), optionally give the Herald
-   an interview; a councilman fishes for a bribe.
+2. *Torn Nets* (real) — run two venues, reach 40 reputation, and find out what Velma owed Sorrel: $40,000, or
+   the book. Become his partner, say there is no book, stall, or pay it all (a favor); don't pay even the
+   interest, or talk to the police as his partner, and it's war, with a phone call from the pier. Calloway wants the book for her case,
+   Nina finds out Velma never left by any ship or train, and Councilman Purdy offers $8,000 for his page. Optionally
+   answer the Herald, and get pages 41–48 back from Ruby, who has to trust you first: a client signed “S.” offers
+   $5,000 for her, and she says no. The chapter ends on the Herald's front page, *WHERE IS VELMA ROUSSEAU?*, on the
+   morning of Day 16 at the earliest, once the other objectives are done.
 3. *Fog Over Lumen* — expand to Lumen City, optionally attend the Countess's gala, then side with
    Nina (the reporter) or the Countess, or stay out of it.
+
+**Story orders** (`config/orders.ts`, `sim/orders.ts`) are booking requests the story sends to your Messages. They
+look like any client's and are answered the same way, but they ask for one person by name, for a place that
+isn't yours (the card's *Where* row; no room needed), can't be asked for ID or a deposit, and the front desk and
+auto-assign leave them to you. Each comes once, and accepting, declining or ignoring it has effects. So far there's
+one: `that-client`.
 
 The last chapter ends at the **Crossroads** (below). After an ending the business keeps running
 as a sandbox — unless the ending is `final` (jail, the harbour, walking away…): then the game is over
@@ -355,7 +367,7 @@ and saved that way, so only a new game is left.
 
 ## Endings (`config/endings.ts`, `sim/plot.ts`, `ui/ending.ts`, `ui/crossroads.ts`)
 
-Seventeen demo endings in five families (**routes**): double life, empire, informant, legacy and
+Eighteen demo endings in five families (**routes**): double life, empire, informant, legacy and
 noir fate. Decided 2026-12-03: gameplay opens the ways out and the player chooses among them;
 prison can be shown, death is only hinted at; the wife gets a coda in every ending.
 
@@ -448,8 +460,8 @@ Ruby has a chat of her own, pinned next to your wife's once she has written: **R
 **R. Plumbing 🔧**, the cover name she gives you. Same engine as your wife's chat (`sim/home.ts` runs
 both; her thread is `state.chats.ruby`), with these differences:
 
-- She's up from 11:00 to 04:00, never texts while she's with a client or in a cell, and waits 6 hours
-  for an answer. No small talk and no money: every conversation is written.
+- She's up from 11:00 to 05:00, never texts while she's with a client or in a cell, and waits 6 hours
+  for an answer (or a beat's own `replyHours`). No small talk and no money: every conversation is written.
 - If she quits or is let go, the thread stays but nothing more arrives.
 - Beat ids are shared by both chats, so `{ texted }`, `{ answered }` and the `text` effect work for
   her without saying whose beat it is. To add someone else: a config like `config/ruby.ts`, their id
@@ -458,7 +470,7 @@ both; her thread is `state.chats.ruby`), with these differences:
 **Who has seen your face.** A hidden side line: only Ruby and your wife know what you look like. When
 someone wants to meet you, going yourself earns the most trust but sets `seen-<who>` for good;
 sending Ruby costs some of hers; the phone earns the least. The game never points this out (no
-objective, no meter). So far only Calloway's coffee uses it (docs/STORY_RUSTPORT.md, section 1b).
+objective, no meter). Calloway's coffee, Sorrel's dinner, Nina's interview and Purdy's office use it (docs/STORY_RUSTPORT.md, section 1b).
 
 ## The family's money (`config/family.ts`, `sim/family.ts`)
 
@@ -549,12 +561,13 @@ on the map. The current favors are written for the demo story.
 | Who | Favor | Costs | What it does |
 |---|---|---|---|
 | Velma | Ask for advice | free, once a day | Her email reads your situation (in the red, heat, an unpaid debt, the chapter's goal…) and says what she'd do |
-| Calloway | Ask for a heads-up | trust −10 | 3 days in Rustport: undercover officers who contact you are pointed out; a raid is announced a day ahead and called off if you lay low in time |
+| Calloway | Ask for a heads-up | trust −10 (−4 if you bargained over the book) | 3 days in Rustport: undercover officers who contact you are pointed out; a raid is announced a day ahead and called off if you lay low in time |
 | Nina | Kill a story | IOU | Ends a police crackdown where you are, heat −12. She later asks you to be her source |
 | Nina | A good write-up | trust −10 | Herald nightlife piece, reputation +6, 25% more clients for 3 days |
 | Purdy | Reopen a closed venue | $2,000 | Police-closed venues in Rustport open again |
 | Purdy | Fast-track a lease | IOU | The next Rustport lease within 3 days costs half; he asks for a $3,000 donation later |
 | Sorrel | Borrow $10,000 | a loan | $12,500 back within 5 days, by wire; miss it and your windows pay for it |
+| Sorrel | Pay off Velma's debt | $40,000 | The whole principal, any time after he's told you about it. The business is nobody's security after that; he still wants the book |
 | Sorrel | Borrow some muscle | $1,500 | 3 days of his men at your Rustport doors: violent clients are thrown out. Heat +4 |
 | Countess | Send friends | IOU | 3 wealthy, genuine guests contact your Lumen venue at once. She later wants your best rooms for a nameless guest |
 
@@ -619,7 +632,7 @@ overdraft on transfers.
 
 1. **Tone & terminology**: keep "companions" and fully abstract services, or go grittier? Art
    direction beyond the current neon low-poly look?
-2. **Main story**: the plot system and a 3-chapter demo exist — what is the real story, how
+2. **Main story**: chapters 1 and 2 are written, chapter 3 and the endings are a demo — how
    long, how many branches and endings, and does losing the story mean game over?
 3. **Screening depth**: more tell types (photos, chat back-and-forth, client history across
    platforms)? Time now stops while a conversation is open — should other apps pause it too?

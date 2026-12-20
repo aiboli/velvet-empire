@@ -1,10 +1,12 @@
 import { CITIES } from '../config/cities';
+import { ORDER_BY_ID } from '../config/orders';
+import { CHARACTERS } from '../config/plot';
 import { DRIVING } from '../config/staff';
 import { VENUE_TYPES } from '../config/venues';
 import { msg, t } from '../i18n';
 import { clamp, fmtTime } from '../util/format';
 import type { Game } from './game';
-import type { Booking, Companion, Ride, Staff, Unavailable, Venue } from './types';
+import type { Booking, Companion, Inquiry, Ride, Staff, Unavailable, Venue } from './types';
 
 /**
  * Who can work where and when. A booking normally uses a room at the companion's own venue; with a
@@ -169,7 +171,7 @@ export function roomFree(game: Game, v: Venue, start: number, end: number, ignor
   const rooms = VENUE_TYPES[v.typeId].rooms;
   const edges: [number, number][] = [];
   for (const b of game.state.bookings) {
-    if (b.id !== ignore && b.venueId === v.id && isLive(b) && overlaps(start, end, b.start, b.end)) {
+    if (b.id !== ignore && b.venueId === v.id && !b.place && isLive(b) && overlaps(start, end, b.start, b.end)) {
       edges.push([Math.max(start, b.start), 1], [Math.min(end, b.end), -1]);
     }
   }
@@ -268,6 +270,30 @@ export function planBooking(game: Game, c: Companion, start: number, end: number
   if (noTime) return fail(t('{reason} · no time to drive there', { reason: why }));
   if (tooSoon) return fail(t('{reason} · too late to drive there', { reason: why }));
   return fail(t('{reason} · drivers busy', { reason: why }));
+}
+
+/** Whether `c` can go out to a client at [start, end): somewhere of theirs, so no room or driver is needed. */
+export function planOut(game: Game, c: Companion, start: number, end: number): PlanResult {
+  if (c.unavailableUntil > start) return fail(unavailableText(c.unavailableReason));
+  const home = game.venue(c.venueId);
+  if (!home) return fail(t('No venue'));
+  const span = companionClash(game, c, start, end);
+  if (span) {
+    const [a, b] = companionSpan(span)!;
+    return fail(t('Busy {from}–{to}', { from: fmtTime(a), to: fmtTime(b) }));
+  }
+  return { ok: true, plan: { venue: home, ride: null } };
+}
+
+/**
+ * Where and how `c` could take an inquiry: planBooking, or planOut when the client has a place of
+ * their own. A story order is for one person only (config/orders.ts).
+ */
+export function planInquiry(game: Game, c: Companion, inq: Inquiry): PlanResult {
+  const wants = inq.story ? ORDER_BY_ID.get(inq.story)?.wants : undefined;
+  if (wants && c.storyId !== wants) return fail(t('They asked for {name}', { name: CHARACTERS.find((x) => x.id === wants)?.name ?? '' }));
+  const end = inq.requestedStart + inq.durationH * 60;
+  return inq.place ? planOut(game, c, inq.requestedStart, end) : planBooking(game, c, inq.requestedStart, end, inq.tier);
 }
 
 /** Why `c` can't take [start, end) at all, or null (kept for callers that only need a yes/no). */

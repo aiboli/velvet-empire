@@ -126,6 +126,9 @@ function blocker(game: Game, f: Favor): string | null {
 const openVenue = (game: Game, city: string): Venue | undefined =>
   game.state.cities[city]?.unlocked ? game.venuesIn(city).find((v) => game.isOpen(v) && game.companionsAt(v.id).length > 0) : undefined;
 
+/** The trust asking costs you right now. */
+export const favorTrust = (game: Game, f: Favor): number => (f.cheaper && evalCond(game, f.cheaper.if) ? f.cheaper.trust : (f.trust ?? 0));
+
 export function favorStatus(game: Game, f: Favor): FavorStatus {
   const trust = Math.round(game.state.plot?.trust[f.from] ?? CHARACTER_BY_ID.get(f.from)?.trust ?? 0);
   if (f.minTrust !== undefined && trust < f.minTrust) return { state: 'locked', need: f.minTrust, trust };
@@ -161,7 +164,8 @@ export function askFavor(game: Game, id: string): ActionResult {
   if (status.state === 'blocked') return status.reason;
 
   // What it costs.
-  if (f.trust) addTrust(game, f.from, -f.trust);
+  const trust = favorTrust(game, f);
+  if (trust) addTrust(game, f.from, -trust);
   if (f.cash) game.book('Favors', -f.cash, f.memo ? msg(f.memo) : msg('Favor · {name}', { name }));
   st.asked[f.id] = s.minute;
   journal(game, 'decision', msg('You asked {name} for a favor: {favor}.', { name, favor: msg(f.title) }));

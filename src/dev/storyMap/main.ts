@@ -19,12 +19,13 @@ import type { Thought } from '../../config/thoughts';
 import { CALL_RULES, type Call } from '../../config/calls';
 import { CROSSROADS } from '../../config/endings';
 import { FAVOR_MAILS, type Favor } from '../../config/favors';
+import type { StoryOrder } from '../../config/orders';
 import { NEWS, NEWS_TEMPLATES, type NewsEffect } from '../../config/news';
 import { SAVE_KEY } from '../../config/game';
 import { DAILY_EVENT_CHANCE, EVENTS, GOALS } from '../../sim/events';
 import { fmtMoney, pct } from '../../util/format';
 import { esc } from '../../ui/html';
-import { LANES, buildGraph, describeEffect, describeLeaf, type EdgeKind, type Lane, type StoryEdge, type StoryNode } from './model';
+import { LANES, buildGraph, describeEffect, describeLeaf, leaves, type EdgeKind, type Lane, type StoryEdge, type StoryNode } from './model';
 import { NODE_H, NODE_W, layout, type Layout } from './layout';
 import { holds, loadLive, statusOf, summary, type Live, type NodeStatus } from './live';
 
@@ -41,8 +42,8 @@ const st = {
   cam: { x: 0, y: 0, k: 1 },
 };
 
-const ICON: Record<StoryNode['kind'], string> = { chapter: '📖', ending: '🏁', mail: '✉️', beat: '💬', thought: '💭', call: '📞', track: '🎵', favor: '🤝' };
-const KIND_NAME: Record<StoryNode['kind'], string> = { chapter: 'Chapter', ending: 'Ending', mail: 'Story email', beat: 'Text beat', thought: 'Thought', call: 'Call', track: 'Song', favor: 'Favor' };
+const ICON: Record<StoryNode['kind'], string> = { chapter: '📖', ending: '🏁', mail: '✉️', beat: '💬', thought: '💭', call: '📞', track: '🎵', favor: '🤝', order: '🛎️' };
+const KIND_NAME: Record<StoryNode['kind'], string> = { chapter: 'Chapter', ending: 'Ending', mail: 'Story email', beat: 'Text beat', thought: 'Thought', call: 'Call', track: 'Song', favor: 'Favor', order: 'Story order' };
 const EDGE: Record<EdgeKind, { name: string; color: string; hint: string }> = {
   next: { name: 'next', color: '#ff5c93', hint: 'A chapter moves on to the next chapter or an ending' },
   sends: { name: 'sends', color: '#5b9bff', hint: 'An effect sends an email, starts a chat beat or plays a thought (reply, payment, chapter start…)' },
@@ -560,6 +561,11 @@ function kindDetail(n: StoryNode): string {
         ${sec('Said nothing', `${c.silence?.reply?.length ? `<p class="sm-think">${c.silence.reply.map(esc).join('<br>')}</p>` : ''}${fxHtml(c.silence?.effects ?? [])}`)}
         ${c.missed?.effects?.length ? sec('Declined or missed', fxHtml(c.missed.effects)) : ''}`;
     }
+    case 'order': {
+      const o = n.src as StoryOrder;
+      return `${sec('Message', `<p>“${esc(o.text)}” — ${esc(o.handle)}</p><p class="sm-muted">${fmtMoney(o.budget)} for ${o.durationH} h at ${esc(o.place)}, the next day at ${o.hour}:00 · gives up after ${o.answerHours} h</p>`)}
+        ${sec('When it arrives', fxHtml(o.onArrive ?? []))}${sec('Accept & book', fxHtml(o.onAccept ?? []))}${sec('Decline', fxHtml(o.onDecline ?? []))}${sec('Never answered', fxHtml(o.onExpire ?? []))}`;
+    }
     case 'thought': {
       const th = n.src as Thought;
       return `${sec('He thinks · one subtitle per line', `<p class="sm-think">${th.lines.map(esc).join('<br>')}</p>`)}
@@ -571,7 +577,7 @@ function kindDetail(n: StoryNode): string {
     }
     case 'favor': {
       const f = n.src as Favor;
-      const cost = [f.trust ? `trust −${f.trust}` : '', f.cash ? fmtMoney(f.cash) : '', f.owe ? `you owe them (called in after ${f.owe.afterHours} h)` : '', f.reply.payment ? 'a loan to pay back' : '']
+      const cost = [f.trust ? `trust −${f.trust}` : '', f.cheaper ? `only −${f.cheaper.trust} once ${leaves(f.cheaper.if).map(describeLeaf).join(', ')}` : '', f.cash ? fmtMoney(f.cash) : '', f.owe ? `you owe them (called in after ${f.owe.afterHours} h)` : '', f.reply.payment ? 'a loan to pay back' : '']
         .filter(Boolean)
         .join(' · ');
       const bodies =

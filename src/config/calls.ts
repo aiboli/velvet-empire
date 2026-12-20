@@ -20,9 +20,9 @@ import type { StoryEffect } from './story';
  *   • Placeholders: {city} (the city you're looking at), {company} (your cover job, config/home.ts).
  *
  * Like the rest of the story they carry the theme song's images (config/plot.ts): Sorrel's nets,
- * Calloway's arrow and fog, and Sorrel calling twice — death knocks twice in Rustport.
+ * Calloway's arrow and fog, and Sorrel writing once and phoning once — death knocks twice in Rustport.
  *
- * ⚠ DEMO CONTENT — calls that exercise the system. Write the real ones here.
+ * Chapter 3's call (`calloway-deal`) is still ⚠ demo.
  */
 
 export interface CallChoice {
@@ -117,12 +117,20 @@ export const CALLS: Call[] = [
     silence: { reply: ['A shy one. Velma never was.'], effects: [{ kind: 'trust', who: 'calloway', amount: -4 }] },
   },
   {
+    // He has written about the principal and the book (config/story.ts), and you haven't become partners.
     id: 'sorrel-understanding',
     from: 'sorrel',
-    when: { all: [{ chapter: 'ch2' }, { hoursInChapter: 10 }, { not: { flag: 'sorrel-resolved' } }] },
+    when: {
+      all: [
+        { chapter: 'ch2' },
+        { hoursInChapter: 24 },
+        { any: [{ replied: 'sorrel-principal' }, { received: 'sorrel-final' }] },
+        { not: { any: [{ flag: 'sorrel-partner' }, { flag: 'sorrel-war' }, { flag: 'sorrel-arrested' }, { flag: 'principal-paid' }] } },
+      ],
+    },
     mustAnswer: true,
     lines: [
-      'Good evening. Aurelio Sorrel. No, don’t hang up. That would be rude, and I’m never rude.',
+      'Aurelio Sorrel. No, don’t hang up. That would be rude, and I’m never rude.',
       'I cast a wide net, and I mend the torn ones myself.',
       'Velma and I had an understanding. I’d like to know whether you and I have one too.',
     ],
@@ -130,7 +138,7 @@ export const CALLS: Call[] = [
       {
         label: 'We understand each other',
         say: 'We do. You’ll get what’s yours.',
-        reply: ['Splendid. My nephew will stop by. He’s very punctual.'],
+        reply: ['Splendid. My youngest will stop by. He’s very punctual.'],
         effects: [{ kind: 'trust', who: 'sorrel', amount: 10 }, { kind: 'journal', text: 'Sorrel called. You told him he’d get what’s his.' }],
       },
       {
@@ -177,13 +185,15 @@ export const CALLS: Call[] = [
     silence: { reply: ['Still there? Fine. Consider yourself warned.'], effects: [{ kind: 'trust', who: 'calloway', amount: -3 }] },
   },
   {
+    // War, whichever way it started: the unpaid notice, or a partner who talked to the police. The
+    // letter comes first (config/story.ts `sorrel-war`), then this, the same evening.
     id: 'sorrel-pier',
     from: 'sorrel',
-    when: { all: [{ flag: 'sorrel-war' }, { trust: 'sorrel', below: -60 }] },
+    when: { all: [{ flag: 'sorrel-war' }, { received: 'sorrel-war' }, { time: [20, 23] }] },
     mustAnswer: true,
     lines: [
       'You’ve cost me a great deal of money. And, worse, a great deal of face.',
-      'This is the second time I’ve called you. There won’t be a third.',
+      'First I write. Then I telephone. There is no third thing.',
       'Pier Nine. Midnight. Come alone, and we’ll laugh about all of it.',
     ],
     choices: [

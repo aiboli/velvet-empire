@@ -280,6 +280,7 @@ src/
     story.ts       Story emails: triggers, reply decisions, payment requests (demo story)
     home.ts        The Home sub-plot: your wife's texts, story beats and small talk (demo content)
     ruby.ts        Ruby's texts: her own chat on your phone
+    orders.ts      Story orders: booking requests the story sends to Messages
     family.ts      The family's money: her weekly ask, extras, the household bills and their notices, her health (draft content)
     thoughts.ts    Your thoughts: subtitle lines and what starts each one (demo content)
     relationships.ts  The Relationships map: who's on it, what they are to you, how they're connected (demo content)

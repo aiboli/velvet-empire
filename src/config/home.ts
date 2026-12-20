@@ -82,6 +82,24 @@ export interface HomeBeat {
 
 const suspicion = (amount: number): StoryEffect => ({ kind: 'var', name: 'suspicion', amount });
 
+/** Sorrel wants an answer about the book, and you haven't given him the one he likes (config/story.ts). */
+const SORREL_ASKS_AROUND: Cond = {
+  all: [
+    { chapter: 'ch2' },
+    { any: [{ flag: 'denied-book' }, { flag: 'stalled-sorrel' }, { flag: 'sorrel-war' }] },
+    { hoursInChapter: 40 },
+    { time: [16, 21], weekday: true },
+    { not: { any: [{ flag: 'sorrel-partner' }, { flag: 'sorrel-arrested' }] } },
+  ],
+};
+/** What you can say about the man who asked for your photo. */
+const PHOTO_REPLIES: HomeReply[] = [
+  { label: 'What did you say?', text: 'What did you tell him?', answer: ['That you hate having your picture taken.', 'You do.'], effects: [suspicion(3)] },
+  { label: 'Someone from work', text: 'Probably someone from the old team. I’ll call him.', answer: ['Great. What’s his name?'], effects: [suspicion(6)] },
+  { label: 'Don’t talk to him', text: 'If he comes back, don’t talk to him. Just take {kid} and go.', answer: ['Ok, now you’re scaring me.', 'Who IS he?'], effects: [suspicion(9)] },
+];
+const PHOTO_NO_REPLY: HomeBeat['noReply'] = { answer: ['I said no, by the way.'], effects: [suspicion(6)] };
+
 export const BEATS: HomeBeat[] = [
   {
     // The game starts at 15:00 on day 1.
@@ -141,6 +159,42 @@ export const BEATS: HomeBeat[] = [
       { label: 'Gave it away', text: 'I gave it to someone who was cold.', answer: ['That’s the man I married ❤️', 'It was your only good one, though 😂'] },
     ],
     noReply: { answer: ['Wear a scarf at least.'], effects: [suspicion(2)] },
+  },
+  {
+    // Sorrel's youngest (docs/STORY_RUSTPORT.md, section 4): he doesn't know what you look like, so he asks her.
+    id: 'pickup-man',
+    when: { all: [SORREL_ASKS_AROUND, { not: { family: 'kidHome' } }, { not: { texted: 'playground-man' } }] },
+    onArrive: [{ kind: 'think', key: 'harbor-hill', delayHours: 0.7 }],
+    texts: [
+      'A man asked for you at pickup today.',
+      'Said he’s an old friend from {company}. Nice suit. Weird smile.',
+      'He asked if I had a photo of you 🤨',
+    ],
+    replies: PHOTO_REPLIES,
+    noReply: PHOTO_NO_REPLY,
+  },
+  {
+    // The same man, when {kid} isn't at daycare.
+    id: 'playground-man',
+    when: { all: [SORREL_ASKS_AROUND, { family: 'kidHome' }, { not: { texted: 'pickup-man' } }] },
+    onArrive: [{ kind: 'think', key: 'harbor-hill', delayHours: 0.7 }],
+    texts: [
+      'A man asked for you at the playground today.',
+      'Said he’s an old friend from {company}. Nice suit. Weird smile.',
+      'He asked if I had a photo of you 🤨',
+    ],
+    replies: PHOTO_REPLIES,
+    noReply: PHOTO_NO_REPLY,
+  },
+  {
+    // You sat down with Nina yourself, and somebody took your picture (config/thoughts.ts `interview`).
+    id: 'herald-photo',
+    texts: ['There’s a man in the Herald who looks EXACTLY like you 😂', 'Same chin. Same “please don’t take my picture” face.'],
+    replies: [
+      { label: 'Poor guy 😂', text: 'Poor guy 😂', answer: ['He runs a nightclub. You fall asleep at nine.'], effects: [suspicion(4)] },
+      { label: 'I get that a lot', text: 'I’ve got one of those faces.', answer: ['You really don’t.'], effects: [suspicion(7)] },
+    ],
+    noReply: { answer: ['I cut it out. It’s on the fridge.'], effects: [suspicion(6)] },
   },
   {
     id: 'raid-news',

@@ -134,6 +134,14 @@ export function statusOf(live: Live, n: StoryNode): NodeStatus {
       if (n.when && holds(live, n.when)) return { status: 'ready', note: 'Trigger holds — rings within the next game minute (one call at a time)' };
       return { status: 'locked', note: n.when ? 'Waiting for its trigger' : 'Started by another event' };
     }
+    case 'order': {
+      if (s.storyDone?.includes(`order:${n.key}`)) {
+        const open = s.inquiries.find((i) => i.story === n.key);
+        return open ? { status: 'waiting', note: `Waiting for your answer · gives up ${when(open.expiresAt)}`, at: open.expiresAt } : { status: 'done', note: 'Answered, or it ran out' };
+      }
+      if (n.when && holds(live, n.when)) return { status: 'ready', note: 'Trigger holds — arrives at the next hour she’s free' };
+      return { status: 'locked', note: 'Waiting for its trigger' };
+    }
     case 'thought': {
       const ts = s.thoughts;
       if (ts?.played.includes(n.key)) return { status: 'done', note: 'Played' };
