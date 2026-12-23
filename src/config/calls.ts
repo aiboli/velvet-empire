@@ -292,7 +292,8 @@ export const CALLS: Call[] = [
     // mail an hour later (config/story.ts `velma-boat`) unless you hang up on her.
     id: 'velma-payphone',
     from: 'velma',
-    when: { all: [{ chapter: 'ch3' }, { day: 19 }, { hoursInChapter: 60 }, { time: [20, 24] }] },
+    // You already know whose name she gave first. If you don't, she tells you (`velma-dime`, below).
+    when: { all: [{ chapter: 'ch3' }, { day: 19 }, { hoursInChapter: 60 }, { time: [20, 24] }, { flag: 'knows-debt' }, { not: { called: 'velma-dime' } }] },
     lines: [
       'It’s me, sweetheart. I’m in the telephone box at Ferry Point, and I have two dimes.',
       'I never left. I got as far as the end of the pier and I couldn’t afford the rest.',
@@ -332,6 +333,50 @@ export const CALLS: Call[] = [
     silence: { reply: ['I can hear you breathing, darling. I’ll write it down for you.'], effects: [{ kind: 'email', key: 'velma-boat', delayHours: 1 }] },
   },
   {
+    // The same call when nobody has told you whose name Velma gave first (you never had pages 41 to 48
+    // to put to Calloway): Velma spends her second dime on it herself. Ruby asks you about it the next
+    // day (config/ruby.ts `ruby-asks-v`), so nobody reaches the Crossroads without that choice.
+    id: 'velma-dime',
+    from: 'velma',
+    when: { all: [{ chapter: 'ch3' }, { day: 19 }, { hoursInChapter: 60 }, { time: [20, 24] }, { not: { flag: 'knows-debt' } }, { not: { called: 'velma-payphone' } }] },
+    lines: [
+      'It’s me, sweetheart. I’m in the telephone box at Ferry Point, and I have two dimes.',
+      'I never left. I got as far as the end of the pier and I couldn’t afford the rest.',
+      'There’s a man with a boat and a real beach at the other end of it. He wants fifteen thousand dollars by Friday.',
+      'That was the first dime. The second is for something I owe Ruby, and I can’t say it to her.',
+      'Six years ago Rhea Calloway needed a name for forty radios at Pier Nine. I gave her Danny Tierney’s. Ruby’s brother.',
+      'Then Sorrel sent Rhea an envelope, and it stopped being a mistake.',
+    ],
+    choices: [
+      {
+        label: 'Why tell me?',
+        say: 'Why are you telling me?',
+        reply: ['Because she’ll ask you. She’s been working up to it for six years.', 'I’ll send you the rest. That was my last dime.'],
+        effects: [
+          { kind: 'trust', who: 'velma', amount: 4 },
+          { kind: 'email', key: 'velma-boat', delayHours: 1 },
+        ],
+      },
+      {
+        label: 'Tell her yourself',
+        say: 'Tell her yourself, Velma.',
+        reply: ['I never could. Why do you think I left her with you?', 'I’ll send you the rest.'],
+        effects: [{ kind: 'email', key: 'velma-boat', delayHours: 1 }],
+      },
+      {
+        label: 'Hang up',
+        say: 'You left me holding all of this. Goodbye, Velma.',
+        reply: ['…Well. I did say you were quick.'],
+        effects: [
+          { kind: 'flag', flag: 'velma-ignored' },
+          { kind: 'trust', who: 'velma', amount: -25 },
+          { kind: 'journal', text: 'Velma called from a payphone at Ferry Point. You hung up on her.' },
+        ],
+      },
+    ],
+    silence: { reply: ['I can hear you breathing, darling. I’ll write the rest down for you.'], effects: [{ kind: 'email', key: 'velma-boat', delayHours: 1 }] },
+  },
+  {
     // Two days to go. Silvio has heard you somewhere before: on a house phone, one morning.
     id: 'sorrel-voice',
     from: 'sorrel',
@@ -369,6 +414,58 @@ export const CALLS: Call[] = [
       },
     ],
     silence: { reply: ['Silence again. My son will be up all night.'], effects: [{ kind: 'trust', who: 'sorrel', amount: -3 }] },
+  },
+
+  // ---- Your last day (config/endings.ts CROSSROADS): somebody hears what you chose.
+  {
+    // You're giving Calloway the book. Sorrel knows within the day: she's been on his payroll for six
+    // years, and it was she who told him you'd been talking to the police (config/story.ts `sorrel-betrayal`).
+    id: 'sorrel-bird',
+    from: 'sorrel',
+    when: { all: [{ exit: 'to-calloway' }, { time: [9, 18] }] },
+    lines: [
+      'Aurelio Sorrel. A little bird tells me you have ordered a car.',
+      'It is the same little bird as always. It sings to me once a month, on a Tuesday, for an envelope.',
+      'She will take your book, and sooner or later she will sell me your name. I will only be buying back what is mine.',
+    ],
+    choices: [
+      { label: 'She gave me her word', say: 'She gave me her word.', reply: ['She gave me hers too. Six years ago, on a Tuesday.', 'Enjoy the car.'] },
+      { label: 'Why tell me?', say: 'Why are you telling me this?', reply: ['So that when she does, you will know whom to thank.'] },
+    ],
+    silence: { reply: ['A careful man. Rhea likes careful men. They sign things.'] },
+  },
+  {
+    // You're giving Nina the book, and the Herald has rung the station for a comment.
+    id: 'calloway-herald',
+    from: 'calloway',
+    when: { all: [{ exit: 'to-nina' }, { met: 'calloway' }, { time: [10, 18] }] },
+    lines: [
+      'Calloway. The Herald rang the station for a comment. On everybody.',
+      'Twenty years of Rustport, starting tomorrow, and some of it is mine.',
+      'When it runs, nobody in my department will lift a finger for you. I want you to understand that I mean nobody.',
+    ],
+    choices: [
+      {
+        label: 'I understand',
+        say: 'I understand, Detective.',
+        reply: ['No. But you will.'],
+        effects: [{ kind: 'heat', amount: 6 }, { kind: 'journal', text: 'Calloway called about the Herald. When the book runs, nobody in her department will help you.' }],
+      },
+      {
+        label: 'You had six years',
+        say: 'You had six years to be somebody else.',
+        reply: ['…', 'So did Velma.'],
+        effects: [
+          { kind: 'trust', who: 'calloway', amount: -5 },
+          { kind: 'heat', amount: 8 },
+          { kind: 'journal', text: 'Calloway called about the Herald. When the book runs, nobody in her department will help you.' },
+        ],
+      },
+    ],
+    silence: {
+      reply: ['Good. Say nothing. It’s a habit worth starting.'],
+      effects: [{ kind: 'heat', amount: 6 }, { kind: 'journal', text: 'Calloway called about the Herald. When the book runs, nobody in her department will help you.' }],
+    },
   },
 ];
 

@@ -1736,7 +1736,7 @@
     "source": "Ally",
     "domain": "ui",
     "refs": [
-      "src/config/plot.ts:262",
+      "src/config/plot.ts:284",
       "src/ui/apps/relations.ts:327"
     ],
     "args": []
@@ -4206,7 +4206,7 @@
     "source": "Enemy",
     "domain": "ui",
     "refs": [
-      "src/config/plot.ts:266",
+      "src/config/plot.ts:288",
       "src/ui/apps/relations.ts:327"
     ],
     "args": []
@@ -4821,7 +4821,7 @@
     "source": "Friendly",
     "domain": "ui",
     "refs": [
-      "src/config/plot.ts:263",
+      "src/config/plot.ts:285",
       "src/ui/apps/relations.ts:327"
     ],
     "args": []
@@ -5461,7 +5461,7 @@
     "source": "Hostile",
     "domain": "ui",
     "refs": [
-      "src/config/plot.ts:265",
+      "src/config/plot.ts:287",
       "src/ui/apps/relations.ts:327"
     ],
     "args": []
@@ -6936,7 +6936,7 @@
     "source": "Neutral",
     "domain": "ui",
     "refs": [
-      "src/config/plot.ts:264",
+      "src/config/plot.ts:286",
       "src/ui/apps/relations.ts:327"
     ],
     "args": []
@@ -8731,7 +8731,7 @@
     "source": "R. Plumbing",
     "domain": "ui",
     "refs": [
-      "src/config/ruby.ts:27"
+      "src/config/ruby.ts:28"
     ],
     "args": [],
     "notes": [
@@ -17295,13 +17295,15 @@
     "domain": "story",
     "refs": [
       "config/ruby.ts ruby-asks.replies[0].answer[0]",
+      "config/ruby.ts ruby-asks-v.replies[0].answer[0]",
       "config/ruby.ts ruby-silvio.replies[0].answer[0]",
       "config/ruby.ts ruby-saltmarsh.replies[1].answer[1]",
       "config/home.ts we-need-to-talk.noReply.answer[0]",
       "config/calls.ts calloway-deal.choices[2].reply[0]",
       "config/calls.ts calloway-deal.choices[3].reply[0]",
       "config/calls.ts velma-payphone.choices[1].reply[0]",
-      "config/calls.ts sorrel-voice.choices[2].reply[0]"
+      "config/calls.ts sorrel-voice.choices[2].reply[0]",
+      "config/calls.ts calloway-herald.choices[1].reply[0]"
     ],
     "args": [],
     "notes": [
@@ -17330,6 +17332,17 @@
     "args": [],
     "notes": [
       "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
+  "…ok": {
+    "source": "…ok",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.noReply.answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). You didn’t answer her."
     ]
   },
   "…Okay. That’s three times this week, you know.": {
@@ -17380,7 +17393,8 @@
     "source": "…Well. I did say you were quick.",
     "domain": "story",
     "refs": [
-      "config/calls.ts velma-payphone.choices[2].reply[0]"
+      "config/calls.ts velma-payphone.choices[2].reply[0]",
+      "config/calls.ts velma-dime.choices[2].reply[0]"
     ],
     "args": [],
     "notes": [
@@ -17402,7 +17416,8 @@
     "source": "“D., upriver.” It was never charity. It was interest.",
     "domain": "story",
     "refs": [
-      "config/thoughts.ts first-name.lines[2]"
+      "config/thoughts.ts first-name.lines[2]",
+      "config/thoughts.ts last-dime.lines[2]"
     ],
     "args": [],
     "notes": [
@@ -17589,6 +17604,28 @@
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
+  "(He says he’s the new owner.)": {
+    "source": "(He says he’s the new owner.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(He’ll burn Danny with them.)": {
+    "source": "(He’ll burn Danny with them.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.texts[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "(He’s a lucky man, whoever he is.)": {
     "source": "(He’s a lucky man, whoever he is.)",
     "domain": "story",
@@ -17637,7 +17674,8 @@
     "source": "(I miss her, you know.)",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.replies[1].answer[1]"
+      "config/ruby.ts ruby-asks.replies[1].answer[1]",
+      "config/ruby.ts ruby-asks-v.replies[1].answer[1]"
     ],
     "args": [],
     "notes": [
@@ -17660,6 +17698,17 @@
     "domain": "story",
     "refs": [
       "config/ruby.ts that-client-yes.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(I would.)": {
+    "source": "(I would.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.replies[0].answer[1]"
     ],
     "args": [],
     "notes": [
@@ -17708,6 +17757,18 @@
     "args": [],
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(Ok.)": {
+    "source": "(Ok.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.noReply.answer[0]",
+      "config/ruby.ts ruby-sold.noReply.answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets. You didn’t answer her."
     ]
   },
   "(Same beach. Same chair.)": {
@@ -17787,11 +17848,44 @@
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
+  "(Somebody keeps moving it. I wonder who.)": {
+    "source": "(Somebody keeps moving it. I wonder who.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.replies[1].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(Tell me anyway.)": {
+    "source": "(Tell me anyway.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.replies[0].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "(Thank you for being bad at it.)": {
     "source": "(Thank you for being bad at it.)",
     "domain": "story",
     "refs": [
       "config/ruby.ts ruby-back.texts[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(Thanks for the curtains.)": {
+    "source": "(Thanks for the curtains.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.replies[1].answer[1]"
     ],
     "args": [],
     "notes": [
@@ -17824,11 +17918,23 @@
     "source": "(That’s an answer too.)",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.noReply.answer[1]"
+      "config/ruby.ts ruby-asks.noReply.answer[1]",
+      "config/ruby.ts ruby-asks-v.noReply.answer[1]"
     ],
     "args": [],
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets. You didn’t answer her."
+    ]
+  },
+  "(That’s why I’m all right.)": {
+    "source": "(That’s why I’m all right.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.replies[2].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "(That’s why it was you.)": {
@@ -17847,6 +17953,17 @@
     "domain": "story",
     "refs": [
       "config/ruby.ts ruby-saltmarsh.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(V called you, didn’t she.)": {
+    "source": "(V called you, didn’t she.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-asks-v.texts[1]"
     ],
     "args": [],
     "notes": [
@@ -17926,7 +18043,8 @@
     "source": "(You’d tell me.)",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.replies[2].answer[1]"
+      "config/ruby.ts ruby-asks.replies[2].answer[1]",
+      "config/ruby.ts ruby-asks-v.replies[2].answer[1]"
     ],
     "args": [],
     "notes": [
@@ -17949,6 +18067,28 @@
     "domain": "story",
     "refs": [
       "config/ruby.ts ruby-gives.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(Your coat’s still on the door. The card in the pocket isn’t.)": {
+    "source": "(Your coat’s still on the door. The card in the pocket isn’t.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.texts[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "(Your real one.)": {
+    "source": "(Your real one.)",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.replies[0].answer[1]"
     ],
     "args": [],
     "notes": [
@@ -17979,6 +18119,19 @@
     ],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "{company}. Your name on it.": {
+    "source": "{company}. Your name on it.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.replies[0].answer[0]"
+    ],
+    "args": [
+      "company"
+    ],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "{kid} and I are at Mom’s. The bank changes the locks on Monday.": {
@@ -18446,6 +18599,17 @@
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
+  "A careful man. Rhea likes careful men. They sign things.": {
+    "source": "A careful man. Rhea likes careful men. They sign things.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.silence.reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}. The player said nothing."
+    ]
+  },
   "A debt collector called the house.": {
     "source": "A debt collector called the house.",
     "domain": "story",
@@ -18539,6 +18703,17 @@
       "Email body. Keep the line breaks and “• ” bullets. Placeholders: {city} {amount} {dueDay}, {friday} (a day number)."
     ]
   },
+  "A little bird. Once a month, on a Tuesday.": {
+    "source": "A little bird. Once a month, on a Tuesday.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts little-bird.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "A little black book. Twenty years of Rustport in Velma’s handwriting.": {
     "source": "A little black book. Twenty years of Rustport in Velma’s handwriting.",
     "domain": "story",
@@ -18581,6 +18756,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
+  "A man came by 4B with a tape measure.": {
+    "source": "A man came by 4B with a tape measure.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "A man in a nice suit asked your wife for a photo of you.": {
@@ -18940,6 +19126,17 @@
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
+  "And I’m about to get into her car.": {
+    "source": "And I’m about to get into her car.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts little-bird.lines[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "And if this is about the Tierney boy: I didn’t pick him. Velma gave me his name. It was the first one she ever gave me.": {
     "source": "And if this is about the Tierney boy: I didn’t pick him. Velma gave me his name. It was the first one she ever gave me.",
     "domain": "story",
@@ -19056,6 +19253,8 @@
     "source": "Are you all right?",
     "domain": "story",
     "refs": [
+      "config/ruby.ts ruby-4b.replies[2].label",
+      "config/ruby.ts ruby-4b.replies[2].text",
       "config/ruby.ts ruby-back.replies[0].label",
       "config/ruby.ts ruby-back.replies[0].text"
     ],
@@ -19235,6 +19434,17 @@
       "What this person is to you right now, a few words on a small label (“Creditor”, “Business partner”)."
     ]
   },
+  "Aurelio Sorrel. A little bird tells me you have ordered a car.": {
+    "source": "Aurelio Sorrel. A little bird tells me you have ordered a car.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "Aurelio Sorrel. I telephone to confirm our appointment. It’s only polite.": {
     "source": "Aurelio Sorrel. I telephone to confirm our appointment. It’s only polite.",
     "domain": "story",
@@ -19345,6 +19555,17 @@
       "Ending title."
     ]
   },
+  "Be alive on Saturday.": {
+    "source": "Be alive on Saturday.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.replies[1].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "Be careful who you talk to.": {
     "source": "Be careful who you talk to.",
     "domain": "story",
@@ -19365,6 +19586,17 @@
     "args": [],
     "notes": [
       "A line of a farewell letter, typed out on screen."
+    ]
+  },
+  "Because she’ll ask you. She’s been working up to it for six years.": {
+    "source": "Because she’ll ask you. She’s been working up to it for six years.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.choices[0].reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "Behind? How??": {
@@ -19597,6 +19829,19 @@
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
     ]
   },
+  "Calloway called about the Herald. When the book runs, nobody in her department will help you.": {
+    "source": "Calloway called about the Herald. When the book runs, nobody in her department will help you.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.choices[0].effects[1]",
+      "config/calls.ts calloway-herald.choices[1].effects[2]",
+      "config/calls.ts calloway-herald.silence.effects[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
+    ]
+  },
   "Calloway closed the biggest case of her career and handed in her badge the same week. Nobody could think why. You could have told them.": {
     "source": "Calloway closed the biggest case of her career and handed in her badge the same week. Nobody could think why. You could have told them.",
     "domain": "story",
@@ -19617,6 +19862,17 @@
     "args": [],
     "notes": [
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
+    ]
+  },
+  "Calloway didn’t only take his envelopes. She told him things. She told him about me.": {
+    "source": "Calloway didn’t only take his envelopes. She told him things. She told him about me.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts little-bird.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
   "Calloway doesn’t believe you burned it. She’s had a warrant typed up, with the date left blank.": {
@@ -19855,6 +20111,17 @@
     "domain": "story",
     "refs": [
       "config/calls.ts calloway-courtesy.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
+  "Calloway. The Herald rang the station for a comment. On everybody.": {
+    "source": "Calloway. The Herald rang the station for a comment. On everybody.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.lines[0]"
     ],
     "args": [],
     "notes": [
@@ -20124,6 +20391,17 @@
     "args": [],
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "Come home. I’ll make the good coffee.": {
+    "source": "Come home. I’ll make the good coffee.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.replies[0].answer[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
     ]
   },
   "Come to terms with Detective Calloway": {
@@ -20747,6 +21025,17 @@
       "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
+  "Did she say anything about me?": {
+    "source": "Did she say anything about me?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-asks-v.texts[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "Did she say anything else?": {
     "source": "Did she say anything else?",
     "domain": "story",
@@ -20780,6 +21069,19 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "Did they find it?": {
+    "source": "Did they find it?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.replies[1].label",
+      "config/ruby.ts ruby-4b.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words.",
+      "Your text message to Ruby, who works for you: short and dry too."
     ]
   },
   "Did you ever tell Ruby?": {
@@ -20975,11 +21277,23 @@
       "Short reply button (Gmail smart-reply style)."
     ]
   },
+  "Don’t be sorry.": {
+    "source": "Don’t be sorry.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.replies[1].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "Don’t book me tonight.": {
     "source": "Don’t book me tonight.",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.replies[0].answer[2]"
+      "config/ruby.ts ruby-asks.replies[0].answer[2]",
+      "config/ruby.ts ruby-asks-v.replies[0].answer[2]"
     ],
     "args": [],
     "notes": [
@@ -21207,6 +21521,17 @@
       "A family of endings, a heading in the gallery of endings (e.g. “Empire”)."
     ]
   },
+  "Enjoy the car.": {
+    "source": "Enjoy the car.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.choices[0].reply[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "Enjoy your breakfast, whoever you are.": {
     "source": "Enjoy your breakfast, whoever you are.",
     "domain": "story",
@@ -21251,6 +21576,17 @@
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
+  "Every drawer. Every towel. They were looking for something small and black.": {
+    "source": "Every drawer. Every towel. They were looking for something small and black.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "Every month I pay to keep her covered, and she thinks it comes out of my paycheck.": {
     "source": "Every month I pay to keep her covered, and she thinks it comes out of my paycheck.",
     "domain": "story",
@@ -21282,6 +21618,28 @@
     "args": [],
     "notes": [
       "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
+    ]
+  },
+  "Every page": {
+    "source": "Every page",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "Every page. He’ll count them.": {
+    "source": "Every page. He’ll count them.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
     ]
   },
   "Every week I move money from the docks into joint checking and call it a salary.": {
@@ -21359,6 +21717,19 @@
     "args": [],
     "notes": [
       "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
+    ]
+  },
+  "Except the {company} card from the pocket of my grey coat, on the hook behind the door.": {
+    "source": "Except the {company} card from the pocket of my grey coat, on the hook behind the door.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts card-gone-alone.lines[1]"
+    ],
+    "args": [
+      "company"
+    ],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
   "Expects you on Friday": {
@@ -22054,6 +22425,17 @@
       "Email body. Keep the line breaks and “• ” bullets. Placeholders: {city} {amount} {dueDay}, {friday} (a day number). One paragraph of it; some are only there depending on how the player has played."
     ]
   },
+  "Good day,\n\nI am told the book is staying where it is, and that you intend to be Madame Rousseau now.\n\nShe sat in that chair for twenty years. In every one of them she knew which of us would like to see her in the water, and every one of us knew she knew. That was the whole arrangement. I hope you find it restful.\n\nI shall send flowers tomorrow evening. Do tell me what kind.\n\nA. Sorrel": {
+    "source": "Good day,\n\nI am told the book is staying where it is, and that you intend to be Madame Rousseau now.\n\nShe sat in that chair for twenty years. In every one of them she knew which of us would like to see her in the water, and every one of us knew she knew. That was the whole arrangement. I hope you find it restful.\n\nI shall send flowers tomorrow evening. Do tell me what kind.\n\nA. Sorrel",
+    "domain": "story",
+    "refs": [
+      "config/story.ts sorrel-keeps.body"
+    ],
+    "args": [],
+    "notes": [
+      "Email body. Keep the line breaks and “• ” bullets. Placeholders: {city} {amount} {dueDay}, {friday} (a day number)."
+    ]
+  },
   "Good day,\n\nYou pay your debts. That makes you rare, and rare things interest me. So let us talk about the principal.\n\nMadame Rousseau borrowed $40,000 from my firm and signed the business over as security. Then she retired. I do not chase ladies across beaches. The note is yours now, like everything else of hers.\n\nI could call it in. I would rather not; I have no use for curtains. There is one thing she left you that I would take instead, and you would never owe me a cent. A book. Small, black, of no value to anyone but an old friend.\n\nIf you have no such book, there are other ways to be friends. I have money that needs a clean place to sleep: $5,000 to you today, interest-free. My associates receive priority at your venues, your ledgers stay... flexible, and the principal sleeps for as long as we are partners.\n\nAnd if you would simply rather pay, in full, you need only ask me, on any day you like. I do not expect you to.\n\nA. Sorrel\nSorrel & Sons — Private Lending": {
     "source": "Good day,\n\nYou pay your debts. That makes you rare, and rare things interest me. So let us talk about the principal.\n\nMadame Rousseau borrowed $40,000 from my firm and signed the business over as security. Then she retired. I do not chase ladies across beaches. The note is yours now, like everything else of hers.\n\nI could call it in. I would rather not; I have no use for curtains. There is one thing she left you that I would take instead, and you would never owe me a cent. A book. Small, black, of no value to anyone but an old friend.\n\nIf you have no such book, there are other ways to be friends. I have money that needs a clean place to sleep: $5,000 to you today, interest-free. My associates receive priority at your venues, your ledgers stay... flexible, and the principal sleeps for as long as we are partners.\n\nAnd if you would simply rather pay, in full, you need only ask me, on any day you like. I do not expect you to.\n\nA. Sorrel\nSorrel & Sons — Private Lending",
     "domain": "story",
@@ -22088,6 +22470,17 @@
     "args": [],
     "notes": [
       "Email body. Keep the line breaks and “• ” bullets. Placeholders: {city} {amount} {dueDay}, {friday} (a day number)."
+    ]
+  },
+  "Good. Say nothing. It’s a habit worth starting.": {
+    "source": "Good. Say nothing. It’s a habit worth starting.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.silence.reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}. The player said nothing."
     ]
   },
   "Got it. Thank you ❤️": {
@@ -22172,7 +22565,8 @@
     "source": "Gull Lane. He didn’t write the number. He wanted me to notice that he didn’t.",
     "domain": "story",
     "refs": [
-      "config/thoughts.ts gull-lane.lines[0]"
+      "config/thoughts.ts gull-lane.lines[0]",
+      "config/thoughts.ts gull-lane-card.lines[0]"
     ],
     "args": [],
     "notes": [
@@ -22293,7 +22687,8 @@
     "source": "Hang up",
     "domain": "story",
     "refs": [
-      "config/calls.ts velma-payphone.choices[2].label"
+      "config/calls.ts velma-payphone.choices[2].label",
+      "config/calls.ts velma-dime.choices[2].label"
     ],
     "args": [],
     "notes": [
@@ -22481,6 +22876,39 @@
     "args": [],
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "He wrote. He telephoned. There is no third thing.": {
+    "source": "He wrote. He telephoned. There is no third thing.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts third-knock.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "He’ll keep you on": {
+    "source": "He’ll keep you on",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.replies[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "He’ll keep you on. I made it part of the price.": {
+    "source": "He’ll keep you on. I made it part of the price.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
     ]
   },
   "He’s home with me. I’ll manage. I always do.": {
@@ -22762,7 +23190,8 @@
     "source": "His youngest says the boat ride only takes a minute. I should have called her back.",
     "domain": "story",
     "refs": [
-      "config/endings.ts harbor.variants.book.thoughts[2]"
+      "config/endings.ts harbor.variants.book.thoughts[2]",
+      "config/endings.ts harbor.variants.waited.thoughts[2]"
     ],
     "args": [],
     "notes": [
@@ -22989,6 +23418,17 @@
     "domain": "story",
     "refs": [
       "config/calls.ts velma-payphone.silence.reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}. The player said nothing."
+    ]
+  },
+  "I can hear you breathing, darling. I’ll write the rest down for you.": {
+    "source": "I can hear you breathing, darling. I’ll write the rest down for you.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.silence.reply[0]"
     ],
     "args": [],
     "notes": [
@@ -23320,6 +23760,28 @@
       "Keyboard suggestion for your answer: two or three words."
     ]
   },
+  "I had the lock changed.": {
+    "source": "I had the lock changed.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.noReply.answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets. You didn’t answer her."
+    ]
+  },
+  "I have a feeling you’re going to tell me something tonight.": {
+    "source": "I have a feeling you’re going to tell me something tonight.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
   "I have been asking myself whose vote that might be. It is mine.": {
     "source": "I have been asking myself whose vote that might be. It is mine.",
     "domain": "story",
@@ -23465,6 +23927,17 @@
     "args": [],
     "notes": [
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "I know he will.": {
+    "source": "I know he will.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.replies[0].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "I know.": {
@@ -23676,11 +24149,23 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "I never could. Why do you think I left her with you?": {
+    "source": "I never could. Why do you think I left her with you?",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.choices[1].reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "I never left. I got as far as the end of the pier and I couldn’t afford the rest.": {
     "source": "I never left. I got as far as the end of the pier and I couldn’t afford the rest.",
     "domain": "story",
     "refs": [
-      "config/calls.ts velma-payphone.lines[1]"
+      "config/calls.ts velma-payphone.lines[1]",
+      "config/calls.ts velma-dime.lines[1]"
     ],
     "args": [],
     "notes": [
@@ -23921,6 +24406,28 @@
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
+  "I understand": {
+    "source": "I understand",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.choices[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Button for what to say on the phone: two to five words. The player has a few seconds to choose."
+    ]
+  },
+  "I understand, Detective.": {
+    "source": "I understand, Detective.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.choices[0].say"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: what the main character says on the phone. One short spoken sentence."
+    ]
+  },
   "I want to.": {
     "source": "I want to.",
     "domain": "story",
@@ -23930,6 +24437,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "I wasn’t here.": {
+    "source": "I wasn’t here.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.replies[2].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "I went looking for the woman who had your business before you. I thought she'd make a nice last paragraph.\n\nVelma Rousseau never boarded anything. No flight, no ship, no train. No beach I can find has ever heard of her. She ran half of that harbour for twenty years, and one night she simply stopped.\n\nPeople say she left something behind. Something with their names in it. They all say it very quietly, and they all ask me who has it now.\n\nSo let's trade. You tell me something I don't know, and I'll do the same for you.\n\nNina Sol\nThe Nightly Herald": {
@@ -24193,11 +24711,33 @@
       "Short reply button (Gmail smart-reply style)."
     ]
   },
+  "I’ll send you the rest.": {
+    "source": "I’ll send you the rest.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.choices[1].reply[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "I’ll send you the rest. I don’t like this telephone.": {
     "source": "I’ll send you the rest. I don’t like this telephone.",
     "domain": "story",
     "refs": [
       "config/calls.ts velma-payphone.choices[0].reply[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
+  "I’ll send you the rest. That was my last dime.": {
+    "source": "I’ll send you the rest. That was my last dime.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.choices[0].reply[1]"
     ],
     "args": [],
     "notes": [
@@ -24409,7 +24949,8 @@
       "config/ruby.ts ruby-sorrel.replies[1].label",
       "config/ruby.ts that-client-yes.replies[0].label",
       "config/ruby.ts danny-silvio-booked.replies[0].label",
-      "config/ruby.ts ruby-saltmarsh.replies[1].label"
+      "config/ruby.ts ruby-saltmarsh.replies[1].label",
+      "config/ruby.ts ruby-pier.replies[1].label"
     ],
     "args": [],
     "notes": [
@@ -24420,7 +24961,7 @@
     "source": "I’m sorry about the beach. It was a nice chair.",
     "domain": "story",
     "refs": [
-      "config/story.ts velma-boat.body[4]"
+      "config/story.ts velma-boat.body[5]"
     ],
     "args": [],
     "notes": [
@@ -24431,7 +24972,8 @@
     "source": "I’m sorry, Ruby.",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-saltmarsh.replies[1].text"
+      "config/ruby.ts ruby-saltmarsh.replies[1].text",
+      "config/ruby.ts ruby-pier.replies[1].text"
     ],
     "args": [],
     "notes": [
@@ -24681,6 +25223,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
     ]
   },
+  "Is it bad?": {
+    "source": "Is it bad?",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.texts[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
   "Is that a threat, Detective?": {
     "source": "Is that a threat, Detective?",
     "domain": "story",
@@ -24734,6 +25287,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
+  "It is the same little bird as always. It sings to me once a month, on a Tuesday, for an envelope.": {
+    "source": "It is the same little bird as always. It sings to me once a month, on a Tuesday, for an envelope.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "It runs this morning. I wanted you to hear it from me, and not from the man who sells you your coffee.\n\nI don't say you have it. I say there is a book, and that whoever took over her business took over everything in it. This city can count.\n\nIf you know where she is, tell me before somebody else asks you less politely.\n\nNina": {
@@ -24985,6 +25549,28 @@
       "Your text message to your wife. You’re keeping up the cover story that you still work in tech."
     ]
   },
+  "It’s bad": {
+    "source": "It’s bad",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "It’s bad. But I’m coming home to tell you all of it.": {
+    "source": "It’s bad. But I’m coming home to tell you all of it.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to your wife. You’re keeping up the cover story that you still work in tech."
+    ]
+  },
   "It’s behind the door in 4B. Whenever you want it.": {
     "source": "It’s behind the door in 4B. Whenever you want it.",
     "domain": "story",
@@ -25099,7 +25685,8 @@
     "source": "It’s me, sweetheart. I’m in the telephone box at Ferry Point, and I have two dimes.",
     "domain": "story",
     "refs": [
-      "config/calls.ts velma-payphone.lines[0]"
+      "config/calls.ts velma-payphone.lines[0]",
+      "config/calls.ts velma-dime.lines[0]"
     ],
     "args": [],
     "notes": [
@@ -25115,6 +25702,28 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "It’s nothing": {
+    "source": "It’s nothing",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.replies[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "It’s nothing. Just work stuff.": {
+    "source": "It’s nothing. Just work stuff.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to your wife. You’re keeping up the cover story that you still work in tech."
     ]
   },
   "It’s ok. It was a long shot anyway.": {
@@ -25761,6 +26370,17 @@
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
+  "Madame": {
+    "source": "Madame",
+    "domain": "story",
+    "refs": [
+      "config/story.ts sorrel-keeps.subject"
+    ],
+    "args": [],
+    "notes": [
+      "Email subject line."
+    ]
+  },
   "Madame Rousseau sends you her regards, in a manner of speaking.": {
     "source": "Madame Rousseau sends you her regards, in a manner of speaking.",
     "domain": "story",
@@ -26169,6 +26789,17 @@
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
+  "My real name, on a business card, in a coat I gave away.": {
+    "source": "My real name, on a business card, in a coat I gave away.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts card-gone.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "My refill is ready at the pharmacy.": {
     "source": "My refill is ready at the pharmacy.",
     "domain": "story",
@@ -26308,7 +26939,8 @@
     "source": "Never mind.",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.noReply.answer[0]"
+      "config/ruby.ts ruby-asks.noReply.answer[0]",
+      "config/ruby.ts ruby-asks-v.noReply.answer[0]"
     ],
     "args": [],
     "notes": [
@@ -26695,7 +27327,8 @@
     "source": "No",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.replies[2].label"
+      "config/ruby.ts ruby-asks.replies[2].label",
+      "config/ruby.ts ruby-asks-v.replies[2].label"
     ],
     "args": [],
     "notes": [
@@ -26750,6 +27383,7 @@
     "source": "No.",
     "domain": "story",
     "refs": [
+      "config/ruby.ts ruby-4b.replies[1].answer[0]",
       "config/ruby.ts ruby-nina.replies[1].answer[0]",
       "config/ruby.ts that-client.texts[0]",
       "config/ruby.ts ruby-no.texts[0]",
@@ -26758,6 +27392,17 @@
     "args": [],
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "No. But you will.": {
+    "source": "No. But you will.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.choices[0].reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "No. Don’t answer that. That was my last dime.": {
@@ -26787,6 +27432,17 @@
     "domain": "story",
     "refs": [
       "config/ruby.ts ruby-asks.replies[2].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
+  "No. She only wanted money.": {
+    "source": "No. She only wanted money.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-asks-v.replies[2].text"
     ],
     "args": [],
     "notes": [
@@ -26826,6 +27482,17 @@
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets.",
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets. You didn’t answer her."
+    ]
+  },
+  "Nobody had to see my face. A business card in a coat pocket was enough.": {
+    "source": "Nobody had to see my face. A business card in a coat pocket was enough.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts gull-lane-card.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
   "Nobody has ever seen me. That was the whole idea.": {
@@ -27133,12 +27800,16 @@
       "config/ruby.ts that-client.replies[0].answer[0]",
       "config/ruby.ts ruby-asks.replies[0].answer[1]",
       "config/ruby.ts ruby-asks.replies[2].answer[0]",
+      "config/ruby.ts ruby-asks-v.replies[0].answer[1]",
+      "config/ruby.ts ruby-asks-v.replies[2].answer[0]",
+      "config/home.ts wife-tonight.replies[0].answer[0]",
       "config/family.ts over-again.replies[0].answer[1]",
       "config/family.ts flare.replies[1].answer[0]"
     ],
     "args": [],
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets.",
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}).",
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
@@ -27587,6 +28258,17 @@
     "args": [],
     "notes": [
       "Line in the Casebook’s “Story so far”."
+    ]
+  },
+  "Pages 41 to 48 too?": {
+    "source": "Pages 41 to 48 too?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.texts[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
   "Pages 41 to 48, with her initials on them. She’ll have to keep her word after that, and she won’t thank you for it.": {
@@ -28549,6 +29231,39 @@
       "Line in the Casebook’s “Story so far”."
     ]
   },
+  "Ruby asked what Velma had said about her. You made something up, something kind.": {
+    "source": "Ruby asked what Velma had said about her. You made something up, something kind.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-asks-v.replies[1].effects[3]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
+    ]
+  },
+  "Ruby asked what Velma had said about her. You said Velma only wanted money.": {
+    "source": "Ruby asked what Velma had said about her. You said Velma only wanted money.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-asks-v.replies[2].effects[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
+    ]
+  },
+  "Ruby asked whether pages 41 to 48 go into Sorrel’s fire too. You said you were sorry.": {
+    "source": "Ruby asked whether pages 41 to 48 go into Sorrel’s fire too. You said you were sorry.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.replies[1].effects[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
+    ]
+  },
   "Ruby asked whether pages 41 to 48 were in the sink too. You said yes. Danny has two years left, and she doesn’t use brackets any more.": {
     "source": "Ruby asked whether pages 41 to 48 were in the sink too. You said yes. Danny has two years left, and she doesn’t use brackets any more.",
     "domain": "story",
@@ -29263,11 +29978,23 @@
     "source": "She asked how you are",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.replies[1].label"
+      "config/ruby.ts ruby-asks.replies[1].label",
+      "config/ruby.ts ruby-asks-v.replies[1].label"
     ],
     "args": [],
     "notes": [
       "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "She asked how you were. She always does.": {
+    "source": "She asked how you were. She always does.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-asks-v.replies[1].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
     ]
   },
   "She asked if we’re ok. I said yes.": {
@@ -29389,6 +30116,39 @@
     "args": [],
     "notes": [
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
+    ]
+  },
+  "She gave me her word": {
+    "source": "She gave me her word",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.choices[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Button for what to say on the phone: two to five words. The player has a few seconds to choose."
+    ]
+  },
+  "She gave me her word.": {
+    "source": "She gave me her word.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.choices[0].say"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: what the main character says on the phone. One short spoken sentence."
+    ]
+  },
+  "She gave me hers too. Six years ago, on a Tuesday.": {
+    "source": "She gave me hers too. Six years ago, on a Tuesday.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.choices[0].reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "She had your coat!! Same one, same missing button 😂": {
@@ -29545,6 +30305,17 @@
     "args": [],
     "notes": [
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
+    ]
+  },
+  "She said it was her who gave the police Danny’s name. The first name she ever gave.": {
+    "source": "She said it was her who gave the police Danny’s name. The first name she ever gave.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-asks-v.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
     ]
   },
   "She said V always asked how you were.": {
@@ -29736,11 +30507,23 @@
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
     ]
   },
+  "She will take your book, and sooner or later she will sell me your name. I will only be buying back what is mine.": {
+    "source": "She will take your book, and sooner or later she will sell me your name. I will only be buying back what is mine.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.lines[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "She would.": {
     "source": "She would.",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.replies[1].answer[0]"
+      "config/ruby.ts ruby-asks.replies[1].answer[0]",
+      "config/ruby.ts ruby-asks-v.replies[1].answer[0]"
     ],
     "args": [],
     "notes": [
@@ -29916,6 +30699,17 @@
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
     ]
   },
+  "Six years ago Rhea Calloway needed a name for forty radios at Pier Nine. I gave her Danny Tierney’s. Ruby’s brother.": {
+    "source": "Six years ago Rhea Calloway needed a name for forty radios at Pier Nine. I gave her Danny Tierney’s. Ruby’s brother.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.lines[4]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "Small.": {
     "source": "Small.",
     "domain": "story",
@@ -29925,6 +30719,17 @@
     "args": [],
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "So did Velma.": {
+    "source": "So did Velma.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.choices[1].reply[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "So glad you work somewhere boring lol": {
@@ -29947,6 +30752,17 @@
     "args": [],
     "notes": [
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "So that when she does, you will know whom to thank.": {
+    "source": "So that when she does, you will know whom to thank.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.choices[1].reply[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "So that’s how that feels.": {
@@ -30104,6 +30920,40 @@
       "Hint for an ending the player hasn’t reached yet: vague, no spoilers."
     ]
   },
+  "Somebody searched Unit 4B for Velma’s book. All they took was the business card in your coat pocket, with your real name on it.": {
+    "source": "Somebody searched Unit 4B for Velma’s book. All they took was the business card in your coat pocket, with your real name on it.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.onArrive[1]",
+      "config/thoughts.ts card-gone-alone.onPlay[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
+    ]
+  },
+  "Somebody was in 4B last night. The lock’s fine, so they had a key, or they’re good.": {
+    "source": "Somebody was in 4B last night. The lock’s fine, so they had a key, or they’re good.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "Somebody’s been through 4B. Every drawer, every towel. Nothing’s gone.": {
+    "source": "Somebody’s been through 4B. Every drawer, every towel. Nothing’s gone.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts card-gone-alone.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "Somebody’s casting a net. Let’s see who takes the bait.": {
     "source": "Somebody’s casting a net. Let’s see who takes the bait.",
     "domain": "story",
@@ -30247,6 +31097,17 @@
     ],
     "args": []
   },
+  "Sorrel called about Calloway’s car. His little bird was Calloway: she has been telling him things for six years.": {
+    "source": "Sorrel called about Calloway’s car. His little bird was Calloway: she has been telling him things for six years.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts little-bird.onPlay[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
+    ]
+  },
   "Sorrel called. You told him he’d get what’s his.": {
     "source": "Sorrel called. You told him he’d get what’s his.",
     "domain": "story",
@@ -30356,6 +31217,17 @@
     "args": [],
     "notes": [
       "Epilogue line: where this person ended up after the story, shown under their name. One or two sentences, past or present tense. Placeholder: {company}."
+    ]
+  },
+  "Sorrel has written and telephoned. There is no third thing: whatever happens to Velma’s book has to happen before Sunday is over.": {
+    "source": "Sorrel has written and telephoned. There is no third thing: whatever happens to Velma’s book has to happen before Sunday is over.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts third-knock.onPlay[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
     ]
   },
   "Sorrel invited you to the pier at midnight. You said you’d bring Calloway. He hung up.": {
@@ -30608,6 +31480,17 @@
       "Your text message to your wife. You’re keeping up the cover story that you still work in tech."
     ]
   },
+  "Sunday night. Whatever happens to the book has to happen before Sunday is over.": {
+    "source": "Sunday night. Whatever happens to the book has to happen before Sunday is over.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts third-knock.lines[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "Suppose something did turn up. What would I get for it?": {
     "source": "Suppose something did turn up. What would I get for it?",
     "domain": "story",
@@ -30623,7 +31506,8 @@
     "source": "Sure.",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-saltmarsh.replies[0].answer[0]"
+      "config/ruby.ts ruby-saltmarsh.replies[0].answer[0]",
+      "config/ruby.ts ruby-sold.replies[0].answer[0]"
     ],
     "args": [],
     "notes": [
@@ -30733,7 +31617,8 @@
     "source": "Tell her the truth",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.replies[0].label"
+      "config/ruby.ts ruby-asks.replies[0].label",
+      "config/ruby.ts ruby-asks-v.replies[0].label"
     ],
     "args": [],
     "notes": [
@@ -30749,6 +31634,28 @@
     "args": [],
     "notes": [
       "What you ask someone for, a few words (title of a card on the relationships map)."
+    ]
+  },
+  "Tell her yourself": {
+    "source": "Tell her yourself",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.choices[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Button for what to say on the phone: two to five words. The player has a few seconds to choose."
+    ]
+  },
+  "Tell her yourself, Velma.": {
+    "source": "Tell her yourself, Velma.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.choices[1].say"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: what the main character says on the phone. One short spoken sentence."
     ]
   },
   "Tell him his father’s on the line.": {
@@ -31113,6 +32020,17 @@
     "args": [],
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "That was the first dime. The second is for something I owe Ruby, and I can’t say it to her.": {
+    "source": "That was the first dime. The second is for something I owe Ruby, and I can’t say it to her.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.lines[3]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "That was the first knock.": {
@@ -31592,6 +32510,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
     ]
   },
+  "The man at my old kiosk at Ferry Point says a lady’s been buying dimes.": {
+    "source": "The man at my old kiosk at Ferry Point says a lady’s been buying dimes.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-asks-v.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "The man who had hold of my arm was telling me about the idiot upriver who’s doing his time for him. Then you picked up the house phone.": {
     "source": "The man who had hold of my arm was telling me about the idiot upriver who’s doing his time for him. Then you picked up the house phone.",
     "domain": "story",
@@ -31971,6 +32900,17 @@
     ],
     "args": []
   },
+  "The whole harbour says you’re taking it to the pier.": {
+    "source": "The whole harbour says you’re taking it to the pier.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "The whole house. {kid} is scared of the dark.": {
     "source": "The whole house. {kid} is scared of the dark.",
     "domain": "story",
@@ -32079,11 +33019,23 @@
     "source": "Then she found his sister a job, and sent two hundred a month upriver for six years.",
     "domain": "story",
     "refs": [
-      "config/thoughts.ts first-name.lines[1]"
+      "config/thoughts.ts first-name.lines[1]",
+      "config/thoughts.ts last-dime.lines[1]"
     ],
     "args": [],
     "notes": [
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "Then Sorrel sent Rhea an envelope, and it stopped being a mistake.": {
+    "source": "Then Sorrel sent Rhea an envelope, and it stopped being a mistake.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.lines[5]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
     ]
   },
   "Then tell her the truth.": {
@@ -32095,6 +33047,17 @@
     "args": [],
     "notes": [
       "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "Then why do you sound like that?": {
+    "source": "Then why do you sound like that?",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.replies[1].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
     ]
   },
   "Then why is there a notice on the door?": {
@@ -32204,7 +33167,8 @@
     "source": "There’s a man with a boat and a real beach at the other end of it. He wants fifteen thousand dollars by Friday.",
     "domain": "story",
     "refs": [
-      "config/calls.ts velma-payphone.lines[2]"
+      "config/calls.ts velma-payphone.lines[2]",
+      "config/calls.ts velma-dime.lines[2]"
     ],
     "args": [],
     "notes": [
@@ -32370,6 +33334,17 @@
     "domain": "story",
     "refs": [
       "config/endings.ts crown-and-cuffs.thoughts[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
+    ]
+  },
+  "They were waiting in the back seat. Very polite. They asked me to drive.": {
+    "source": "They were waiting in the back seat. Very polite. They asked me to drive.",
+    "domain": "story",
+    "refs": [
+      "config/endings.ts harbor.variants.waited.thoughts[1]"
     ],
     "args": [],
     "notes": [
@@ -32601,6 +33576,28 @@
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
+  "Tonight": {
+    "source": "Tonight",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
+  "Tonight. I was going to tell you tonight.": {
+    "source": "Tonight. I was going to tell you tonight.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
   "Too many patrol cars on my street tonight. The fog’s coming in low.": {
     "source": "Too many patrol cars on my street tonight. The fog’s coming in low.",
     "domain": "story",
@@ -32737,6 +33734,17 @@
       "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
     ]
   },
+  "Twenty years of Rustport, starting tomorrow, and some of it is mine.": {
+    "source": "Twenty years of Rustport, starting tomorrow, and some of it is mine.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "Two buses to the pharmacy and two back.": {
     "source": "Two buses to the pharmacy and two back.",
     "domain": "story",
@@ -32746,6 +33754,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Small talk; she’s often ill, and this shows how she’s doing. Placeholder: {kid} (your son)."
+    ]
+  },
+  "Two dimes. She spent the second one on Danny Tierney.": {
+    "source": "Two dimes. She spent the second one on Danny Tierney.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts last-dime.lines[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
   "Two of my nephews will watch your doors for three days. They are polite, punctual and very large.\n\nA. Sorrel": {
@@ -32863,7 +33882,7 @@
     "domain": "story",
     "refs": [
       "config/story.ts ruby-ferry.subject",
-      "config/story.ts velma-boat.body[5]"
+      "config/story.ts velma-boat.body[6]"
     ],
     "args": [],
     "notes": [
@@ -32922,7 +33941,8 @@
     "source": "Velma called from a payphone at Ferry Point. You hung up on her.",
     "domain": "story",
     "refs": [
-      "config/calls.ts velma-payphone.choices[2].effects[2]"
+      "config/calls.ts velma-payphone.choices[2].effects[2]",
+      "config/calls.ts velma-dime.choices[2].effects[2]"
     ],
     "args": [],
     "notes": [
@@ -33096,6 +34116,28 @@
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
     ]
   },
+  "Velma painted a different name on the sign so nobody would ever need that one.": {
+    "source": "Velma painted a different name on the sign so nobody would ever need that one.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts card-gone-alone.lines[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "Velma painted a different one on the sign so nobody would ever need it.": {
+    "source": "Velma painted a different one on the sign so nobody would ever need it.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts card-gone.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
   "Velma painted it for Ruby first. I was only ever the second coat.": {
     "source": "Velma painted it for Ruby first. I was only ever the second coat.",
     "domain": "story",
@@ -33116,6 +34158,28 @@
     "args": [],
     "notes": [
       "Email subject line."
+    ]
+  },
+  "Velma said death knocks twice. She never said what he does after that.": {
+    "source": "Velma said death knocks twice. She never said what he does after that.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts third-knock.lines[1]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "Velma said death knocks twice. The third time he doesn’t knock.": {
+    "source": "Velma said death knocks twice. The third time he doesn’t knock.",
+    "domain": "story",
+    "refs": [
+      "config/endings.ts harbor.variants.waited.thoughts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: the main character’s last thoughts over the city at dusk, first person. One short sentence. Placeholders: {company} {cash} {day}."
     ]
   },
   "Velma says you put in a word for me. Why?": {
@@ -33160,6 +34224,17 @@
     "args": [],
     "notes": [
       "Subtitle: the main character thinking to himself (inner monologue), first person. One short sentence, read in a few seconds. Wry, never explicit. Placeholders: {city}, {company}."
+    ]
+  },
+  "Velma told you herself: six years ago she gave Calloway Danny Tierney’s name. Ruby doesn’t know.": {
+    "source": "Velma told you herself: six years ago she gave Calloway Danny Tierney’s name. Ruby doesn’t know.",
+    "domain": "story",
+    "refs": [
+      "config/thoughts.ts last-dime.onPlay[3]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
     ]
   },
   "Velma used to say death knocks twice in Rustport before he lets himself in.": {
@@ -33548,6 +34623,28 @@
       "Email subject line."
     ]
   },
+  "Were you going to tell me?": {
+    "source": "Were you going to tell me?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.texts[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
+  "What card?": {
+    "source": "What card?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.replies[0].text"
+    ],
+    "args": [],
+    "notes": [
+      "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
   "What did she say?": {
     "source": "What did she say?",
     "domain": "story",
@@ -33645,6 +34742,17 @@
     "notes": [
       "Keyboard suggestion for your answer: two or three words.",
       "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
+  "What I said with the second dime is true. I’m writing it down so you can’t decide you misheard: the first name I ever gave Rhea Calloway was Danny Tierney’s. Ruby doesn’t know. She’ll ask you before she ever asks me. She always did.": {
+    "source": "What I said with the second dime is true. I’m writing it down so you can’t decide you misheard: the first name I ever gave Rhea Calloway was Danny Tierney’s. Ruby doesn’t know. She’ll ask you before she ever asks me. She always did.",
+    "domain": "story",
+    "refs": [
+      "config/story.ts velma-boat.body[3]"
+    ],
+    "args": [],
+    "notes": [
+      "Email body. Keep the line breaks and “• ” bullets. Placeholders: {city} {amount} {dueDay}, {friday} (a day number). One paragraph of it; some are only there depending on how the player has played."
     ]
   },
   "What I’d have said on the telephone": {
@@ -33771,6 +34879,17 @@
       "A line of a farewell letter, typed out on screen."
     ]
   },
+  "When it runs, nobody in my department will lift a finger for you. I want you to understand that I mean nobody.": {
+    "source": "When it runs, nobody in my department will lift a finger for you. I want you to understand that I mean nobody.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.lines[2]"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: someone speaking on the phone to the main character. One short spoken sentence, read in a few seconds. Placeholders: {city}, {company}."
+    ]
+  },
   "When you’re ready, you tell me, and I send a car. The book comes with you, every page it was born with. If any are missing, I’d like to know where they went.": {
     "source": "When you’re ready, you tell me, and I send a car. The book comes with you, every page it was born with. If any are missing, I’d like to know where they went.",
     "domain": "story",
@@ -33861,6 +34980,17 @@
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
     ]
   },
+  "Which card?": {
+    "source": "Which card?",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-4b.replies[0].label"
+    ],
+    "args": [],
+    "notes": [
+      "Keyboard suggestion for your answer: two or three words."
+    ]
+  },
   "Which part did you read?": {
     "source": "Which part did you read?",
     "domain": "story",
@@ -33928,6 +35058,28 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
+    ]
+  },
+  "Why are you telling me this?": {
+    "source": "Why are you telling me this?",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts sorrel-bird.choices[1].say"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: what the main character says on the phone. One short spoken sentence."
+    ]
+  },
+  "Why are you telling me?": {
+    "source": "Why are you telling me?",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.choices[0].say"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: what the main character says on the phone. One short spoken sentence."
     ]
   },
   "Why did she ask you to drive?": {
@@ -34022,6 +35174,18 @@
     "notes": [
       "Keyboard suggestion for your answer: two or three words.",
       "Your text message to Ruby, who works for you: short and dry too."
+    ]
+  },
+  "Why tell me?": {
+    "source": "Why tell me?",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts velma-dime.choices[0].label",
+      "config/calls.ts sorrel-bird.choices[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Button for what to say on the phone: two to five words. The player has a few seconds to choose."
     ]
   },
   "Why would {company} cancel your insurance??": {
@@ -34656,6 +35820,28 @@
       "Line in the Casebook’s “Story so far”."
     ]
   },
+  "You had six years": {
+    "source": "You had six years",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.choices[1].label"
+    ],
+    "args": [],
+    "notes": [
+      "Button for what to say on the phone: two to five words. The player has a few seconds to choose."
+    ]
+  },
+  "You had six years to be somebody else.": {
+    "source": "You had six years to be somebody else.",
+    "domain": "story",
+    "refs": [
+      "config/calls.ts calloway-herald.choices[1].say"
+    ],
+    "args": [],
+    "notes": [
+      "Subtitle: what the main character says on the phone. One short spoken sentence."
+    ]
+  },
   "You have already paid the lady’s debt, which was foolish, and which I respect. This is not about money any more.": {
     "source": "You have already paid the lady’s debt, which was foolish, and which I respect. This is not about money any more.",
     "domain": "story",
@@ -34783,12 +35969,21 @@
     "source": "You left me holding all of this. Goodbye, Velma.",
     "domain": "story",
     "refs": [
-      "config/calls.ts velma-payphone.choices[2].say"
+      "config/calls.ts velma-payphone.choices[2].say",
+      "config/calls.ts velma-dime.choices[2].say"
     ],
     "args": [],
     "notes": [
       "Subtitle: what the main character says on the phone. One short spoken sentence."
     ]
+  },
+  "You let Sorrel wait on Pier Nine on Friday, and you still had the book when Sunday was over. He didn’t write again, and he didn’t telephone. Your car was found at Pier Nine the next morning, keys still in it.": {
+    "source": "You let Sorrel wait on Pier Nine on Friday, and you still had the book when Sunday was over. He didn’t write again, and he didn’t telephone. Your car was found at Pier Nine the next morning, keys still in it.",
+    "domain": "story",
+    "refs": [
+      "config/endings.ts harbor.variants.waited.text"
+    ],
+    "args": []
   },
   "You let Sorrel’s deadline pass. Someone smashed your windows that night.": {
     "source": "You let Sorrel’s deadline pass. Someone smashed your windows that night.",
@@ -35186,6 +36381,17 @@
       "What this person is to you right now, a few words on a small label (“Creditor”, “Business partner”)."
     ]
   },
+  "You sold me with the curtains.": {
+    "source": "You sold me with the curtains.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-sold.replies[1].answer[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from Ruby, who works for you and is the only person in the business who knows your face: short, dry, no emoji. What’s in brackets is the part she really means; keep the brackets."
+    ]
+  },
   "You sold the business to a buyer who asked no questions, paid every debt and came home for dinner. She never found out. You’ll spend the rest of your life making sure of it.": {
     "source": "You sold the business to a buyer who asked no questions, paid every debt and came home for dinner. She never found out. You’ll spend the rest of your life making sure of it.",
     "domain": "story",
@@ -35348,7 +36554,7 @@
     "source": "You told her, didn’t you? Somebody had to, in the end. So she knows what I am. Whether she knows where is up to you.",
     "domain": "story",
     "refs": [
-      "config/story.ts velma-boat.body[3]"
+      "config/story.ts velma-boat.body[4]"
     ],
     "args": [],
     "notes": [
@@ -35425,7 +36631,19 @@
     "source": "You told Ruby that it was Velma who gave the police her brother’s name.",
     "domain": "story",
     "refs": [
-      "config/ruby.ts ruby-asks.replies[0].effects[5]"
+      "config/ruby.ts ruby-asks.replies[0].effects[5]",
+      "config/ruby.ts ruby-asks-v.replies[0].effects[5]"
+    ],
+    "args": [],
+    "notes": [
+      "Line in the Casebook’s “Story so far”."
+    ]
+  },
+  "You told Ruby that pages 41 to 48 go into Sorrel’s fire with the rest.": {
+    "source": "You told Ruby that pages 41 to 48 go into Sorrel’s fire with the rest.",
+    "domain": "story",
+    "refs": [
+      "config/ruby.ts ruby-pier.replies[0].effects[1]"
     ],
     "args": [],
     "notes": [
@@ -35803,6 +37021,17 @@
     "args": [],
     "notes": [
       "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company}). Placeholders: {amount}, {half} (dollar amounts), {kid} (your two-year-old son’s name)."
+    ]
+  },
+  "You’ve been quiet all day.": {
+    "source": "You’ve been quiet all day.",
+    "domain": "story",
+    "refs": [
+      "config/home.ts wife-tonight.texts[0]"
+    ],
+    "args": [],
+    "notes": [
+      "Text message from your wife: casual and warm, like a real text. She thinks you still work at a tech company ({company})."
     ]
   },
   "You’ve been selected for a FREE cruise!*": {
@@ -53986,7 +55215,7 @@
     "source": "🪟 Someone smashed the windows at {venue}. Cleanliness −{n}.",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:208"
+      "src/sim/plot.ts:209"
     ],
     "args": [
       "n",
@@ -54265,7 +55494,7 @@
     "source": "At the Crossroads: {choice}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:419"
+      "src/sim/plot.ts:420"
     ],
     "args": [
       "choice"
@@ -54416,9 +55645,9 @@
     "source": "Chapter {n} — {title}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:301",
-      "src/sim/plot.ts:346",
-      "src/sim/plot.ts:355"
+      "src/sim/plot.ts:302",
+      "src/sim/plot.ts:347",
+      "src/sim/plot.ts:356"
     ],
     "args": [
       "n",
@@ -54534,7 +55763,7 @@
     "source": "Ending — {title}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:373"
+      "src/sim/plot.ts:374"
     ],
     "args": [
       "title"
@@ -54902,7 +56131,7 @@
     "source": "Objective complete: {objective}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:484"
+      "src/sim/plot.ts:485"
     ],
     "args": [
       "objective"
@@ -54912,7 +56141,7 @@
     "source": "Objective failed: {objective}",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:484"
+      "src/sim/plot.ts:485"
     ],
     "args": [
       "objective"
@@ -55228,7 +56457,7 @@
     "source": "The Crossroads",
     "domain": "sim",
     "refs": [
-      "src/sim/plot.ts:493",
+      "src/sim/plot.ts:494",
       "src/ui/apps/casebook.ts:91",
       "src/ui/crossroads.ts:34",
       "ui/help/content.ts casebook.crossroads.title"

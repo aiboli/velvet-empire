@@ -1,5 +1,6 @@
 import { N_ } from '../i18n';
 import type { HomeBeat } from './home';
+import { SORREL_SEARCHES } from './plot';
 import type { StoryEffect } from './story';
 
 /**
@@ -125,6 +126,28 @@ export const RUBY_BEATS: HomeBeat[] = [
       { label: 'What was V to you?', text: 'You never said what she was to you.', answer: ['My boss.', 'That’s you now. Go to work.'] },
       { label: 'Do you miss her?', text: 'Do you miss her?', answer: ['I miss her coffee.', '(It was terrible coffee.)'], effects: [trust(1)] },
     ],
+  },
+  {
+    // Sorrel's sons have been through 4B looking for the book (config/plot.ts SORREL_SEARCHES). They
+    // didn't find it. What they took instead is how Silvio finds your wife (config/home.ts `pickup-man`).
+    id: 'ruby-4b',
+    when: { all: [SORREL_SEARCHES, { time: [12, 20] }] },
+    onArrive: [
+      { kind: 'flag', flag: 'card-gone' },
+      { kind: 'journal', text: 'Somebody searched Unit 4B for Velma’s book. All they took was the business card in your coat pocket, with your real name on it.' },
+      { kind: 'think', key: 'card-gone', delayHours: 0.5 },
+    ],
+    texts: [
+      'Somebody was in 4B last night. The lock’s fine, so they had a key, or they’re good.',
+      'Every drawer. Every towel. They were looking for something small and black.',
+      '(Your coat’s still on the door. The card in the pocket isn’t.)',
+    ],
+    replies: [
+      { label: 'Which card?', text: 'What card?', answer: ['{company}. Your name on it.', '(Your real one.)'], effects: [trust(1)] },
+      { label: 'Did they find it?', text: 'Did they find it?', answer: ['No.', '(Somebody keeps moving it. I wonder who.)'], effects: [trust(1)] },
+      { label: 'Are you all right?', text: 'Are you all right?', answer: ['I wasn’t here.', '(That’s why I’m all right.)'], effects: [trust(3)] },
+    ],
+    noReply: { answer: ['I had the lock changed.'] },
   },
   {
     // You sent her to the Herald's interview (config/story.ts `herald-interview`).
@@ -306,6 +329,50 @@ export const RUBY_BEATS: HomeBeat[] = [
     noReply: { answer: ['Never mind.', '(That’s an answer too.)'], effects: [trust(-4)] },
   },
   {
+    // The same question, when it was Velma who told you (config/calls.ts `velma-dime`). She used to sell
+    // ferry tickets at Ferry Point; the kiosk still talks to her.
+    id: 'ruby-asks-v',
+    onArrive: [{ kind: 'think', key: 'ruby-asks', delayHours: 0.1 }],
+    texts: ['The man at my old kiosk at Ferry Point says a lady’s been buying dimes.', '(V called you, didn’t she.)', 'Did she say anything about me?'],
+    replies: [
+      {
+        label: 'Tell her the truth',
+        text: 'She said it was her who gave the police Danny’s name. The first name she ever gave.',
+        answer: ['…', 'Ok.', 'Don’t book me tonight.'],
+        effects: [
+          { kind: 'flag', flag: 'told-ruby' },
+          trust(-5),
+          { kind: 'morale', who: 'ruby', amount: -15 },
+          { kind: 'dayOff', who: 'ruby', hours: 18 },
+          { kind: 'text', key: 'ruby-back', delayHours: 20 },
+          { kind: 'journal', text: 'You told Ruby that it was Velma who gave the police her brother’s name.' },
+        ],
+      },
+      {
+        label: 'She asked how you are',
+        text: 'She asked how you were. She always does.',
+        answer: ['She would.', '(I miss her, you know.)'],
+        effects: [
+          { kind: 'flag', flag: 'lied-to-ruby' },
+          trust(8),
+          { kind: 'morale', who: 'ruby', amount: 8 },
+          { kind: 'journal', text: 'Ruby asked what Velma had said about her. You made something up, something kind.' },
+        ],
+      },
+      {
+        label: 'No',
+        text: 'No. She only wanted money.',
+        answer: ['Ok.', '(You’d tell me.)'],
+        effects: [
+          { kind: 'flag', flag: 'lied-to-ruby' },
+          trust(2),
+          { kind: 'journal', text: 'Ruby asked what Velma had said about her. You said Velma only wanted money.' },
+        ],
+      },
+    ],
+    noReply: { answer: ['Never mind.', '(That’s an answer too.)'], effects: [trust(-4)] },
+  },
+  {
     // The day after you told her. She never mentions V again.
     id: 'ruby-back',
     onArrive: [trust(25), { kind: 'morale', who: 'ruby', amount: 15 }],
@@ -383,5 +450,40 @@ export const RUBY_BEATS: HomeBeat[] = [
       { label: 'I’m sorry', text: 'I’m sorry, Ruby.', answer: ['For what?', '…', 'For what, boss?'], effects: [trust(-25), { kind: 'morale', who: 'ruby', amount: -20 }] },
     ],
     noReply: { answer: ['(Forget it.)'], effects: [trust(-5)] },
+  },
+
+  // ---- Your last day (config/endings.ts CROSSROADS)
+  {
+    // You're taking the book to Sorrel, and she gave you the pages that could bring Danny home.
+    // (Who gets those eight pages on their own is a choice still to write: docs/STORY_RUSTPORT.md, section 8.)
+    id: 'ruby-pier',
+    when: { all: [{ exit: 'pier' }, { flag: 'has-pages' }, { flag: 'knows-danny' }, { time: [12, 22] }] },
+    texts: ['The whole harbour says you’re taking it to the pier.', 'Pages 41 to 48 too?', '(He’ll burn Danny with them.)'],
+    replies: [
+      {
+        label: 'Every page',
+        text: 'Every page. He’ll count them.',
+        answer: ['I know he will.', '(I would.)'],
+        effects: [trust(-8), { kind: 'journal', text: 'You told Ruby that pages 41 to 48 go into Sorrel’s fire with the rest.' }],
+      },
+      {
+        label: 'I’m sorry',
+        text: 'I’m sorry, Ruby.',
+        answer: ['Don’t be sorry.', 'Be alive on Saturday.'],
+        effects: [trust(-4), { kind: 'journal', text: 'Ruby asked whether pages 41 to 48 go into Sorrel’s fire too. You said you were sorry.' }],
+      },
+    ],
+    noReply: { answer: ['(Ok.)'], effects: [trust(-6)] },
+  },
+  {
+    // You're selling up, and the buyer has been round with a tape measure.
+    id: 'ruby-sold',
+    when: { all: [{ exit: 'sell-up' }, { time: [12, 22] }] },
+    texts: ['A man came by 4B with a tape measure.', '(He says he’s the new owner.)', 'Were you going to tell me?'],
+    replies: [
+      { label: 'Tonight', text: 'Tonight. I was going to tell you tonight.', answer: ['Sure.', '(Tell me anyway.)'], effects: [trust(-3)] },
+      { label: 'He’ll keep you on', text: 'He’ll keep you on. I made it part of the price.', answer: ['You sold me with the curtains.', '(Thanks for the curtains.)'], effects: [trust(2)] },
+    ],
+    noReply: { answer: ['(Ok.)'], effects: [trust(-6)] },
   },
 ];

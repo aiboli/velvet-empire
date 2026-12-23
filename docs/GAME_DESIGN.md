@@ -281,6 +281,8 @@ are the decisions. Everything branches on the same **conditions** (`Cond`):
 | `ended` | The story has reached an ending |
 | `morale` | Your companions' average morale is at least this |
 | `works` | That story character still works for you (Ruby: she hasn't quit or been let go) |
+| `deadline` | The chapter's deadline is `n` hours away or less (0: it has passed; −24: it passed a day ago) |
+| `exit` | You chose this way out at the Crossroads and it hasn't played out yet: your last day |
 
 **Characters** have trust from −100 (enemy) to +100 (ally), shown in the Casebook; replies and
 payments change it, and replies can require it (`if: { trust: 'calloway', atLeast: 15 }` only
@@ -352,16 +354,23 @@ yes, and signs off “Stay for the weather”.
    $5,000 for her, and she says no. The chapter ends on the Herald's front page, *WHERE IS VELMA ROUSSEAU?*, on the
    morning of Day 16 at the earliest, once the other objectives are done.
 3. *Pier Nine* (real) — the whole harbour knows you have the book. Sorrel names a day: Friday, midnight, at the
-   pier, or else he'll discuss your street (if his sons or the Herald have seen your face) or Ruby. Until then
+   pier, or else he'll discuss your street (if his sons or the Herald have seen your face, or his men found the card in
+   your coat at Unit 4B) or Ruby. Until then
    everybody is very reasonable: Calloway offers her word by telephone (tell her you've read pages 41–48 and she
    has to keep it, and you find out who gave her Danny's name), Nina wants to print all of it, Purdy has a vote
    for sale, and Velma rings from a payphone at Ferry Point, where she's been the whole time, wanting $15,000
-   for a boat. What you answer Ruby when she asks what Calloway said about Velma is up to you. On Thursday
+   for a boat. Never found out who gave Calloway Danny's name? Then Velma spends her second dime on telling you
+   herself. What you answer Ruby when she asks about Velma is up to you. On Thursday
    evening everybody has been heard, and the Crossroads opens: who gets the book.
 
 **Deadlines.** A chapter can run up to a midnight (`Chapter.deadline`: the first Friday at least so many hours in).
-`{ deadline: n }` holds once `n` hours or fewer are left (0: it has passed), and `{friday}` in an email names its day.
-Let Pier Nine's go by without choosing and Sorrel's men come for your windows; that way out is shut.
+`{ deadline: n }` holds once `n` hours or fewer are left (0: it has passed; a negative `n`, that long ago), and `{friday}` in an email names its day.
+Let Pier Nine's go by without choosing and Sorrel's men come for your windows; that way out is shut. That was his second
+knock. There is no third: still holding the book when Sunday is over, you get *The Harbor* anyway (a fate rule).
+
+**The last day.** Between choosing a way out and seeing it play out, the people it hurts get a word in (`{ exit: id }`):
+Sorrel rings when you've ordered Calloway's car, Calloway when it's Nina's front page, Ruby when you sell up or take
+pages 41–48 to the pier, your wife on the day you mean to tell her everything.
 
 **Emails that remember.** An email's `body` can be a list of paragraphs, some with an `if`: the same letter reads
 differently depending on what you did. It's settled once, when the letter is sent.
@@ -395,7 +404,8 @@ prison can be shown, death is only hinted at; the wife gets a coda in every endi
 - **Who has seen your face** (`FACES`) is the last line of every ending. It starts at two. Keep it at
   two and the King of Rustport's front page has an empty frame: “Nobody can describe him.”
 - **Fates** (`FATE_RULES`) can end the story in any chapter, even on your last day: *Busted* (four
-  busts and heat 90+), *The Harbor* (you went to Sorrel's midnight meeting — a phone call), *Fall
+  busts and heat 90+), *The Harbor* (you went to Sorrel's midnight meeting — a phone call — or let
+  Sunday go by after his second knock), *Fall
   Guy* (a deal with a detective who never trusted you, then the heat). Never on a silent load.
 - **Walk Away** is always open from Start › Power. **Bankrupt** is the blue screen, recorded in the
   gallery.

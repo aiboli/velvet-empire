@@ -329,6 +329,17 @@ export const ENDINGS: Ending[] = [
           'His youngest says the boat ride only takes a minute. I should have called her back.',
         ],
       },
+      {
+        // You let him wait, and then you let him wait again (FATE_RULES; config/thoughts.ts `third-knock`).
+        id: 'waited',
+        if: { all: [{ received: 'sorrel-knock' }, { not: { called: 'sorrel-pier', choice: 0 } }] },
+        text: 'You let Sorrel wait on Pier Nine on Friday, and you still had the book when Sunday was over. He didn’t write again, and he didn’t telephone. Your car was found at Pier Nine the next morning, keys still in it.',
+        thoughts: [
+          'Velma said death knocks twice. The third time he doesn’t knock.',
+          'They were waiting in the back seat. Very polite. They asked me to drive.',
+          'His youngest says the boat ride only takes a minute. I should have called her back.',
+        ],
+      },
     ],
   },
   {
@@ -857,6 +868,8 @@ export const FATE_RULES: { ending: string; if: Cond }[] = [
   { ending: 'busted', if: { all: [{ busts: 4 }, { heat: 90 }] } },
   // You went to meet Sorrel at the pier.
   { ending: 'harbor', if: { called: 'sorrel-pier', choice: 0 } },
+  // You let him wait on Friday, and still had the book when Sunday was over: the third time, he doesn't knock.
+  { ending: 'harbor', if: { all: [{ received: 'sorrel-knock' }, { deadline: -48 }] } },
   // You made a deal with a detective who never trusted you, and then the heat came.
   {
     ending: 'fall-guy',

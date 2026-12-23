@@ -54,6 +54,7 @@ export function evalCond(game: Game, c: Cond): boolean {
   if ('goal' in c) return s.goalsDone.includes(c.goal);
   if ('chapterDone' in c) return !!p?.done.includes(c.chapterDone);
   if ('ended' in c) return !!p?.ending;
+  if ('exit' in c) return !!p && !p.ending && p.exit?.id === c.exit;
   if ('morale' in c) return s.companions.length > 0 && s.companions.reduce((sum, x) => sum + x.morale, 0) / s.companions.length >= c.morale;
   if ('chapter' in c) return !!p && !p.ending && p.chapter === c.chapter;
   if ('hoursInChapter' in c) return !!p && s.minute - p.chapterStart >= c.hoursInChapter * 60;

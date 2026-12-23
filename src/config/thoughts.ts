@@ -1,4 +1,4 @@
-import { SORREL_KNOWS_HOME, type Cond } from './plot';
+import { SORREL_KNOWS_HOME, SORREL_SAW_YOU, SORREL_SEARCHES, type Cond } from './plot';
 import type { StoryEffect } from './story';
 
 /**
@@ -341,6 +341,25 @@ export const THOUGHTS: Thought[] = [
     ],
   },
   {
+    // Ruby's text about 4B (config/ruby.ts `ruby-4b`).
+    id: 'card-gone',
+    lines: ['My real name, on a business card, in a coat I gave away.', 'Velma painted a different one on the sign so nobody would ever need it.'],
+  },
+  {
+    // The same night, when Ruby isn't there to tell you.
+    id: 'card-gone-alone',
+    when: { all: [SORREL_SEARCHES, { not: { works: 'ruby' } }, { time: [9, 22] }] },
+    lines: [
+      'Somebody’s been through 4B. Every drawer, every towel. Nothing’s gone.',
+      'Except the {company} card from the pocket of my grey coat, on the hook behind the door.',
+      'Velma painted a different name on the sign so nobody would ever need that one.',
+    ],
+    onPlay: [
+      { kind: 'flag', flag: 'card-gone' },
+      { kind: 'journal', text: 'Somebody searched Unit 4B for Velma’s book. All they took was the business card in your coat pocket, with your real name on it.' },
+    ],
+  },
+  {
     // The man with the nice suit (config/home.ts `pickup-man`).
     id: 'harbor-hill',
     lines: ['Sorrel doesn’t break windows on Harbor Hill.', 'He doesn’t need to.'],
@@ -431,8 +450,14 @@ export const THOUGHTS: Thought[] = [
   {
     // Sorrel's letter (config/story.ts `sorrel-ultimatum`): what he knows about you…
     id: 'gull-lane',
-    when: { all: [{ chapter: 'ch3' }, { flag: 'sorrel-friday' }, { hoursInChapter: 4 }, SORREL_KNOWS_HOME] },
+    when: { all: [{ chapter: 'ch3' }, { flag: 'sorrel-friday' }, { hoursInChapter: 4 }, SORREL_SAW_YOU] },
     lines: ['Gull Lane. He didn’t write the number. He wanted me to notice that he didn’t.', 'Velma told me to keep my face to myself. It was the only thing she ever told me twice.'],
+  },
+  {
+    // …he found it without ever seeing you: the card from your coat (config/plot.ts SORREL_SEARCHES).
+    id: 'gull-lane-card',
+    when: { all: [{ chapter: 'ch3' }, { flag: 'sorrel-friday' }, { hoursInChapter: 4 }, SORREL_KNOWS_HOME, { not: SORREL_SAW_YOU }] },
+    lines: ['Gull Lane. He didn’t write the number. He wanted me to notice that he didn’t.', 'Nobody had to see my face. A business card in a coat pocket was enough.'],
   },
   {
     // …or who he knows instead.
@@ -444,7 +469,8 @@ export const THOUGHTS: Thought[] = [
     // Whose name it was (docs/STORY_RUSTPORT.md, section 1a): Calloway told you on the telephone, or
     // in her letter. Ruby asks a few hours later (config/ruby.ts `ruby-asks`).
     id: 'first-name',
-    when: { any: [{ called: 'calloway-deal', choice: 2 }, { all: [{ received: 'calloway-price' }, { flag: 'knows-danny' }] }] },
+    // (Not if Velma told you first.)
+    when: { all: [{ not: { called: 'velma-dime' } }, { any: [{ called: 'calloway-deal', choice: 2 }, { all: [{ received: 'calloway-price' }, { flag: 'knows-danny' }] }] }] },
     lines: [
       'Velma gave them Danny. The first name she ever gave.',
       'Then she found his sister a job, and sent two hundred a month upriver for six years.',
@@ -454,6 +480,30 @@ export const THOUGHTS: Thought[] = [
       { kind: 'flag', flag: 'knows-debt' },
       { kind: 'text', key: 'ruby-asks', delayHours: 5 },
       { kind: 'journal', text: 'It was Velma who gave the police Danny’s name. Ruby doesn’t know.' },
+    ],
+  },
+  {
+    // …or Velma told you herself, with her second dime (config/calls.ts `velma-dime`): straight after the
+    // call, or once her letter has come if you never heard it. Ruby asks the next day.
+    id: 'last-dime',
+    when: {
+      any: [
+        { called: 'velma-dime', choice: 0 },
+        { called: 'velma-dime', choice: 1 },
+        { called: 'velma-dime', choice: 2 },
+        { all: [{ called: 'velma-dime' }, { received: 'velma-boat' }] },
+      ],
+    },
+    lines: [
+      'Two dimes. She spent the second one on Danny Tierney.',
+      'Then she found his sister a job, and sent two hundred a month upriver for six years.',
+      '“D., upriver.” It was never charity. It was interest.',
+    ],
+    onPlay: [
+      { kind: 'flag', flag: 'knows-debt' },
+      { kind: 'flag', flag: 'knows-danny' },
+      { kind: 'text', key: 'ruby-asks-v', delayHours: 14 },
+      { kind: 'journal', text: 'Velma told you herself: six years ago she gave Calloway Danny Tierney’s name. Ruby doesn’t know.' },
     ],
   },
   {
@@ -505,5 +555,28 @@ export const THOUGHTS: Thought[] = [
     // Friday's midnight went by without you (`sorrel-knock`).
     id: 'let-him-wait',
     lines: ['Friday, midnight, Pier Nine. I let him wait.', 'He did warn me how it goes. First he writes. Then he telephones.'],
+  },
+  {
+    // He has written and telephoned since Friday's midnight went by, and that's all the warning there is:
+    // the end of Sunday is the third time (config/endings.ts FATE_RULES).
+    id: 'third-knock',
+    when: { all: [{ received: 'sorrel-knock' }, { any: [{ called: 'sorrel-pier' }, { deadline: -23 }] }, { not: { ended: true } }] },
+    lines: [
+      'He wrote. He telephoned. There is no third thing.',
+      'Velma said death knocks twice. She never said what he does after that.',
+      'Sunday night. Whatever happens to the book has to happen before Sunday is over.',
+    ],
+    onPlay: [{ kind: 'journal', text: 'Sorrel has written and telephoned. There is no third thing: whatever happens to Velma’s book has to happen before Sunday is over.' }],
+  },
+  {
+    // You're giving Calloway the book, and Sorrel has just told you who his little bird is (config/calls.ts `sorrel-bird`).
+    id: 'little-bird',
+    when: { called: 'sorrel-bird' },
+    lines: [
+      'A little bird. Once a month, on a Tuesday.',
+      'Calloway didn’t only take his envelopes. She told him things. She told him about me.',
+      'And I’m about to get into her car.',
+    ],
+    onPlay: [{ kind: 'journal', text: 'Sorrel called about Calloway’s car. His little bird was Calloway: she has been telling him things for six years.' }],
   },
 ];

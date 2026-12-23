@@ -1306,6 +1306,23 @@ I have written to you, and I have been patient. The next time, I will telephone.
 
 A. Sorrel`,
   },
+  {
+    // Your last day, when you've decided to keep the book (config/endings.ts CROSSROADS `keep-book`).
+    key: 'sorrel-keeps',
+    from: 'sorrel',
+    subject: 'Madame',
+    labels: S,
+    when: { all: [{ exit: 'keep-book' }, { time: [9, 20] }] },
+    body: `Good day,
+
+I am told the book is staying where it is, and that you intend to be Madame Rousseau now.
+
+She sat in that chair for twenty years. In every one of them she knew which of us would like to see her in the water, and every one of us knew she knew. That was the whole arrangement. I hope you find it restful.
+
+I shall send flowers tomorrow evening. Do tell me what kind.
+
+A. Sorrel`,
+  },
 
   // ---- Calloway: her word (the call itself is in config/calls.ts `calloway-deal`)
   {
@@ -1536,6 +1553,8 @@ Nina`,
       'Darling,',
       'The third jetty in Saltmarsh. A blue boat called Patience, which I find very funny.',
       'Fifteen thousand, in cash. The man who owns her won’t take anything with my name on it, and he wants to be gone by Friday. So do I.',
+      // What she said on the telephone, in case you missed it (config/calls.ts `velma-dime`).
+      { if: { called: 'velma-dime' }, text: 'What I said with the second dime is true. I’m writing it down so you can’t decide you misheard: the first name I ever gave Rhea Calloway was Danny Tierney’s. Ruby doesn’t know. She’ll ask you before she ever asks me. She always did.' },
       { if: { flag: 'told-ruby' }, text: 'You told her, didn’t you? Somebody had to, in the end. So she knows what I am. Whether she knows where is up to you.' },
       'I’m sorry about the beach. It was a nice chair.',
       'V.',

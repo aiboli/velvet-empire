@@ -128,7 +128,8 @@ export function describeLeaf(c: Cond): string {
   if ('ended' in c) return 'the story has ended';
   if ('chapter' in c) return `during ${chapterName(c.chapter)}`;
   if ('hoursInChapter' in c) return `≥ ${c.hoursInChapter} h into the chapter`;
-  if ('deadline' in c) return c.deadline ? `≤ ${c.deadline} h to the chapter’s deadline` : 'the chapter’s deadline has passed';
+  if ('deadline' in c) return c.deadline > 0 ? `≤ ${c.deadline} h to the chapter’s deadline` : c.deadline < 0 ? `≥ ${-c.deadline} h past the chapter’s deadline` : 'the chapter’s deadline has passed';
+  if ('exit' in c) return `chose “${CROSSROADS.find((x) => x.id === c.exit)?.label ?? c.exit}” at the Crossroads`;
   if ('time' in c) return `${clock(c.time[0])}–${clock(c.time[1])}${c.weekday ? ' on a weekday' : ''}`;
   if ('day' in c) return `Day ${c.day} · ${clock(c.hour)} or later`;
   if ('cash' in c) return `cash ≥ ${fmtMoney(c.cash)}`;
@@ -482,6 +483,12 @@ export function buildGraph(): StoryGraph {
         sources.push(`beat:${'texted' in leaf ? leaf.texted : leaf.answered}`);
       } else if ('called' in leaf) {
         sources.push(`call:${leaf.called}`);
+      } else if ('exit' in leaf) {
+        // A way out belongs to the chapter that ends at the Crossroads.
+        const ch = CHAPTERS.find((x) => x.next.some((r) => r.crossroads));
+        if (!CROSSROADS.some((x) => x.id === leaf.exit)) issues.push({ level: 'error', text: `${targets.join(', ')} (${ctx}) reads way out “${leaf.exit}”, which doesn’t exist.` });
+        else if (ch) sources.push(`chapter:${ch.id}`);
+        if (kind === 'requires') k = 'gate';
       } else if ('objective' in leaf) {
         const ch = CHAPTERS.find((x) => x.objectives.some((o) => o.id === leaf.objective));
         if (ch) sources.push(`chapter:${ch.id}`);

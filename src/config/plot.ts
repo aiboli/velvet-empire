@@ -44,7 +44,10 @@ export type Cond =
   | { chapterDone: string }
   /** At least this many game hours since the current chapter began. */
   | { hoursInChapter: number }
-  /** This many hours or fewer are left to the current chapter's deadline (Chapter.deadline); 0: it has passed. */
+  /**
+   * This many hours or fewer are left to the current chapter's deadline (Chapter.deadline); 0: it has
+   * passed; a negative number: it passed at least that many hours ago (−48: two days ago).
+   */
   | { deadline: number }
   /** The clock has reached this day (and hour). */
   | { day: number; hour?: number }
@@ -79,6 +82,8 @@ export type Cond =
   | { answered: string; choice?: number }
   /** The story has reached an ending (any of them). */
   | { ended: true }
+  /** You chose this way out at the Crossroads (config/endings.ts CROSSROADS) and it hasn't played out yet: your last day. */
+  | { exit: string }
   /** Your companions' morale, on average, is at least this (0–100; false with no companions). */
   | { morale: number }
   /** A phone call (config/calls.ts) happened — optionally with a specific answer (its option's index; −1 = you said nothing). */
@@ -167,11 +172,28 @@ export interface Chapter {
   next: { if?: Cond; chapter?: string; ending?: string; crossroads?: true }[];
 }
 
+/** Sorrel's people know your face: it has been at his table, or in the Herald (docs/STORY_RUSTPORT.md, section 1b). */
+export const SORREL_SAW_YOU: Cond = { any: [{ flag: 'seen-sorrel' }, { flag: 'seen-nina' }] };
+
 /**
- * Sorrel's sons can work out where you live: your face has been at his table, or in the Herald
- * (docs/STORY_RUSTPORT.md, section 1b). Otherwise all they have is Ruby.
+ * His sons look for Velma's book in Unit 4B once you've lied to him about it, stalled or gone to war
+ * (config/ruby.ts `ruby-4b`). They don't find it. They take the business card from the pocket of your
+ * coat instead (flag `card-gone`), and that's how Silvio finds your wife (config/home.ts `pickup-man`).
  */
-export const SORREL_KNOWS_HOME: Cond = { any: [{ flag: 'seen-sorrel' }, { flag: 'seen-nina' }] };
+export const SORREL_SEARCHES: Cond = {
+  all: [
+    { chapter: 'ch2' },
+    { any: [{ flag: 'denied-book' }, { flag: 'stalled-sorrel' }, { flag: 'sorrel-war' }] },
+    { hoursInChapter: 24 },
+    { not: { any: [{ flag: 'sorrel-partner' }, { flag: 'sorrel-arrested' }] } },
+  ],
+};
+
+/**
+ * Sorrel's sons know where you live: they've seen your face, or Silvio has been to your son's daycare
+ * (or the playground) with your card. Otherwise all they have is Ruby.
+ */
+export const SORREL_KNOWS_HOME: Cond = { any: [SORREL_SAW_YOU, { texted: 'pickup-man' }, { texted: 'playground-man' }] };
 
 export const CHAPTERS: Chapter[] = [
   {
@@ -245,7 +267,7 @@ export const CHAPTERS: Chapter[] = [
         text: 'Find out where Velma really is',
         optional: true,
         done: { received: 'velma-boat' },
-        fail: { called: 'velma-payphone', choice: 2 },
+        fail: { any: [{ called: 'velma-payphone', choice: 2 }, { called: 'velma-dime', choice: 2 }] },
       },
       { id: 'c3-nina', text: 'Hear what Nina would do with the book', optional: true, done: { replied: 'nina-offer' } },
     ],

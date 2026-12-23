@@ -85,6 +85,8 @@ const SORREL_ASKS_AROUND: Cond = {
   all: [
     { chapter: 'ch2' },
     { any: [{ flag: 'denied-book' }, { flag: 'stalled-sorrel' }, { flag: 'sorrel-war' }] },
+    // He has your real name now, off the card in your coat (config/plot.ts SORREL_SEARCHES).
+    { flag: 'card-gone' },
     { hoursInChapter: 40 },
     { time: [16, 21], weekday: true },
     { not: { any: [{ flag: 'sorrel-partner' }, { flag: 'sorrel-arrested' }] } },
@@ -273,6 +275,18 @@ export const BEATS: HomeBeat[] = [
       { label: 'Different how?', text: 'Different how?', answer: ['You know how.'], effects: [suspicion(4)] },
     ],
     noReply: { answer: ['…'], effects: [suspicion(5)] },
+  },
+  {
+    // Your last day, when you've decided to tell her everything (config/endings.ts CROSSROADS `confess`).
+    // What you say now still counts: the way out reads her suspicion when it plays out.
+    id: 'wife-tonight',
+    when: { all: [{ exit: 'confess' }, { time: [9, 18] }] },
+    texts: ['You’ve been quiet all day.', 'I have a feeling you’re going to tell me something tonight.', 'Is it bad?'],
+    replies: [
+      { label: 'It’s bad', text: 'It’s bad. But I’m coming home to tell you all of it.', answer: ['Ok.', 'Come home. I’ll make the good coffee.'], effects: [suspicion(-3)] },
+      { label: 'It’s nothing', text: 'It’s nothing. Just work stuff.', answer: ['Then why do you sound like that?'], effects: [suspicion(6)] },
+    ],
+    noReply: { answer: ['…ok'], effects: [suspicion(4)] },
   },
 ];
 
