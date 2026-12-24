@@ -29,6 +29,10 @@ html.m-ui body {
   left: var(--safe-l);
   right: var(--safe-r);
 }
+/* Dialogs keep clear of the notch and the home bar too: their buttons are at the bottom. */
+.m-ui .dialog-root.open {
+  padding: var(--safe-t) var(--safe-r) env(safe-area-inset-bottom) var(--safe-l);
+}
 /* The apps are all on the taskbar and in Start: the desktop icons would only cover the city. */
 .m-ui .desktop {
   display: none;

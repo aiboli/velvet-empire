@@ -1477,8 +1477,9 @@
   display: none;
 }
 .dialog-root.open {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .dlg-smoke {
   position: absolute;
@@ -1489,7 +1490,9 @@
 .dlg {
   position: relative;
   width: min(540px, calc(100vw - 32px));
-  max-height: calc(100vh - 64px);
+  /* Of what's on screen, not 100vh: on a phone that's taller than the screen while the browser's bars
+     show, and the buttons at the bottom end up under them. */
+  max-height: calc(100% - 64px);
   display: flex;
   flex-direction: column;
   color: #fff;

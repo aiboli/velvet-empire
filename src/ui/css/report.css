@@ -6,7 +6,7 @@
   --pos: #137a3a;
   --neg: #c42b3b;
   width: min(440px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
+  max-height: calc(100% - 48px);
   color: var(--note-ink);
   background: var(--note);
   border: 0;
